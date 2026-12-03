@@ -9,7 +9,7 @@ For Linh. Every Vietnamese line this build adds or changes, page by page: page �
 
 ## Hiring round 4: five roles, 3 Dec 2026
 
-Five roles are open: the Sous Chef, open again and in Vietnamese for the first time; the Pizza Chef and the Commis, both new; the Steward, which is the Kitchen Porter renamed; and the Waiter / Waitress, which is the Server renamed. Applications close on Sunday 20 December, and the start is now “đi làm ngay”, with the exact date in the offer letter. Across the round, the pay is “Thu nhập” wherever it said “Lương cơ bản”, every open role’s pay adds “Thưởng Tết theo chính sách công ty.”, and How to apply adds “Gọi hoặc Zalo: 0866 161 600.”, on `/jobs/` and on every role page. No open role mentions the Head Chef (Bếp trưởng) any more: the kitchen roles report to the Sous Chef (Bếp phó), and their interview is “Trao đổi 30 phút tại Sol”. The Host and the Bartender sit this round out, named under a new heading, “Hiện chưa tuyển”. Back on the site with their words unchanged, as they are whenever a round is open: “Cùng chúng tôi dựng nên Sol” and its lines on `/about/`, “Chúng tôi sắp khai trương…” on `/jobs/`, and on the role pages the Apply buttons and “Không có ứng dụng email?…” under them. The Vietnamese this round’s brief gave is used word for word: the five titles, the start, “Thu nhập”, the Tết line, the call line, the Steward’s probation and the Pizza Chef’s and the Commis’s apply questions. Where a line changed, the old English is in brackets.
+Five roles are open: the Sous Chef, open again and in Vietnamese for the first time; the Pizza Chef and the Commis, both new; the Steward, which is the Kitchen Porter renamed; and the Waiter / Waitress, which is the Server renamed. Applications close on Sunday 20 December, and the start is now “đi làm ngay”, with the exact date in the offer letter. Across the round, the pay is “Thu nhập” wherever it said “Lương cơ bản”, every open role’s pay adds “Thưởng Tết theo chính sách công ty.”, and How to apply adds “Gọi hoặc Zalo: 0866 161 600.”, on `/jobs/` and on every role page. No open role mentions the Head Chef (Bếp trưởng) any more: the kitchen roles report to the Sous Chef (Bếp phó), and their interview is “Trao đổi 30 phút tại Sol”. The applicant privacy notice doesn’t name the Head Chef either now, and it lists a call or a Zalo message to the hotline among the ways an application reaches Sol (“The applicant privacy notice”, below). The Host and the Bartender sit this round out, named under a new heading, “Hiện chưa tuyển”. Back on the site with their words unchanged, as they are whenever a round is open: “Cùng chúng tôi dựng nên Sol” and its lines on `/about/`, “Chúng tôi sắp khai trương…” on `/jobs/`, and on the role pages the Apply buttons and “Không có ứng dụng email?…” under them. The Vietnamese this round’s brief gave is used word for word: the five titles, the start, “Thu nhập”, the Tết line, the call line, the Steward’s probation and the Pizza Chef’s and the Commis’s apply questions. Where a line changed, the old English is in brackets.
 
 ### The round
 
@@ -43,7 +43,7 @@ The Kitchen Porter is now the Steward, at `/jobs/steward/`, and the Server is th
 | /jobs/steward/ | fact: Applications close · Sunday 20 December 2026 (was: Saturday 28 November 2026) | Hạn nộp hồ sơ · Thứ Bảy 28/11/2026 | Hạn nộp hồ sơ · Chủ nhật 20/12/2026 |
 | /jobs/steward/ | fact: Start · Immediately. The exact date is in your offer letter. (was: Early December 2026 — the exact date is in your offer letter) | Ngày bắt đầu · Đầu tháng 12/2026 — ngày chính xác được ghi trong thư mời nhận việc | Ngày bắt đầu · Đi làm ngay. Ngày cụ thể ghi trong thư mời nhận việc. |
 | /jobs/steward/ | The role in short: … You work under the Sous Chef, alongside the cooks. … (was: … You work under the Head Chef and the Sous Chef, alongside the cooks. …) | … Bạn làm việc dưới sự điều hành của Bếp trưởng và Bếp phó, cùng với các đầu bếp. … | … Bạn làm việc dưới sự điều hành của Bếp phó, cùng với các đầu bếp. … |
-| /jobs/steward/ | Essential: Able to start immediately, or tell us your earliest date. (was: Able to start in early December 2026.) | Có thể bắt đầu đi làm từ đầu tháng 12/2026. | Có thể đi làm ngay, hoặc cho chúng tôi biết ngày sớm nhất bạn có thể bắt đầu. |
+| /jobs/steward/ | Essential: Able to start immediately. (was: Able to start in early December 2026.) | Có thể bắt đầu đi làm từ đầu tháng 12/2026. | Có thể đi làm ngay. |
 | /jobs/steward/ | **Pay:** 6,500,000 – 7,500,000 VND gross per month, set on experience. (was: **Base salary:** …) | **Lương cơ bản:** 6.500.000 – 7.500.000 VNĐ gross/tháng, tùy kinh nghiệm. | **Thu nhập:** 6.500.000 – 7.500.000 VNĐ gross/tháng, tùy kinh nghiệm. |
 | /jobs/steward/ | a new line in the pay, after the 13-month bonus: Tết bonus according to company policy. | — | Thưởng Tết theo chính sách công ty. |
 | /jobs/steward/ | **Probation:** 60 days at 100% of pay. (was: … 60 days at 85% of base salary.) | **Thử việc:** 60 ngày, hưởng 85% lương cơ bản. | **Thử việc:** 60 ngày, hưởng 100% thu nhập. |
@@ -65,7 +65,7 @@ The Kitchen Porter is now the Steward, at `/jobs/steward/`, and the Server is th
 | /jobs/waiter/ | fact: Applications close · Sunday 20 December 2026 (was: Saturday 28 November 2026) | Hạn nộp hồ sơ · Thứ Bảy 28/11/2026 | Hạn nộp hồ sơ · Chủ nhật 20/12/2026 |
 | /jobs/waiter/ | fact: Start · Immediately. The exact date is in your offer letter. (was: Early December 2026 — the exact date is in your offer letter) | Ngày bắt đầu · Đầu tháng 12/2026 — ngày chính xác được ghi trong thư mời nhận việc | Ngày bắt đầu · Đi làm ngay. Ngày cụ thể ghi trong thư mời nhận việc. |
 | /jobs/waiter/ | The role in short: … work closely with the Host and the Sous Chef to keep service smooth, accurate and welcoming. … (was: … with the Host and Head Chef …) | … phối hợp chặt chẽ với nhân viên đón khách (Host) cũng như Bếp trưởng để đảm bảo … | … phối hợp chặt chẽ với nhân viên đón khách (Host) cũng như Bếp phó để đảm bảo … |
-| /jobs/waiter/ | Essential: Able to start immediately, or tell us your earliest date. (was: Able to start in early December 2026.) | Có thể bắt đầu đi làm từ đầu tháng 12/2026. | Có thể đi làm ngay, hoặc cho chúng tôi biết ngày sớm nhất bạn có thể bắt đầu. |
+| /jobs/waiter/ | Essential: Able to start immediately. (was: Able to start in early December 2026.) | Có thể bắt đầu đi làm từ đầu tháng 12/2026. | Có thể đi làm ngay. |
 | /jobs/waiter/ | **Pay:** 7,000,000 – 9,000,000 VND gross per month, set on experience. (was: **Base salary:** …) | **Lương cơ bản:** 7.000.000 – 9.000.000 VNĐ gross/tháng, tùy kinh nghiệm. | **Thu nhập:** 7.000.000 – 9.000.000 VNĐ gross/tháng, tùy kinh nghiệm. |
 | /jobs/waiter/ | a new line in the pay, after the 13-month bonus: Tết bonus according to company policy. | — | Thưởng Tết theo chính sách công ty. |
 | /jobs/waiter/ | **Probation:** 60 days at 85% of pay. (was: … 60 days at 85% of base salary.) | **Thử việc:** 60 ngày, hưởng 85% lương cơ bản. | **Thử việc:** 60 ngày, hưởng 85% thu nhập. |
@@ -382,6 +382,16 @@ New (`build/jobs/commis.md`, 86 lines), built on the Line Cook’s and the Kitch
 | /jobs/commis/ | heading: Our process | — (word for word in the Pizzaiolo’s description) | Quy trình tuyển dụng |
 | /jobs/commis/ | Application review within 5 working days → 30-minute conversation at Sol → paid trial shift in our kitchen → offer. We reply to every applicant. | — | Xét duyệt hồ sơ trong vòng 5 ngày làm việc → Trao đổi 30 phút tại Sol → Buổi làm thử (trial shift) có trả lương tại bếp của chúng tôi → Đưa ra đề nghị tuyển dụng. Chúng tôi phản hồi tất cả các ứng viên. |
 
+### The applicant privacy notice
+
+`/privacy/` and `/vi/privacy/` (`src/privacy/index.html`): the notice now names the hotline and Zalo, which How to apply gives, and no longer the Head Chef. It promises a new date whenever it changes, so the date changes too.
+
+| Page | English | Old VI | New VI |
+| --- | --- | --- | --- |
+| /privacy/ | Last updated 4 December 2026 (was: 24 August 2026) | Cập nhật lần cuối: 24/08/2026 | Cập nhật lần cuối: 04/12/2026 |
+| /privacy/ | What we collect, a new row: A call or a Zalo message to our hotline, 0866 161 600 · Your name and phone number, the role you are asking about, and whatever else you choose to tell us. | — | Cuộc gọi hoặc tin nhắn Zalo tới hotline 0866 161 600 · Họ tên, số điện thoại, vị trí bạn quan tâm và những gì bạn muốn chia sẻ thêm. |
+| /privacy/ | Who sees it: Inside Sol: the General Director and, where relevant to the role, the manager of the venue you applied to. Nobody else. (was: … the Head Chef or the manager of the venue you applied to …) | Trong nội bộ Sol: Giám đốc điều hành và, tùy vị trí, Bếp trưởng hoặc quản lý của cơ sở bạn ứng tuyển. Không ai khác. | Trong nội bộ Sol: Giám đốc điều hành và, tùy vị trí, quản lý của cơ sở bạn ứng tuyển. Không ai khác. |
+
 ### Off the site this round
 
 | Page | English | Old VI | New VI |
@@ -392,7 +402,7 @@ New (`build/jobs/commis.md`, 86 lines), built on the Line Cook’s and the Kitch
 | /jobs/ | under “Recently filled”: Sous Chef · September 2026 | Bếp phó · Tháng 9 năm 2026 | — (the role is open again) |
 | /jobs/sous-chef | September’s page, in English under a Vietnamese header, with its two Vietnamese lines: This role has been filled. Thank you to everyone who applied. · This job description is in English only. Its address now leads to the new page | Vị trí này đã tuyển xong. Cảm ơn tất cả các bạn đã ứng tuyển. · Bản mô tả công việc này chỉ có bằng tiếng Anh. | — (both lines stay on the Restaurant Accountant’s page) |
 
-The Host’s and the Bartender’s descriptions stay in `build/jobs/`, unchanged, for a later round, and so do the Pizzaiolo’s and the Line Cook’s.
+The Host’s and the Bartender’s descriptions stay in `build/jobs/`, unchanged, for a later round. The Pizzaiolo’s and the Line Cook’s are gone: the Pizza Chef and the Commis replace them, and their old addresses now lead to the new pages.
 
 Questions for Linh:
 
@@ -400,6 +410,7 @@ Questions for Linh:
 2. **“Head Pizza Chef”** stays in English in the Sous Chef’s requirements (“Sous Chef, Junior Sous Chef hoặc Head Pizza Chef”), so that no open role says “Bếp trưởng”. Does it read right?
 3. **The Sous Chef’s share card** reads “Tuyển Sous Chef, English-speaking — Sol, Tây Hồ”: every Vietnamese share card puts the English title after “Tuyển”. Would “Tuyển Sous Chef (giao tiếp tiếng Anh)” be better? It needs a small change to the build.
 4. **Words left in English** in the three new descriptions: line, pass, mise en place, set up, trial shift, COGS, SOP, FIFO, hydration, deck oven, sourdough, ancient grains, and the titles Pizza Chef, Commis and Steward. Are they how a Hanoi kitchen says it?
+5. **“hotline”** is left in English in the privacy notice’s new row (“Cuộc gọi hoặc tin nhắn Zalo tới hotline 0866 161 600”). Is that how you’d say it?
 
 ## Hiring round 3: four roles reopen, 20 Nov 2026
 

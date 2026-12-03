@@ -78,7 +78,7 @@ The kitchen stops without you. You run the dish station through service, keep th
 - Careful with chemicals and hot water: gloves, eye protection, and never mixing products.
 - Willing to complete the food-handler health check and food-safety training we arrange before you start on the line.
 - Available for evenings, weekends and public holidays including Tết trading, six shifts a week.
-- Able to start immediately, or tell us your earliest date.
+- Able to start immediately.
 
 ## Nice to have
 
@@ -206,7 +206,7 @@ Bếp sẽ dừng lại nếu thiếu bạn. Bạn phụ trách khu rửa bát t
 - Cẩn thận với hóa chất và nước nóng: đeo găng tay, kính bảo hộ, và không bao giờ trộn lẫn hóa chất.
 - Sẵn sàng khám sức khỏe cho người chế biến thực phẩm và tham gia tập huấn an toàn thực phẩm do chúng tôi sắp xếp trước khi vào làm.
 - Sẵn sàng làm việc buổi tối, cuối tuần và ngày lễ (bao gồm cả dịp Tết), 6 ca mỗi tuần.
-- Có thể đi làm ngay, hoặc cho chúng tôi biết ngày sớm nhất bạn có thể bắt đầu.
+- Có thể đi làm ngay.
 
 ## Ưu tiên
 

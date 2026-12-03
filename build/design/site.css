@@ -181,6 +181,10 @@ html[data-brand-fonts~="display"]:not(:lang(vi)) :is(h1, h2, h3, .h-lg) [lang="v
 @media (min-width: 901px) and (max-width: 1023px) {
   .role-list-3 .role { padding: 28px 22px 26px; }
 }
+/* How to apply, at the end of /jobs/: no rules, a plain centred call to action like
+   "Build it with us" on /about/ (December 2026: no double rules on the jobs pages). */
+.page-jobs .offer { border-top: 0; border-bottom: 0; }
+.page-jobs .offer::before, .page-jobs .offer::after { content: none; }
 
 .round-note { display: none; }
 .round-closed .round-note { display: block; }

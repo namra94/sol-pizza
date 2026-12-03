@@ -121,7 +121,7 @@ You are responsible for the guest experience in your section from the moment gue
 - Strong attention to detail, particularly with orders, allergies, modifications and billing.
 - Comfortable working as part of a team and helping outside your own section when required.
 - Available for evenings, weekends and public holidays including Tết trading, six shifts a week.
-- Able to start immediately, or tell us your earliest date.
+- Able to start immediately.
 
 ## Nice to have
 
@@ -296,7 +296,7 @@ Bạn chịu trách nhiệm về trải nghiệm của khách tại khu vực m�
 - Chú trọng chi tiết, đặc biệt là đối với đơn hàng, thông tin dị ứng, các yêu cầu thay đổi món và thanh toán.
 - Sẵn sàng làm việc nhóm và hỗ trợ các khu vực khác khi cần thiết.
 - Sẵn sàng làm việc vào các buổi tối, cuối tuần và ngày lễ (bao gồm cả dịp Tết), 6 ca mỗi tuần.
-- Có thể đi làm ngay, hoặc cho chúng tôi biết ngày sớm nhất bạn có thể bắt đầu.
+- Có thể đi làm ngay.
 
 ## Ưu tiên
 

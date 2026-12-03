@@ -28,7 +28,7 @@ come" and `README-DEPLOY.md`).
 | `/press/` | Press: the facts, the logo to download, photographs (waiting) and who to ask | Public |
 | `/gift-cards/` | Gift cards: values, how long a card lasts, how to buy | Waits for its facts (`WAITING`) |
 | `/jobs/` | Work with us: the opening-team cards, plus the role pages under `/jobs/` | Public |
-| `/jobs/<slug>/` | The opening-team roles listed this round: `sous-chef`, `pizza-chef`, `commis`, `steward`, `waiter`. The five sitting it out have no page: `host` and `bartender`, named on `/jobs/` under "Not open right now", and `restaurant-supervisor`, `pizzaiolo` and `line-cook`. Their addresses go to `/jobs/` with a 302 ("Jobs", below). The Kitchen Porter's and the Server's old addresses go to `steward` and `waiter` with a 301 (`src/_redirects`) | Public |
+| `/jobs/<slug>/` | The opening-team roles listed this round: `sous-chef`, `pizza-chef`, `commis`, `steward`, `waiter`. The three sitting it out have no page: `host` and `bartender`, named on `/jobs/` under "Not open right now", and `restaurant-supervisor`. Their addresses go to `/jobs/` with a 302 ("Jobs", below). The old addresses of the Kitchen Porter, the Server, the Pizzaiolo and the Line Cook go to `steward`, `waiter`, `pizza-chef` and `commis` with a 301 (`src/_redirects`) | Public |
 | `/jobs/<slug>` | The filled role, under "Recently filled": `restaurant-accountant`. Its description is in English only: the Vietnamese page says so, in Vietnamese, above the English text | Public, `noindex` |
 | `/login/` | The site password's sign-in page, with a link to careers (below) | Only while `SITE_PASSWORD` is set, `noindex` |
 | `/privacy/` | Applicant privacy notice (the address in the job descriptions and ads; `/privacy/#vi` opens `/vi/privacy/`) | Public, `noindex` |
@@ -319,11 +319,11 @@ newsletter"), and take people off it when they ask.
 
 ### Jobs
 
-The opening team is ten roles in `build/jobs-data.json`. Round 4, which closes on
+The opening team is eight roles in `build/jobs-data.json`. Round 4, which closes on
 Sunday 20 December 2026, lists five of them: Sous Chef, Pizza Chef, Commis, Steward
 and Waiter / Waitress. The Host and the Bartender sit it out and are named under "Not
-open right now"; the Restaurant Supervisor (hired), the Pizzaiolo and the Line Cook
-sit it out unnamed ("Taking a role off for a round", below). Each listed role has a
+open right now"; the Restaurant Supervisor (hired) sits it out unnamed ("Taking a role
+off for a round", below). Each listed role has a
 card on `/jobs/` (grouped by the data's `sections`: Leading the floor / Kitchen /
 Front of house; a section with no listed role isn't shown) and a page at
 `/jobs/<slug>/` in both languages:
@@ -373,6 +373,13 @@ old addresses (with and without the last slash, with `.html`, and the `/vi/` one
 the new page with a 301 in `src/_redirects`. In December 2026 the Kitchen Porter
 became the Steward and the Server the Waiter / Waitress.
 
+**Replacing a role.** When a new role takes over from an old one, the old one comes
+out of the data and `build/jobs/` (git keeps it), and its addresses go to the new
+page with a 301 in `src/_redirects`, as for a rename. Don't leave it in with
+`"listed": false`: the 302s the build writes for it go first in `dist/_redirects`,
+and would win. In December 2026 the Pizza Chef and the Commis replaced the Pizzaiolo
+and the Line Cook.
+
 The start can be approximate. `starts` is a plain date (`2026-10-12`), or, while the
 date isn't fixed, any `starts` (`2026-12`) with `starts_label` and `starts_label_vi`
 (`Immediately`, `Đi làm ngay`). The label is then all that shows: the cards read
@@ -402,7 +409,10 @@ Vietnamese page (`/vi/jobs/restaurant-accountant`) has the Vietnamese header, ti
 and a line saying so, then the English description. `src/jobs/` also keeps
 September's Sous Chef and Restaurant Supervisor pages, which aren't built: both roles
 moved to `build/jobs/`, and `/jobs/sous-chef.html` goes to `/jobs/sous-chef/` with a
-301.
+301. Their September share images (`og-sous-chef.png`, `og-restaurant-supervisor.png`),
+which drew that round's pay and closing date, left `build/assets.b64.json` in December
+2026. The build copies every `src/jobs/og-*.png` it finds and `npm run pack-assets`
+packs them, so in a checkout built before then, delete those two files.
 
 ### The kitchen: dough calculator and dough log
 
@@ -606,8 +616,8 @@ build/menu-data.json    food, wine, bar (and their prices, once set)
 build/events-data.json  Eclipse: each edition, its nights and details
 build/media.json        every photograph: its name in R2, size, alt text, credit, focus, slots
 build/media_tool.py     the photos' helper: the slots, and a new photo's entry (no installs)
-build/jobs-data.json    the opening-team round and its ten roles
-build/jobs/             the ten job descriptions, English and Vietnamese (Markdown)
+build/jobs-data.json    the opening-team round and its eight roles
+build/jobs/             the eight job descriptions, English and Vietnamese (Markdown)
 build/announcements.json  the line across the top of every page, with its dates
 build/design/           tokens.css, printed-menu.css (the design), site.css (repo
                         additions), site.js (header, EN · VI, cookie banner, analytics,
