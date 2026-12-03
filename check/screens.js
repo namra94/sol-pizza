@@ -13,7 +13,7 @@ const consent = require('./consent.js');
 
 const WIDTHS = [360, 390, 768, 1024, 1440];
 const PAGES = ['/', '/menu/', '/menu/wine/', '/menu/bar/', '/about/', '/events/', '/private-dining/', '/visit-us/',
-               '/booking/', '/press/', '/jobs/', '/jobs/host/', '/privacy/', '/privacy/cookies/', '/no-such-page/'];
+               '/booking/', '/press/', '/jobs/', '/jobs/waiter/', '/privacy/', '/privacy/cookies/', '/no-such-page/'];
 
 (async () => {
   let base = process.argv[2], server = null;

@@ -13,6 +13,25 @@
 /wine /menu/wine/ 301
 /wine/ /menu/wine/ 301
 
+# Roles renamed for the December 2026 round: the Kitchen Porter is the Steward, the
+# Server is the Waiter / Waitress. The Sous Chef's September page was
+# /jobs/sous-chef.html; the role is open again at /jobs/sous-chef/, which
+# /jobs/sous-chef finds without a rule (html_handling).
+/jobs/kitchen-porter         /jobs/steward/      301
+/jobs/kitchen-porter/        /jobs/steward/      301
+/jobs/kitchen-porter.html    /jobs/steward/      301
+/vi/jobs/kitchen-porter      /vi/jobs/steward/   301
+/vi/jobs/kitchen-porter/     /vi/jobs/steward/   301
+/vi/jobs/kitchen-porter.html /vi/jobs/steward/   301
+/jobs/server                 /jobs/waiter/       301
+/jobs/server/                /jobs/waiter/       301
+/jobs/server.html            /jobs/waiter/       301
+/vi/jobs/server              /vi/jobs/waiter/    301
+/vi/jobs/server/             /vi/jobs/waiter/    301
+/vi/jobs/server.html         /vi/jobs/waiter/    301
+/jobs/sous-chef.html         /jobs/sous-chef/    301
+/vi/jobs/sous-chef.html      /vi/jobs/sous-chef/ 301
+
 # Older addresses, kept so no shared link breaks
 /careers      /jobs/          301
 /book         /booking/#book  301

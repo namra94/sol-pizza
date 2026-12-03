@@ -1,23 +1,27 @@
 {
-  "note": "The opening-team round on /jobs/: the cards, and a page at /jobs/<slug>/ for each role listed this round (note_listed). Each role's job description is build/jobs/<slug>.md (English, then Vietnamese). The descriptions repeat these dates and figures: edit them together. The build stops if a description's facts table (base salary, openings, closing date and start) or any salary band or email address in its text no longer matches the data here, because the ads quote the same numbers.",
+  "note": "The opening-team round on /jobs/: the cards, and a page at /jobs/<slug>/ for each role listed this round (note_listed). Each role's job description is build/jobs/<slug>.md (English, then Vietnamese). The descriptions repeat these dates and figures: edit them together. The build stops if a description's facts table (pay, openings, closing date and start), any pay band or email address in its text, or its subject line no longer matches the data here, because the ads quote the same numbers.",
   "note_vi": "Every *_vi field is the Vietnamese twin of the field above it.",
   "note_starts": "starts: a plain date (2026-10-12), or, while the date isn't fixed, any starts (2026-11) with starts_label and starts_label_vi. The label is then all that shows: on the cards, and at the head of each description's Start row.",
+  "note_base": "base, on a role: its pay in VND gross a month, [low, high]. The same figure twice is a fixed pay, shown once (25,000,000 VND).",
   "note_email": "email, on a role: where its applications go, when that isn't jobs@sol.pizza.",
+  "note_subject": "subject, on a role: what its applications' subject line starts with (Sous Chef for “Sous Chef — [Your name]”), when that isn't the title of its description. The description's How to apply gives the same subject, in both languages.",
   "note_listed": "listed, on a role: false takes it off for a round without deleting it. The role keeps its data here and its build/jobs/<slug>.md, but the build leaves it out in both languages (no card, no page, no JobPosting, no sitemap entry) and doesn't check its description, which still gives the dates of the last round it ran in. Its addresses (/jobs/<slug> and /vi/jobs/<slug>, with and without the last slash, and with .html) go to /jobs/ or /vi/jobs/ with a 302, not a 301, because the role can come back. A section with no listed role isn't shown on /jobs/. To bring a role back, delete the line, and bring the dates in its description up to the round's.",
+  "note_not_open": "not_open, on the round: roles sitting it out (listed: false) that /jobs/ still names, under “Not open right now”, in this order and without a link, as they have no page.",
   "round": {
-    "posted": "2026-11-21",
-    "closes": "2026-11-28T23:59:00+07:00",
+    "posted": "2026-12-03",
+    "closes": "2026-12-20T23:59:00+07:00",
     "starts": "2026-12",
-    "starts_label": "Early December 2026",
-    "starts_label_vi": "Đầu tháng 12/2026",
+    "starts_label": "Immediately",
+    "starts_label_vi": "Đi làm ngay",
     "service_charge": [2000000, 4000000],
     "cv_line": "(Please attach your CV.)",
-    "cv_line_vi": "(Vui lòng đính kèm CV.)"
+    "cv_line_vi": "(Vui lòng đính kèm CV.)",
+    "not_open": ["host", "bartender"]
   },
   "sections": [
     {"key": "lead", "name": "Leading the floor", "name_vi": "Quản lý khu phục vụ"},
-    {"key": "foh", "name": "Front of house", "name_vi": "Bộ phận phục vụ"},
-    {"key": "kitchen", "name": "Kitchen", "name_vi": "Bếp"}
+    {"key": "kitchen", "name": "Kitchen", "name_vi": "Bếp"},
+    {"key": "foh", "name": "Front of house", "name_vi": "Bộ phận phục vụ"}
   ],
   "roles": [
     {
@@ -33,7 +37,62 @@
       "question_vi": "Một đoạn ngắn (khoảng 100 từ) về ca phục vụ tốt nhất bạn từng dẫn dắt hoặc từng trải nghiệm, và vì sao."
     },
     {
+      "slug": "sous-chef",
+      "section": "kitchen",
+      "openings": 1,
+      "base": [25000000, 25000000],
+      "subject": "Sous Chef",
+      "card": "Run the kitchen day to day: the dough, the oven and the line, with the owner in English and the team in Vietnamese.",
+      "card_vi": "Điều hành bếp hằng ngày: bột, lò và line, làm việc với chủ nhà hàng bằng tiếng Anh và với đội bếp bằng tiếng Việt.",
+      "question": "Two or three sentences in English on your current dough spec: flour, hydration, fermentation schedule.",
+      "question_vi": "Đoạn ngắn (2–3 câu), viết bằng tiếng Anh, về công thức bột bạn đang dùng: loại bột, tỷ lệ nước (hydration) và lịch ủ bột."
+    },
+    {
+      "slug": "pizza-chef",
+      "section": "kitchen",
+      "openings": 2,
+      "base": [11000000, 14000000],
+      "card": "Run the oven: dough, stretch, bake, and a station that stays clean and consistent all night.",
+      "card_vi": "Phụ trách lò nướng: làm bột, kéo bột, nướng bánh, và một trạm luôn sạch sẽ, ổn định suốt cả buổi tối.",
+      "question": "On your busiest night, how many pizzas did you make, in what oven, and at about what deck temperature?",
+      "question_vi": "Đêm đông nhất, bạn ra bao nhiêu bánh, bằng lò gì, nhiệt độ mặt lò khoảng bao nhiêu?"
+    },
+    {
+      "slug": "commis",
+      "section": "kitchen",
+      "openings": 2,
+      "base": [7000000, 9000000],
+      "card": "Prep, set up stations and back up the line, and learn an Italian kitchen from its first day.",
+      "card_vi": "Sơ chế, set up các trạm và hỗ trợ line, và học một căn bếp Ý ngay từ ngày đầu tiên bếp hoạt động.",
+      "question": "Which prep job are you fastest and most accurate at, and how much do you get through in a shift?",
+      "question_vi": "Việc sơ chế nào bạn làm nhanh và chuẩn nhất? Một ca bạn làm được khoảng bao nhiêu?"
+    },
+    {
+      "slug": "steward",
+      "section": "kitchen",
+      "openings": 1,
+      "base": [6500000, 7500000],
+      "card": "Keep the kitchen running clean: the dish station, the pots, the cleaning schedule and the bins. We train you.",
+      "card_vi": "Giữ cho bếp luôn sạch và vận hành trơn tru: khu rửa bát, xoong nồi, lịch vệ sinh và rác thải. Chúng tôi đào tạo bạn.",
+      "question": "One or two sentences, in Vietnamese or English: the busiest night you have worked in a kitchen or on a dish station, and roughly how many guests — or, if you have not worked in a kitchen, the job you are proudest of doing well.",
+      "question_vi": "Một hoặc hai câu, bằng tiếng Việt hoặc tiếng Anh: tối đông khách nhất bạn từng làm trong bếp hoặc ở khu rửa bát, và khoảng bao nhiêu khách — hoặc, nếu bạn chưa từng làm trong bếp, công việc mà bạn tự hào nhất vì đã làm tốt.",
+      "cv_line": "(Attach your CV, or write a few lines about the jobs you have done.)",
+      "cv_line_vi": "(Đính kèm CV, hoặc viết vài dòng về những công việc bạn đã làm.)"
+    },
+    {
+      "slug": "waiter",
+      "section": "foh",
+      "openings": 2,
+      "base": [7000000, 9000000],
+      "subject": "Waiter",
+      "card": "Own your section from the first greeting to the goodbye: know the menu, take accurate orders and look after every table.",
+      "card_vi": "Phụ trách khu vực của bạn từ lời chào đầu tiên đến lúc tiễn khách: nắm vững thực đơn, nhận order chính xác và chăm sóc từng bàn.",
+      "question": "Two or three sentences, in English: the busiest section you have worked — roughly how many tables and guests — and how you make sure an allergy or a change to a dish never gets missed.",
+      "question_vi": "Đoạn ngắn (2–3 câu), viết bằng tiếng Anh: khu vực đông khách nhất bạn từng phụ trách — khoảng bao nhiêu bàn và bao nhiêu khách — và cách bạn đảm bảo không bao giờ bỏ sót một yêu cầu về dị ứng hay thay đổi món."
+    },
+    {
       "slug": "host",
+      "listed": false,
       "section": "foh",
       "openings": null,
       "base": [9000000, 10000000],
@@ -43,17 +102,8 @@
       "question_vi": "Đoạn ngắn (2–3 câu) về buổi tối đông khách nhất bạn từng đứng đón khách: khoảng bao nhiêu khách, bạn dùng hệ thống đặt bàn nào, và bạn đã làm gì khi có nhóm khách đến mà không đặt bàn trước."
     },
     {
-      "slug": "server",
-      "section": "foh",
-      "openings": null,
-      "base": [7000000, 9000000],
-      "card": "Own your section from the first greeting to the goodbye: know the menu, take accurate orders and look after every table.",
-      "card_vi": "Phụ trách khu vực của bạn từ lời chào đầu tiên đến lúc tiễn khách: nắm vững thực đơn, nhận order chính xác và chăm sóc từng bàn.",
-      "question": "Two or three sentences, in English: the busiest section you have worked — roughly how many tables and guests — and how you make sure an allergy or a change to a dish never gets missed.",
-      "question_vi": "Đoạn ngắn (2–3 câu), viết bằng tiếng Anh: khu vực đông khách nhất bạn từng phụ trách — khoảng bao nhiêu bàn và bao nhiêu khách — và cách bạn đảm bảo không bao giờ bỏ sót một yêu cầu về dị ứng hay thay đổi món."
-    },
-    {
       "slug": "bartender",
+      "listed": false,
       "section": "foh",
       "openings": null,
       "base": [9000000, 13000000],
@@ -83,18 +133,6 @@
       "card_vi": "Phụ trách một trạm trên line: sơ chế, mise en place và từng đĩa, nấu đúng thẻ công thức.",
       "question": "Two or three sentences on the station you know best: which station, roughly how many covers on a busy night, and the first three things on your prep list.",
       "question_vi": "Đoạn ngắn (2–3 câu) về trạm bạn giỏi nhất: trạm nào, một tối đông khách có khoảng bao nhiêu khách, và ba việc đầu tiên trong danh sách sơ chế của bạn."
-    },
-    {
-      "slug": "kitchen-porter",
-      "section": "kitchen",
-      "openings": 1,
-      "base": [6500000, 7500000],
-      "card": "Keep the kitchen running clean: the dish station, the pots, the cleaning schedule and the bins. We train you.",
-      "card_vi": "Giữ cho bếp luôn sạch và vận hành trơn tru: khu rửa bát, xoong nồi, lịch vệ sinh và rác thải. Chúng tôi đào tạo bạn.",
-      "question": "One or two sentences, in Vietnamese or English: the busiest night you have worked in a kitchen or on a dish station, and roughly how many guests — or, if you have not worked in a kitchen, the job you are proudest of doing well.",
-      "question_vi": "Một hoặc hai câu, bằng tiếng Việt hoặc tiếng Anh: tối đông khách nhất bạn từng làm trong bếp hoặc ở khu rửa bát, và khoảng bao nhiêu khách — hoặc, nếu bạn chưa từng làm trong bếp, công việc mà bạn tự hào nhất vì đã làm tốt.",
-      "cv_line": "(Attach your CV, or write a few lines about the jobs you have done.)",
-      "cv_line_vi": "(Đính kèm CV, hoặc viết vài dòng về những công việc bạn đã làm.)"
     }
   ]
 }
