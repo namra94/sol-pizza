@@ -155,8 +155,8 @@ html[data-brand-fonts~="display"]:not(:lang(vi)) :is(h1, h2, h3, .h-lg) [lang="v
 .filled a:hover { color: var(--sol-red); }
 
 /* ------------------------------------------------------------------ opening team
-   /jobs/: a card per role, grouped Leading the floor / Front of house / Kitchen, three
-   to a row (a group of one sits in the middle, under its label).
+   /jobs/: a card per role, grouped Leading the floor / Kitchen / Front of house, three
+   to a row (a card alone on its row, as in a group of one, sits in the middle).
    /jobs/<slug>/: the role pages, with an Apply button under the title, another
    at the end, and on phones a slim Apply bar while neither is on screen.
    After the round closes, <html class="round-closed"> (a head script, or the build
@@ -174,13 +174,17 @@ html[data-brand-fonts~="display"]:not(:lang(vi)) :is(h1, h2, h3, .h-lg) [lang="v
 @media (min-width: 901px) {
   /* minmax(0, …): the cards share the width evenly, whatever the longest line in them */
   .role-list-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .role-list-3 .role:only-child { grid-column: 2; }
+  .role-list-3 .role:last-child:nth-child(3n+1) { grid-column: 2; }
   .role-list-3 .role { display: flex; flex-direction: column; }
   .role-list-3 .role-links { margin-top: auto; padding-top: 22px; }
 }
 @media (min-width: 901px) and (max-width: 1023px) {
   .role-list-3 .role { padding: 28px 22px 26px; }
 }
+/* How to apply, at the end of /jobs/: no rules, a plain centred call to action like
+   "Build it with us" on /about/ (December 2026: no double rules on the jobs pages). */
+.page-jobs .offer { border-top: 0; border-bottom: 0; }
+.page-jobs .offer::before, .page-jobs .offer::after { content: none; }
 
 .round-note { display: none; }
 .round-closed .round-note { display: block; }

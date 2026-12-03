@@ -1,20 +1,21 @@
-# Server
+# Waiter / Waitress
 
 Front of House · Full-time · Tây Hồ, Hanoi
 
 |  |  |
 |---|---|
 | **Reports to** | Restaurant Supervisor |
-| **Base salary** | 7,000,000 – 9,000,000 VND gross per month, set on experience |
+| **Openings** | 2 |
+| **Pay** | 7,000,000 – 9,000,000 VND gross per month, set on experience |
 | **Hours** | Six shifts a week, 48 hours maximum, one rostered day off |
-| **Applications close** | Saturday 28 November 2026 |
-| **Start** | Early December 2026 — the exact date is in your offer letter |
+| **Applications close** | Sunday 20 December 2026 |
+| **Start** | Immediately. The exact date is in your offer letter. |
 
 **Own your section from the first greeting to the final goodbye: know the menu, take accurate orders, run food and drinks, look after every table, and leave your section better than you found it.**
 
 ## The role in short
 
-You are responsible for the guest experience in your section from the moment guests are seated until they leave. You report to the Restaurant Supervisor and work closely with the Host and Head Chef to keep service smooth, accurate and welcoming. Joining now means joining before we open: you will learn the standards, menu, systems and service routines before the first guest arrives.
+You are responsible for the guest experience in your section from the moment guests are seated until they leave. You report to the Restaurant Supervisor and work closely with the Host and the Sous Chef to keep service smooth, accurate and welcoming. Joining now means joining before we open: you will learn the standards, menu, systems and service routines before the first guest arrives.
 
 - **Own your section.** Keep your tables clean, organised and properly paced from greeting through payment and farewell.
 - **Know what you serve.** Learn the food and beverage menu, ingredients, allergies, preparation, key recommendations and current specials well enough to answer any questions confidently.
@@ -60,7 +61,7 @@ You are responsible for the guest experience in your section from the moment gue
 - Serve and clear efficiently without interrupting guests unnecessarily.
 - Maintain awareness of the whole section rather than focusing only on the table currently being served.
 - Keep tables clean throughout the meal and clear used plates, glasses and unnecessary items at the appropriate time.
-- Coordinate with other Servers, Host, Bartender and kitchen when tables require support.
+- Coordinate with other waiting staff, Host, Bartender and kitchen when tables require support.
 - Never leave the pass or service area without checking whether another table needs something carried, cleared or delivered.
 
 ### Section ownership
@@ -98,7 +99,7 @@ You are responsible for the guest experience in your section from the moment gue
 
 **Days 31–60.** You can independently handle a normal service section during a standard shift. Orders are accurate, communication with the kitchen and bar is clear, tables are maintained without repeated prompting, and guest issues are escalated appropriately.
 
-**Days 61–90.** You consistently run your section to standard during busy service, support the wider floor without being asked, demonstrate strong menu and product knowledge, and can help train a new Server in the basic service routine.
+**Days 61–90.** You consistently run your section to standard during busy service, support the wider floor without being asked, demonstrate strong menu and product knowledge, and can help train a new Waiter / Waitress in the basic service routine.
 
 ## How we measure
 
@@ -106,7 +107,7 @@ You are responsible for the guest experience in your section from the moment gue
 - **Service standards:** greeting, order taking, food and beverage delivery, check-backs, table maintenance and farewell completed consistently according to the restaurant standard.
 - **Menu knowledge:** able to explain current dishes, key ingredients, allergies, specials and unavailable items without guessing.
 - **POS accuracy:** all orders, modifications and special requests entered correctly and communicated to the relevant team.
-- **Guest feedback:** guest complaints relating to the Server’s section are acknowledged, escalated and followed up before the end of the shift.
+- **Guest feedback:** guest complaints relating to your section are acknowledged, escalated and followed up before the end of the shift.
 - **Section readiness:** assigned section is fully stocked, clean and ready before service and maintained throughout the shift.
 - **Teamwork:** supports other sections and shared service areas when own section is under control.
 - **Attendance and punctuality:** arrives ready for work at the scheduled start time and follows the roster, break and attendance procedures.
@@ -120,7 +121,7 @@ You are responsible for the guest experience in your section from the moment gue
 - Strong attention to detail, particularly with orders, allergies, modifications and billing.
 - Comfortable working as part of a team and helping outside your own section when required.
 - Available for evenings, weekends and public holidays including Tết trading, six shifts a week.
-- Able to start in early December 2026.
+- Able to start immediately.
 
 ## Nice to have
 
@@ -135,12 +136,13 @@ You are responsible for the guest experience in your section from the moment gue
 
 ### Pay
 
-- **Base salary:** 7,000,000 – 9,000,000 VND gross per month, set on experience.
+- **Pay:** 7,000,000 – 9,000,000 VND gross per month, set on experience.
 - **Service charge & tips:** 2,000,000 – 4,000,000 VND per month from the venue’s 5% service charge and FOH tip pool, paid quarterly, starting once we open.
 - **Typical monthly total:** 9,000,000 – 13,000,000 VND once the estimated service charge share is included.
 - 13-month bonus according to company KPIs.
+- Tết bonus according to company policy.
 - Annual salary review based on performance.
-- **Probation:** 60 days at 85% of base salary.
+- **Probation:** 60 days at 85% of pay.
 
 ### Benefits
 
@@ -158,34 +160,37 @@ Six shifts a week, 48 hours maximum, one rostered day off. We trade in the eveni
 
 ## How to apply
 
-Applications close Saturday 28 November 2026. We expect you to start in early December 2026. The restaurant is finishing its fit-out, so the exact date will be in your offer letter. Please don’t hand in your notice at your current job until you have it.
+Applications close Sunday 20 December 2026. Start: immediately. The exact date is in your offer letter. Please don’t hand in your notice at your current job until you have it.
 
-Send to [jobs@sol.pizza](mailto:jobs@sol.pizza) with the subject line “Server — [Your name]”:
+Send to [jobs@sol.pizza](mailto:jobs@sol.pizza) with the subject line “Waiter — [Your name]”:
 
 - Your CV.
 - Two or three sentences, in English: the busiest section you have worked — roughly how many tables and guests — and how you make sure an allergy or a change to a dish never gets missed.
+
+Call or Zalo: [0866 161 600](tel:+84866161600).
 
 ## Our process
 
 Application review within 5 working days → 30-minute conversation with the Restaurant Supervisor, including a short service role-play in Vietnamese and English → offer. We reply to every applicant.
 
-# Phục vụ nhà hàng (Server)
+# Phục vụ nhà hàng (Waiter / Waitress)
 
 Bộ phận phục vụ · Toàn thời gian · Tây Hồ, Hà Nội
 
 |  |  |
 |---|---|
 | **Báo cáo cho** | Giám sát Nhà hàng |
-| **Lương cơ bản** | 7.000.000 – 9.000.000 VNĐ gross/tháng, tùy kinh nghiệm |
+| **Số lượng tuyển** | 2 |
+| **Thu nhập** | 7.000.000 – 9.000.000 VNĐ gross/tháng, tùy kinh nghiệm |
 | **Giờ làm** | Sáu ca mỗi tuần, tối đa 48 giờ, một ngày nghỉ theo lịch |
-| **Hạn nộp hồ sơ** | Thứ Bảy 28/11/2026 |
-| **Ngày bắt đầu** | Đầu tháng 12/2026 — ngày chính xác được ghi trong thư mời nhận việc |
+| **Hạn nộp hồ sơ** | Chủ nhật 20/12/2026 |
+| **Ngày bắt đầu** | Đi làm ngay. Ngày cụ thể ghi trong thư mời nhận việc. |
 
 **Chịu trách nhiệm hoàn toàn về khu vực được phân công, từ lúc chào đón khách đến khi tiễn khách ra về: nắm vững thực đơn, ghi nhận chính xác yêu cầu gọi món, phục vụ đồ ăn và thức uống, chăm sóc chu đáo từng bàn và luôn duy trì khu vực làm việc trong tình trạng ngăn nắp, chỉn chu.**
 
 ## Tóm tắt vị trí
 
-Bạn chịu trách nhiệm về trải nghiệm của khách tại khu vực mình phụ trách, từ lúc khách ngồi vào bàn cho đến khi họ rời đi. Bạn báo cáo cho Giám sát Nhà hàng và phối hợp chặt chẽ với nhân viên đón khách (Host) cũng như Bếp trưởng để đảm bảo quy trình phục vụ diễn ra suôn sẻ, chính xác và thân thiện. Gia nhập vào thời điểm này nghĩa là bạn sẽ bắt đầu trước khi nhà hàng chính thức mở cửa: bạn sẽ được đào tạo về các tiêu chuẩn, thực đơn, hệ thống vận hành và quy trình phục vụ trước khi đón vị khách đầu tiên.
+Bạn chịu trách nhiệm về trải nghiệm của khách tại khu vực mình phụ trách, từ lúc khách ngồi vào bàn cho đến khi họ rời đi. Bạn báo cáo cho Giám sát Nhà hàng và phối hợp chặt chẽ với nhân viên đón khách (Host) cũng như Bếp phó để đảm bảo quy trình phục vụ diễn ra suôn sẻ, chính xác và thân thiện. Gia nhập vào thời điểm này nghĩa là bạn sẽ bắt đầu trước khi nhà hàng chính thức mở cửa: bạn sẽ được đào tạo về các tiêu chuẩn, thực đơn, hệ thống vận hành và quy trình phục vụ trước khi đón vị khách đầu tiên.
 
 - **Làm chủ khu vực của mình.** Giữ cho các bàn luôn sạch sẽ, ngăn nắp và đảm bảo nhịp độ phục vụ hợp lý từ khâu chào khách, thanh toán cho đến khi tiễn khách.
 - **Hiểu rõ những gì bạn phục vụ.** Nắm vững thực đơn đồ ăn và thức uống, thành phần nguyên liệu, thông tin về dị ứng, quy trình chế biến, các món nổi bật và các món đặc biệt trong ngày để có thể tự tin giải đáp mọi thắc mắc của khách.
@@ -291,7 +296,7 @@ Bạn chịu trách nhiệm về trải nghiệm của khách tại khu vực m�
 - Chú trọng chi tiết, đặc biệt là đối với đơn hàng, thông tin dị ứng, các yêu cầu thay đổi món và thanh toán.
 - Sẵn sàng làm việc nhóm và hỗ trợ các khu vực khác khi cần thiết.
 - Sẵn sàng làm việc vào các buổi tối, cuối tuần và ngày lễ (bao gồm cả dịp Tết), 6 ca mỗi tuần.
-- Có thể bắt đầu đi làm từ đầu tháng 12/2026.
+- Có thể đi làm ngay.
 
 ## Ưu tiên
 
@@ -306,12 +311,13 @@ Bạn chịu trách nhiệm về trải nghiệm của khách tại khu vực m�
 
 ### Mức lương
 
-- **Lương cơ bản:** 7.000.000 – 9.000.000 VNĐ gross/tháng, tùy kinh nghiệm.
+- **Thu nhập:** 7.000.000 – 9.000.000 VNĐ gross/tháng, tùy kinh nghiệm.
 - **Phí phục vụ & tip:** 2.000.000 – 4.000.000 VNĐ/tháng (từ 5% phí phục vụ của nhà hàng và quỹ tip của bộ phận phục vụ), chi trả theo quý, bắt đầu khi nhà hàng mở cửa.
 - **Tổng thu nhập hằng tháng (ước tính):** 9.000.000 – 13.000.000 VNĐ (đã bao gồm phần phí phục vụ dự kiến).
 - Thưởng tháng 13 dựa theo chỉ số KPI của công ty.
+- Thưởng Tết theo chính sách công ty.
 - Xét tăng lương hằng năm dựa trên hiệu suất làm việc.
-- **Thử việc:** 60 ngày, hưởng 85% lương cơ bản.
+- **Thử việc:** 60 ngày, hưởng 85% thu nhập.
 
 ### Phúc lợi
 
@@ -329,12 +335,14 @@ Sáu ca mỗi tuần, tối đa 48 giờ, một ngày nghỉ theo lịch phân c
 
 ## Cách thức ứng tuyển
 
-Hạn chót nhận hồ sơ: thứ Bảy, ngày 28 tháng 11 năm 2026. Dự kiến bạn sẽ bắt đầu đi làm từ đầu tháng 12/2026. Nhà hàng đang hoàn thiện những hạng mục cuối, nên ngày bắt đầu chính xác sẽ được ghi trong thư mời nhận việc. Bạn chưa nên xin nghỉ ở nơi làm việc hiện tại cho đến khi nhận được thư mời.
+Hạn chót nhận hồ sơ: Chủ nhật, ngày 20 tháng 12 năm 2026. Bắt đầu: đi làm ngay. Ngày cụ thể ghi trong thư mời nhận việc. Bạn chưa nên xin nghỉ ở nơi làm việc hiện tại cho đến khi nhận được thư mời.
 
-Vui lòng gửi hồ sơ đến [jobs@sol.pizza](mailto:jobs@sol.pizza) với tiêu đề “Server — [Tên của bạn]”, bao gồm:
+Vui lòng gửi hồ sơ đến [jobs@sol.pizza](mailto:jobs@sol.pizza) với tiêu đề “Waiter — [Tên của bạn]”, bao gồm:
 
 - Sơ yếu lý lịch (CV) của bạn.
 - Đoạn ngắn (2–3 câu), viết bằng tiếng Anh: khu vực đông khách nhất bạn từng phụ trách — khoảng bao nhiêu bàn và bao nhiêu khách — và cách bạn đảm bảo không bao giờ bỏ sót một yêu cầu về dị ứng hay thay đổi món.
+
+Gọi hoặc Zalo: [0866 161 600](tel:+84866161600).
 
 ## Quy trình tuyển dụng
 
