@@ -7,6 +7,411 @@ For Linh. Every Vietnamese line this build adds or changes, page by page: page �
 - To change a line, edit it in `build/gen.py` (or `build/menu-data.json` for the menu), in the `t('English', 'Tiếng Việt')` pair, and rebuild.
 - Not listed: typographic-only changes (straight to curly quotes, dash spacing), and the applicant privacy notice, whose text is unchanged.
 
+## Hiring round 4: five roles, 3 Dec 2026
+
+Five roles are open: the Sous Chef, open again and in Vietnamese for the first time; the Pizza Chef and the Commis, both new; the Steward, which is the Kitchen Porter renamed; and the Waiter / Waitress, which is the Server renamed. Applications close on Sunday 20 December, and the start is now “đi làm ngay”, with the exact date in the offer letter. Across the round, the pay is “Thu nhập” wherever it said “Lương cơ bản”, every open role’s pay adds “Thưởng Tết theo chính sách công ty.”, and How to apply adds “Gọi hoặc Zalo: 0866 161 600.”, on `/jobs/` and on every role page. No open role mentions the Head Chef (Bếp trưởng) any more: the kitchen roles report to the Sous Chef (Bếp phó), and their interview is “Trao đổi 30 phút tại Sol”. The applicant privacy notice doesn’t name the Head Chef either now, and it lists a call or a Zalo message to the hotline among the ways an application reaches Sol (“The applicant privacy notice”, below). The Host and the Bartender sit this round out, named under a new heading, “Hiện chưa tuyển”. Back on the site with their words unchanged, as they are whenever a round is open: “Cùng chúng tôi dựng nên Sol” and its lines on `/about/`, “Chúng tôi sắp khai trương…” on `/jobs/`, and on the role pages the Apply buttons and “Không có ứng dụng email?…” under them. The Vietnamese this round’s brief gave is used word for word: the five titles, the start, “Thu nhập”, the Tết line, the call line, the Steward’s probation and the Pizza Chef’s and the Commis’s apply questions. Where a line changed, the old English is in brackets.
+
+### The round
+
+| Page | English | Old VI | New VI |
+| --- | --- | --- | --- |
+| /jobs/ | each card’s dates: Applications close Sun 20 Dec · Start immediately (was: Applications close Sat 28 Nov · Start early December 2026) | Hạn nộp: thứ Bảy 28/11 · Bắt đầu: đầu tháng 12/2026 | Hạn nộp: Chủ nhật 20/12 · Bắt đầu: đi làm ngay |
+| /jobs/ | each card’s pay, for example: Pay 7,000,000–9,000,000 VND gross a month (was: Base salary 7,000,000–9,000,000 VND gross a month). The line under it is unchanged | Lương cơ bản 7.000.000 – 9.000.000 VNĐ gross/tháng | Thu nhập 7.000.000 – 9.000.000 VNĐ gross/tháng |
+| /jobs/ | the groups of cards: Kitchen now comes before Front of house (no words change) | Bộ phận phục vụ, then Bếp | Bếp, then Bộ phận phục vụ |
+| /jobs/ | a new list below the cards, without links: Not open right now · Host · Bartender, each with its section, Front of house | — | Hiện chưa tuyển · Lễ tân nhà hàng (Host) · Nhân viên pha chế (Bartender), each with Bộ phận phục vụ |
+| /jobs/ | What you get, in any role: A 13th-month bonus based on company KPIs in every role except the Sous Chef, and a salary review every year based on performance. (was: A 13th-month bonus based on company KPIs, and a salary review every year based on performance.) | Thưởng tháng 13 theo KPI công ty, và xét tăng lương hàng năm theo hiệu quả công việc. | Thưởng tháng 13 theo KPI công ty ở mọi vị trí trừ Bếp phó, và xét tăng lương hàng năm theo hiệu quả công việc. |
+| /jobs/ | What you get, in any role, a new line after it: Tết bonus according to company policy. | — | Thưởng Tết theo chính sách công ty. |
+| /jobs/ | How to apply, a new line under the first paragraph: Call or Zalo: 0866 161 600. | — | Gọi hoặc Zalo: 0866 161 600. |
+| /jobs/ | meta description, once the round has closed: Work with Sol in Tây Hồ, Hanoi. Applications for our opening team closed on Sunday 20 December 2026. (was: … Saturday 28 November 2026.) | Làm việc cùng Sol tại Tây Hồ, Hà Nội. Đợt tuyển đội ngũ khai trương đã đóng vào thứ Bảy 28/11/2026. | Làm việc cùng Sol tại Tây Hồ, Hà Nội. Đợt tuyển đội ngũ khai trương đã đóng vào Chủ nhật 20/12/2026. |
+| /jobs/, role pages | the closed note: Applications for this round closed on Sunday 20 December. Thank you to everyone who applied. (was: … Saturday 28 November. …) | Đợt tuyển dụng này đã đóng vào thứ Bảy 28/11/2026. Cảm ơn tất cả các bạn đã ứng tuyển. | Đợt tuyển dụng này đã đóng vào Chủ nhật 20/12/2026. Cảm ơn tất cả các bạn đã ứng tuyển. |
+| role pages | meta description, for example the Waiter’s: Waiter / Waitress at Sol, Tây Hồ, Hanoi. Pay 7,000,000–9,000,000 VND a month, plus service charge and tips, est. 2,000,000–4,000,000 VND a month. Applications close 20 December 2026. (was: Server at … Base salary … Applications close 28 November 2026.) | Tuyển Phục vụ nhà hàng (Server) tại Sol, Tây Hồ, Hà Nội. Lương cơ bản 7–9 triệu + phí phục vụ ước tính 2–4 triệu/tháng. Hạn nộp 28/11/2026. | Tuyển Phục vụ nhà hàng (Waiter / Waitress) tại Sol, Tây Hồ, Hà Nội. Thu nhập 7–9 triệu + phí phục vụ ước tính 2–4 triệu/tháng. Hạn nộp 20/12/2026. |
+| role pages | share card, under the title (Vietnamese only), for example the Waiter’s | Lương cơ bản 7–9 triệu + phí phục vụ ước tính 2–4 triệu/tháng. Hạn nộp 28/11/2026. | Thu nhập 7–9 triệu + phí phục vụ ước tính 2–4 triệu/tháng. Hạn nộp 20/12/2026. |
+
+### The Steward and the Waiter / Waitress
+
+The Kitchen Porter is now the Steward, at `/jobs/steward/`, and the Server is the Waiter / Waitress, at `/jobs/waiter/`: the old addresses lead to the new pages, in both languages. Every line that changed in the two is here, beyond the round’s lines above; the rest of each description is word for word what it was.
+
+| Page | English | Old VI | New VI |
+| --- | --- | --- | --- |
+| /jobs/steward/ | page title: Steward — Sol, Tây Hồ (was: Kitchen Porter — Sol, Tây Hồ) | Nhân viên rửa bát & vệ sinh bếp (Kitchen Porter) — Sol, Tây Hồ | Nhân viên rửa bát & vệ sinh bếp (Steward) — Sol, Tây Hồ |
+| /jobs/steward/ | share card, the title (Vietnamese only) | Tuyển Kitchen Porter — Sol, Tây Hồ | Tuyển Steward — Sol, Tây Hồ |
+| /jobs/ | the card’s title in the Vietnamese view, and its links for screen readers: Read the role: Steward · Apply: Steward (was: … Kitchen Porter) | Nhân viên rửa bát & vệ sinh bếp (Kitchen Porter) · Xem mô tả công việc: Nhân viên rửa bát & vệ sinh bếp (Kitchen Porter) · Ứng tuyển: Nhân viên rửa bát & vệ sinh bếp (Kitchen Porter) | Nhân viên rửa bát & vệ sinh bếp (Steward) · Xem mô tả công việc: Nhân viên rửa bát & vệ sinh bếp (Steward) · Ứng tuyển: Nhân viên rửa bát & vệ sinh bếp (Steward) |
+| /jobs/steward/ | under the Apply buttons: No email app? Send your CV to jobs@sol.pizza with the subject “Steward — [Your name]”. (was: … “Kitchen Porter — [Your name]”.) | Không có ứng dụng email? Gửi CV tới jobs@sol.pizza với tiêu đề “Kitchen Porter — [Tên của bạn]”. | Không có ứng dụng email? Gửi CV tới jobs@sol.pizza với tiêu đề “Steward — [Tên của bạn]”. |
+| /jobs/steward/ | title: Steward (was: Kitchen Porter) | Nhân viên rửa bát & vệ sinh bếp (Kitchen Porter) | Nhân viên rửa bát & vệ sinh bếp (Steward) |
+| /jobs/steward/ | fact: Reports to · Sous Chef (was: Head Chef) | Báo cáo cho · Bếp trưởng | Báo cáo cho · Bếp phó |
+| /jobs/steward/ | fact: Pay · 6,500,000 – 7,500,000 VND gross per month, set on experience (was: Base salary · …) | Lương cơ bản · 6.500.000 – 7.500.000 VNĐ gross/tháng, tùy kinh nghiệm | Thu nhập · 6.500.000 – 7.500.000 VNĐ gross/tháng, tùy kinh nghiệm |
+| /jobs/steward/ | fact: Applications close · Sunday 20 December 2026 (was: Saturday 28 November 2026) | Hạn nộp hồ sơ · Thứ Bảy 28/11/2026 | Hạn nộp hồ sơ · Chủ nhật 20/12/2026 |
+| /jobs/steward/ | fact: Start · Immediately. The exact date is in your offer letter. (was: Early December 2026 — the exact date is in your offer letter) | Ngày bắt đầu · Đầu tháng 12/2026 — ngày chính xác được ghi trong thư mời nhận việc | Ngày bắt đầu · Đi làm ngay. Ngày cụ thể ghi trong thư mời nhận việc. |
+| /jobs/steward/ | The role in short: … You work under the Sous Chef, alongside the cooks. … (was: … You work under the Head Chef and the Sous Chef, alongside the cooks. …) | … Bạn làm việc dưới sự điều hành của Bếp trưởng và Bếp phó, cùng với các đầu bếp. … | … Bạn làm việc dưới sự điều hành của Bếp phó, cùng với các đầu bếp. … |
+| /jobs/steward/ | Essential: Able to start immediately. (was: Able to start in early December 2026.) | Có thể bắt đầu đi làm từ đầu tháng 12/2026. | Có thể đi làm ngay. |
+| /jobs/steward/ | **Pay:** 6,500,000 – 7,500,000 VND gross per month, set on experience. (was: **Base salary:** …) | **Lương cơ bản:** 6.500.000 – 7.500.000 VNĐ gross/tháng, tùy kinh nghiệm. | **Thu nhập:** 6.500.000 – 7.500.000 VNĐ gross/tháng, tùy kinh nghiệm. |
+| /jobs/steward/ | a new line in the pay, after the 13-month bonus: Tết bonus according to company policy. | — | Thưởng Tết theo chính sách công ty. |
+| /jobs/steward/ | **Probation:** 60 days at 100% of pay. (was: … 60 days at 85% of base salary.) | **Thử việc:** 60 ngày, hưởng 85% lương cơ bản. | **Thử việc:** 60 ngày, hưởng 100% thu nhập. |
+| /jobs/steward/ | How to apply, the first paragraph: Applications close Sunday 20 December 2026. Start: immediately. The exact date is in your offer letter. Please don’t hand in your notice at your current job until you have it. (was: Applications close Saturday 28 November 2026. We expect you to start in early December 2026. The restaurant is finishing its fit-out, so the exact date will be in your offer letter. Please don’t hand in …) | Hạn chót nhận hồ sơ: thứ Bảy, ngày 28 tháng 11 năm 2026. Dự kiến bạn sẽ bắt đầu đi làm từ đầu tháng 12/2026. Nhà hàng đang hoàn thiện những hạng mục cuối, nên ngày bắt đầu chính xác sẽ được ghi trong thư mời nhận việc. Bạn chưa nên xin nghỉ … | Hạn chót nhận hồ sơ: Chủ nhật, ngày 20 tháng 12 năm 2026. Bắt đầu: đi làm ngay. Ngày cụ thể ghi trong thư mời nhận việc. Bạn chưa nên xin nghỉ ở nơi làm việc hiện tại cho đến khi nhận được thư mời. |
+| /jobs/steward/ | Send to jobs@sol.pizza with the subject line “Steward — [Your name]”: (was: Send to jobs@sol.pizza with the subject line “Kitchen Porter — [Your name]”:) | Vui lòng gửi hồ sơ đến jobs@sol.pizza với tiêu đề “Kitchen Porter — [Tên của bạn]”, bao gồm: | Vui lòng gửi hồ sơ đến jobs@sol.pizza với tiêu đề “Steward — [Tên của bạn]”, bao gồm: |
+| /jobs/steward/ | How to apply, a new line at the end: Call or Zalo: 0866 161 600. | — | Gọi hoặc Zalo: 0866 161 600. |
+| /jobs/steward/ | Our process: … → 30-minute conversation at Sol → … (was: … → 30-minute conversation with the Head Chef → …) | … → Trao đổi 30 phút với Bếp trưởng → … | … → Trao đổi 30 phút tại Sol → … |
+
+| Page | English | Old VI | New VI |
+| --- | --- | --- | --- |
+| /jobs/waiter/ | page title: Waiter / Waitress — Sol, Tây Hồ (was: Server — Sol, Tây Hồ) | Phục vụ nhà hàng (Server) — Sol, Tây Hồ | Phục vụ nhà hàng (Waiter / Waitress) — Sol, Tây Hồ |
+| /jobs/waiter/ | share card, the title (Vietnamese only) | Tuyển Server — Sol, Tây Hồ | Tuyển Waiter / Waitress — Sol, Tây Hồ |
+| /jobs/ | the card, a new line above the title: Openings: 2 | — | Số lượng: 2 |
+| /jobs/ | the card’s title in the Vietnamese view, and its links for screen readers: Read the role: Waiter / Waitress · Apply: Waiter / Waitress (was: … Server) | Phục vụ nhà hàng (Server) · Xem mô tả công việc: Phục vụ nhà hàng (Server) · Ứng tuyển: Phục vụ nhà hàng (Server) | Phục vụ nhà hàng (Waiter / Waitress) · Xem mô tả công việc: Phục vụ nhà hàng (Waiter / Waitress) · Ứng tuyển: Phục vụ nhà hàng (Waiter / Waitress) |
+| /jobs/waiter/ | under the Apply buttons: No email app? Send your CV to jobs@sol.pizza with the subject “Waiter — [Your name]”. (was: … “Server — [Your name]”.) | Không có ứng dụng email? Gửi CV tới jobs@sol.pizza với tiêu đề “Server — [Tên của bạn]”. | Không có ứng dụng email? Gửi CV tới jobs@sol.pizza với tiêu đề “Waiter — [Tên của bạn]”. |
+| /jobs/waiter/ | title: Waiter / Waitress (was: Server) | Phục vụ nhà hàng (Server) | Phục vụ nhà hàng (Waiter / Waitress) |
+| /jobs/waiter/ | fact, a new row: Openings · 2 | — | Số lượng tuyển · 2 |
+| /jobs/waiter/ | fact: Pay · 7,000,000 – 9,000,000 VND gross per month, set on experience (was: Base salary · …) | Lương cơ bản · 7.000.000 – 9.000.000 VNĐ gross/tháng, tùy kinh nghiệm | Thu nhập · 7.000.000 – 9.000.000 VNĐ gross/tháng, tùy kinh nghiệm |
+| /jobs/waiter/ | fact: Applications close · Sunday 20 December 2026 (was: Saturday 28 November 2026) | Hạn nộp hồ sơ · Thứ Bảy 28/11/2026 | Hạn nộp hồ sơ · Chủ nhật 20/12/2026 |
+| /jobs/waiter/ | fact: Start · Immediately. The exact date is in your offer letter. (was: Early December 2026 — the exact date is in your offer letter) | Ngày bắt đầu · Đầu tháng 12/2026 — ngày chính xác được ghi trong thư mời nhận việc | Ngày bắt đầu · Đi làm ngay. Ngày cụ thể ghi trong thư mời nhận việc. |
+| /jobs/waiter/ | The role in short: … work closely with the Host and the Sous Chef to keep service smooth, accurate and welcoming. … (was: … with the Host and Head Chef …) | … phối hợp chặt chẽ với nhân viên đón khách (Host) cũng như Bếp trưởng để đảm bảo … | … phối hợp chặt chẽ với nhân viên đón khách (Host) cũng như Bếp phó để đảm bảo … |
+| /jobs/waiter/ | Essential: Able to start immediately. (was: Able to start in early December 2026.) | Có thể bắt đầu đi làm từ đầu tháng 12/2026. | Có thể đi làm ngay. |
+| /jobs/waiter/ | **Pay:** 7,000,000 – 9,000,000 VND gross per month, set on experience. (was: **Base salary:** …) | **Lương cơ bản:** 7.000.000 – 9.000.000 VNĐ gross/tháng, tùy kinh nghiệm. | **Thu nhập:** 7.000.000 – 9.000.000 VNĐ gross/tháng, tùy kinh nghiệm. |
+| /jobs/waiter/ | a new line in the pay, after the 13-month bonus: Tết bonus according to company policy. | — | Thưởng Tết theo chính sách công ty. |
+| /jobs/waiter/ | **Probation:** 60 days at 85% of pay. (was: … 60 days at 85% of base salary.) | **Thử việc:** 60 ngày, hưởng 85% lương cơ bản. | **Thử việc:** 60 ngày, hưởng 85% thu nhập. |
+| /jobs/waiter/ | How to apply, the first paragraph: Applications close Sunday 20 December 2026. Start: immediately. The exact date is in your offer letter. Please don’t hand in your notice at your current job until you have it. (was: Applications close Saturday 28 November 2026. We expect you to start in early December 2026. The restaurant is finishing its fit-out, so the exact date will be in your offer letter. Please don’t hand in …) | Hạn chót nhận hồ sơ: thứ Bảy, ngày 28 tháng 11 năm 2026. Dự kiến bạn sẽ bắt đầu đi làm từ đầu tháng 12/2026. Nhà hàng đang hoàn thiện những hạng mục cuối, nên ngày bắt đầu chính xác sẽ được ghi trong thư mời nhận việc. Bạn chưa nên xin nghỉ … | Hạn chót nhận hồ sơ: Chủ nhật, ngày 20 tháng 12 năm 2026. Bắt đầu: đi làm ngay. Ngày cụ thể ghi trong thư mời nhận việc. Bạn chưa nên xin nghỉ ở nơi làm việc hiện tại cho đến khi nhận được thư mời. |
+| /jobs/waiter/ | Send to jobs@sol.pizza with the subject line “Waiter — [Your name]”: (was: Send to jobs@sol.pizza with the subject line “Server — [Your name]”:) | Vui lòng gửi hồ sơ đến jobs@sol.pizza với tiêu đề “Server — [Tên của bạn]”, bao gồm: | Vui lòng gửi hồ sơ đến jobs@sol.pizza với tiêu đề “Waiter — [Tên của bạn]”, bao gồm: |
+| /jobs/waiter/ | How to apply, a new line at the end: Call or Zalo: 0866 161 600. | — | Gọi hoặc Zalo: 0866 161 600. |
+
+### The Sous Chef’s page
+
+The Sous Chef is open again, from a new description (`build/jobs/sous-chef.md`, 86 lines), in Vietnamese for the first time: in September its page was in English, with a line saying so. Its page lines, then the description line by line. A line marked “word for word” is Vietnamese you have already reviewed in that description.
+
+| Page | English | Old VI | New VI |
+| --- | --- | --- | --- |
+| /jobs/sous-chef/ | page title: Sous Chef, English-speaking — Sol, Tây Hồ (was: Sous Chef — Sol, Tây Hồ) | Bếp phó — Sol, Tây Hồ | Bếp phó (Sous Chef), giao tiếp tiếng Anh — Sol, Tây Hồ |
+| /jobs/sous-chef/ | meta description: Sous Chef, English-speaking at Sol, Tây Hồ, Hanoi. Pay 25,000,000 VND a month, plus service charge and tips, est. 2,000,000–4,000,000 VND a month. Applications close 20 December 2026. (was: The Sous Chef role at Sol, Tây Hồ, Hanoi. This role has been filled.) | Mô tả công việc bếp phó tại Sol, Tây Hồ, Hà Nội. Vị trí này đã tuyển xong. | Tuyển Bếp phó (Sous Chef), giao tiếp tiếng Anh tại Sol, Tây Hồ, Hà Nội. Thu nhập 25 triệu + phí phục vụ ước tính 2–4 triệu/tháng. Hạn nộp 20/12/2026. |
+| /jobs/sous-chef/ | share card (Vietnamese only) | — | Tuyển Sous Chef, English-speaking — Sol, Tây Hồ · Thu nhập 25 triệu + phí phục vụ ước tính 2–4 triệu/tháng. Hạn nộp 20/12/2026. |
+| /jobs/sous-chef/ | the facts the build adds: Service charge & tips · Est. 2,000,000 – 4,000,000 VND per month, starting once we open · Typical monthly total · 27,000,000 – 29,000,000 VND | — | Phí phục vụ & tip · Ước tính 2.000.000 – 4.000.000 VNĐ/tháng, bắt đầu khi nhà hàng mở cửa · Tổng thu nhập hằng tháng (ước tính) · 27.000.000 – 29.000.000 VNĐ |
+| /jobs/ | the card: Openings: 1 · Run the kitchen day to day: the dough, the oven and the line, with the owner in English and the team in Vietnamese. · Pay 25,000,000 VND gross a month | — | Số lượng: 1 · Điều hành bếp hằng ngày: bột, lò và line, làm việc với chủ nhà hàng bằng tiếng Anh và với đội bếp bằng tiếng Việt. · Thu nhập 25.000.000 VNĐ gross/tháng |
+| /jobs/ | the card’s title in the Vietnamese view, and the Vietnamese title under the English one in the English view | — | Bếp phó (Sous Chef), giao tiếp tiếng Anh · Bếp phó, giao tiếp tiếng Anh |
+| /jobs/ | the card’s links, for screen readers only: Read the role: Sous Chef, English-speaking · Apply: Sous Chef, English-speaking | — | Xem mô tả công việc: Bếp phó (Sous Chef), giao tiếp tiếng Anh · Ứng tuyển: Bếp phó (Sous Chef), giao tiếp tiếng Anh |
+| /jobs/sous-chef/ | the Apply email’s question: Two or three sentences in English on your current dough spec: flour, hydration, fermentation schedule. | — | Đoạn ngắn (2–3 câu), viết bằng tiếng Anh, về công thức bột bạn đang dùng: loại bột, tỷ lệ nước (hydration) và lịch ủ bột. |
+| /jobs/sous-chef/ | under the Apply buttons: No email app? Send your CV to jobs@sol.pizza with the subject “Sous Chef — [Your name]”. | — | Không có ứng dụng email? Gửi CV tới jobs@sol.pizza với tiêu đề “Sous Chef — [Tên của bạn]”. |
+| /jobs/sous-chef/ | title: Sous Chef, English-speaking | — | Bếp phó (Sous Chef), giao tiếp tiếng Anh |
+| /jobs/sous-chef/ | Kitchen · Full-time · Tây Hồ, Hanoi | — (word for word in the Pizzaiolo’s description) | Bếp · Toàn thời gian · Tây Hồ, Hà Nội |
+| /jobs/sous-chef/ | fact: Reports to · The owner | — | Báo cáo cho · Chủ nhà hàng |
+| /jobs/sous-chef/ | fact: Openings · 1 | — (word for word in the Kitchen Porter’s description) | Số lượng tuyển · 1 |
+| /jobs/sous-chef/ | fact: Pay · 25,000,000 VND gross per month | — | Thu nhập · 25.000.000 VNĐ gross/tháng |
+| /jobs/sous-chef/ | fact: Hours · Six shifts a week, 48 hours maximum, one rostered day off | — (word for word in the Pizzaiolo’s description) | Giờ làm · Sáu ca mỗi tuần, tối đa 48 giờ, một ngày nghỉ theo lịch |
+| /jobs/sous-chef/ | fact: Applications close · Sunday 20 December 2026 | — | Hạn nộp hồ sơ · Chủ nhật 20/12/2026 |
+| /jobs/sous-chef/ | fact: Start · Immediately. The exact date is in your offer letter. | — | Ngày bắt đầu · Đi làm ngay. Ngày cụ thể ghi trong thư mời nhận việc. |
+| /jobs/sous-chef/ | **We are looking for a Sous Chef who is genuinely obsessed with dough. You will own our fermentation programme and run the kitchen day to day, reporting to the owner.** | — | **Chúng tôi tìm một Bếp phó thực sự đam mê bột. Bạn sẽ phụ trách chương trình lên men bột và điều hành bếp hằng ngày, báo cáo cho chủ nhà hàng.** |
+| /jobs/sous-chef/ | heading: The role in short | — (word for word in the Pizzaiolo’s description) | Tóm tắt vị trí |
+| /jobs/sous-chef/ | A hands-on role in a small, tight kitchen — you will be on the bench every service. You report to the owner and run the kitchen day to day: you work with the owner in English every day and lead the team in Vietnamese. Joining now means joining before we open the new space, shaping the pizza programme rather than inheriting one. | — | Một vị trí trực tiếp đứng bếp trong một căn bếp nhỏ, gọn — bạn có mặt bên bàn bếp trong mọi ca. Bạn báo cáo cho chủ nhà hàng và điều hành bếp hằng ngày: bạn làm việc với chủ nhà hàng bằng tiếng Anh mỗi ngày và dẫn dắt đội bếp bằng tiếng Việt. Gia nhập lúc này nghĩa là bạn tham gia trước khi không gian mới khai trương, cùng định hình chương trình pizza thay vì tiếp quản một chương trình có sẵn. |
+| /jobs/sous-chef/ | **Own the dough.** Mixing, bulk fermentation, balling, cold retard and proof management, with daily temperature and hydration logs. | — | **Làm chủ bột.** Trộn bột, ủ khối (bulk fermentation), chia viên, ủ lạnh và kiểm soát quá trình ủ, ghi nhật ký nhiệt độ và tỷ lệ nước (hydration) hằng ngày. |
+| /jobs/sous-chef/ | **Run the wood-fired oven.** Fire management, deck temperature and bake consistency from the first pizza to the last. | — | **Vận hành lò củi.** Kiểm soát lửa, nhiệt độ mặt lò và độ đồng đều khi nướng, từ chiếc pizza đầu tiên đến chiếc cuối cùng. |
+| /jobs/sous-chef/ | **Lead the line.** The Pizza Chefs, the Commis and the Steward, daily prep lists, and the pass at peak. | — | **Dẫn dắt line.** Các Pizza Chef, Commis và Steward, danh sách sơ chế hằng ngày, và khu pass vào giờ cao điểm. |
+| /jobs/sous-chef/ | **Hold the numbers.** Food cost to a 28% target, weekly counts, waste down. | — | **Giữ vững các con số.** Chi phí thực phẩm theo mục tiêu 28%, kiểm kho hằng tuần, giảm hao hụt. |
+| /jobs/sous-chef/ | **Open to Vietnamese nationals only.** We do not sponsor work permits for this role. | — | **Chỉ dành cho ứng viên quốc tịch Việt Nam.** Chúng tôi không bảo lãnh giấy phép lao động cho vị trí này. |
+| /jobs/sous-chef/ | heading: What you will own | — (word for word in the Pizzaiolo’s description) | Trách nhiệm cụ thể |
+| /jobs/sous-chef/ | heading: 1. Dough & pizza programme | — | 1. Bột và chương trình pizza |
+| /jobs/sous-chef/ | Own the full dough cycle: mixing, bulk fermentation, balling, cold retard and proof management, with daily temperature and hydration logs. | — | Phụ trách toàn bộ quy trình làm bột: trộn bột, ủ khối, chia viên, ủ lạnh và kiểm soát quá trình ủ, ghi nhật ký nhiệt độ và tỷ lệ nước hằng ngày. |
+| /jobs/sous-chef/ | Adjust hydration, fermentation times and flour blends for Hanoi’s seasonal humidity and temperature swings. | — | Điều chỉnh tỷ lệ nước, thời gian ủ và tỷ lệ phối trộn bột theo độ ẩm và nhiệt độ thay đổi theo mùa ở Hà Nội. |
+| /jobs/sous-chef/ | Operate and manage our wood-fired oven — fire management, deck temperature control and bake consistency. | — | Vận hành và quản lý lò củi — kiểm soát lửa, nhiệt độ mặt lò và độ đồng đều khi nướng. |
+| /jobs/sous-chef/ | Maintain a documented dough spec sheet template so results are reproducible by any trained cook. | — | Duy trì bảng tiêu chuẩn bột (dough spec sheet) bằng văn bản, để bất kỳ đầu bếp nào đã được đào tạo cũng làm ra kết quả như nhau. |
+| /jobs/sous-chef/ | heading: 2. Service & line leadership | — | 2. Điều hành ca và dẫn dắt line |
+| /jobs/sous-chef/ | Run the kitchen day to day as its senior decision-maker: you report to the owner and work with them in English every day. | — | Điều hành bếp hằng ngày với vai trò người ra quyết định cao nhất trong bếp: bạn báo cáo cho chủ nhà hàng và làm việc với chủ nhà hàng bằng tiếng Anh mỗi ngày. |
+| /jobs/sous-chef/ | Run the pass during peak service, calling tickets and managing pace. | — | Điều phối khu pass trong giờ cao điểm: gọi order và kiểm soát nhịp độ ra món. |
+| /jobs/sous-chef/ | Lead the kitchen team — the Pizza Chefs, the Commis and the Steward — in Vietnamese: set daily prep lists across all stations and verify mise en place before every service. | — | Dẫn dắt đội bếp — các Pizza Chef, Commis và Steward — bằng tiếng Việt: lập danh sách sơ chế hằng ngày cho tất cả các trạm và kiểm tra mise en place trước mỗi ca. |
+| /jobs/sous-chef/ | Hold plating, portion and recipe standards on every dish that leaves the kitchen. | — | Giữ tiêu chuẩn trình bày, định lượng và công thức cho mọi món ra khỏi bếp. |
+| /jobs/sous-chef/ | heading: 3. Cost, inventory & suppliers | — | 3. Chi phí, tồn kho và nhà cung cấp |
+| /jobs/sous-chef/ | Track food cost and theoretical vs. actual COGS against a target of 28% of kitchen revenue. | — | Theo dõi chi phí thực phẩm và giá vốn hàng bán (COGS) lý thuyết so với thực tế, theo mục tiêu 28% doanh thu bếp. |
+| /jobs/sous-chef/ | Run weekly inventory counts, manage yields, and log and reduce waste. | — | Kiểm kho hằng tuần, quản lý tỷ lệ thành phẩm (yield), ghi lại và giảm hao hụt. |
+| /jobs/sous-chef/ | Place orders, check deliveries against invoices, and flag price movements and quality issues to the owner. | — | Đặt hàng, đối chiếu hàng nhập với hóa đơn, và báo cho chủ nhà hàng khi giá cả biến động hoặc chất lượng có vấn đề. |
+| /jobs/sous-chef/ | heading: 4. Food safety & kitchen standards | — | 4. An toàn thực phẩm và tiêu chuẩn bếp |
+| /jobs/sous-chef/ | Keep good food safety habits across the kitchen: temperature checks, cold-chain discipline, labelling, date rotation and allergen separation. | — | Duy trì thói quen an toàn thực phẩm tốt trong toàn bếp: kiểm tra nhiệt độ, giữ chuỗi lạnh, dán nhãn, xoay vòng theo hạn dùng và tách riêng chất gây dị ứng. |
+| /jobs/sous-chef/ | Help keep the kitchen compliant with Vietnamese food safety regulations and ready for inspection. | — | Giúp bếp tuân thủ các quy định về an toàn thực phẩm của Việt Nam và luôn sẵn sàng cho các đợt kiểm tra. |
+| /jobs/sous-chef/ | Enforce clean-as-you-go and end-of-shift closedown standards. | — | Duy trì tiêu chuẩn dọn dẹp liên tục trong ca và quy trình đóng bếp cuối ca. |
+| /jobs/sous-chef/ | heading: 5. Team development | — | 5. Phát triển đội ngũ |
+| /jobs/sous-chef/ | Train and mentor the Pizza Chefs and Commis on dough handling, station discipline and knife skills. | — | Đào tạo và kèm cặp các Pizza Chef và Commis về xử lý bột, kỷ luật tại trạm và kỹ năng dùng dao. |
+| /jobs/sous-chef/ | Run kitchen onboarding for new starters and sign off station competency. | — | Hướng dẫn hội nhập cho nhân viên bếp mới và xác nhận năng lực đứng trạm. |
+| /jobs/sous-chef/ | Contribute to rostering and holiday planning with the owner. | — | Cùng chủ nhà hàng lập lịch làm việc và kế hoạch nghỉ phép của bếp. |
+| /jobs/sous-chef/ | heading: Your first 90 days | — (word for word in the Pizzaiolo’s description) | 90 ngày đầu tiên |
+| /jobs/sous-chef/ | **Days 1–30.** Learn every station and the current dough spec. Take over daily dough production. With the owner, hire and train the new kitchen team. | — | **Ngày 1–30.** Nắm vững mọi trạm và công thức bột hiện tại. Tiếp quản việc sản xuất bột hằng ngày. Cùng chủ nhà hàng tuyển dụng và đào tạo đội bếp mới. |
+| /jobs/sous-chef/ | **Days 31–60.** Own the prep list and inventory count. Document the dough spec sheet and station SOPs. | — | **Ngày 31–60.** Phụ trách danh sách sơ chế và kiểm kho. Viết thành văn bản bảng tiêu chuẩn bột và SOP của từng trạm. |
+| /jobs/sous-chef/ | **Days 61–90.** Hold food cost at 28% for a full month, and deliver one measurable improvement to consistency, waste or ticket times. | — | **Ngày 61–90.** Giữ chi phí thực phẩm ở mức 28% trong trọn một tháng, và tạo ra một cải tiến đo lường được về độ đồng đều, hao hụt hoặc thời gian ra món. |
+| /jobs/sous-chef/ | heading: How performance is measured | — (word for word in the Pizzaiolo’s description) | Tiêu chí đánh giá |
+| /jobs/sous-chef/ | Food cost percentage against the 28% target | — | Tỷ lệ chi phí thực phẩm so với mục tiêu 28% |
+| /jobs/sous-chef/ | Waste as a percentage of purchases | — | Hao hụt tính theo phần trăm giá trị hàng nhập |
+| /jobs/sous-chef/ | Average ticket time during peak service | — | Thời gian ra món trung bình trong giờ cao điểm |
+| /jobs/sous-chef/ | Guest food-quality scores and complaint rate | — | Điểm đánh giá chất lượng món ăn của khách và tỷ lệ phàn nàn |
+| /jobs/sous-chef/ | Kitchen team retention and training sign-offs | — | Tỷ lệ giữ chân nhân viên bếp và số lượt xác nhận hoàn thành đào tạo |
+| /jobs/sous-chef/ | heading: What we are looking for | — | Ứng viên chúng tôi tìm kiếm |
+| /jobs/sous-chef/ | Vietnamese nationality — we do not sponsor work permits for this role. | — | Quốc tịch Việt Nam — chúng tôi không bảo lãnh giấy phép lao động cho vị trí này. |
+| /jobs/sous-chef/ | 2+ years as a Sous Chef, Junior Sous Chef or Head Pizza Chef in a high-volume, quality-driven kitchen. | — | Ít nhất 2 năm làm Sous Chef, Junior Sous Chef hoặc Head Pizza Chef tại một bếp đông khách, đề cao chất lượng. |
+| /jobs/sous-chef/ | Hands-on artisanal dough experience: long or cold fermentation and high-hydration doughs. | — | Có kinh nghiệm thực tế với bột thủ công: bột ủ lâu hoặc ủ lạnh và bột có tỷ lệ nước cao (high-hydration). |
+| /jobs/sous-chef/ | Wood-fired or high-heat deck oven experience. | — | Có kinh nghiệm với lò củi hoặc lò sàn (deck oven) nhiệt độ cao. |
+| /jobs/sous-chef/ | Able to run prep lists, manage food cost, and stay composed through a full rush. | — | Có khả năng lập danh sách sơ chế, quản lý chi phí thực phẩm và giữ bình tĩnh suốt giờ cao điểm. |
+| /jobs/sous-chef/ | Working English, spoken: you speak with the owner in English every day. | — | Tiếng Anh giao tiếp, nói được: bạn trao đổi với chủ nhà hàng bằng tiếng Anh mỗi ngày. |
+| /jobs/sous-chef/ | heading: Nice to have | — (word for word in the Pizzaiolo’s description) | Ưu tiên |
+| /jobs/sous-chef/ | Neapolitan, Roman al taglio, New York or sourdough specialisation. | — | Chuyên về pizza Neapolitan, Roman al taglio, New York hoặc bột chua (sourdough). |
+| /jobs/sous-chef/ | Experience opening a venue or launching a new menu. | — | Có kinh nghiệm khai trương nhà hàng hoặc ra mắt thực đơn mới. |
+| /jobs/sous-chef/ | Vietnamese food safety certification. | — | Có chứng nhận an toàn thực phẩm của Việt Nam. |
+| /jobs/sous-chef/ | heading: Schedule | — (word for word in the Pizzaiolo’s description) | Lịch làm việc |
+| /jobs/sous-chef/ | Six shifts a week, 48 hours maximum, one rostered day off. Split shifts, evenings, weekends and public holidays are part of the job. | — | Sáu ca mỗi tuần, tối đa 48 giờ, một ngày nghỉ theo lịch phân công. Ca gãy, ca tối, cuối tuần và ngày lễ là một phần của công việc. |
+| /jobs/sous-chef/ | heading: Pay and benefits | — (word for word in the Pizzaiolo’s description) | Lương và phúc lợi |
+| /jobs/sous-chef/ | heading: Pay | — (word for word in the Pizzaiolo’s description) | Mức lương |
+| /jobs/sous-chef/ | **Pay:** 25,000,000 VND gross per month. | — | **Thu nhập:** 25.000.000 VNĐ gross/tháng. |
+| /jobs/sous-chef/ | **Service charge & tips:** 2,000,000 – 4,000,000 VND per month from the venue’s 5% service charge and BOH tip pool, paid quarterly, starting once we open. | — (word for word in the Pizzaiolo’s description) | **Phí phục vụ & tip:** 2.000.000 – 4.000.000 VNĐ/tháng (từ 5% phí phục vụ của nhà hàng và quỹ tip của bộ phận bếp), chi trả theo quý, bắt đầu khi nhà hàng mở cửa. |
+| /jobs/sous-chef/ | **Tết bonus** according to company policy. | — | **Thưởng Tết** theo chính sách công ty. |
+| /jobs/sous-chef/ | **Annual salary review** based on performance. | — | **Xét tăng lương hằng năm** dựa trên hiệu suất làm việc. |
+| /jobs/sous-chef/ | **A typical month:** 27,000,000 – 29,000,000 VND once service charge is included. | — | **Một tháng thông thường:** 27.000.000 – 29.000.000 VNĐ (đã bao gồm phí phục vụ). |
+| /jobs/sous-chef/ | **Probation:** 30 days at 85% of pay. | — | **Thử việc:** 30 ngày, hưởng 85% thu nhập. |
+| /jobs/sous-chef/ | heading: Benefits | — (word for word in the Pizzaiolo’s description) | Phúc lợi |
+| /jobs/sous-chef/ | Full employer contribution to compulsory Social, Health and Unemployment Insurance (BHXH, BHYT, BHTN) from the start of your labour contract. | — (word for word in the Pizzaiolo’s description) | Công ty đóng đầy đủ phần của người sử dụng lao động cho BHXH, BHYT, BHTN bắt buộc kể từ khi hợp đồng lao động bắt đầu. |
+| /jobs/sous-chef/ | 12 days paid annual leave a year, plus 1 additional day per 3 years of service, subject to company policy. | — (word for word in the Pizzaiolo’s description) | 12 ngày phép năm có lương, cộng 1 ngày cho mỗi 3 năm làm việc (theo chính sách công ty). |
+| /jobs/sous-chef/ | 11 paid public holidays a year including Tết. Holiday work is paid at statutory premium rates. | — (word for word in the Pizzaiolo’s description) | 11 ngày nghỉ lễ, Tết có hưởng lương trong năm. Làm việc vào ngày lễ được trả lương theo mức quy định của pháp luật. |
+| /jobs/sous-chef/ | Overtime paid in accordance with Vietnamese labour law and company policy. | — (word for word in the Pizzaiolo’s description) | Lương làm thêm giờ được chi trả theo quy định của Bộ luật Lao động và chính sách công ty. |
+| /jobs/sous-chef/ | A staff meal cooked by our kitchen before dinner service. | — (word for word in the Pizzaiolo’s description) | Bữa ăn nhân viên do bếp chuẩn bị trước giờ phục vụ bữa tối. |
+| /jobs/sous-chef/ | Sol T-shirts provided. Our dress code is black; the T-shirt is not required to start. | — (word for word in the Pizzaiolo’s description) | Được cấp áo phông Sol. Quy định trang phục là màu đen; không bắt buộc mặc áo phông Sol ngay khi mới bắt đầu. |
+| /jobs/sous-chef/ | Staff dining discount across Sol and ASU House Bakery. | — (word for word in the Pizzaiolo’s description) | Giảm giá nhân viên khi dùng bữa tại Sol và ASU House Bakery. |
+| /jobs/sous-chef/ | heading: How to apply | — (word for word in the Pizzaiolo’s description) | Cách thức ứng tuyển |
+| /jobs/sous-chef/ | Applications close Sunday 20 December 2026. Start: immediately. The exact date is in your offer letter. Please don’t hand in your notice at your current job until you have it. | — | Hạn chót nhận hồ sơ: Chủ nhật, ngày 20 tháng 12 năm 2026. Bắt đầu: đi làm ngay. Ngày cụ thể ghi trong thư mời nhận việc. Bạn chưa nên xin nghỉ ở nơi làm việc hiện tại cho đến khi nhận được thư mời. |
+| /jobs/sous-chef/ | Send to jobs@sol.pizza with the subject line “Sous Chef — [Your name]”: | — | Vui lòng gửi hồ sơ đến jobs@sol.pizza với tiêu đề “Sous Chef — [Tên của bạn]”, bao gồm: |
+| /jobs/sous-chef/ | Your CV. | — (word for word in the Pizzaiolo’s description) | Sơ yếu lý lịch (CV) của bạn. |
+| /jobs/sous-chef/ | Two or three sentences in English on your current dough spec: flour, hydration, fermentation schedule. | — | Đoạn ngắn (2–3 câu), viết bằng tiếng Anh, về công thức bột bạn đang dùng: loại bột, tỷ lệ nước (hydration) và lịch ủ bột. |
+| /jobs/sous-chef/ | Call or Zalo: 0866 161 600. | — | Gọi hoặc Zalo: 0866 161 600. |
+| /jobs/sous-chef/ | heading: Our process | — (word for word in the Pizzaiolo’s description) | Quy trình tuyển dụng |
+| /jobs/sous-chef/ | Application review within 5 working days → 30-minute conversation at Sol → paid trial shift → offer. We reply to every applicant. | — | Xét duyệt hồ sơ trong vòng 5 ngày làm việc → Trao đổi 30 phút tại Sol → Buổi làm thử (trial shift) có trả lương → Đưa ra đề nghị tuyển dụng. Chúng tôi phản hồi tất cả các ứng viên. |
+
+### The Pizza Chef’s page
+
+New (`build/jobs/pizza-chef.md`, 89 lines), built on the Pizzaiolo’s description: the work, the oven and most of the pay and benefits are the same, so many lines are marked “word for word”.
+
+| Page | English | Old VI | New VI |
+| --- | --- | --- | --- |
+| /jobs/pizza-chef/ | page title: Pizza Chef — Sol, Tây Hồ | — | Pizza Chef (Bếp pizza) — Sol, Tây Hồ |
+| /jobs/pizza-chef/ | meta description: Pizza Chef at Sol, Tây Hồ, Hanoi. Pay 11,000,000–14,000,000 VND a month, plus service charge and tips, est. 2,000,000–4,000,000 VND a month. Applications close 20 December 2026. | — | Tuyển Pizza Chef (Bếp pizza) tại Sol, Tây Hồ, Hà Nội. Thu nhập 11–14 triệu + phí phục vụ ước tính 2–4 triệu/tháng. Hạn nộp 20/12/2026. |
+| /jobs/pizza-chef/ | share card (Vietnamese only) | — | Tuyển Pizza Chef — Sol, Tây Hồ · Thu nhập 11–14 triệu + phí phục vụ ước tính 2–4 triệu/tháng. Hạn nộp 20/12/2026. |
+| /jobs/pizza-chef/ | the facts the build adds: Service charge & tips · Est. 2,000,000 – 4,000,000 VND per month, starting once we open · Typical monthly total · 13,000,000 – 18,000,000 VND | — | Phí phục vụ & tip · Ước tính 2.000.000 – 4.000.000 VNĐ/tháng, bắt đầu khi nhà hàng mở cửa · Tổng thu nhập hằng tháng (ước tính) · 13.000.000 – 18.000.000 VNĐ |
+| /jobs/ | the card: Openings: 2 · Run the oven: dough, stretch, bake, and a station that stays clean and consistent all night. · Pay 11,000,000–14,000,000 VND gross a month | — | Số lượng: 2 · Phụ trách lò nướng: làm bột, kéo bột, nướng bánh, và một trạm luôn sạch sẽ, ổn định suốt cả buổi tối. · Thu nhập 11.000.000 – 14.000.000 VNĐ gross/tháng |
+| /jobs/ | the card’s title in the Vietnamese view, and the Vietnamese title under the English one in the English view | — | Pizza Chef (Bếp pizza) · Bếp pizza |
+| /jobs/ | the card’s links, for screen readers only: Read the role: Pizza Chef · Apply: Pizza Chef | — | Xem mô tả công việc: Pizza Chef (Bếp pizza) · Ứng tuyển: Pizza Chef (Bếp pizza) |
+| /jobs/pizza-chef/ | the Apply email’s question: On your busiest night, how many pizzas did you make, in what oven, and at about what deck temperature? | — | Đêm đông nhất, bạn ra bao nhiêu bánh, bằng lò gì, nhiệt độ mặt lò khoảng bao nhiêu? |
+| /jobs/pizza-chef/ | under the Apply buttons: No email app? Send your CV to jobs@sol.pizza with the subject “Pizza Chef — [Your name]”. | — | Không có ứng dụng email? Gửi CV tới jobs@sol.pizza với tiêu đề “Pizza Chef — [Tên của bạn]”. |
+| /jobs/pizza-chef/ | title: Pizza Chef | — | Pizza Chef (Bếp pizza) |
+| /jobs/pizza-chef/ | Kitchen · Full-time · Tây Hồ, Hanoi | — (word for word in the Pizzaiolo’s description) | Bếp · Toàn thời gian · Tây Hồ, Hà Nội |
+| /jobs/pizza-chef/ | fact: Reports to · Sous Chef | — | Báo cáo cho · Bếp phó |
+| /jobs/pizza-chef/ | fact: Openings · 2 | — (word for word in the Pizzaiolo’s description) | Số lượng tuyển · 2 |
+| /jobs/pizza-chef/ | fact: Pay · 11,000,000 – 14,000,000 VND gross per month, set on experience | — | Thu nhập · 11.000.000 – 14.000.000 VNĐ gross/tháng, tùy kinh nghiệm |
+| /jobs/pizza-chef/ | fact: Hours · Six shifts a week, 48 hours maximum, one rostered day off | — (word for word in the Pizzaiolo’s description) | Giờ làm · Sáu ca mỗi tuần, tối đa 48 giờ, một ngày nghỉ theo lịch |
+| /jobs/pizza-chef/ | fact: Applications close · Sunday 20 December 2026 | — | Hạn nộp hồ sơ · Chủ nhật 20/12/2026 |
+| /jobs/pizza-chef/ | fact: Start · Immediately. The exact date is in your offer letter. | — | Ngày bắt đầu · Đi làm ngay. Ngày cụ thể ghi trong thư mời nhận việc. |
+| /jobs/pizza-chef/ | **You run the oven. Dough, stretch, bake, and a station that stays clean and consistent all night.** | — | **Bạn phụ trách lò nướng. Làm bột, kéo bột, nướng bánh, và một trạm luôn sạch sẽ, ổn định suốt cả buổi tối.** |
+| /jobs/pizza-chef/ | heading: The role in short | — (word for word in the Pizzaiolo’s description) | Tóm tắt vị trí |
+| /jobs/pizza-chef/ | Pizza is the heart of Sol, and you are the person who puts it on the plate. You work the pizza station and our Pavesi oven under the Sous Chef, who owns the dough programme. We are hiring two of you, so the oven is covered every night we trade. Joining now means joining before we open: you are on the line for the first test bakes, the pre-opening nights and training week, and the way we stretch, top and bake is set with you rather than handed to you. | — | Pizza là trái tim của Sol, và bạn là người đưa pizza lên đĩa. Bạn làm việc tại trạm pizza và lò Pavesi dưới sự điều hành của Bếp phó — người phụ trách chương trình bột. Chúng tôi tuyển hai người để lò luôn có người đứng vào mọi buổi tối nhà hàng hoạt động. Gia nhập lúc này nghĩa là bạn tham gia trước khi nhà hàng khai trương: bạn có mặt từ những mẻ nướng thử đầu tiên, các buổi tối chạy thử và tuần đào tạo, và cách chúng tôi kéo bột, rắc nhân và nướng bánh sẽ được xây dựng cùng bạn thay vì chỉ giao lại cho bạn. |
+| /jobs/pizza-chef/ | **Make and manage dough** to Sol’s spec, which blends in wholewheat, rye and ancient grains. | — | **Làm và quản lý bột** theo tiêu chuẩn của Sol, có phối trộn bột mì nguyên cám, bột lúa mạch đen và các loại ngũ cốc cổ (ancient grains). |
+| /jobs/pizza-chef/ | **Stretch, top and bake** on the Pavesi oven. | — | **Kéo bột, rắc nhân và nướng** trên lò Pavesi. |
+| /jobs/pizza-chef/ | **Prep toppings and sauces.** | — | **Sơ chế nhân và sốt.** |
+| /jobs/pizza-chef/ | **Count the pizza station** daily. | — | **Kiểm đếm trạm pizza** mỗi ngày. |
+| /jobs/pizza-chef/ | **Keep the food-safety routines.** | — | **Duy trì các quy trình an toàn thực phẩm.** |
+| /jobs/pizza-chef/ | heading: Responsibilities | — (word for word in the Pizzaiolo’s description) | Trách nhiệm cụ thể |
+| /jobs/pizza-chef/ | heading: The oven | — (word for word in the Pizzaiolo’s description) | Lò nướng |
+| /jobs/pizza-chef/ | Bring the Pavesi oven up to temperature before service, following the fire-up routine in our oven SOP, and log the temperature at the set points in the shift. | — (word for word in the Pizzaiolo’s description) | Làm nóng lò Pavesi đến nhiệt độ yêu cầu trước giờ phục vụ theo quy trình trong SOP lò, và ghi nhiệt độ tại các mốc quy định trong ca. |
+| /jobs/pizza-chef/ | Manage the heat through service — fuel, flame and floor temperature — so the last pizza bakes like the first; turn and move pizzas so they colour evenly. | — (word for word in the Pizzaiolo’s description) | Kiểm soát nhiệt suốt ca — nhiên liệu, ngọn lửa và nhiệt độ mặt lò — để chiếc pizza cuối cùng chín như chiếc đầu tiên; xoay và dịch chuyển bánh để pizza vàng đều. |
+| /jobs/pizza-chef/ | Shut the oven down and clean it at close, log it, and report any fault, crack or unusual smoke to the Sous Chef the same night. | — | Tắt và vệ sinh lò khi đóng ca, ghi sổ, và báo cho Bếp phó ngay trong tối đó mọi hư hỏng, vết nứt hoặc khói bất thường. |
+| /jobs/pizza-chef/ | heading: Dough and prep | — (word for word in the Pizzaiolo’s description) | Bột và sơ chế |
+| /jobs/pizza-chef/ | Make the dough to Sol’s spec, which blends in wholewheat, rye and ancient grains: mix, ball, proof and store it at the spec’s weights, temperatures and times, and rotate it first in, first out. | — | Làm bột theo tiêu chuẩn của Sol, có phối trộn bột mì nguyên cám, bột lúa mạch đen và các loại ngũ cốc cổ: trộn, chia, ủ và bảo quản bột đúng trọng lượng, nhiệt độ và thời gian trong tiêu chuẩn, và xoay vòng theo nguyên tắc nhập trước, dùng trước. |
+| /jobs/pizza-chef/ | Prep and portion toppings, sauces and cheeses to the spec sheet; label and date everything that goes into the fridge. | — (word for word in the Pizzaiolo’s description) | Sơ chế và định lượng nhân, sốt và phô mai theo bảng tiêu chuẩn; dán nhãn và ghi ngày cho mọi thứ cho vào tủ lạnh. |
+| /jobs/pizza-chef/ | Check the dough and topping count against the night’s covers before service, and flag a shortfall early, not at 20:00. | — (word for word in the Pizzaiolo’s description) | Đối chiếu số bột và nhân với lượng khách dự kiến trước giờ phục vụ, và báo thiếu sớm — không đợi đến 20:00. |
+| /jobs/pizza-chef/ | heading: Service | — (word for word in the Pizzaiolo’s description) | Phục vụ |
+| /jobs/pizza-chef/ | Stretch by hand, top and bake every pizza to spec — size, weight, topping portions and bake colour. | — (word for word in the Pizzaiolo’s description) | Kéo bột bằng tay, rắc nhân và nướng từng chiếc pizza đúng tiêu chuẩn — kích thước, trọng lượng, định lượng nhân và độ vàng. |
+| /jobs/pizza-chef/ | Call times to the pass and keep pizzas moving with the rest of the table’s order. | — (word for word in the Pizzaiolo’s description) | Báo thời gian cho khu pass và giữ pizza ra cùng nhịp với các món khác của bàn. |
+| /jobs/pizza-chef/ | Hold the standard when the tickets stack up: no short-cut stretch, no pale base, no pizza you would not eat yourself. | — (word for word in the Pizzaiolo’s description) | Giữ tiêu chuẩn khi order dồn: không kéo bột ẩu, không để đế nhợt, không ra chiếc pizza mà chính bạn không muốn ăn. |
+| /jobs/pizza-chef/ | heading: Food safety and the station | — (word for word in the Pizzaiolo’s description) | An toàn thực phẩm và trạm |
+| /jobs/pizza-chef/ | Follow our hygiene, labelling and temperature SOPs on your station every shift. | — (word for word in the Pizzaiolo’s description) | Tuân thủ các SOP về vệ sinh, dán nhãn và nhiệt độ tại trạm của bạn trong mọi ca. |
+| /jobs/pizza-chef/ | Keep raw and ready-to-eat food apart, and know the allergens in every pizza on the menu. | — (word for word in the Pizzaiolo’s description) | Tách riêng thực phẩm sống và thực phẩm ăn liền, và nắm rõ chất gây dị ứng trong từng loại pizza trên thực đơn. |
+| /jobs/pizza-chef/ | Clean as you go and hand the station over clean at close, checked against the kitchen closing checklist. | — (word for word in the Pizzaiolo’s description) | Dọn dẹp liên tục trong ca và bàn giao trạm sạch sẽ khi đóng ca, đối chiếu theo checklist đóng bếp. |
+| /jobs/pizza-chef/ | heading: Stock and waste | — (word for word in the Pizzaiolo’s description) | Tồn kho và hao hụt |
+| /jobs/pizza-chef/ | Count the pizza station every night — dough and toppings — and write down what the next day needs. | — | Kiểm đếm trạm pizza mỗi tối — bột và nhân — và ghi lại nhu cầu cho ngày hôm sau. |
+| /jobs/pizza-chef/ | Log every dough ball and topping you throw away, and why. | — (word for word in the Pizzaiolo’s description) | Ghi lại mọi viên bột và phần nhân bạn bỏ đi, kèm lý do. |
+| /jobs/pizza-chef/ | Help check deliveries for the pizza station against the order — quantity, temperature and dates. | — (word for word in the Pizzaiolo’s description) | Hỗ trợ kiểm tra hàng nhập cho trạm pizza so với đơn đặt hàng — số lượng, nhiệt độ và hạn dùng. |
+| /jobs/pizza-chef/ | heading: The team, and the weeks before we open | — (word for word in the Pizzaiolo’s description) | Đội ngũ, và những tuần trước khai trương |
+| /jobs/pizza-chef/ | Before opening: learn the pizza menu and its spec sheets, bake the test services, and help set up the station and the stores. | — (word for word in the Pizzaiolo’s description) | Trước khai trương: học thực đơn pizza và bảng tiêu chuẩn, nướng các ca chạy thử, và giúp chuẩn bị trạm và kho. |
+| /jobs/pizza-chef/ | Work our pre-opening nights and training week. | — (word for word in the Pizzaiolo’s description) | Làm việc trong các buổi tối chạy thử trước khai trương và tuần đào tạo. |
+| /jobs/pizza-chef/ | Train the second Pizza Chef and a Commis on the oven, so it is never one person’s secret. | — | Đào tạo Pizza Chef thứ hai và một Commis cách vận hành lò, để lò không bao giờ là “bí mật” của riêng một người. |
+| /jobs/pizza-chef/ | Help the line when the pizza station is quiet: plate, run and clean. | — (word for word in the Pizzaiolo’s description) | Hỗ trợ line khi trạm pizza vắng: bày món, chuyển món và dọn dẹp. |
+| /jobs/pizza-chef/ | heading: First 90 days | — (word for word in the Pizzaiolo’s description) | 90 ngày đầu tiên |
+| /jobs/pizza-chef/ | **Days 1–30.** You can fire up, run and shut down the oven alone to the SOP, make the dough to Sol’s spec, and make every pizza on the menu to its spec sheet. You have baked through our test services, pre-opening nights and training week, and the oven and dough logs are complete for every shift you worked. | — | **Ngày 1–30.** Bạn có thể tự làm nóng, vận hành và tắt lò theo SOP, làm bột đúng tiêu chuẩn của Sol, và làm mọi loại pizza trên thực đơn đúng bảng tiêu chuẩn. Bạn đã nướng qua các ca chạy thử, các buổi tối trước khai trương và tuần đào tạo; nhật ký lò và nhật ký bột đầy đủ cho mọi ca bạn làm. |
+| /jobs/pizza-chef/ | **Days 31–60.** The pizza station runs through our opening weeks without the Sous Chef stepping in. Pizzas re-fired or sent back stay under 2% of pizzas sold, counted weekly. | — | **Ngày 31–60.** Trạm pizza vận hành suốt những tuần đầu khai trương mà Bếp phó không cần can thiệp. Số pizza phải nướng lại hoặc bị trả lại dưới 2% số pizza bán ra, thống kê hằng tuần. |
+| /jobs/pizza-chef/ | **Days 61–90.** You have trained a Commis to cover the oven, signed off by the Sous Chef. You have proposed one change — to prep, dough waste or bake consistency — and it is in use. | — | **Ngày 61–90.** Bạn đã đào tạo một Commis có thể thay bạn đứng lò, được Bếp phó xác nhận. Bạn đã đề xuất một thay đổi — về sơ chế, hao hụt bột hoặc độ đồng đều khi nướng — và thay đổi đó đang được áp dụng. |
+| /jobs/pizza-chef/ | heading: How we measure | — (word for word in the Pizzaiolo’s description) | Tiêu chí đánh giá |
+| /jobs/pizza-chef/ | **Bake to spec:** pizzas re-fired or sent back under 2% of pizzas sold, counted weekly. | — (word for word in the Pizzaiolo’s description) | **Nướng đúng tiêu chuẩn:** pizza phải nướng lại hoặc bị trả lại dưới 2% số pizza bán ra, thống kê hằng tuần. |
+| /jobs/pizza-chef/ | **Ticket time:** ticket-to-pass time on pizzas in peak service, tracked weekly against the target the Sous Chef sets. | — | **Thời gian ra món:** thời gian từ lúc nhận order đến khi pizza ra pass trong giờ cao điểm, theo dõi hằng tuần so với mục tiêu do Bếp phó đặt. |
+| /jobs/pizza-chef/ | **Logs:** oven temperature and dough logs complete on 100% of shifts. | — (word for word in the Pizzaiolo’s description) | **Nhật ký:** nhật ký nhiệt độ lò và nhật ký bột đầy đủ trong 100% số ca. |
+| /jobs/pizza-chef/ | **Waste:** every dough ball and topping thrown away is logged; dough waste tracked weekly and trending down. | — (word for word in the Pizzaiolo’s description) | **Hao hụt:** mọi viên bột và phần nhân bị bỏ đi đều được ghi lại; hao hụt bột theo dõi hằng tuần và giảm dần. |
+| /jobs/pizza-chef/ | **Food safety:** no critical finding on the pizza station in any food-safety check or inspection. | — (word for word in the Pizzaiolo’s description) | **An toàn thực phẩm:** không có lỗi nghiêm trọng nào tại trạm pizza trong bất kỳ đợt kiểm tra an toàn thực phẩm nào. |
+| /jobs/pizza-chef/ | heading: Essential | — (word for word in the Pizzaiolo’s description) | Yêu cầu bắt buộc |
+| /jobs/pizza-chef/ | Has worked a pizza station or a Western kitchen station, on a wood, gas or electric oven. | — | Đã từng làm ở trạm pizza hoặc một trạm trong bếp Âu, dùng lò củi, lò gas hoặc lò điện. |
+| /jobs/pizza-chef/ | Reliable and on time. | — | Đúng giờ và đáng tin cậy. |
+| /jobs/pizza-chef/ | Follows recipes and procedures exactly. | — | Làm chính xác theo công thức và quy trình. |
+| /jobs/pizza-chef/ | Six shifts a week with evenings, weekends and public holidays. | — | Làm sáu ca mỗi tuần, gồm cả buổi tối, cuối tuần và ngày lễ. |
+| /jobs/pizza-chef/ | Will complete the food-handler health check and food-safety training. | — | Sẵn sàng khám sức khỏe cho người chế biến thực phẩm và tham gia tập huấn an toàn thực phẩm. |
+| /jobs/pizza-chef/ | Able to start immediately. | — | Có thể đi làm ngay. |
+| /jobs/pizza-chef/ | heading: Nice to have | — (word for word in the Pizzaiolo’s description) | Ưu tiên |
+| /jobs/pizza-chef/ | Long or cold fermentation dough. | — | Đã làm bột ủ lâu hoặc ủ lạnh. |
+| /jobs/pizza-chef/ | High-volume pizza service. | — | Đã làm pizza cho những ca đông khách, số lượng lớn. |
+| /jobs/pizza-chef/ | heading: Pay and benefits | — (word for word in the Pizzaiolo’s description) | Lương và phúc lợi |
+| /jobs/pizza-chef/ | heading: Pay | — (word for word in the Pizzaiolo’s description) | Mức lương |
+| /jobs/pizza-chef/ | **Pay:** 11,000,000 – 14,000,000 VND gross per month, set on experience. | — | **Thu nhập:** 11.000.000 – 14.000.000 VNĐ gross/tháng, tùy kinh nghiệm. |
+| /jobs/pizza-chef/ | **Service charge & tips:** 2,000,000 – 4,000,000 VND per month from the venue’s 5% service charge and BOH tip pool, paid quarterly, starting once we open. | — (word for word in the Pizzaiolo’s description) | **Phí phục vụ & tip:** 2.000.000 – 4.000.000 VNĐ/tháng (từ 5% phí phục vụ của nhà hàng và quỹ tip của bộ phận bếp), chi trả theo quý, bắt đầu khi nhà hàng mở cửa. |
+| /jobs/pizza-chef/ | **Typical monthly total:** 13,000,000 – 18,000,000 VND once the estimated service charge share is included. | — (word for word in the Pizzaiolo’s description) | **Tổng thu nhập hằng tháng (ước tính):** 13.000.000 – 18.000.000 VNĐ (đã bao gồm phần phí phục vụ dự kiến). |
+| /jobs/pizza-chef/ | 13-month bonus according to company KPIs. | — (word for word in the Pizzaiolo’s description) | Thưởng tháng 13 dựa theo chỉ số KPI của công ty. |
+| /jobs/pizza-chef/ | Tết bonus according to company policy. | — | Thưởng Tết theo chính sách công ty. |
+| /jobs/pizza-chef/ | Annual salary review based on performance. | — (word for word in the Pizzaiolo’s description) | Xét tăng lương hằng năm dựa trên hiệu suất làm việc. |
+| /jobs/pizza-chef/ | **Probation:** 60 days at 85% of pay. | — | **Thử việc:** 60 ngày, hưởng 85% thu nhập. |
+| /jobs/pizza-chef/ | heading: Benefits | — (word for word in the Pizzaiolo’s description) | Phúc lợi |
+| /jobs/pizza-chef/ | Full employer contribution to compulsory Social, Health and Unemployment Insurance (BHXH, BHYT, BHTN) from the start of your labour contract. | — (word for word in the Pizzaiolo’s description) | Công ty đóng đầy đủ phần của người sử dụng lao động cho BHXH, BHYT, BHTN bắt buộc kể từ khi hợp đồng lao động bắt đầu. |
+| /jobs/pizza-chef/ | 12 days paid annual leave a year, plus 1 additional day per 3 years of service, subject to company policy. | — (word for word in the Pizzaiolo’s description) | 12 ngày phép năm có lương, cộng 1 ngày cho mỗi 3 năm làm việc (theo chính sách công ty). |
+| /jobs/pizza-chef/ | 11 paid public holidays a year including Tết. Holiday work is paid at statutory premium rates. | — (word for word in the Pizzaiolo’s description) | 11 ngày nghỉ lễ, Tết có hưởng lương trong năm. Làm việc vào ngày lễ được trả lương theo mức quy định của pháp luật. |
+| /jobs/pizza-chef/ | Overtime paid in accordance with Vietnamese labour law and company policy. | — (word for word in the Pizzaiolo’s description) | Lương làm thêm giờ được chi trả theo quy định của Bộ luật Lao động và chính sách công ty. |
+| /jobs/pizza-chef/ | A staff meal cooked by our kitchen before dinner service. | — (word for word in the Pizzaiolo’s description) | Bữa ăn nhân viên do bếp chuẩn bị trước giờ phục vụ bữa tối. |
+| /jobs/pizza-chef/ | Sol T-shirts provided. Our dress code is black; the T-shirt is not required to start. | — (word for word in the Pizzaiolo’s description) | Được cấp áo phông Sol. Quy định trang phục là màu đen; không bắt buộc mặc áo phông Sol ngay khi mới bắt đầu. |
+| /jobs/pizza-chef/ | Staff dining discount across Sol and ASU House Bakery. | — (word for word in the Pizzaiolo’s description) | Giảm giá nhân viên khi dùng bữa tại Sol và ASU House Bakery. |
+| /jobs/pizza-chef/ | heading: Schedule | — (word for word in the Pizzaiolo’s description) | Lịch làm việc |
+| /jobs/pizza-chef/ | Six shifts a week, 48 hours maximum, one rostered day off. We trade in the evening, Tuesday to Sunday, so kitchen shifts start in the afternoon for prep and run until the kitchen is closed down: this is evening, weekend and public-holiday work, including Tết trading, with split shifts if we later open for lunch. Daytime hours for set-up, test services and training until we open. | — (word for word in the Pizzaiolo’s description) | Sáu ca mỗi tuần, tối đa 48 giờ, một ngày nghỉ theo lịch phân công. Nhà hàng hoạt động vào buổi tối, từ thứ Ba đến Chủ nhật, nên ca bếp bắt đầu từ buổi chiều để sơ chế và kéo dài đến khi đóng bếp: công việc bao gồm các ca tối, cuối tuần và ngày lễ (bao gồm cả dịp Tết), và có thể có ca gãy nếu sau này nhà hàng mở thêm bữa trưa. Trước khai trương, giờ làm ban ngày dành cho công tác chuẩn bị, chạy thử và đào tạo. |
+| /jobs/pizza-chef/ | heading: How to apply | — (word for word in the Pizzaiolo’s description) | Cách thức ứng tuyển |
+| /jobs/pizza-chef/ | Applications close Sunday 20 December 2026. Start: immediately. The exact date is in your offer letter. Please don’t hand in your notice at your current job until you have it. | — | Hạn chót nhận hồ sơ: Chủ nhật, ngày 20 tháng 12 năm 2026. Bắt đầu: đi làm ngay. Ngày cụ thể ghi trong thư mời nhận việc. Bạn chưa nên xin nghỉ ở nơi làm việc hiện tại cho đến khi nhận được thư mời. |
+| /jobs/pizza-chef/ | Send to jobs@sol.pizza with the subject line “Pizza Chef — [Your name]”: | — | Vui lòng gửi hồ sơ đến jobs@sol.pizza với tiêu đề “Pizza Chef — [Tên của bạn]”, bao gồm: |
+| /jobs/pizza-chef/ | Your CV. | — (word for word in the Pizzaiolo’s description) | Sơ yếu lý lịch (CV) của bạn. |
+| /jobs/pizza-chef/ | Your answer, in Vietnamese or English, to this question: On your busiest night, how many pizzas did you make, in what oven, and at about what deck temperature? | — | Câu trả lời của bạn, bằng tiếng Việt hoặc tiếng Anh, cho câu hỏi: Đêm đông nhất, bạn ra bao nhiêu bánh, bằng lò gì, nhiệt độ mặt lò khoảng bao nhiêu? |
+| /jobs/pizza-chef/ | Call or Zalo: 0866 161 600. | — | Gọi hoặc Zalo: 0866 161 600. |
+| /jobs/pizza-chef/ | heading: Our process | — (word for word in the Pizzaiolo’s description) | Quy trình tuyển dụng |
+| /jobs/pizza-chef/ | Application review within 5 working days → 30-minute conversation at Sol → paid trial shift in our kitchen → offer. We reply to every applicant. | — | Xét duyệt hồ sơ trong vòng 5 ngày làm việc → Trao đổi 30 phút tại Sol → Buổi làm thử (trial shift) có trả lương tại bếp của chúng tôi → Đưa ra đề nghị tuyển dụng. Chúng tôi phản hồi tất cả các ứng viên. |
+
+### The Commis’s page
+
+New (`build/jobs/commis.md`, 86 lines), built on the Line Cook’s and the Kitchen Porter’s descriptions.
+
+| Page | English | Old VI | New VI |
+| --- | --- | --- | --- |
+| /jobs/commis/ | page title: Commis — Sol, Tây Hồ | — | Commis (Phụ bếp) — Sol, Tây Hồ |
+| /jobs/commis/ | meta description: Commis at Sol, Tây Hồ, Hanoi. Pay 7,000,000–9,000,000 VND a month, plus service charge and tips, est. 2,000,000–4,000,000 VND a month. Applications close 20 December 2026. | — | Tuyển Commis (Phụ bếp) tại Sol, Tây Hồ, Hà Nội. Thu nhập 7–9 triệu + phí phục vụ ước tính 2–4 triệu/tháng. Hạn nộp 20/12/2026. |
+| /jobs/commis/ | share card (Vietnamese only) | — | Tuyển Commis — Sol, Tây Hồ · Thu nhập 7–9 triệu + phí phục vụ ước tính 2–4 triệu/tháng. Hạn nộp 20/12/2026. |
+| /jobs/commis/ | the facts the build adds: Service charge & tips · Est. 2,000,000 – 4,000,000 VND per month, starting once we open · Typical monthly total · 9,000,000 – 13,000,000 VND | — | Phí phục vụ & tip · Ước tính 2.000.000 – 4.000.000 VNĐ/tháng, bắt đầu khi nhà hàng mở cửa · Tổng thu nhập hằng tháng (ước tính) · 9.000.000 – 13.000.000 VNĐ |
+| /jobs/ | the card: Openings: 2 · Prep, set up stations and back up the line, and learn an Italian kitchen from its first day. · Pay 7,000,000–9,000,000 VND gross a month | — | Số lượng: 2 · Sơ chế, set up các trạm và hỗ trợ line, và học một căn bếp Ý ngay từ ngày đầu tiên bếp hoạt động. · Thu nhập 7.000.000 – 9.000.000 VNĐ gross/tháng |
+| /jobs/ | the card’s title in the Vietnamese view, and the Vietnamese title under the English one in the English view | — | Commis (Phụ bếp) · Phụ bếp |
+| /jobs/ | the card’s links, for screen readers only: Read the role: Commis · Apply: Commis | — | Xem mô tả công việc: Commis (Phụ bếp) · Ứng tuyển: Commis (Phụ bếp) |
+| /jobs/commis/ | the Apply email’s question: Which prep job are you fastest and most accurate at, and how much do you get through in a shift? | — | Việc sơ chế nào bạn làm nhanh và chuẩn nhất? Một ca bạn làm được khoảng bao nhiêu? |
+| /jobs/commis/ | under the Apply buttons: No email app? Send your CV to jobs@sol.pizza with the subject “Commis — [Your name]”. | — | Không có ứng dụng email? Gửi CV tới jobs@sol.pizza với tiêu đề “Commis — [Tên của bạn]”. |
+| /jobs/commis/ | title: Commis | — | Commis (Phụ bếp) |
+| /jobs/commis/ | Kitchen · Full-time · Tây Hồ, Hanoi | — (word for word in the Pizzaiolo’s description) | Bếp · Toàn thời gian · Tây Hồ, Hà Nội |
+| /jobs/commis/ | fact: Reports to · Sous Chef | — | Báo cáo cho · Bếp phó |
+| /jobs/commis/ | fact: Openings · 2 | — (word for word in the Pizzaiolo’s description) | Số lượng tuyển · 2 |
+| /jobs/commis/ | fact: Pay · 7,000,000 – 9,000,000 VND gross per month, set on experience | — | Thu nhập · 7.000.000 – 9.000.000 VNĐ gross/tháng, tùy kinh nghiệm |
+| /jobs/commis/ | fact: Hours · Six shifts a week, 48 hours maximum, one rostered day off | — (word for word in the Pizzaiolo’s description) | Giờ làm · Sáu ca mỗi tuần, tối đa 48 giờ, một ngày nghỉ theo lịch |
+| /jobs/commis/ | fact: Applications close · Sunday 20 December 2026 | — | Hạn nộp hồ sơ · Chủ nhật 20/12/2026 |
+| /jobs/commis/ | fact: Start · Immediately. The exact date is in your offer letter. | — | Ngày bắt đầu · Đi làm ngay. Ngày cụ thể ghi trong thư mời nhận việc. |
+| /jobs/commis/ | **You prep, set up stations and back up the line, and you learn an Italian kitchen from its first day.** | — | **Bạn sơ chế, set up các trạm và hỗ trợ line, và học một căn bếp Ý ngay từ ngày đầu tiên bếp hoạt động.** |
+| /jobs/commis/ | heading: The role in short | — (word for word in the Pizzaiolo’s description) | Tóm tắt vị trí |
+| /jobs/commis/ | You work in our kitchen under the Sous Chef, alongside the Pizza Chefs and the Steward. Your day starts with the prep and the mise en place, and in service you back up whichever station needs you. We are hiring two, and both of you will learn more than one station, so the kitchen never depends on one person being in. Joining now means joining before we open: you prep for the test services and learn the recipe cards with us. | — | Bạn làm việc trong bếp của chúng tôi dưới sự điều hành của Bếp phó, cùng với các Pizza Chef và Steward. Ngày làm việc của bạn bắt đầu với sơ chế và mise en place, và trong giờ phục vụ bạn hỗ trợ bất kỳ trạm nào cần đến bạn. Chúng tôi tuyển hai người, và cả hai sẽ học nhiều hơn một trạm để bếp không bao giờ phụ thuộc vào một người. Gia nhập lúc này nghĩa là bạn tham gia trước khi nhà hàng khai trương: bạn sơ chế cho các ca chạy thử và học thẻ công thức cùng chúng tôi. |
+| /jobs/commis/ | **Prep and mise en place** to recipe. | — | **Sơ chế và mise en place** đúng công thức. |
+| /jobs/commis/ | **Set up and break down stations.** | — | **Set up và thu dọn các trạm.** |
+| /jobs/commis/ | **Support the line** in service. | — | **Hỗ trợ line** trong giờ phục vụ. |
+| /jobs/commis/ | **Receive and store deliveries** with labels and FIFO. | — | **Nhận và cất hàng** có dán nhãn, theo nguyên tắc nhập trước, dùng trước (FIFO). |
+| /jobs/commis/ | **Keep the cleaning schedule.** | — | **Thực hiện lịch vệ sinh.** |
+| /jobs/commis/ | heading: Responsibilities | — (word for word in the Pizzaiolo’s description) | Trách nhiệm cụ thể |
+| /jobs/commis/ | heading: Prep | — (word for word in the Line Cook’s description) | Sơ chế |
+| /jobs/commis/ | Work through the day’s prep list in order of priority, with clean, even knife work. | — (word for word in the Line Cook’s description) | Làm theo danh sách sơ chế trong ngày theo thứ tự ưu tiên, dùng dao gọn gàng và đều tay. |
+| /jobs/commis/ | Make sauces, dressings and bases in the batch sizes and to the specs on the recipe cards. | — (word for word in the Line Cook’s description) | Làm các loại sốt, nước trộn và nền theo đúng mẻ và tiêu chuẩn trên thẻ công thức. |
+| /jobs/commis/ | Taste as you go, and tell the Sous Chef when something is off before it goes out. | — | Nếm trong khi làm, và báo Bếp phó khi có gì chưa đúng trước khi món được mang ra. |
+| /jobs/commis/ | heading: Stations | — | Các trạm |
+| /jobs/commis/ | Set up each station before service to its mise en place list: complete, labelled and checked. | — | Set up từng trạm trước giờ phục vụ theo danh sách mise en place: đầy đủ, có nhãn và được kiểm tra. |
+| /jobs/commis/ | Break the stations down after service: food covered, labelled, dated and put away, and the station clean. | — | Thu dọn các trạm sau giờ phục vụ: thực phẩm được đậy kín, dán nhãn, ghi ngày và cất đúng chỗ, trạm sạch sẽ. |
+| /jobs/commis/ | Follow the opening and closing checklists, and hand the kitchen over clean. | — | Làm theo checklist mở ca và đóng ca, và bàn giao bếp sạch sẽ. |
+| /jobs/commis/ | heading: Service | — (word for word in the Pizzaiolo’s description) | Phục vụ |
+| /jobs/commis/ | Back up the line: keep the stations stocked through service so no one runs out mid-rush. | — | Hỗ trợ line: bổ sung nguyên liệu cho các trạm suốt ca để không ai bị hết giữa giờ cao điểm. |
+| /jobs/commis/ | Cook to the recipe card whenever you are given a dish — no guessed portions, no plate you would send back yourself. | — | Nấu đúng thẻ công thức mỗi khi được giao một món — không ước chừng định lượng, không ra đĩa mà chính bạn sẽ trả lại. |
+| /jobs/commis/ | Listen to the pass and the cooks, and say early when you are falling behind. | — | Lắng nghe khu pass và các đầu bếp, và báo sớm khi bạn bắt đầu bị chậm. |
+| /jobs/commis/ | heading: Deliveries and stores | — | Nhận hàng và kho |
+| /jobs/commis/ | Receive deliveries and check quantity, temperature and dates against the order. | — | Nhận hàng và kiểm tra số lượng, nhiệt độ và hạn dùng so với đơn đặt hàng. |
+| /jobs/commis/ | Label, date and store everything first in, first out (FIFO). | — | Dán nhãn, ghi ngày và cất mọi thứ theo nguyên tắc nhập trước, dùng trước (FIFO). |
+| /jobs/commis/ | Keep the dry store, the cold store and the fridges tidy and labelled. | — | Giữ kho khô, kho lạnh và tủ lạnh gọn gàng, có nhãn. |
+| /jobs/commis/ | heading: Cleaning and food safety | — | Vệ sinh và an toàn thực phẩm |
+| /jobs/commis/ | Work through the cleaning schedule and sign off every task. | — | Thực hiện lịch vệ sinh và ký xác nhận từng việc. |
+| /jobs/commis/ | Fill in the fridge temperature logs every shift. | — | Ghi nhật ký nhiệt độ tủ lạnh trong mọi ca. |
+| /jobs/commis/ | Keep raw and cooked apart, use the right boards and utensils, and know the allergens in everything you prep. | — | Tách riêng thực phẩm sống và chín, dùng đúng thớt và dụng cụ, và nắm rõ chất gây dị ứng trong mọi thứ bạn sơ chế. |
+| /jobs/commis/ | heading: The team, and the weeks before we open | — (word for word in the Pizzaiolo’s description) | Đội ngũ, và những tuần trước khai trương |
+| /jobs/commis/ | Before opening: prep for the test services, learn the recipe cards, and help set up the kitchen, the stores and the stations. | — | Trước khai trương: sơ chế cho các ca chạy thử, học thẻ công thức, và giúp chuẩn bị bếp, kho và các trạm. |
+| /jobs/commis/ | Work our pre-opening nights and training week. | — (word for word in the Pizzaiolo’s description) | Làm việc trong các buổi tối chạy thử trước khai trương và tuần đào tạo. |
+| /jobs/commis/ | Learn the stations one at a time, so you can cover more than one. | — | Học lần lượt từng trạm để có thể đứng thay nhiều hơn một trạm. |
+| /jobs/commis/ | heading: First 90 days | — (word for word in the Pizzaiolo’s description) | 90 ngày đầu tiên |
+| /jobs/commis/ | **Days 1–30.** You can work through the prep list and set up and break down the stations alone, to the recipe cards and checklists, signed off by the Sous Chef. You have prepped through our test services, pre-opening nights and training week, and your labels and temperature logs are complete every shift. | — | **Ngày 1–30.** Bạn có thể tự làm theo danh sách sơ chế, set up và thu dọn các trạm đúng thẻ công thức và checklist, được Bếp phó xác nhận. Bạn đã sơ chế qua các ca chạy thử, các buổi tối trước khai trương và tuần đào tạo; nhãn và nhật ký nhiệt độ luôn đầy đủ trong mọi ca. |
+| /jobs/commis/ | **Days 31–60.** Through our opening weeks the stations are set up and stocked before every service without the Sous Chef stepping in, and every delivery you receive is checked, labelled and stored the same day. | — | **Ngày 31–60.** Suốt những tuần đầu khai trương, các trạm được set up và bổ sung đầy đủ trước mọi ca mà Bếp phó không cần can thiệp, và mọi lô hàng bạn nhận đều được kiểm tra, dán nhãn và cất ngay trong ngày. |
+| /jobs/commis/ | **Days 61–90.** You are signed off to cover one station on the line in service. You have proposed one change to prep, waste or set-up, and it is in use. | — | **Ngày 61–90.** Bạn được xác nhận có thể đứng thay một trạm trên line trong giờ phục vụ. Bạn đã đề xuất một thay đổi về sơ chế, hao hụt hoặc cách set up, và thay đổi đó đang được áp dụng. |
+| /jobs/commis/ | heading: How we measure | — (word for word in the Pizzaiolo’s description) | Tiêu chí đánh giá |
+| /jobs/commis/ | **Mise en place:** stations complete and checked before service on 100% of shifts. | — | **Mise en place:** các trạm đầy đủ và được kiểm tra trước giờ phục vụ trong 100% số ca. |
+| /jobs/commis/ | **Prep to spec:** prep the Sous Chef sends back to be redone, tracked weekly. | — | **Sơ chế đúng tiêu chuẩn:** phần sơ chế bị Bếp phó yêu cầu làm lại, theo dõi hằng tuần. |
+| /jobs/commis/ | **Food safety:** temperature logs complete on 100% of shifts; every container labelled and dated on spot checks. | — (word for word in the Line Cook’s description) | **An toàn thực phẩm:** nhật ký nhiệt độ đầy đủ trong 100% số ca; mọi hộp đựng đều có nhãn và ngày khi kiểm tra đột xuất. |
+| /jobs/commis/ | **Cleaning:** 100% of the cleaning schedule’s tasks signed off. | — | **Vệ sinh:** 100% công việc trong lịch vệ sinh được ký xác nhận. |
+| /jobs/commis/ | **Waste:** every item thrown away is logged; waste tracked weekly. | — | **Hao hụt:** mọi thứ bị bỏ đi đều được ghi lại; hao hụt theo dõi hằng tuần. |
+| /jobs/commis/ | heading: Essential | — (word for word in the Pizzaiolo’s description) | Yêu cầu bắt buộc |
+| /jobs/commis/ | Reliable and on time. | — | Đúng giờ và đáng tin cậy. |
+| /jobs/commis/ | Follows recipes and procedures exactly. | — | Làm chính xác theo công thức và quy trình. |
+| /jobs/commis/ | Six shifts a week with evenings, weekends and public holidays. | — | Làm sáu ca mỗi tuần, gồm cả buổi tối, cuối tuần và ngày lễ. |
+| /jobs/commis/ | Will complete the food-handler health check and food-safety training. | — | Sẵn sàng khám sức khỏe cho người chế biến thực phẩm và tham gia tập huấn an toàn thực phẩm. |
+| /jobs/commis/ | Able to start immediately. | — | Có thể đi làm ngay. |
+| /jobs/commis/ | heading: Nice to have | — (word for word in the Pizzaiolo’s description) | Ưu tiên |
+| /jobs/commis/ | Western kitchen experience is an advantage, and new graduates are welcome. | — | Kinh nghiệm bếp Âu là một lợi thế, và chúng tôi chào đón các bạn sinh viên mới tốt nghiệp. |
+| /jobs/commis/ | heading: Pay and benefits | — (word for word in the Pizzaiolo’s description) | Lương và phúc lợi |
+| /jobs/commis/ | heading: Pay | — (word for word in the Pizzaiolo’s description) | Mức lương |
+| /jobs/commis/ | **Pay:** 7,000,000 – 9,000,000 VND gross per month, set on experience. | — | **Thu nhập:** 7.000.000 – 9.000.000 VNĐ gross/tháng, tùy kinh nghiệm. |
+| /jobs/commis/ | **Service charge & tips:** 2,000,000 – 4,000,000 VND per month from the venue’s 5% service charge and BOH tip pool, paid quarterly, starting once we open. | — (word for word in the Pizzaiolo’s description) | **Phí phục vụ & tip:** 2.000.000 – 4.000.000 VNĐ/tháng (từ 5% phí phục vụ của nhà hàng và quỹ tip của bộ phận bếp), chi trả theo quý, bắt đầu khi nhà hàng mở cửa. |
+| /jobs/commis/ | **Typical monthly total:** 9,000,000 – 13,000,000 VND once the estimated service charge share is included. | — (word for word in the Server’s description) | **Tổng thu nhập hằng tháng (ước tính):** 9.000.000 – 13.000.000 VNĐ (đã bao gồm phần phí phục vụ dự kiến). |
+| /jobs/commis/ | 13-month bonus according to company KPIs. | — (word for word in the Pizzaiolo’s description) | Thưởng tháng 13 dựa theo chỉ số KPI của công ty. |
+| /jobs/commis/ | Tết bonus according to company policy. | — | Thưởng Tết theo chính sách công ty. |
+| /jobs/commis/ | Annual salary review based on performance. | — (word for word in the Pizzaiolo’s description) | Xét tăng lương hằng năm dựa trên hiệu suất làm việc. |
+| /jobs/commis/ | **Probation:** 60 days at 85% of pay. | — | **Thử việc:** 60 ngày, hưởng 85% thu nhập. |
+| /jobs/commis/ | heading: Benefits | — (word for word in the Pizzaiolo’s description) | Phúc lợi |
+| /jobs/commis/ | Full employer contribution to compulsory Social, Health and Unemployment Insurance (BHXH, BHYT, BHTN) from the start of your labour contract. | — (word for word in the Pizzaiolo’s description) | Công ty đóng đầy đủ phần của người sử dụng lao động cho BHXH, BHYT, BHTN bắt buộc kể từ khi hợp đồng lao động bắt đầu. |
+| /jobs/commis/ | 12 days paid annual leave a year, plus 1 additional day per 3 years of service, subject to company policy. | — (word for word in the Pizzaiolo’s description) | 12 ngày phép năm có lương, cộng 1 ngày cho mỗi 3 năm làm việc (theo chính sách công ty). |
+| /jobs/commis/ | 11 paid public holidays a year including Tết. Holiday work is paid at statutory premium rates. | — (word for word in the Pizzaiolo’s description) | 11 ngày nghỉ lễ, Tết có hưởng lương trong năm. Làm việc vào ngày lễ được trả lương theo mức quy định của pháp luật. |
+| /jobs/commis/ | Overtime paid in accordance with Vietnamese labour law and company policy. | — (word for word in the Pizzaiolo’s description) | Lương làm thêm giờ được chi trả theo quy định của Bộ luật Lao động và chính sách công ty. |
+| /jobs/commis/ | A staff meal cooked by our kitchen before dinner service. | — (word for word in the Pizzaiolo’s description) | Bữa ăn nhân viên do bếp chuẩn bị trước giờ phục vụ bữa tối. |
+| /jobs/commis/ | Sol T-shirts provided. Our dress code is black; the T-shirt is not required to start. | — (word for word in the Pizzaiolo’s description) | Được cấp áo phông Sol. Quy định trang phục là màu đen; không bắt buộc mặc áo phông Sol ngay khi mới bắt đầu. |
+| /jobs/commis/ | Staff dining discount across Sol and ASU House Bakery. | — (word for word in the Pizzaiolo’s description) | Giảm giá nhân viên khi dùng bữa tại Sol và ASU House Bakery. |
+| /jobs/commis/ | heading: Schedule | — (word for word in the Pizzaiolo’s description) | Lịch làm việc |
+| /jobs/commis/ | Six shifts a week, 48 hours maximum, one rostered day off. We trade in the evening, Tuesday to Sunday, so kitchen shifts start in the afternoon for prep and run until the kitchen is closed down: this is evening, weekend and public-holiday work, including Tết trading, with split shifts if we later open for lunch. Daytime hours for set-up, test services and training until we open. | — (word for word in the Pizzaiolo’s description) | Sáu ca mỗi tuần, tối đa 48 giờ, một ngày nghỉ theo lịch phân công. Nhà hàng hoạt động vào buổi tối, từ thứ Ba đến Chủ nhật, nên ca bếp bắt đầu từ buổi chiều để sơ chế và kéo dài đến khi đóng bếp: công việc bao gồm các ca tối, cuối tuần và ngày lễ (bao gồm cả dịp Tết), và có thể có ca gãy nếu sau này nhà hàng mở thêm bữa trưa. Trước khai trương, giờ làm ban ngày dành cho công tác chuẩn bị, chạy thử và đào tạo. |
+| /jobs/commis/ | heading: How to apply | — (word for word in the Pizzaiolo’s description) | Cách thức ứng tuyển |
+| /jobs/commis/ | Applications close Sunday 20 December 2026. Start: immediately. The exact date is in your offer letter. Please don’t hand in your notice at your current job until you have it. | — | Hạn chót nhận hồ sơ: Chủ nhật, ngày 20 tháng 12 năm 2026. Bắt đầu: đi làm ngay. Ngày cụ thể ghi trong thư mời nhận việc. Bạn chưa nên xin nghỉ ở nơi làm việc hiện tại cho đến khi nhận được thư mời. |
+| /jobs/commis/ | Send to jobs@sol.pizza with the subject line “Commis — [Your name]”: | — | Vui lòng gửi hồ sơ đến jobs@sol.pizza với tiêu đề “Commis — [Tên của bạn]”, bao gồm: |
+| /jobs/commis/ | Your CV. | — (word for word in the Pizzaiolo’s description) | Sơ yếu lý lịch (CV) của bạn. |
+| /jobs/commis/ | Your answer, in Vietnamese or English, to this question: Which prep job are you fastest and most accurate at, and how much do you get through in a shift? | — | Câu trả lời của bạn, bằng tiếng Việt hoặc tiếng Anh, cho câu hỏi: Việc sơ chế nào bạn làm nhanh và chuẩn nhất? Một ca bạn làm được khoảng bao nhiêu? |
+| /jobs/commis/ | Call or Zalo: 0866 161 600. | — | Gọi hoặc Zalo: 0866 161 600. |
+| /jobs/commis/ | heading: Our process | — (word for word in the Pizzaiolo’s description) | Quy trình tuyển dụng |
+| /jobs/commis/ | Application review within 5 working days → 30-minute conversation at Sol → paid trial shift in our kitchen → offer. We reply to every applicant. | — | Xét duyệt hồ sơ trong vòng 5 ngày làm việc → Trao đổi 30 phút tại Sol → Buổi làm thử (trial shift) có trả lương tại bếp của chúng tôi → Đưa ra đề nghị tuyển dụng. Chúng tôi phản hồi tất cả các ứng viên. |
+
+### The applicant privacy notice
+
+`/privacy/` and `/vi/privacy/` (`src/privacy/index.html`): the notice now names the hotline and Zalo, which How to apply gives, and no longer the Head Chef. It promises a new date whenever it changes, so the date changes too.
+
+| Page | English | Old VI | New VI |
+| --- | --- | --- | --- |
+| /privacy/ | Last updated 4 December 2026 (was: 24 August 2026) | Cập nhật lần cuối: 24/08/2026 | Cập nhật lần cuối: 04/12/2026 |
+| /privacy/ | What we collect, a new row: A call or a Zalo message to our hotline, 0866 161 600 · Your name and phone number, the role you are asking about, and whatever else you choose to tell us. | — | Cuộc gọi hoặc tin nhắn Zalo tới hotline 0866 161 600 · Họ tên, số điện thoại, vị trí bạn quan tâm và những gì bạn muốn chia sẻ thêm. |
+| /privacy/ | Who sees it: Inside Sol: the General Director and, where relevant to the role, the manager of the venue you applied to. Nobody else. (was: … the Head Chef or the manager of the venue you applied to …) | Trong nội bộ Sol: Giám đốc điều hành và, tùy vị trí, Bếp trưởng hoặc quản lý của cơ sở bạn ứng tuyển. Không ai khác. | Trong nội bộ Sol: Giám đốc điều hành và, tùy vị trí, quản lý của cơ sở bạn ứng tuyển. Không ai khác. |
+
+### Off the site this round
+
+| Page | English | Old VI | New VI |
+| --- | --- | --- | --- |
+| /jobs/ | the Host’s card: its title, its line (The first person our guests meet: the door, the phone, the bookings, takeaway orders and every message.) and its pay | Lễ tân nhà hàng (Host) · Người đầu tiên khách gặp ở Sol: đón khách, nghe điện thoại, nhận đặt bàn, đơn mang về và trả lời mọi tin nhắn. · Lương cơ bản 9.000.000 – 10.000.000 VNĐ gross/tháng | — (the title stays, under “Hiện chưa tuyển”) |
+| /jobs/ | the Bartender’s card: its title, its line (Own the bar from setup to close: every drink to spec, the bar clean and stocked, every guest at the bar looked after.) and its pay | Nhân viên pha chế (Bartender) · Phụ trách quầy bar từ lúc chuẩn bị đến khi đóng cửa: từng ly đúng công thức, quầy sạch và đủ hàng, khách ở quầy được chăm sóc chu đáo. · Lương cơ bản 9.000.000 – 13.000.000 VNĐ gross/tháng | — (the title stays, under “Hiện chưa tuyển”) |
+| /jobs/host/, /jobs/bartender/ | the two role pages, whole. Their addresses now open `/jobs/`, and `/vi/jobs/` in Vietnamese | every Vietnamese line on `/vi/jobs/host/` and `/vi/jobs/bartender/`, as listed under the earlier rounds | — |
+| /jobs/ | under “Recently filled”: Sous Chef · September 2026 | Bếp phó · Tháng 9 năm 2026 | — (the role is open again) |
+| /jobs/sous-chef | September’s page, in English under a Vietnamese header, with its two Vietnamese lines: This role has been filled. Thank you to everyone who applied. · This job description is in English only. Its address now leads to the new page | Vị trí này đã tuyển xong. Cảm ơn tất cả các bạn đã ứng tuyển. · Bản mô tả công việc này chỉ có bằng tiếng Anh. | — (both lines stay on the Restaurant Accountant’s page) |
+
+The Host’s and the Bartender’s descriptions stay in `build/jobs/`, unchanged, for a later round. The Pizzaiolo’s and the Line Cook’s are gone: the Pizza Chef and the Commis replace them, and their old addresses now lead to the new pages.
+
+Questions for Linh:
+
+1. **“Chủ nhà hàng”** for “the owner”, whom the Sous Chef reports to and speaks English with every day: on the card, in the facts (“Báo cáo cho · Chủ nhà hàng”) and in the description. Is that the word you want?
+2. **“Head Pizza Chef”** stays in English in the Sous Chef’s requirements (“Sous Chef, Junior Sous Chef hoặc Head Pizza Chef”), so that no open role says “Bếp trưởng”. Does it read right?
+3. **The Sous Chef’s share card** reads “Tuyển Sous Chef, English-speaking — Sol, Tây Hồ”: every Vietnamese share card puts the English title after “Tuyển”. Would “Tuyển Sous Chef (giao tiếp tiếng Anh)” be better? It needs a small change to the build.
+4. **Words left in English** in the three new descriptions: line, pass, mise en place, set up, trial shift, COGS, SOP, FIFO, hydration, deck oven, sourdough, ancient grains, and the titles Pizza Chef, Commis and Steward. Are they how a Hanoi kitchen says it?
+5. **“hotline”** is left in English in the privacy notice’s new row (“Cuộc gọi hoặc tin nhắn Zalo tới hotline 0866 161 600”). Is that how you’d say it?
+
 ## Hiring round 3: four roles reopen, 20 Nov 2026
 
 Host, Server, Bartender and Kitchen Porter reopen. Applications close on Saturday 28 November, and the start is printed as “Đầu tháng 12/2026”, with the exact date in the offer letter, as before. In those four roles only the dates change: their pay, their cards’ lines, their Apply emails and the rest of each description are word for word what they were. The Restaurant Supervisor is hired, and the Pizzaiolo and the Line Cook sit this round out, so those three leave the site: their cards on `/jobs/`, their pages, and the sentence that gave the Supervisor’s own address, careers@sol.pizza. Their descriptions stay in `build/jobs/`, unchanged, for a later round. Back on the site with their words unchanged, as they are whenever a round is open: “Cùng chúng tôi dựng nên Sol” and its lines on `/about/`, “Chúng tôi sắp khai trương…” on `/jobs/`, and on the role pages the Apply buttons and “Không có ứng dụng email?…” under them. Where a line changed, the old English is in brackets.
@@ -43,12 +448,7 @@ Not changed: “Vừa tuyển xong” still lists the Restaurant Accountant and 
 
 ## Role pages: titles and descriptions that fit search results, 13 Nov 2026
 
-The build listed one title over 60 characters and eight descriptions over 160 on the role pages (Google shortens those). The English descriptions now give the figures in millions, as the Vietnamese ones already did. In Vietnamese, one role’s name is long enough to need it: where the whole would be too long, the name drops the English in brackets, as the role’s card on /vi/jobs/ already does. No new words.
-
-| Page | English | Old VI | New VI |
-| --- | --- | --- | --- |
-| /vi/jobs/kitchen-porter/ | browser tab (and the page’s name in the breadcrumb search engines read) | Nhân viên rửa bát & vệ sinh bếp (Kitchen Porter) — Sol, Tây Hồ | Nhân viên rửa bát & vệ sinh bếp — Sol, Tây Hồ |
-| /vi/jobs/kitchen-porter/ | meta description, the start (the rest, with the round’s dates, is unchanged) | Tuyển Nhân viên rửa bát & vệ sinh bếp (Kitchen Porter) tại Sol, Tây Hồ, Hà Nội. … | Tuyển Nhân viên rửa bát & vệ sinh bếp tại Sol, Tây Hồ, Hà Nội. … |
+The build listed one title over 60 characters and eight descriptions over 160 on the role pages (Google shortens those). The English descriptions now give the figures in millions, as the Vietnamese ones already did. In Vietnamese, a role’s name drops the English in brackets where the whole title or description would be too long, as the role’s card on /vi/jobs/ already does. No new words, and since hiring round 4 no Vietnamese line changes: the one name that needed it, “Nhân viên rửa bát & vệ sinh bếp (Kitchen Porter)”, is now “Nhân viên rửa bát & vệ sinh bếp (Steward)” (round 4, above), which fits whole.
 
 ## One page for privacy and cookies, 13 Nov 2026
 

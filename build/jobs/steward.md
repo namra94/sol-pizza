@@ -1,21 +1,21 @@
-# Kitchen Porter
+# Steward
 
 Kitchen · Full-time · Tây Hồ, Hanoi
 
 |  |  |
 |---|---|
-| **Reports to** | Head Chef |
+| **Reports to** | Sous Chef |
 | **Openings** | 1 |
-| **Base salary** | 6,500,000 – 7,500,000 VND gross per month, set on experience |
+| **Pay** | 6,500,000 – 7,500,000 VND gross per month, set on experience |
 | **Hours** | Six shifts a week, 48 hours maximum, one rostered day off |
-| **Applications close** | Saturday 28 November 2026 |
-| **Start** | Early December 2026 — the exact date is in your offer letter |
+| **Applications close** | Sunday 20 December 2026 |
+| **Start** | Immediately. The exact date is in your offer letter. |
 
 **Keep Sol’s kitchen running clean: the dish station, the pots, the cleaning schedule and the bins, so the cooks never wait for a plate or a pan.**
 
 ## The role in short
 
-The kitchen stops without you. You run the dish station through service, keep the kitchen clean to our schedule, and help with deliveries, the stores and simple prep. You work under the Head Chef and the Sous Chef, alongside the cooks. Kitchen experience helps, but we train you on the dish machine, the chemicals and the cleaning schedule; what you need is to be reliable, steady and careful. Joining now means joining before we open: you set up the dish station, the stores and the cleaning routine with us.
+The kitchen stops without you. You run the dish station through service, keep the kitchen clean to our schedule, and help with deliveries, the stores and simple prep. You work under the Sous Chef, alongside the cooks. Kitchen experience helps, but we train you on the dish machine, the chemicals and the cleaning schedule; what you need is to be reliable, steady and careful. Joining now means joining before we open: you set up the dish station, the stores and the cleaning routine with us.
 
 - **Run the dish station.** Plates, cutlery, pots and pans back to the line clean and dry, as fast as service needs them.
 - **Keep the kitchen clean.** Daily and weekly cleaning to our schedule, signed off, with the right chemical at the right dilution.
@@ -78,7 +78,7 @@ The kitchen stops without you. You run the dish station through service, keep th
 - Careful with chemicals and hot water: gloves, eye protection, and never mixing products.
 - Willing to complete the food-handler health check and food-safety training we arrange before you start on the line.
 - Available for evenings, weekends and public holidays including Tết trading, six shifts a week.
-- Able to start in early December 2026.
+- Able to start immediately.
 
 ## Nice to have
 
@@ -89,12 +89,13 @@ The kitchen stops without you. You run the dish station through service, keep th
 
 ### Pay
 
-- **Base salary:** 6,500,000 – 7,500,000 VND gross per month, set on experience.
+- **Pay:** 6,500,000 – 7,500,000 VND gross per month, set on experience.
 - **Service charge & tips:** 2,000,000 – 4,000,000 VND per month from the venue’s 5% service charge and BOH tip pool, paid quarterly, starting once we open.
 - **Typical monthly total:** 8,500,000 – 11,500,000 VND once the estimated service charge share is included.
 - 13-month bonus according to company KPIs.
+- Tết bonus according to company policy.
 - Annual salary review based on performance.
-- **Probation:** 60 days at 85% of base salary.
+- **Probation:** 60 days at 100% of pay.
 
 ### Benefits
 
@@ -112,35 +113,37 @@ Six shifts a week, 48 hours maximum, one rostered day off. We trade in the eveni
 
 ## How to apply
 
-Applications close Saturday 28 November 2026. We expect you to start in early December 2026. The restaurant is finishing its fit-out, so the exact date will be in your offer letter. Please don’t hand in your notice at your current job until you have it.
+Applications close Sunday 20 December 2026. Start: immediately. The exact date is in your offer letter. Please don’t hand in your notice at your current job until you have it.
 
-Send to [jobs@sol.pizza](mailto:jobs@sol.pizza) with the subject line “Kitchen Porter — [Your name]”:
+Send to [jobs@sol.pizza](mailto:jobs@sol.pizza) with the subject line “Steward — [Your name]”:
 
 - Your CV — or, if you do not have one, a few lines about the jobs you have done.
 - One or two sentences, in Vietnamese or English: the busiest night you have worked in a kitchen or on a dish station, and roughly how many guests — or, if you have not worked in a kitchen, the job you are proudest of doing well.
 
+Call or Zalo: [0866 161 600](tel:+84866161600).
+
 ## Our process
 
-Application review within 5 working days → 30-minute conversation with the Head Chef → paid trial shift in our kitchen → offer. We reply to every applicant.
+Application review within 5 working days → 30-minute conversation at Sol → paid trial shift in our kitchen → offer. We reply to every applicant.
 
-# Nhân viên rửa bát & vệ sinh bếp (Kitchen Porter)
+# Nhân viên rửa bát & vệ sinh bếp (Steward)
 
 Bếp · Toàn thời gian · Tây Hồ, Hà Nội
 
 |  |  |
 |---|---|
-| **Báo cáo cho** | Bếp trưởng |
+| **Báo cáo cho** | Bếp phó |
 | **Số lượng tuyển** | 1 |
-| **Lương cơ bản** | 6.500.000 – 7.500.000 VNĐ gross/tháng, tùy kinh nghiệm |
+| **Thu nhập** | 6.500.000 – 7.500.000 VNĐ gross/tháng, tùy kinh nghiệm |
 | **Giờ làm** | Sáu ca mỗi tuần, tối đa 48 giờ, một ngày nghỉ theo lịch |
-| **Hạn nộp hồ sơ** | Thứ Bảy 28/11/2026 |
-| **Ngày bắt đầu** | Đầu tháng 12/2026 — ngày chính xác được ghi trong thư mời nhận việc |
+| **Hạn nộp hồ sơ** | Chủ nhật 20/12/2026 |
+| **Ngày bắt đầu** | Đi làm ngay. Ngày cụ thể ghi trong thư mời nhận việc. |
 
 **Giữ cho bếp của Sol luôn sạch và vận hành trơn tru: khu rửa bát, xoong nồi, lịch vệ sinh và rác thải — để đầu bếp không bao giờ phải chờ một chiếc đĩa hay một chiếc chảo.**
 
 ## Tóm tắt vị trí
 
-Bếp sẽ dừng lại nếu thiếu bạn. Bạn phụ trách khu rửa bát trong suốt ca, giữ bếp sạch theo lịch vệ sinh, và hỗ trợ nhận hàng, sắp xếp kho và sơ chế đơn giản. Bạn làm việc dưới sự điều hành của Bếp trưởng và Bếp phó, cùng với các đầu bếp. Kinh nghiệm trong bếp là một lợi thế, nhưng chúng tôi sẽ đào tạo bạn về máy rửa bát, hóa chất và lịch vệ sinh; điều bạn cần là sự đúng giờ, chăm chỉ và cẩn thận. Gia nhập lúc này nghĩa là bạn tham gia trước khi nhà hàng khai trương: bạn cùng chúng tôi thiết lập khu rửa bát, kho và quy trình vệ sinh.
+Bếp sẽ dừng lại nếu thiếu bạn. Bạn phụ trách khu rửa bát trong suốt ca, giữ bếp sạch theo lịch vệ sinh, và hỗ trợ nhận hàng, sắp xếp kho và sơ chế đơn giản. Bạn làm việc dưới sự điều hành của Bếp phó, cùng với các đầu bếp. Kinh nghiệm trong bếp là một lợi thế, nhưng chúng tôi sẽ đào tạo bạn về máy rửa bát, hóa chất và lịch vệ sinh; điều bạn cần là sự đúng giờ, chăm chỉ và cẩn thận. Gia nhập lúc này nghĩa là bạn tham gia trước khi nhà hàng khai trương: bạn cùng chúng tôi thiết lập khu rửa bát, kho và quy trình vệ sinh.
 
 - **Vận hành khu rửa bát.** Đĩa, dao dĩa, xoong nồi và chảo quay lại line sạch và khô, nhanh đúng như ca làm cần.
 - **Giữ bếp sạch sẽ.** Vệ sinh hằng ngày và hằng tuần theo lịch, có ký xác nhận, dùng đúng hóa chất với đúng tỷ lệ pha.
@@ -203,7 +206,7 @@ Bếp sẽ dừng lại nếu thiếu bạn. Bạn phụ trách khu rửa bát t
 - Cẩn thận với hóa chất và nước nóng: đeo găng tay, kính bảo hộ, và không bao giờ trộn lẫn hóa chất.
 - Sẵn sàng khám sức khỏe cho người chế biến thực phẩm và tham gia tập huấn an toàn thực phẩm do chúng tôi sắp xếp trước khi vào làm.
 - Sẵn sàng làm việc buổi tối, cuối tuần và ngày lễ (bao gồm cả dịp Tết), 6 ca mỗi tuần.
-- Có thể bắt đầu đi làm từ đầu tháng 12/2026.
+- Có thể đi làm ngay.
 
 ## Ưu tiên
 
@@ -214,12 +217,13 @@ Bếp sẽ dừng lại nếu thiếu bạn. Bạn phụ trách khu rửa bát t
 
 ### Mức lương
 
-- **Lương cơ bản:** 6.500.000 – 7.500.000 VNĐ gross/tháng, tùy kinh nghiệm.
+- **Thu nhập:** 6.500.000 – 7.500.000 VNĐ gross/tháng, tùy kinh nghiệm.
 - **Phí phục vụ & tip:** 2.000.000 – 4.000.000 VNĐ/tháng (từ 5% phí phục vụ của nhà hàng và quỹ tip của bộ phận bếp), chi trả theo quý, bắt đầu khi nhà hàng mở cửa.
 - **Tổng thu nhập hằng tháng (ước tính):** 8.500.000 – 11.500.000 VNĐ (đã bao gồm phần phí phục vụ dự kiến).
 - Thưởng tháng 13 dựa theo chỉ số KPI của công ty.
+- Thưởng Tết theo chính sách công ty.
 - Xét tăng lương hằng năm dựa trên hiệu suất làm việc.
-- **Thử việc:** 60 ngày, hưởng 85% lương cơ bản.
+- **Thử việc:** 60 ngày, hưởng 100% thu nhập.
 
 ### Phúc lợi
 
@@ -237,13 +241,15 @@ Sáu ca mỗi tuần, tối đa 48 giờ, một ngày nghỉ theo lịch phân c
 
 ## Cách thức ứng tuyển
 
-Hạn chót nhận hồ sơ: thứ Bảy, ngày 28 tháng 11 năm 2026. Dự kiến bạn sẽ bắt đầu đi làm từ đầu tháng 12/2026. Nhà hàng đang hoàn thiện những hạng mục cuối, nên ngày bắt đầu chính xác sẽ được ghi trong thư mời nhận việc. Bạn chưa nên xin nghỉ ở nơi làm việc hiện tại cho đến khi nhận được thư mời.
+Hạn chót nhận hồ sơ: Chủ nhật, ngày 20 tháng 12 năm 2026. Bắt đầu: đi làm ngay. Ngày cụ thể ghi trong thư mời nhận việc. Bạn chưa nên xin nghỉ ở nơi làm việc hiện tại cho đến khi nhận được thư mời.
 
-Vui lòng gửi hồ sơ đến [jobs@sol.pizza](mailto:jobs@sol.pizza) với tiêu đề “Kitchen Porter — [Tên của bạn]”, bao gồm:
+Vui lòng gửi hồ sơ đến [jobs@sol.pizza](mailto:jobs@sol.pizza) với tiêu đề “Steward — [Tên của bạn]”, bao gồm:
 
 - Sơ yếu lý lịch (CV) — hoặc, nếu chưa có CV, vài dòng về những công việc bạn đã làm.
 - Một hoặc hai câu, bằng tiếng Việt hoặc tiếng Anh: tối đông khách nhất bạn từng làm trong bếp hoặc ở khu rửa bát, và khoảng bao nhiêu khách — hoặc, nếu bạn chưa từng làm trong bếp, công việc mà bạn tự hào nhất vì đã làm tốt.
 
+Gọi hoặc Zalo: [0866 161 600](tel:+84866161600).
+
 ## Quy trình tuyển dụng
 
-Xét duyệt hồ sơ trong vòng 5 ngày làm việc → Trao đổi 30 phút với Bếp trưởng → Buổi làm thử (trial shift) có trả lương tại bếp của chúng tôi → Đưa ra đề nghị tuyển dụng. Chúng tôi phản hồi tất cả các ứng viên.
+Xét duyệt hồ sơ trong vòng 5 ngày làm việc → Trao đổi 30 phút tại Sol → Buổi làm thử (trial shift) có trả lương tại bếp của chúng tôi → Đưa ra đề nghị tuyển dụng. Chúng tôi phản hồi tất cả các ứng viên.

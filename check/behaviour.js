@@ -85,7 +85,7 @@ async function main() {
     r = await page.goto(base + '/no-such-page/');
     h = await html(page);
     ok(r.status() === 404 && h.lang === 'en', 'a missing address: the English 404');
-    await page.goto(base + '/vi/jobs/sous-chef');
+    await page.goto(base + '/vi/jobs/restaurant-accountant');
     ok(await page.$eval('.vi-note', el => el.closest('[lang]').getAttribute('lang')) === 'vi',
        'a filled role: its Vietnamese note is marked Vietnamese inside the English description');
     await page.goto(base + '/vi//example.com/#en');
@@ -238,13 +238,13 @@ async function main() {
     // has closed. Built after the closing instant, the page is closed as it comes; built
     // before, the head script closes it at that instant (tested on the clock both sides).
     const closes = new Date(require('../build/jobs-data.json').round.closes);
-    const html = await (await fetch(base + '/jobs/host/')).text();
+    const html = await (await fetch(base + '/jobs/waiter/')).text();
     const builtClosed = /<html[^>]*class="[^"]*round-closed/.test(html);
     for (const [when, closedNow] of builtClosed ? [[null, true]] : [[closes.getTime() - 3600e3, false], [closes.getTime() + 3600e3, true]]) {
       const {ctx, page} = await visitor({width: 390, height: 844});
       await ctx.addInitScript(consent.store, consent.choice({}, V));
       if (when) await page.clock.setFixedTime(new Date(when));
-      await page.goto(base + '/jobs/host/');
+      await page.goto(base + '/jobs/waiter/');
       const bar = await page.isVisible('.actionbar'), apply = await page.locator('.apply-btn:visible').count();
       ok(closedNow ? bar && apply === 0 : !bar && apply > 0,
          'a role page, ' + (builtClosed ? 'built after its round closed' : closedNow ? 'after its round closes' :

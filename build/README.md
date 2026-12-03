@@ -40,7 +40,7 @@ section still waiting for content, with `noindex`; see "Build modes" below. Eith
    HTML, and most pages draw two or three (the role pages, the ads' landing pages,
    none).
 4. **Support files.** `sitemap.xml` (every public page in both languages, each listing
-   both and English as the default, including the six role pages), `robots.txt`, and
+   both and English as the default, including the five open role pages), `robots.txt`, and
    `dist/_redirects`: `src/_redirects` as it is, or, in a public build while `HIDDEN`
    lists a page, that file rewritten for it (below).
 5. **Optimise.** Minifies the CSS (csso) and JS (terser), gives everything in
@@ -65,7 +65,7 @@ section still waiting for content, with `noindex`; see "Build modes" below. Eith
    page be in `dist/`). If one does, the build stops and lists it.
 
 The checks on the data run in both modes: the wine counts (`PROSE_WINE_COUNTS`),
-the job descriptions against `jobs-data.json` (salaries, openings, dates), the
+the job descriptions against `jobs-data.json` (pay, openings, dates, subject lines), the
 announcements' dates (`announcements.json`), and the settings (`SITE_STATE`,
 `OPENING_DATE`).
 
@@ -99,7 +99,7 @@ changes then. Every build prints its mode on its first line.
 | Home buttons | The first two of Book a table, See the menu, See open roles and @solhanoi on Instagram whose page is public (red, then outline): now Book a table and See the menu | Book a table, See the menu |
 | 404 buttons | The first two of Menu, Booking, Home and See open roles whose page is public: now Menu and Booking | Menu, Booking |
 | Home JSON-LD | `hasMenu` and `acceptsReservations` only while Menu and Booking are public (now both) | Both |
-| Sitemap | Only public pages (now all of them), in both languages: `/`, About, the three menu pages, Events, Booking, Press, `/jobs/` and the open role pages | The same pages, whatever `HIDDEN` says |
+| Sitemap | Only public pages (now all of them), in both languages: `/`, About, the three menu pages, Events, Booking, Press, `/jobs/` and the five open role pages | The same pages, whatever `HIDDEN` says |
 | `_redirects` | While anything is hidden, its pages (with and without the slash, and anything under them, English and `/vi/`) and every old address in `src/_redirects` that leads to one (`/visit-us/` and `/private-dining/`, say, while Booking is hidden) go to the home page in the same language with a **302** (browsers cache a 301, and these pages come back), and the rest of `src/_redirects` stays as it is. Now `src/_redirects` as it is | `src/_redirects` as it is |
 | Search | Indexable | `noindex`: `X-Robots-Tag: noindex` in `_headers`, `Disallow: /` in `robots.txt` |
 | Link check | Yes | No |

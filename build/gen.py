@@ -1329,7 +1329,8 @@ def page(path, body_class, title, desc, main, cur=None, og=None, ogtype='website
 
 def out_file(path):
     """The file in dist/ that answers an address: / is index.html, /menu/ is
-    menu/index.html, /jobs/sous-chef is jobs/sous-chef.html (html_handling serves it)."""
+    menu/index.html, /jobs/restaurant-accountant is jobs/restaurant-accountant.html
+    (html_handling serves it)."""
     if path.endswith('/'):
         return os.path.join(DIST, *path.strip('/').split('/'), 'index.html') if path != '/' \
             else os.path.join(DIST, 'index.html')
@@ -2715,21 +2716,27 @@ ROLES = [
     dict(slug='restaurant-accountant', src='restaurant-accountant.html',
          name_en='Restaurant Accountant', name_vi='Kế toán nhà hàng',
          status='filled', filled_en='September 2026', filled_vi='Tháng 9 năm 2026'),
-    dict(slug='sous-chef', src='sous-chef.html',
-         name_en='Sous Chef', name_vi='Bếp phó',
-         status='filled', filled_en='September 2026', filled_vi='Tháng 9 năm 2026'),
+    # The Sous Chef, filled in September, is open again from December 2026: it is in
+    # build/jobs-data.json and build/jobs/sous-chef.md now (src/jobs/sous-chef.html is
+    # September's page, no longer built).
 ]
 
 # Promises nothing the opening-team job descriptions don't (checked 24 Sep 2026):
 # the service charge starts once we open. WSET funding is the Restaurant Supervisor's
-# alone (8 Nov 2026), so it isn't here: this list is "in any role".
+# alone (8 Nov 2026), so it isn't here: this list is "in any role". The 13th-month bonus
+# isn't the Sous Chef's (December 2026: the Sous Chef's pay is the whole package), so its
+# line says so; the Tết bonus is every role's.
 BENEFITS = [
     ('A share of the 5% service charge and the tip pool for floor and kitchen roles, paid quarterly, '
      'starting once we open.',
      'Một phần trong 5% phí phục vụ và quỹ tip cho các vị trí phục vụ và bếp, trả hàng quý, bắt đầu '
      'khi nhà hàng mở cửa.'),
-    ('A 13th-month bonus based on company KPIs, and a salary review every year based on performance.',
-     'Thưởng tháng 13 theo KPI công ty, và xét tăng lương hàng năm theo hiệu quả công việc.'),
+    ('A 13th-month bonus based on company KPIs in every role except the Sous Chef, and a salary review '
+     'every year based on performance.',
+     'Thưởng tháng 13 theo KPI công ty ở mọi vị trí trừ Bếp phó, và xét tăng lương hàng năm theo hiệu quả '
+     'công việc.'),
+    ('Tết bonus according to company policy.',
+     'Thưởng Tết theo chính sách công ty.'),
     ('Full statutory insurance — BHXH, BHYT and BHTN — from the day your labour contract starts.',
      'Đầy đủ bảo hiểm theo luật — BHXH, BHYT, BHTN — từ ngày hợp đồng lao động bắt đầu.'),
     ('12 days’ paid annual leave, plus one extra day for every 3 years with us, subject to company policy.',
@@ -2786,35 +2793,43 @@ def role_email(r):
 
 def apply_subject(r):
     """The start of an application's subject line: English in both languages, as the inbox
-    is sorted by it."""
-    return '%s — ' % r['name_en']
+    is sorted by it. The role's title, or its "subject" when the ads use a shorter one
+    ("Sous Chef" for "Sous Chef, English-speaking")."""
+    return '%s — ' % (r.get('subject') or r['name_en'])
 
 
 def vnd(n, sep):
     return '{:,}'.format(n).replace(',', sep)
 
 
+def figures(lo_hi):
+    """A band's figures: both, or one for a fixed pay (the same figure twice in the data)."""
+    return lo_hi[:1] if lo_hi[0] == lo_hi[1] else lo_hi
+
+
 def band_en(lo_hi, dash=' – '):
-    return dash.join(vnd(n, ',') for n in lo_hi)
+    return dash.join(vnd(n, ',') for n in figures(lo_hi))
 
 
 def band_vi(lo_hi):
-    return ' – '.join(vnd(n, '.') for n in lo_hi)
+    return ' – '.join(vnd(n, '.') for n in figures(lo_hi))
 
 
 def band_vi_cut(lo_hi, unit):
     """band_vi() and its unit for a narrow card: it may break after the dash, nowhere else."""
+    if len(figures(lo_hi)) == 1:
+        return '<span class="nowrap">%s %s</span>' % (vnd(lo_hi[0], '.'), unit)
     return '<span class="nowrap">%s –</span> <span class="nowrap">%s %s</span>' % (vnd(lo_hi[0], '.'), vnd(lo_hi[1], '.'), unit)
 
 
 def trieu(lo_hi):
-    """11–14 triệu, 6,5–7,5 triệu: millions, the Vietnamese way."""
-    return '–'.join(('%g' % (n / 1e6)).replace('.', ',') for n in lo_hi) + ' triệu'
+    """11–14 triệu, 6,5–7,5 triệu, 25 triệu: millions, the Vietnamese way."""
+    return '–'.join(('%g' % (n / 1e6)).replace('.', ',') for n in figures(lo_hi)) + ' triệu'
 
 
 def million(lo_hi):
-    """11–14 million, 6.5–7.5 million: trieu() in English (the role pages' descriptions)."""
-    return '–'.join('%g' % (n / 1e6) for n in lo_hi) + ' million'
+    """11–14 million, 6.5–7.5 million, 25 million: trieu() in English (the role pages' descriptions)."""
+    return '–'.join('%g' % (n / 1e6) for n in figures(lo_hi)) + ' million'
 
 
 def encode_uri_component(s):
@@ -2893,29 +2908,36 @@ def read_jd(slug):
     return parse_jd(parts[0]), parse_jd(parts[1])
 
 
+PAY_ROW = ('Pay', 'Thu nhập')         # the facts row with the pay, English and Vietnamese
+
+
 def check_jd(r):
     """The ads quote these numbers and dates: stop if a job description has drifted from
-    build/jobs-data.json. Checked where they show: the facts table's base salary,
-    openings, closing date and start (its row begins with the round's start, the label if
-    there is one), every salary band anywhere in the text (each must be the base, the
-    service charge estimate or the total), and every email address (the role's own).
+    build/jobs-data.json. Checked where they show: the facts table's pay, openings,
+    closing date and start (its row begins with the round's start, the label if there is
+    one), every pay band anywhere in the text (each must be the pay, the service charge
+    estimate or the total), every email address (the role's own), and the subject line
+    How to apply gives (the Apply buttons' own, apply_subject()).
     JOBS_ALLOW_DATE_DRIFT=1 lets the dates differ, to try the closed state."""
     total = [b + s for b, s in zip(r['base'], SERVICE)]
     texts = read(os.path.join(HERE, 'jobs', r['slug'] + '.md')).split('\n# ', 1)
     openings = str(r['openings']) if r['openings'] else None
     problems, dates = [], []
-    for lang, jd, text, band, cur, keys, start in (
+    for lang, jd, text, band, cur, keys, start, name in (
             ('English', r['jd'][0], texts[0], band_en, 'VND',
-             ('Base salary', 'Openings', 'Applications close', 'Start'), START_ROW[0]),
+             (PAY_ROW[0], 'Openings', 'Applications close', 'Start'), START_ROW[0], 'Your name'),
             ('Vietnamese', r['jd'][1], texts[1], band_vi, 'VNĐ',
-             ('Lương cơ bản', 'Số lượng tuyển', 'Hạn nộp hồ sơ', 'Ngày bắt đầu'), START_ROW[1])):
+             (PAY_ROW[1], 'Số lượng tuyển', 'Hạn nộp hồ sơ', 'Ngày bắt đầu'), START_ROW[1], 'Tên của bạn')):
         facts = dict(jd['facts'])
         problems += ['%s: "%s", but this role\'s applications go to %s' % (lang, m, role_email(r))
                      for m in re.findall(r'[\w.+-]+@\w[\w-]*(?:\.\w[\w-]*)+', text) if m != role_email(r)]
+        if '“%s[%s]”' % (apply_subject(r), name) not in text:
+            problems.append('%s: no subject line “%s[%s]”, the one the Apply buttons use'
+                            % (lang, apply_subject(r), name))
         bands = ['%s %s' % (band(x), cur) for x in (r['base'], SERVICE, total)]
         if not facts.get(keys[0], '').startswith(bands[0]):
-            problems.append('%s facts: base salary "%s", data says %s' % (lang, facts.get(keys[0]), bands[0]))
-        problems += ['%s: "%s" is not the base salary, service charge or total' % (lang, m)
+            problems.append('%s facts: pay "%s", data says %s' % (lang, facts.get(keys[0]), bands[0]))
+        problems += ['%s: "%s" is not the pay, service charge or total' % (lang, m)
                      for m in re.findall(r'\d[\d.,]* – \d[\d.,]* VN[DĐ]', text) if m not in bands]
         problems += ['%s: no "%s"' % (lang, b) for b in bands if b not in text]
         if facts.get(keys[1]) != openings:
@@ -2950,6 +2972,18 @@ OPEN_ROLES = [dict(r, jd=read_jd(r['slug'])) for r in JOBS['roles'] if r.get('li
 for _r in OPEN_ROLES:
     _r['name_en'], _r['name_vi'] = _r['jd'][0]['title'], _r['jd'][1]['title']
     check_jd(_r)
+
+# Roles sitting the round out that /jobs/ still names, under "Not open right now"
+# (build/jobs-data.json, note_not_open): no link, as they have no page. The names come
+# from their descriptions' titles, like the open roles'.
+NOT_OPEN = []
+for _slug in ROUND.get('not_open', []):
+    _r = next((r for r in UNLISTED_ROLES if r['slug'] == _slug), None)
+    if not _r:
+        raise SystemExit('build/jobs-data.json: not_open names "%s", which is not a role with "listed": false'
+                         % _slug)
+    _en, _vi = read_jd(_slug)
+    NOT_OPEN.append(dict(_r, name_en=_en['title'], name_vi=_vi['title']))
 
 
 def open_role_path(r):
@@ -3093,14 +3127,25 @@ def closed_text():
              'Đợt tuyển dụng này đã đóng vào %s. Cảm ơn tất cả các bạn đã ứng tuyển.' % vi_date(CLOSES, True))
 
 
+def vi_only(r):
+    """The Vietnamese title without the English it carries, under the English title on a
+    card: "Pizza Chef (Bếp pizza)" gives Bếp pizza, "Phục vụ nhà hàng (Waiter / Waitress)"
+    gives Phục vụ nhà hàng, "Bếp phó (Sous Chef), giao tiếp tiếng Anh" gives Bếp phó, giao
+    tiếp tiếng Anh."""
+    en, vi = r['name_en'], r['name_vi']
+    if vi.startswith(en + ' (') and vi.endswith(')'):
+        return vi[len(en) + 2:-1]
+    return re.sub(r'\s*\([\x20-\x7e]+\)', '', vi)     # an English name in brackets
+
+
 def role_card(r):
-    short_vi = re.sub(r'\s*\(%s\)$' % re.escape(r['name_en']), '', r['name_vi'])
+    short_vi = vi_only(r)
     meta = ('<p class="role-meta">%s</p>' % t('Openings: %d' % r['openings'], 'Số lượng: %d' % r['openings'])
             if r['openings'] else '')
-    pay = t('Base salary <span class="nowrap">%s VND</span> gross a month<br>'
+    pay = t('Pay <span class="nowrap">%s VND</span> gross a month<br>'
             '+ service charge &amp; tips, est. <span class="nowrap">%s</span> a month'
             % (band_en(r['base'], '–'), band_en(SERVICE, '–')),
-            'Lương cơ bản %s gross/tháng<br>'
+            'Thu nhập %s gross/tháng<br>'
             '+ phí phục vụ &amp; tip ước tính %s'
             % (band_vi_cut(r['base'], 'VNĐ'), band_vi_cut(SERVICE, 'VNĐ/tháng')))
     nowrap = '<span class="nowrap">%s</span>'
@@ -3126,6 +3171,16 @@ def build_jobs():
         groups.append('  <div class="role-group"><h3 class="label">%s</h3><div class="role-list role-list-3">%s</div></div>'
                       % (t(sec['name'], sec['name_vi']), ''.join(cards)))
     roles = '\n'.join(groups)
+    # Below the open roles, in the filled list's style: the roles not open this round
+    # (NOT_OPEN, no link: they have no page), then those filled
+    sections = {s['key']: s for s in JOBS['sections']}
+    not_open = ''.join('<li><span>%s</span><span>%s</span></li>'
+                       % (t(esc(r['name_en']), esc(r['name_vi'])),
+                          t(sections[r['section']]['name'], sections[r['section']]['name_vi']))
+                       for r in NOT_OPEN)
+    if not_open:
+        roles += ('\n  <div class="filled"><h3 class="label">%s</h3><ul>%s</ul></div>'
+                  % (t('Not open right now', 'Hiện chưa tuyển'), not_open))
     filled = ''.join('<li><span><a href="%s">%s</a></span><span>%s</span></li>'
                      % (role_path(r), t(r['name_en'], r['name_vi']), t(r['filled_en'], r['filled_vi']))
                      for r in ROLES if r['status'] == 'filled')
@@ -3137,7 +3192,7 @@ def build_jobs():
 </section>
 <section class="split about wrap"><div><p class="eyebrow">{k_about}</p><h2 class="h-lg">{h_about}</h2></div><div class="split-body"><p>{a1}</p><p>{a2}</p></div></section>
 <section class="prose-section wrap" aria-labelledby="s-benefits"><header class="section-head">{sun5}<h2 id="s-benefits">{h_ben}</h2></header><ul class="benefit-list">{benefits}</ul></section>
-<div class="wrap"><section class="offer" aria-labelledby="s-apply"><h2 id="s-apply">{h_apply}</h2><p>{apply}</p>
+<div class="wrap"><section class="offer" aria-labelledby="s-apply"><h2 id="s-apply">{h_apply}</h2><p>{apply}</p><p>{call}</p>
   <a class="btn btn-red" href="mailto:jobs@sol.pizza">{email_jobs}</a><p class="privacy-links"><a href="/privacy/" lang="en" hreflang="en">Applicant privacy notice</a> · <a href="/vi/privacy/" lang="vi" hreflang="vi">Thông báo bảo mật ứng viên</a></p></section></div>
 {script}
 </main>
@@ -3177,6 +3232,9 @@ def build_jobs():
                 'Gửi CV tới jobs@sol.pizza với tên vị trí ở dòng tiêu đề. Chúng tôi đọc mọi hồ sơ trong '
                 'vòng 5 ngày làm việc và trả lời tất cả ứng viên, kể cả những bạn chúng tôi chưa thể mời '
                 'vào vòng tiếp theo.'),
+        # the number the ads give, written the way they write it
+        call=t('Call or Zalo: <a href="%s">0866 161 600</a>.' % PHONE_TEL,
+               'Gọi hoặc Zalo: <a href="%s">0866 161 600</a>.' % PHONE_TEL),
         email_jobs=t('Email jobs@sol.pizza', 'Gửi email tới jobs@sol.pizza'),
         script=APPLY_SCRIPT,
     )
@@ -3198,7 +3256,7 @@ def build_jobs():
 def build_open_role(r):
     """/jobs/<slug>/: the job description word for word, English and Vietnamese."""
     total = [b + s for b, s in zip(r['base'], SERVICE)]
-    # Estimated service charge and the typical total, beside the base salary
+    # Estimated service charge and the typical total, beside the pay
     added = {
         'en': [('Service charge &amp; tips', 'Est. %s VND per month, starting once we open' % band_en(SERVICE)),
                ('Typical monthly total', '%s VND' % band_en(total))],
@@ -3215,8 +3273,8 @@ def build_open_role(r):
     facts, prose = [], []
     for lang, jd in zip(('en', 'vi'), r['jd']):
         rows = [(esc(k), jd_inline(v, mail_link)) for k, v in jd['facts']]
-        base = [i for i, (k, _) in enumerate(jd['facts']) if k in ('Base salary', 'Lương cơ bản')]
-        assert len(base) == 1, 'build/jobs/%s.md: no base salary row in the facts' % r['slug']
+        base = [i for i, (k, _) in enumerate(jd['facts']) if k in PAY_ROW]
+        assert len(base) == 1, 'build/jobs/%s.md: no %s row in the facts' % (r['slug'], ' / '.join(PAY_ROW))
         rows[base[0] + 1:base[0] + 1] = added[lang]
         facts.append('<dl class="gtk-items role-facts" data-l="%s" lang="%s">%s</dl>'
                      % (lang, lang, ''.join('<div><dt>%s</dt><dd>%s</dd></div>' % kv for kv in rows)))
@@ -3263,8 +3321,11 @@ def build_open_role(r):
         'jobLocation': {'@type': 'Place', 'address': {
             '@type': 'PostalAddress', 'streetAddress': 'Số 7, ngõ 88 Quảng An', 'addressLocality': 'Tây Hồ',
             'addressRegion': 'Hà Nội', 'addressCountry': 'VN'}},
-        'baseSalary': {'@type': 'MonetaryAmount', 'currency': 'VND', 'value': {
-            '@type': 'QuantitativeValue', 'minValue': r['base'][0], 'maxValue': r['base'][1], 'unitText': 'MONTH'}},
+        # one figure for a fixed pay, else the band
+        'baseSalary': {'@type': 'MonetaryAmount', 'currency': 'VND', 'value': dict(
+            {'@type': 'QuantitativeValue'},
+            **({'value': r['base'][0]} if len(figures(r['base'])) == 1 else
+               {'minValue': r['base'][0], 'maxValue': r['base'][1]}), unitText='MONTH')},
         'directApply': False,
     }
     if r['openings']:
@@ -3272,17 +3333,18 @@ def build_open_role(r):
     ld = '<script type="application/ld+json">\n%s\n</script>' % json.dumps(
         posting, ensure_ascii=False, indent=2).replace('<', '\\u003c')
     og_title = 'Tuyển %s — Sol, Tây Hồ' % r['name_en']
-    og_desc = 'Lương cơ bản %s + phí phục vụ ước tính %s/tháng. Hạn nộp %s.' % (
+    og_desc = 'Thu nhập %s + phí phục vụ ước tính %s/tháng. Hạn nộp %s.' % (
         trieu(r['base']), trieu(SERVICE), vi_date(CLOSES, True).split(' ')[-1])
     # Within what search results show (titles 60 characters, descriptions 160: check_search()):
     # the figures in millions, as the Vietnamese has them, and no weekday. A Vietnamese name
-    # with the English in brackets, "Nhân viên rửa bát & vệ sinh bếp (Kitchen Porter)", drops
-    # the brackets where the whole would be too long (as the role's card on /jobs/ does).
-    desc_en = ('%s at Sol, Tây Hồ, Hanoi: base %s VND a month + service charge and tips (est. %s). '
+    # with the English in brackets drops the brackets where the whole would be too long
+    # (vi_only(), as the role's card on /jobs/ does): "Nhân viên rửa bát & vệ sinh bếp
+    # (Kitchen Porter)" was, in November 2026.
+    desc_en = ('%s at Sol, Tây Hồ, Hanoi: pay %s VND a month + service charge and tips (est. %s). '
                'Applications close %d %s %d.'
                % (r['name_en'], million(r['base']), million(SERVICE), CLOSES.day, EN_MONTHS[CLOSES.month - 1],
                   CLOSES.year))
-    short_vi = re.sub(r'\s*\(%s\)$' % re.escape(r['name_en']), '', r['name_vi'])
+    short_vi = vi_only(r)
     title_vi = '%s — Sol, Tây Hồ' % r['name_vi']
     if len(title_vi) > 60:
         title_vi = '%s — Sol, Tây Hồ' % short_vi
@@ -5136,10 +5198,11 @@ def _redirected(path, rules):
 
 def _served(path):
     """How the sol-pizza Worker answers this path: 'file', a file from dist/ as it is
-    served (html_handling auto-trailing-slash: /menu/ is menu/index.html, /jobs/sous-chef
-    is jobs/sous-chef.html) or the Worker's own code (WORKER_PATHS); 'slash', a redirect
-    to the same address as it is served (/menu to /menu/, /jobs/sous-chef/ to
-    /jobs/sous-chef, /menu/index.html to /menu/); or None, the 404 page."""
+    served (html_handling auto-trailing-slash: /menu/ is menu/index.html,
+    /jobs/restaurant-accountant is jobs/restaurant-accountant.html) or the Worker's own code
+    (WORKER_PATHS); 'slash', a redirect to the same address as it is served (/menu to /menu/,
+    /jobs/restaurant-accountant/ to /jobs/restaurant-accountant, /menu/index.html to /menu/);
+    or None, the 404 page."""
     if path.startswith(WORKER_PATHS):
         return 'file'
     if path in ('/_headers', '/_redirects'):
