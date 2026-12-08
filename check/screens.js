@@ -12,8 +12,9 @@ const serve = require('./serve.js');
 const consent = require('./consent.js');
 
 const WIDTHS = [360, 390, 768, 1024, 1440];
-const PAGES = ['/', '/menu/', '/menu/wine/', '/menu/bar/', '/about/', '/events/', '/private-dining/', '/visit-us/',
-               '/booking/', '/press/', '/jobs/', '/jobs/waiter/', '/privacy/', '/privacy/cookies/', '/no-such-page/'];
+// (/events/ joins them while it is public: only while an Eclipse edition is coming up)
+const PAGES = ['/', '/menu/', '/menu/wine/', '/menu/bar/', '/about/', '/booking/', '/press/', '/jobs/', '/jobs/waiter/',
+               '/privacy/', '/privacy/cookies/', '/no-such-page/'];
 
 (async () => {
   let base = process.argv[2], server = null;
@@ -21,7 +22,8 @@ const PAGES = ['/', '/menu/', '/menu/wine/', '/menu/bar/', '/about/', '/events/'
   base = base.replace(/\/$/, '');
   const V = await consent.versionAt(base);
   const asked = process.argv.slice(2).filter(a => a.startsWith('/'));
-  const pages = asked.length ? asked : PAGES;
+  const events = (await fetch(base + '/events/', {redirect: 'manual'})).status === 200 ? ['/events/'] : [];
+  const pages = asked.length ? asked : PAGES.slice(0, 5).concat(events, PAGES.slice(5));
   const out = path.join(__dirname, 'out', 'screens');
   fs.rmSync(out, {recursive: true, force: true});
   fs.mkdirSync(out, {recursive: true});
@@ -37,12 +39,16 @@ const PAGES = ['/', '/menu/', '/menu/wine/', '/menu/bar/', '/about/', '/events/'
         const url = base + (lang === 'vi' ? '/vi' + p : p);
         // A ResDiary that never answers holds up the booking pages' load event, not their content
         await page.goto(url, {waitUntil: 'load'}).catch(async e => { if (!(await page.$('.book-widget iframe'))) throw e; });
+        // The sections that fade in as they come into view (the home page's, below the first
+        // screen) are shown at once and in full: a picture taken part of the way through a fade
+        // would show them pale.
         await page.evaluate(() => document.querySelectorAll('.reveal').forEach(e => e.classList.add('is-in')));
         // A whole-page picture is the top of the page, where the bar has no small logo or Book
         // button yet. To take one, the browser shrinks its window for a moment, which the page
         // reads as a scroll: the two would start to fade in, and some pictures would catch them
         // a few percent of the way. Keep them out, so the same page always gives the same picture.
-        await page.addStyleTag({content: '.sitebar-logo, .sitebar-end .btn { visibility: hidden !important; opacity: 0 !important; transition: none !important; }'});
+        await page.addStyleTag({content: '.reveal { opacity: 1 !important; transform: none !important; transition: none !important; } ' +
+          '.sitebar-logo, .sitebar-end .btn { visibility: hidden !important; opacity: 0 !important; transition: none !important; }'});
         // the booking frame comes from ResDiary, in its own time: wait until its button says Next
         // (Loading… before that, with no times yet) so the picture shows what a guest gets.
         // Only waits: pressing it would hold a real table.

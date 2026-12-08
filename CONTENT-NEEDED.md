@@ -13,22 +13,24 @@ When something arrives, send it over (or put it where the table says), and the s
 goes live with the next build. Every key in `backticks` below is a gated section: the
 build stops if `gen.py` gates a section that isn't listed here.
 
-Last updated 4 November 2026.
+Last updated 9 December 2026.
 
 ## Needed soon: before opening
 
 | What | Where it goes | Format | Who has it |
 | --- | --- | --- | --- |
-| The opening date | `OPENING_DATE` near the top of `build/gen.py`: the home page, Booking, Visit, the descriptions and the opening hours in the structured data. From the opening time that day, the pages switch to "open" by themselves | `YYYY-MM-DD` | Arman |
-| Last orders | `HOURS['last_orders']` in `build/gen.py`: the footer and Visit | `HH:MM` | The kitchen |
+| The opening date | `OPENING_DATE` near the top of `build/gen.py`: the home page (the hero and its Visit section), Reservations, the descriptions and the opening hours in the structured data. From the opening time that day, the pages switch to "open" by themselves | `YYYY-MM-DD` | Arman |
+| Last orders | `HOURS['last_orders']` in `build/gen.py`: the footer and the home page's Visit section | `HH:MM` | The kitchen |
 | A Vietnamese ResDiary widget | `RESDIARY_URL_VI` in `build/gen.py`, if ResDiary can give one. The widget itself is in: `RESDIARY_URL` since 4 November 2026, one widget, in English, on `/booking/` and `/vi/booking/` | The Vietnamese widget's address, without `?includeJquery=false` (README.md, "Booking") | Host and Supervisor |
 | Deposits in the widget | Whether `/booking/` must allow payments in the widget's frame (`Permissions-Policy`) | Yes or no, and which payment screen it shows | Supervisor (ResDiary) |
 | Booking terms | The booking policy on `/booking/`: cancellations, deposits, how long a table is held, the largest party that can book online | A few lines, English and Vietnamese | Supervisor |
-| Zalo number | `ZALO` in `build/gen.py`: the phone bar on Vietnamese pages, the booking page (from when online booking is live) | The number as Zalo shows it | Arman |
-| WhatsApp number | `WHATSAPP` in `build/gen.py`: the booking page (from when online booking is live) | International, without the + (84…) | Arman |
-| Inbox for enquiries | Where the private dining form and the newsletter sign-up send their email (`ENQUIRIES` in `build/gen.py`) | An address (hello@sol.pizza unless you say otherwise) | Arman |
+| Zalo number | `ZALO` in `build/gen.py`: the phone bar on Vietnamese pages, and a row under "Other ways to reach us" on the Reservations page and in the home page's Visit section. Blank in the November 2026 review: no Zalo link until it arrives | The number as Zalo shows it, ten digits from 0 | Arman |
+| WhatsApp number | `WHATSAPP` in `build/gen.py`: a row in the same two places. Blank in the November 2026 review | International, without the + (84 then nine digits) | Arman |
+| Facebook page | `FACEBOOK` in `build/gen.py`: a row in the same two places, as a link that opens Messenger, and Facebook in the footer and the structured data. Blank in the November 2026 review | The page's address, `https://www.facebook.com/…` | Arman |
+| Google Maps embed address | `MAPS_EMBED` in `build/gen.py`: the map in the home page's Visit section, which loads when a guest presses "Show the map" (nothing comes from Google before that). Blank in the November 2026 review: no map until it arrives | Google Maps → Sol's listing → Share → Embed a map: the `src="…"` address in the code it shows (`https://www.google.com/maps/embed?pb=…`) | Arman |
+| Inbox for enquiries | Where the group enquiry form (`/booking/#groups`) and the newsletter sign-up send their email (`ENQUIRIES` in `build/gen.py`) | An address (hello@sol.pizza unless you say otherwise) | Arman |
 | The map pin | `GEO` in `build/gen.py`: the structured data (and the Directions button follows the Google listing). The Google listing "Sol Hanoi" carries Sol Pizza's reviews: say whether its pin is on the new building | Latitude and longitude, or the Google Maps link to the right place | Arman |
-| Holiday and Tết hours | `build/announcements.json`: the bar at the top of every page, and Visit | Dates, and a line in English and Vietnamese | Arman, Supervisor |
+| Holiday and Tết hours | `build/announcements.json`: the bar at the top of every page, leading to the home page's Visit section | Dates, and a line in English and Vietnamese | Arman, Supervisor |
 
 ## The menu
 
@@ -42,18 +44,18 @@ Last updated 4 November 2026.
 
 | What | Where it goes | Format | Who has it |
 | --- | --- | --- | --- |
-| Private dining | `/private-dining/`: the spaces on each floor and how many each seats, set menus, minimum spend | Figures, a line on each space, English and Vietnamese | Arman |
-| Large groups | Visit and Private dining: how many seats in all, the largest table | Figures | Supervisor |
-| The team | `/about/`: portraits and a few lines on each person (Ngọc runs the kitchen; should "and Long runs the floor" be added?) | 2–3 lines each, English and Vietnamese, a portrait | Arman |
+| Private dining | Groups and private dining on the Reservations page (`/booking/#groups`): the spaces on each floor and how many each seats, set menus, minimum spend | Figures, a line on each space, English and Vietnamese | Arman |
+| Large groups | The home page's Visit section (Good to know) and Groups and private dining: how many seats in all, the largest table | Figures | Supervisor |
+| The team | The home page, "Our team": who is on the team today. No one is named on the site until this arrives | Each person's name and role, two or three lines on them in English and Vietnamese, and a portrait (an sRGB JPEG, as under Photography) | Arman |
 | The dough | `/about/`, "The dough": the flours, how long it ferments, how it's baked | A few lines, English and Vietnamese | The kitchen |
 | Sol Pizza to Sol | `/about/`: one line on what closing Sol Pizza meant to you and the team | A line or two | Arman |
 | The terrace | `/about/` says "a terrace for when the weather behaves": is there one? | Yes or no | Arman |
-| Getting here | Visit & FAQ: motorbike and car parking, where Grab drops off, the lift and step-free access, dress code, corkage, payment methods, dogs, smoking | A line each, English and Vietnamese | Supervisor |
+| Getting here | Good to know, in the home page's Visit section: motorbike and car parking, where Grab drops off, the lift and step-free access, dress code, corkage, payment methods, dogs, smoking | A line each, English and Vietnamese | Supervisor |
 | Press and review quotes | The home page | The quote, who said it, where and when, and their OK to use it | Arman |
 | Press contact | `PRESS_CONTACT` in `build/gen.py`: `/press/`, which is live with the facts and the logo, and says hello@sol.pizza until then | Name and email | Arman |
 | Gift cards | `/gift-cards/`, built and waiting: values, how long a card lasts; how to buy is "at the restaurant, or by email" (online sales would need the Ministry of Industry and Trade notification first) | Values in đồng, how long a card lasts | Arman |
-| Takeaway and delivery | An Order page, only if you want one: which apps carry Sol (the Host job description mentions ordering platforms) | App names and links | Arman |
-| Social links | `SOCIAL` in `build/gen.py`: the footer and the structured data (Instagram is there) | Facebook, TikTok, Zalo OA… addresses | Arman |
+| Takeaway and delivery | An Order page, only if you want one: which apps carry Sol (the Host job description mentions ordering platforms). Linh asked in the November 2026 review: "how about delivery?" Nothing is decided yet, so nothing is built | Yes or no; then app names and links | Arman |
+| Social links | `SOCIAL` in `build/gen.py`: the footer and the structured data (Instagram is there; Facebook comes from `FACEBOOK`, under "Needed soon") | TikTok, Zalo OA… addresses | Arman |
 | Tax code | `TAX_CODE` in `build/gen.py`: the footer, beside Công ty TNHH Aurelian; and `REGISTERED_ADDRESS` if the company's registered address isn't the restaurant's | Mã số thuế; the registered address | The accountant |
 | The public name | The structured data and Google: "Sol" with "Sol Hanoi" as its other name, until you decide | Sol or Sol Hanoi | Arman |
 
@@ -61,7 +63,7 @@ Last updated 4 November 2026.
 
 | What | Where it goes | Format | Who has it |
 | --- | --- | --- | --- |
-| Photographs: the room on each floor, the bar, the oven, the food, the team, the building from the lane | Cloudflare R2 (the `sol-media` bucket, `media.sol.pizza`) and `build/media.json`: the home page, About, Menu, Private dining, Visit, Events, Press (README.md, "Photographs", says how) | sRGB JPEG, long edge 3,000–4,000 px, with a credit; alt text in English and Vietnamese for each; which photos the press may use | The photographer |
+| Photographs: the room on each floor, the bar, the oven, the food, the team, the building from the lane | Cloudflare R2 (the `sol-media` bucket, `media.sol.pizza`) and `build/media.json`: the home page (the first picture, About Sol, Visit), About, Menu, Groups and private dining, Events, Press (README.md, "Photographs", says how) | sRGB JPEG, long edge 3,000–4,000 px, with a credit; alt text in English and Vietnamese for each; which photos the press may use | The photographer |
 | A video for the home page (optional) | The home page's first screen, muted, with a still for phones | MP4, about 2 MB at most, and a poster frame | The photographer |
 
 ## Search
@@ -69,7 +71,7 @@ Last updated 4 November 2026.
 | What | Where it goes | Format | Who has it |
 | --- | --- | --- | --- |
 | Search Console verification | Only if not verified by DNS: `GOOGLE_VERIFICATION` in `build/gen.py`, a tag in the home page's head | The code Google gives (the `content="…"` value) | Arman |
-| Payment methods | `PAYMENT_ACCEPTED` in `build/gen.py`: Visit's "Paying" answer and the structured data | Cash, cards (which), transfer, e-wallets: a line in English and Vietnamese | Supervisor |
+| Payment methods | `PAYMENT_ACCEPTED` in `build/gen.py`: the "Paying" answer in the home page's Visit section, and the structured data | Cash, cards (which), transfer, e-wallets: a line in English and Vietnamese | Supervisor |
 
 ## Legal
 
@@ -89,24 +91,25 @@ Each key below is a section the public build leaves out until its content arrive
 | Key | What it waits for |
 | --- | --- |
 | `booking-terms` | `/booking/`, "Before you book": cancellations, deposits, how long a table is held, the largest party that can book online (Booking terms, above) |
-| `private-dining-spaces` | `/private-dining/`, "The spaces": each floor and the whole restaurant, and how many each seats (Private dining, above) |
-| `private-dining-menus` | `/private-dining/`, "Set menus": menus for groups and their prices |
-| `private-dining-minimum` | `/private-dining/`, "Minimum spend" for a private space |
-| `visit-last-orders` | `/visit-us/`, under the hours: last orders (Last orders, above) |
-| `visit-capacity` | `/visit-us/`, Good to know, "Big groups": how many seats in all, the largest table (Large groups, above) |
-| `visit-getting-here` | `/visit-us/`, "Getting here and parking": motorbike and car parking, where Grab drops off (Getting here, above) |
-| `visit-access` | `/visit-us/`, "Step-free access and the lift": the lift, steps, the toilets (Getting here, above) |
-| `visit-payment` | `/visit-us/`, "Paying": cash, which cards, transfer, e-wallets (`PAYMENT_ACCEPTED`; Payment methods, above) |
-| `visit-corkage` | `/visit-us/`, "Bringing your own wine": whether guests can, and the corkage fee (Getting here, above) |
-| `visit-dress` | `/visit-us/`, "What to wear": whether there's a dress code (Getting here, above) |
-| `visit-dogs` | `/visit-us/`, "Dogs": whether dogs are welcome, inside or out (Getting here, above) |
-| `visit-smoking` | `/visit-us/`, "Smoking": whether there's anywhere to smoke (Getting here, above) |
+| `private-dining-spaces` | `/booking/#groups`, "The spaces": each floor and the whole restaurant, and how many each seats (Private dining, above) |
+| `private-dining-menus` | `/booking/#groups`, "Set menus": menus for groups and their prices |
+| `private-dining-minimum` | `/booking/#groups`, "Minimum spend" for a private space |
+| `visit-last-orders` | The home page's Visit section (`/#visit`), under the hours: last orders (Last orders, above) |
+| `visit-map` | `/#visit`: the map, which loads when a guest presses "Show the map" (Google Maps embed address, above) |
+| `visit-capacity` | `/#visit`, Good to know, "Big groups": how many seats in all, the largest table (Large groups, above) |
+| `visit-getting-here` | `/#visit`, "Getting here and parking": motorbike and car parking, where Grab drops off (Getting here, above) |
+| `visit-access` | `/#visit`, "Step-free access and the lift": the lift, steps, the toilets (Getting here, above) |
+| `visit-payment` | `/#visit`, "Paying": cash, which cards, transfer, e-wallets (`PAYMENT_ACCEPTED`; Payment methods, above) |
+| `visit-corkage` | `/#visit`, "Bringing your own wine": whether guests can, and the corkage fee (Getting here, above) |
+| `visit-dress` | `/#visit`, "What to wear": whether there's a dress code (Getting here, above) |
+| `visit-dogs` | `/#visit`, "Dogs": whether dogs are welcome, inside or out (Getting here, above) |
+| `visit-smoking` | `/#visit`, "Smoking": whether there's anywhere to smoke (Getting here, above) |
 | `about-closing` | `/about/`, Sol Pizza: a line or two on what closing it meant to you and the team (Sol Pizza to Sol, above) |
 | `about-dough` | `/about/`, "The dough": its flours, how long it ferments, how it's baked, in the kitchen's words |
-| `about-team` | `/about/`, "The team": a portrait and two or three lines on each person (The team, above) |
+| `home-team` | The home page, "Our team": each person's name, role and portrait, and two or three lines on them (The team, above) |
 | `company-tax-code` | The footer's last line: the tax code (`TAX_CODE` in `build/gen.py`; Tax code, above) |
 | `press-contact` | `/press/`, "Who to ask": a name and an email (`PRESS_CONTACT`; Press contact, above). Until then it says hello@sol.pizza |
-| `photography` | Every photograph: the home page (the first picture, the story, the three cards), About (the room, the oven), the menus, Private dining, Visit, each Eclipse edition, and the ones the press may use on `/press/`. Each placeholder on the full preview gives its slot, what to shoot and its shapes; `python3 build/media_tool.py slots` lists them (Photography, above) |
+| `photography` | Every photograph: the home page (the first picture, About Sol, the building in its Visit section), About (the room, the oven), the menus, Groups and private dining, each Eclipse edition, and the ones the press may use on `/press/`. Each placeholder on the full preview gives its slot, what to shoot and its shapes; `python3 build/media_tool.py slots` lists them (Photography, above) |
 | `home-press` | The home page: press or review quotes (Press and review quotes, above) |
 | `event-<slug>` | The whole page of each Eclipse edition, `/events/<slug>/`: a line or two on what it is. It goes live by itself once `summary_en` and `summary_vi` are in `build/events-data.json`; a new edition needs nothing here |
 | `gift-cards` | The whole page `/gift-cards/`: the values, how long a card lasts, how to buy one (Gift cards, above). To publish it, delete its line in `WAITING` in `build/gen.py` |

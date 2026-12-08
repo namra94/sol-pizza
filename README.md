@@ -8,23 +8,23 @@ Vietnamese at `/vi/…`.
 
 **Every page is public: sol.pizza is the whole site**, except while the site password
 is on: then only the careers pages are (below). `HIDDEN` in `build/gen.py`
-can take a page down (below). The `full-site` branch mirrors `main` at
+can take a page down, and Events is public only while an Eclipse edition is coming up
+(both below). The `full-site` branch mirrors `main` at
 **https://full-site-sol-pizza.polarized-jar.workers.dev**, with `noindex`, and with
 every section still waiting for content shown and marked (see "Content still to
 come" and `README-DEPLOY.md`).
 
 | Route (English; Vietnamese under `/vi/`) | Page | On sol.pizza |
 | --- | --- | --- |
-| `/` | Home: the hero (Book a table, See the menu), the opening date or today's hours, three ways in (Menu, Private dining, Events), the story, the next Eclipse, the newsletter, a visit block | Public (press quotes wait for real ones) |
-| `/about/` | About: the restaurant introduction and our story (the old `/story/` redirects here) | Public |
+| `/` | Home, one long page: the hero (Book a table, See the menu) with the opening date or today's hours; then About Sol, which leads to `/about/`; the next Eclipse, when one is coming up; the newsletter; and Visit, last, at `/#visit`: hours, address, the ways to reach us, the map and good to know | Public (press quotes, the team and the map wait for their content) |
+| `/about/` | About: the restaurant introduction and our story (the old `/story/` redirects here). It has no tab: the home page's About section leads here, and the footer | Public |
 | `/menu/` | Menu: Food | Public |
 | `/menu/wine/` | Menu: Wine (the old `/wine/` redirects here) | Public |
 | `/menu/bar/` | Menu: Bar | Public |
-| `/events/` | Events: Eclipse, Sol's popup series, coming up and past (from `build/events-data.json`) | Public |
+| `/events/` | Events: Eclipse, Sol's popup series, coming up and past (from `build/events-data.json`) | Public only while an edition is coming up ("Events", below). None is now: the address goes to the home page |
 | `/events/<slug>/` | An Eclipse edition: what it is, when, the chefs, the menu, the price, how to book | Waits for its details (`summary_en`, `summary_vi`) |
-| `/private-dining/` | Private dining: groups of seven or more and private events, the enquiry form (the spaces, set menus and minimum spend wait for their figures) | Public |
-| `/visit-us/` | Visit: hours, address, contact, good to know (not `/visit/`: browsers remember its old redirect to `/booking/`) | Public |
-| `/booking/` | Booking: the booking box at `/booking/#book`, where every Book button leads (the old `/visit/`, `/book` and `/reservations` redirect here) | Public |
+| `/booking/` | Reservations (the tab's name; the address is the one every Book button, old link and the Google listing use): the booking box at `/booking/#book`; other ways to reach us; then groups of ten or more and private dining at `/booking/#groups`, with the enquiry form, also at `#enquire` (the spaces, set menus and minimum spend wait for their figures). The old `/book` and `/reservations` redirect here | Public |
+| `/visit-us/`, `/private-dining/` | No longer pages (website review, November 2026): Visit is the home page's last section, private dining is on the Reservations page | Redirect to `/#visit` and `/booking/#groups`, in the same language |
 | `/press/` | Press: the facts, the logo to download, photographs (waiting) and who to ask | Public |
 | `/gift-cards/` | Gift cards: values, how long a card lasts, how to buy | Waits for its facts (`WAITING`) |
 | `/jobs/` | Work with us: the opening-team cards, plus the role pages under `/jobs/` | Public |
@@ -41,35 +41,44 @@ come" and `README-DEPLOY.md`).
 
 Also public: the 404 pages (English, and Vietnamese for any missing `/vi/…` address),
 `sitemap.xml` (both languages), `robots.txt`, and the assets and share cards those pages
-use. The old addresses in `src/_redirects` (`/story`, `/visit`, `/wine`, `/wines`,
-`/drinks`, `/menu.html`, `/book`, `/reservations`, `/careers` and the rest) go to their
-pages with a 301, and keep any `?lang=vi`, which then opens the Vietnamese page.
+use. The old addresses in `src/_redirects` (`/story`, `/wine`, `/wines`, `/drinks`,
+`/menu.html`, `/book`, `/reservations`, `/careers` and the rest) go to their pages with a
+301, and keep any `?lang=vi`, which then opens the Vietnamese page. `/visit-us` and
+`/private-dining`, and the older `/visit`, go to their new places with a 302 for now: this
+structure has changed before, and browsers hold on to a 301 (LAUNCH-CHECKLIST.md, "When
+the site is ready", says when to make them 301).
 
 The header: the logo at the top; under it a bar that stays at the top of the window as the
-page scrolls, with Menu · About · Events · Private dining · Visit in the middle (`NAV_TABS`
-and `BUILT` in `build/gen.py`) and EN · VI at the right. Once the big logo has scrolled
-away, a small one fades in at the left and the red **Book** button before EN · VI; it goes
-to the booking page in the same language. (At the top of a page the bar has no Book button:
-it would sit alone at one side, and the home page's own Book a table is in view.) On phones and tablets (below 1024px wide): a slim bar
+page scrolls, with three tabs in the middle, Menu · Reservations · Careers (`NAV_TABS`
+in `build/gen.py`), and EN · VI at the right. Once the big logo has scrolled
+away, a small one fades in at the left and the red **Book** button before EN · VI; like
+the Reservations tab, it goes to the booking page in the same language. (At the top of a
+page the bar has no Book button: it would sit alone at one side, and the home page's own
+Book a table is in view.) About and Events have no tab: the home page leads to About, and
+shows the next event when there is one. On phones and tablets (below 1024px wide): a slim bar
 with EN · VI, the logo and the menu button, and at the foot of the window a bar with Book,
 Call on English pages and Zalo on Vietnamese ones (Call until there's a Zalo number), and
 Directions, hidden on the booking page, and on the role pages while a hiring round
 is open (they have the Apply bar then). Menu keeps its Food /
 Wine / Bar tabs. The footer has the newsletter sign-up (on the home page it's in the
-page instead), Instagram and any other address in `SOCIAL`, and lists the pages, Press,
-Work with us, Privacy, Cookies and **Cookie settings**; its last line is the company, with
-its tax code once `TAX_CODE` is set.
+page instead), Instagram and any other address in `SOCIAL`, and lists Menu, Reservations,
+About, Events (while it's public), Careers, Press, Privacy, Cookies and **Cookie
+settings**; its last line is the company, with its tax code once `TAX_CODE` is set.
 
 ### Taking a page down
 
-`HIDDEN`, near the top of `build/gen.py`, lists the pages that aren't public by
-their section: `'menu'` (Food, Wine and Bar go together), `'about'`, `'visit'`,
-`'booking'`, `'events'`, `'private-dining'`. It is empty: every page is public. To take
-one down, add its key, open a pull request, check its Preview URL, and merge. The
-tab, the footer link, the home and 404 buttons, the sitemap entry, the structured
-data, the share card and the redirects (to the home page in the same language, with a
-302) all follow from the list, in both languages. To put it back, delete the key. While
-anything is hidden, the header also has a Work with us tab.
+`HIDDEN`, near the top of `build/gen.py`, lists the pages taken down by hand, by
+their section: `'menu'` (Food, Wine and Bar go together), `'about'`, `'booking'`
+(Reservations, with groups and private dining) and `'events'`. It is empty: nothing is
+taken down. To take one down, add its key, open a pull request, check its Preview URL,
+and merge. The tab, the footer link, the home and 404 buttons, the sitemap entry, the
+structured data, the share card and the redirects (to the home page in the same
+language, with a 302) all follow from the list, in both languages. To put it back,
+delete the key.
+
+Events needs no key: it takes itself down, in exactly this way, while no Eclipse edition
+is coming up, and comes back by itself with the next one ("Events", below). Visit can't
+be taken down on its own any more: it is a section of the home page.
 
 ### The site password
 
@@ -114,9 +123,9 @@ Accessibility 100, Best Practices 95+, SEO 100, LCP 2.5 s or less, CLS under 0.1
 200 ms or less, for Home, Menu and Booking, each run three times as a guest's first page
 (the median counts). On sol.pizza, Cloudflare's bot script costs every first page Best
 Practices points and some blocking time (LAUNCH-CHECKLIST.md §6); previews don't have it.
-Screenshots of 15 pages at 360, 390, 768, 1,024 and 1,440 px in both
-languages land in `check/out/screens/` (open its `index.html`); a page that scrolls
-sideways fails the check. What only people can check (real phones, the apps' own
+Screenshots of 12 pages (13 while Events is public) at 360, 390, 768, 1,024 and 1,440 px
+in both languages land in `check/out/screens/` (open its `index.html`); a page that
+scrolls sideways fails the check. What only people can check (real phones, the apps' own
 browsers, a screen reader, paper) is in `MANUAL-TESTS.md`.
 
 The two build modes are described in `build/README.md`. `check/` has its own
@@ -148,8 +157,9 @@ are logged in `VI-CHANGES.md`.
 Near the top of `build/gen.py`:
 
 - `SITE_STATE`: `'preopening'` until the day we open, then `'open'`. It switches the home
-  page's eyebrow, facts row and lead, the Booking and Visit lines, the descriptions and the
-  opening hours in the structured data, and takes every "opening soon" line off the site.
+  page's opening line and the lines in its About and Visit sections, the Reservations
+  page's line, the descriptions and the opening hours in the structured data, and takes
+  every "opening soon" line off the site.
 - `OPENING_DATE`: the first day, `'YYYY-MM-DD'`, once it's set. The home page then says
   "Opening Thursday 5 November", and from that day's opening time the pages switch to open
   by themselves, in the browser. Set `SITE_STATE = 'open'` on the day too, so the
@@ -177,21 +187,39 @@ build, and linked from nowhere public; delete its line to publish it. The full b
 **Content needed** label. Everything waiting is listed in `CONTENT-NEEDED.md`, with
 where it goes and who has it; the build stops if a gated section isn't listed there.
 
-Visit's questions (`VISIT_FAQ`: parking, access, paying, corkage, dress, dogs,
-smoking, big groups) work the same way: write the answer as `t('English', 'Tiếng
-Việt')` in place of `None`, and it goes live.
+The questions under Good to know, in the home page's Visit section (`VISIT_FAQ`:
+parking, access, paying, corkage, dress, dogs, smoking, big groups) work the same way:
+write the answer as `t('English', 'Tiếng Việt')` in place of `None`, and it goes live.
+
+Facts we don't have yet work the same way too: `ZALO`, `WHATSAPP`, `FACEBOOK` and
+`MAPS_EMBED`, near the top of `build/gen.py`, are empty, so there is no Zalo, WhatsApp
+or Messenger link and no map; fill one in and its row, or the map, appears
+(CONTENT-NEEDED.md says what each wants). The team ("Our team", on the home page) waits
+for names, roles, portraits and a few lines: no one is named on the site until then.
 
 ### Events
 
 Eclipse, Sol's popup series, lives in `build/events-data.json`: one entry per edition,
 with its nights, and once we have them its line, times, chefs, menu, price and how to
 book (the file explains each field). `/events/` lists the editions coming up, then the
-past ones; the home page shows the next one, after dark. An edition counts as coming up
+past ones; the home page shows the next one, after dark, between About Sol and the
+newsletter. An edition counts as coming up
 until 23:59 on its last night, Hanoi time, and the browser moves it to Past then, so
 nothing waits for a rebuild (an edition that runs past midnight, `18:00–01:00`, ends at
 its closing time). Its own page, `/events/<slug>/`, goes live once its line (`summary_en`,
 `summary_vi`) is in; until then it's listed with its dates. A new edition is just a new
 entry: nothing else to change.
+
+**Events is public only while an edition is coming up** (website review, November 2026:
+"we only show it when we have an event"). When a build finds none, it leaves Events out
+as it would a page in `HIDDEN`: no `/events/`, no footer link, sitemap entry, share card
+or structured data, nothing about events on the home page, and `/events/` goes to the
+home page with a 302. That is how it stands today: the file has no editions. Add one,
+and the next build brings all of it back by itself: the page, the footer link, the
+sitemap entry and the home page's block. After an edition's last night, the pages move
+it to Past in the browser as always; `/events/` itself goes with the next build (any
+merge to `main`). Each build's log says which way it went, on its second line. The full
+build keeps the page whatever the dates, like any page that isn't public.
 
 ### Photographs
 
@@ -212,9 +240,10 @@ To add a photo:
 1. Export it as an sRGB JPEG, 3,000 to 4,000 px on its long edge, without its location
    (Lightroom: Export → Metadata → Remove Location Info): the original is public at
    `media.sol.pizza`.
-2. `python3 build/media_tool.py slots` lists the slots (`home-hero`, `home-story`, the
-   home page's cards, `about-room`, `about-oven`, `menu-food`, `menu-wine`, `menu-bar`,
-   `private-dining`, `visit`, `press`) with their shapes; pick one or more.
+2. `python3 build/media_tool.py slots` lists the slots (`home-hero`; `home-story`, beside
+   the home page's About section; `about-room`, `about-oven`, `menu-food`, `menu-wine`,
+   `menu-bar`; `private-dining`, with groups and private dining on the Reservations page;
+   `visit`, in the home page's Visit section; `press`) with their shapes; pick one or more.
 3. `python3 build/media_tool.py photo.jpg --key 2026-11/room-ground-floor.jpg --slot
    home-hero` reads its size, checks it's big enough and sRGB, and prints its entry.
 4. Paste the entry into `photos` in `build/media.json` and fill in `alt_en`, `alt_vi`
@@ -258,11 +287,21 @@ tells you what to update.
 
 ### Booking
 
+The page at `/booking/` is the tab **Reservations**. Top to bottom: the booking box
+(`#book`), other ways to reach us, groups and private dining (`#groups`, with the enquiry
+form: "Enquiries and the newsletter", below), the booking terms once they're written, and
+the hours and address, with the way to the home page's Visit section.
+
 Online booking is on. `RESDIARY_URL` near the top of `build/gen.py` holds the ResDiary
-widget's address (ResDiary → Promote → Widget configurator → Embed Code), and the Booking
-page's booking box shows the widget in a frame and says "Book online below, or call or
-email us." There's one widget, in English, so `/vi/booking/` shows it too. If ResDiary gives
-a separate Vietnamese address, put it in `RESDIARY_URL_VI` (the Vietnamese page uses it).
+widget's address (ResDiary → Promote → Widget configurator → Embed Code), and the booking
+box shows the widget in a frame, straight under the title "Book a table". There's one
+widget, in English, so `/vi/booking/` shows it too. If ResDiary gives a separate Vietnamese
+address, put it in `RESDIARY_URL_VI` (the Vietnamese page uses it).
+
+**A group is ten or more** (`GROUP_MIN`): nine or fewer book in the widget, and the line
+under it ("Ten or more?") leads to the group enquiry further down the page. The widget
+itself must not offer more than nine: that is set in ResDiary (LAUNCH-CHECKLIST.md,
+section 9).
 
 Only the address goes in, not the embed code, and without its `?includeJquery=false`:
 
@@ -275,11 +314,13 @@ Only the address goes in, not the embed code, and without its `?includeJquery=fa
   jQuery" and leaves the frame blank. Without it, ResDiary serves `widget-jquery.js` and the
   form works. The build stops if either address contains it.
 
-With `RESDIARY_URL` set, contact is a tap away (`CONTACT_LIVE`): the phone number, email and
-Instagram in the booking box are links and the phone bar has Call, with Zalo and WhatsApp too
-once their numbers are in `ZALO` and `WHATSAPP`. If it's ever emptied, they go back to text
-to copy (the team's call, 23 Sep), the phone bar loses Call, and `/booking/` gets back its
-form to ask for a table in opening week. If guests pay a deposit inside the widget, set
+With `RESDIARY_URL` set, contact is a tap away (`CONTACT_LIVE`). Under "Other ways to reach
+us", and in the home page's Visit section, the phone number, email and Instagram are links,
+with a row each for Zalo, WhatsApp and Facebook (which opens Messenger) once `ZALO`,
+`WHATSAPP` and `FACEBOOK` are set; the phone bar has Call. If `RESDIARY_URL` is ever
+emptied, they go back to text to copy (the team's call, 23 Sep), the phone bar loses Call,
+and `/booking/` gets back its line on how to book and its form to ask for a table in
+opening week. If guests pay a deposit inside the widget, set
 `RESDIARY_PAYMENTS = True`: the pages then let the widget's frame use the browser's payment
 feature (if its payment step comes from another address, add that origin too: ask ResDiary).
 Under the widget there's always a way round it (call, Zalo, email), and the booking terms
@@ -313,9 +354,11 @@ pressing **Send by email** opens the guest's email app with the message ready, t
 `ENQUIRIES` (hello@sol.pizza), the subject in English so the inbox sorts them
 (`Private dining — Lan`) and the details in the page's language;
 the message also appears on the page, to copy, for a computer with no email app. There's
-one: groups and private dining (`/private-dining/#enquire`, where every "seven or
-more?" line leads). A second, a table for opening week, is on `/booking/` only while
-`RESDIARY_URL` is empty.
+one: groups and private dining, on the Reservations page (`/booking/#groups`, where the
+"Ten or more?" line under the widget leads; the form itself is also at `#enquire`). It
+asks for an email address as well as a phone number, and its number of guests starts at
+ten, the fewest it takes: the box says that nine or fewer book online above. A second
+form, a table for opening week, is on `/booking/` only while `RESDIARY_URL` is empty.
 The **Sign up by email** button in every footer sends "Please add this email address to
 Sol's newsletter": the email from the guest's own address is their consent. Keep the
 list somewhere the team can find it (LAUNCH-CHECKLIST.md, "Enquiries and the
@@ -550,7 +593,7 @@ brand fonts don't include the Vietnamese letters.
   data (an edition's summary, a role) are cut at a word to fit (`fit()`).
 - `GEO`: the map pin, `(latitude, longitude)`, once it's confirmed (CONTENT-NEEDED.md).
   `PAYMENT_ACCEPTED`: how guests can pay, `('English', 'Tiếng Việt')`, once we know: it
-  also answers Visit's "Paying".
+  also answers "Paying" in the home page's Visit section.
   `GOOGLE_VERIFICATION`: Search Console's HTML-tag code, if the site is verified that way
   rather than by DNS (LAUNCH-CHECKLIST.md, Search).
 
@@ -570,7 +613,11 @@ says yes, on the guest pages only (never the kitchen's), from `build/design/site
   removes that tool's cookies.
 - `/privacy/cookies/` lists everything kept in the browser. If that changes, change the
   notice, the banner and `CONSENT_VERSION` together.
+- The map in the home page's Visit section is Google's too, and follows the same rule in
+  its own way: nothing comes from Google until a guest presses **Show the map**; then
+  Google's frame loads in the panel, whatever the cookie choice (the panel says so).
 - Events, with a yes: `book_click`, `call_click`, `zalo_click`, `whatsapp_click`,
+  `messenger_click`, `instagram_click` (the last two from the ways to reach us only),
   `email_click`, `directions_click`, `menu_view` (with the section), `enquiry_submit`
   (once per form per visit, with the form's name: Private dining) and
   `newsletter_signup`; with a yes to Advertising, the matching Meta events (`BookClick`,

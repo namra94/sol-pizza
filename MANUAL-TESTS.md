@@ -16,15 +16,23 @@ sol.pizza → Delete).
 - [ ] Scroll the home page: nothing jumps as it loads; the bar at the foot stays.
 - [ ] **VI** (top left): the page in Vietnamese at `sol.pizza/vi/`. In the same tab, type
       `sol.pizza` again: it opens in Vietnamese. **EN**: back to English.
-- [ ] The menu button (top right): the menu opens over the page; **Menu**, **Events**,
-      **Visit**… each opens its page; the × closes it.
+- [ ] The menu button (top right): the menu opens over the page; **Menu**,
+      **Reservations** and **Careers** each open their page; the × closes it.
+- [ ] Scroll the home page to its end: About Sol, the newsletter and Visit each fade in
+      as they arrive, and Visit is the last thing before the footer. There, **Open in
+      Google Maps** and **Directions** open Maps, and the phone number, the email and
+      Instagram each open their app. Once the map's address is in (`MAPS_EMBED`): **Show
+      the map** puts the map in its box, and nothing else on the page moves.
+- [ ] Old links: `sol.pizza/visit-us/` opens the home page at Visit;
+      `sol.pizza/private-dining/` opens Reservations at Groups and private dining.
 - [ ] **Book** in the phone bar: the booking page: the booking form loads, and a test
       booking goes through (cancel it after).
 - [ ] **Directions**: Google Maps (the app, or the website) opens with the way to Sol.
       Check the pin is on the new building.
-- [ ] `/private-dining/`: fill the form, **Send by email**: Mail opens with the message
-      ready, to hello@sol.pizza. The message is also on the page below the form. (Don't
-      send it, or send it to yourself.)
+- [ ] `/booking/`, under Groups and private dining: the number of guests starts at 10 and
+      won't take 9; the email address is needed. Fill the form, **Send by email**: Mail
+      opens with the message ready, to hello@sol.pizza. The message is also on the page
+      below the form. (Don't send it, or send it to yourself.)
 - [ ] The footer's **Sign up by email**: Mail opens with "Please add this email address…".
 - [ ] Turn the phone sideways: nothing hides behind the notch.
 - [ ] Larger text: in Safari, the page menu (**aA** in the address bar) → the larger **A**
@@ -65,7 +73,7 @@ Put the mouse away; Tab moves forward, Shift+Tab back, Enter or Space presses.
       on **Book** before EN.
 - [ ] Narrow the window below 1,024 px: the menu button opens the menu with Enter, and
       Esc closes it, the focus back on the button.
-- [ ] `/private-dining/`: fill the form and send it with the keyboard alone.
+- [ ] `/booking/#groups`: fill the form and send it with the keyboard alone.
 - [ ] The footer's **Cookie settings** opens the choices again.
 
 ## 5. VoiceOver, a spot check (iPhone)
@@ -131,6 +139,8 @@ the note **TEST — ignore**, and react ❌ to it in Supply afterwards.
       frame's height in `build/design/site.css`.
 - [ ] With deposits: a test booking reaches the payment step, and it works inside the
       page.
+- [ ] The widget offers no party larger than nine: ten or more use the form further down
+      the page ("Ten or more?", under the widget, leads there).
 - [ ] Under the widget, "Trouble with the booking form?" with the phone, Zalo and email.
 - [ ] The phone bar: **Call** on English pages, **Zalo** on Vietnamese ones (once
       `ZALO` is set), and both open the right app.

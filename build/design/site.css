@@ -28,8 +28,9 @@ html[data-brand-fonts~="display"]:not(:lang(vi)) :is(h1, h2, h3, .h-lg) [lang="v
 }
 
 /* ------------------------------------------------------------------ tabs
-   Menu · About · Events · Private dining · Visit in the header and the nav sheet. The
-   current tab (aria-current: "page", or "true" for Menu on Wine and Bar) is underlined. */
+   Menu · Reservations · Careers in the header and the nav sheet. The current tab
+   (aria-current: "page", or "true" for Menu on Wine and Bar and for Careers on a role
+   page) is underlined. */
 .nav-links a[aria-current],
 .navsheet-pages a[aria-current] {
   color: var(--sol-red);
@@ -91,9 +92,11 @@ html[data-brand-fonts~="display"]:not(:lang(vi)) :is(h1, h2, h3, .h-lg) [lang="v
   .title-art img { order: -1; width: calc(var(--art-w) * .7); margin-block: 6px 2px; }
 }
 
-/* ------------------------------------------------------------------ booking
-   The booking box (#book): phone, email and Instagram as plain text to copy,
-   not buttons. */
+/* ------------------------------------------------------------------ ways to reach us
+   Phone, Zalo, WhatsApp, Facebook (Messenger), email and Instagram, a row for each we
+   have (reach_rows() in gen.py): under "Other ways to reach us" on the Reservations
+   page, and in the last column of the home page's Visit section. Label and link, the
+   labels' right edges and the links' left edges in line down the list. */
 .book-contact { margin-top: 26px; }
 .book-contact > div { display: flex; justify-content: center; align-items: baseline; gap: 12px; }
 .book-contact > div + div { margin-top: 6px; }
@@ -103,7 +106,10 @@ html[data-brand-fonts~="display"]:not(:lang(vi)) :is(h1, h2, h3, .h-lg) [lang="v
   color: var(--sol-red);
 }
 .book-contact dd { min-width: 9.5em; text-align: left; font-size: var(--fs-lead); }
-.book-contact + .offer-note { margin-top: 22px !important; }
+.book-contact a:hover { color: var(--sol-red); }
+.visit-info .book-contact { margin-top: 10px; }
+.visit-info .book-contact dt { min-width: 7em; }
+.visit-info .book-contact dd { min-width: 9em; font-size: inherit; }
 
 /* ------------------------------------------------------------------ long text */
 .prose h2 {
@@ -389,10 +395,22 @@ html:not(.is-open) .when-open, html.is-open .when-pre { display: none !important
 /* the hiring round: "Build it with us" and the hiring line go when it closes */
 .round-closed .round-live { display: none !important; }
 
-/* ------------------------------------------------------------------ booking */
-.booking-visit { margin-top: 40px; text-align: center; font-size: var(--fs-small); line-height: 1.6; color: var(--ink-muted); }
+/* ------------------------------------------------------------------ reservations
+   /booking/: the booking box (#book), other ways to reach us, groups and private dining
+   (#groups, with the enquiry form at #enquire), then the hours and the address. */
+.booking-visit { margin-top: 64px; text-align: center; font-size: var(--fs-small); line-height: 1.6; color: var(--ink-muted); }
 .booking-visit .link-sc { margin-top: 10px; font-size: var(--fs-label); }
 .page-booking .offer.booking { margin-top: 40px; }
+.offer.booking .offer-note { margin-top: 22px !important; }
+.reach { margin-top: 84px; }
+.groups { margin-top: 110px; }
+.groups .gallery, .groups .gated { margin-top: 48px; }
+.groups .form-section { margin-top: 64px; }
+@media (max-width: 760.98px) {
+  .reach { margin-top: 56px; }
+  .groups { margin-top: 72px; }
+  .groups .form-section { margin-top: 48px; }
+}
 
 /* ------------------------------------------------------------------ legal pages
    The cookie notice: long text with tables. */
@@ -469,10 +487,6 @@ html:not(.is-open) .when-open, html.is-open .when-pre { display: none !important
 span.gated { display: inline; margin: 0; padding: 2px 4px; }      /* inside a line of text */
 span.gated .gated-label { margin: 0 6px 0 0; padding: 0 6px; }
 .gated-page { display: block; margin-top: 24px; }
-.prose .team-cards { list-style: none; padding: 0; }
-.prose .team-cards li + li { margin-top: 0; }
-.prose .team-cards h4 { text-transform: none; letter-spacing: 0; }
-.card h4 { font-family: var(--display); font-size: var(--fs-h3); line-height: 1.15; color: var(--sol-red); }
 .gated-label { display: inline-block; margin-bottom: 12px; padding: 4px 10px; background: var(--sun); color: var(--wood);
   font-family: var(--serif); font-size: var(--fs-label); line-height: 18px; letter-spacing: .06em; }
 .gated-label code { font-size: inherit; }
@@ -510,6 +524,9 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
 .field textarea { min-height: 96px; resize: vertical; }
 .field input:focus, .field textarea:focus { outline: 2px solid var(--focus); outline-offset: 2px; }
 .field input:user-invalid, .field textarea:user-invalid { box-shadow: inset 0 0 0 1px var(--sol-red); background: var(--surface); }
+/* a line under a field that says more about it (the guests' box: nine or fewer book online) */
+.field-hint { font-size: var(--fs-small); line-height: 1.5; color: var(--ink-muted); }
+.field-hint a { color: var(--sol-red); border-bottom: 1px solid currentColor; }
 .mailform .actions { justify-content: flex-start; margin-top: 24px; }
 .mailform-note { margin-top: 14px; font-size: var(--fs-small); line-height: 1.5; color: var(--ink-muted); }
 .mailform-note a, .mailform-done a, .book-fallback a, .offer-note a { color: var(--sol-red); border-bottom: 1px solid currentColor; }
@@ -583,24 +600,65 @@ html:not(.js) .next-ev.is-next { display: block; }
 @media (max-width: 760.98px) { .ev-section { margin-top: 56px; } .ev { flex-basis: 100%; } }
 
 /* ------------------------------------------------------------------ the home page
-   The hero, the opening date or today's hours, three ways in, the story, the next
-   Eclipse (after dark), press quotes, the newsletter and the visit block. */
+   One long page (website review, November 2026): the hero with the opening date or
+   today's hours, then, one under another at full width, About Sol, press quotes (once
+   we have them), the next Eclipse (after dark, when one is coming up), the newsletter,
+   our team (once we have it) and Visit, at #visit. Each fades in as it comes into
+   view (.reveal, below). */
 .today { margin-top: 26px; font-size: var(--fs-label); line-height: 18px; letter-spacing: .1em; text-transform: uppercase; color: var(--sol-red); }
-.home-paths { margin-top: 96px; }
-.card h2 { font-family: var(--display); font-size: var(--fs-h3); line-height: 1.15; color: var(--sol-red); }
-.home-story { margin-top: 96px; }
-.home-story .section-intro .sun { margin-bottom: 6px; }
-.home-story-link { margin-top: 18px; text-align: center; }
+/* About Sol: its heading, two paragraphs and the way to /about/ */
+.home-about { margin-top: 96px; }
+.home-about .section-intro .sun { margin-bottom: 6px; }
+.home-about .section-intro .h-lg { margin-bottom: 0; }
+.home-about-text > p { max-width: 640px; margin: 18px auto 0; text-align: center; }
+.home-about-text > p.home-about-link { margin-top: 22px; }
 .next-ev .measure { text-align: center; }
 .next-ev .h-lg { margin-top: 12px; text-wrap: balance; }
 .next-ev p:not(.eyebrow) { margin-top: 14px; }
 .home-news h2 { font-family: var(--display); font-size: var(--fs-h2); line-height: 1.05; color: var(--sol-red); }
 .home-news .btn { margin-top: 26px; }
-.home-visit { margin-top: 96px; }
-.home-visit .facts { margin-top: 30px; }
-.home-visit .actions { margin-top: 18px; }
+/* Our team: a card each (a portrait, the name, the role, a few lines) */
+.home-team { margin-top: 48px; }
+.home-team .cards { margin-top: 36px; }
+.card .label { margin-top: 6px; color: var(--ink-muted); }
+/* Visit: hours, address and the ways to reach us in three columns, then the map, the
+   photo of the building and Good to know */
+.home-visit { margin-top: 110px; }
+.home-visit .visit-info { margin-top: 48px; }
+.visit-links { display: grid; justify-items: center; }
+.visit-info .visit-links { margin-top: 0; }
+.visit-info .visit-links .link-sc + .link-sc { margin-top: 10px; }
+.home-visit .prose-section { margin-top: 72px; }
 @media (max-width: 760.98px) {
-  .home-paths, .home-story, .home-visit { margin-top: 64px; }
+  .home-about { margin-top: 64px; }
+  .home-visit { margin-top: 72px; }
+  .home-visit .visit-info { margin-top: 36px; }
+  .home-visit .prose-section { margin-top: 56px; }
+}
+
+/* The map (the Visit section): a panel that keeps its size, with the address and a
+   button; pressing it puts Google's frame in the panel (site.js), so nothing on the
+   page moves, and nothing comes from Google until someone asks. Without JavaScript
+   there's no button to press: no panel (Open in Google Maps is beside the address). */
+.map-panel {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  margin-top: 48px;
+  border: 1px solid var(--line-brand);
+  text-align: center;
+}
+.map-ask { max-width: 520px; padding: 24px; }
+.map-ask p + p { margin-top: 6px; }
+.map-ask .btn { margin-top: 22px; }
+.map-ask .map-note { margin-top: 16px; font-size: var(--fs-small); line-height: 1.5; color: var(--ink-muted); }
+.map-panel iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+html:not(.js) .map-panel[data-map] { display: none; }
+.gated .map-panel { margin-top: 0; }
+@media (max-width: 760.98px) {
+  .map-panel { aspect-ratio: 4 / 5; margin-top: 36px; }
 }
 
 /* ------------------------------------------------------------------ menu prices
@@ -617,7 +675,7 @@ html:not(.js) .next-ev.is-next { display: block; }
    bars, banners or buttons, nothing faded or dark. */
 @media print {
   .mbar, .sitebar, .sitebar-mark, .subnav-static, .navsheet, .actionbar, .consent, .ann, .skip,
-  .footer-news, .footer-cols nav, .legal-settings, .home-news, .actions, .btn, .gated { display: none !important; }
+  .footer-news, .footer-cols nav, .legal-settings, .home-news, .actions, .btn, .gated, .map-panel { display: none !important; }
   .masthead { display: flex !important; justify-content: center; }
   html, body { background: #fff !important; }
   body { padding: 0 !important; }
@@ -657,11 +715,11 @@ picture img { display: block; width: 100%; height: auto; }
 @media (max-width: 760.98px) { .ph-photo { aspect-ratio: var(--ar-phone); } }
 .band-hero { margin-top: 56px; }
 .band.wrap-wide { margin-left: auto; margin-right: auto; padding: 0 var(--gutter); }
-.home-story.has-photo { display: grid; grid-template-columns: 440px minmax(0, 1fr); gap: 64px; align-items: center; }
-.home-story.has-photo .section-intro { text-align: left; }
-.home-story.has-photo .section-intro p:last-child { margin: 0; }
-.home-story.has-photo .home-story-link { text-align: left; }
-.home-story-photo { margin: 0; }
+/* the photo beside the home page's About section (its slot is still home-story) */
+.home-about.has-photo { display: grid; grid-template-columns: 440px minmax(0, 1fr); gap: 64px; align-items: center; }
+.home-about.has-photo .section-intro, .home-about.has-photo .home-about-text > p { text-align: left; }
+.home-about.has-photo .home-about-text > p { margin-left: 0; margin-right: 0; }
+.home-about-photo { margin: 0; }
 .card picture, .card .gated { margin: 0; }
 .menu-photos { margin-top: 36px; }
 .menu-photos .gallery { margin-top: 0; }
@@ -670,7 +728,8 @@ picture img { display: block; width: 100%; height: auto; }
 .press-photos figcaption { margin-top: 8px; font-size: var(--fs-small); line-height: 1.5; color: var(--ink-muted); }
 .press-photos figcaption a { color: var(--sol-red); border-bottom: 1px solid currentColor; }
 @media (max-width: 900px) {
-  .home-story.has-photo { grid-template-columns: minmax(0, 1fr); gap: 32px; }
-  .home-story.has-photo .section-intro, .home-story.has-photo .home-story-link { text-align: center; }
+  .home-about.has-photo { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .home-about.has-photo .section-intro, .home-about.has-photo .home-about-text > p { text-align: center; }
+  .home-about.has-photo .home-about-text > p { margin-left: auto; margin-right: auto; }
   .press-photos { grid-template-columns: minmax(0, 1fr); }
 }

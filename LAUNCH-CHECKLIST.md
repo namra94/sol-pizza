@@ -64,7 +64,8 @@ Zalo keep the old picture until they look again. Once this is on sol.pizza:
 
 1. https://developers.facebook.com/tools/debug/ → paste each address → **Scrape Again**:
    `https://sol.pizza/`, `/vi/`, `/menu/`, `/menu/wine/`, `/about/`, `/booking/`,
-   `/visit-us/`, `/private-dining/`, `/events/`, `/press/`, `/jobs/`.
+   `/press/`, `/jobs/`, and `/events/` while it's public (only while an Eclipse edition
+   is coming up).
 2. Zalo has no such tool: its previews update by themselves within a few days.
 
 ### 4. Adobe Fonts: show the hand-written line straight away
@@ -93,7 +94,8 @@ understand:
  and not starts_with(http.request.uri.path, "/api/")
  and not starts_with(http.request.uri.path, "/careers")
  and not http.request.uri.path in {"/story" "/story/" "/visit" "/visit/" "/wine" "/wine/"
-   "/wines" "/wine-list" "/winelist" "/drinks" "/book" "/book/" "/reservations" "/reservations/"})
+   "/wines" "/wine-list" "/winelist" "/drinks" "/book" "/book/" "/reservations" "/reservations/"
+   "/visit-us" "/visit-us/" "/private-dining" "/private-dining/"})
 ```
 
 Then: **Dynamic**, `concat("https://sol.pizza/vi", http.request.uri.path)`, **301**,
@@ -104,7 +106,8 @@ reaches `/vi/about/`. Left out: the kitchen (`/dough/`) and the back office
 add the `/backoffice` line to it), files
 (addresses with a dot), and the old addresses in `src/_redirects`: those go to their new
 page first, which then opens in Vietnamese. If `src/_redirects` gains an address, add it
-to the list in braces.
+to the list in braces: `/visit-us` and `/private-dining` joined it in December 2026, so
+if the rule is already in place, add those four entries to it.
 
 ### 6. Cloudflare's bot script (decide)
 
@@ -153,11 +156,18 @@ The listing is "Sol Hanoi" and still carries Sol Pizza's reviews.
       `build/gen.py` (README.md, "Booking"). The widget is on `/booking/` and
       `/vi/booking/`, and the phone number and Call are tappable across the site (Zalo
       too, once `ZALO` is set).
-- [ ] The diary against the site. Seen in the widget on 4 Nov 2026: it offers tables on
-      Mondays, when the site says closed; from tonight, with no opening date set; up to
-      10:30pm with the table back by midnight, when the site says 11pm; and for up to 12
-      online, when the site sends seven or more to the group enquiry. Decide each, and
-      set it in ResDiary (or change the site).
+- [ ] **Stop online bookings at nine guests.** Decided in the website review of November
+      2026: a group is ten or more, and goes to the enquiry form on the same page
+      (`/booking/#groups`); nine or fewer book online, and the site says so. Seen in the
+      widget on 4 Nov 2026: it offered tables for up to 12. Set the largest party that can
+      book online to 9 in ResDiary.
+- [ ] The rest of the diary against the site. Seen in the widget on 4 Nov 2026: it offers
+      tables on Mondays, when the site says closed; from tonight, with no opening date
+      set; and up to 10:30pm with the table back by midnight, when the site says 11pm.
+      Decide each, and set it in ResDiary (or change the site).
+- [ ] The small Sol logo under the widget's Next button (Quoc Anh asked, November 2026):
+      it comes from the widget's theme, not from this site. To change or remove it:
+      ResDiary → **Promote** → **Widget configurator** → **Custom Logo**.
 - [ ] Deposits: if guests pay a deposit inside the widget, set `RESDIARY_PAYMENTS = True`
       in `build/gen.py`: the site then allows payment in the widget's frame. Ask ResDiary
       whether the payment step comes from another address, which needs allowing too.
@@ -291,6 +301,23 @@ age check. The site isn't an e-commerce platform: booking a table needs no notif
       (online.gov.vn) first, and the lawyer's view. If guests will pay deposits inside
       ResDiary's widget, ask the lawyer whether that changes anything.
 
+### 16. From the website review of November 2026: content and a decision
+
+What the site still waits for after Linh's and Quoc Anh's review. Each is a row in
+`CONTENT-NEEDED.md`, which says where it goes and in what form:
+
+- [ ] The team, for "Our team" on the home page: each person's name and role, two or
+      three lines on them in English and Vietnamese, and a portrait. No one is named on
+      the site until this arrives.
+- [ ] The Zalo number, the WhatsApp number and the Facebook page's address, for the ways
+      to reach us on the Reservations page and in the home page's Visit section (`ZALO`,
+      `WHATSAPP`, `FACEBOOK` in `build/gen.py`).
+- [ ] The address to embed Google's map of Sol, for the Visit section (`MAPS_EMBED`):
+      Google Maps → Sol's listing → **Share** → **Embed a map** → the `src="…"` address.
+      The map loads only when a guest presses "Show the map".
+- [ ] Delivery: decide. Linh asked "how about delivery?"; nothing is built until there's
+      an answer (the "Takeaway and delivery" row).
+
 ---
 
 ## When the site is ready
@@ -299,11 +326,18 @@ If the site password is on, turn it off (`README-DEPLOY.md`, "The site password"
 `npx wrangler secret delete SITE_PASSWORD`. Until then guests can't see the menu, the
 hours or the booking page, and search engines are told to leave those pages out.
 
+- [ ] Make the merged pages' redirects permanent. In `src/_redirects`, `/visit-us`
+      (to `/#visit`), `/private-dining` (to `/booking/#groups`) and the older `/visit`
+      go to their new places with a **302**, because this structure has changed before
+      and browsers hold on to a 301. Once the three tabs and the long home page have
+      settled, change those rules to 301, so search engines move the old addresses'
+      standing to the new ones.
+
 ## Opening day
 
 1. [ ] In `build/gen.py`, set `SITE_STATE = 'open'` (and `OPENING_DATE`, if it isn't set
-       already). Merge it: the home page, Booking, Visit, the descriptions and the
-       structured data all switch, and every "opening soon" line goes. (With an
+       already). Merge it: the home page (its Visit section too), Reservations, the
+       descriptions and the structured data all switch, and every "opening soon" line goes. (With an
        `OPENING_DATE` set, the pages already switch in the browser at the opening time;
        this makes it permanent and tells search engines.)
 2. [ ] ResDiary live, and `RESDIARY_URL` set.
