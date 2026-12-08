@@ -208,12 +208,41 @@ async function main() {
     const {ctx, page} = await visitor();
     await ctx.addInitScript(consent.store, consent.choice({}, V));
     await page.goto(base + '/about/');
+    // Where the bar's parts sit across it, and what Tab reaches in it
+    const across = () => page.$$eval('.sitebar .nav-links, .sitebar .lang, .sitebar .btn-red',
+      els => els.map(e => Math.round(e.getBoundingClientRect().left) + ' ' + Math.round(e.getBoundingClientRect().width)).join(' | '));
+    const tabStops = async () => {
+      const seen = [];
+      await page.focus('.sitebar .nav-links a');
+      for (let i = 0; i < 12; i++) {
+        seen.push(await page.evaluate(() => {
+          const a = document.activeElement;
+          return !a.closest('.sitebar') ? 'out' : a.matches('.btn-red') ? 'book' : a.matches('[data-lang-link]') ? 'lang' : 'tab';
+        }));
+        if (seen[seen.length - 1] === 'out') break;
+        await page.keyboard.press('Tab');
+      }
+      return seen;
+    };
     ok(!(await page.isVisible('.sitebar-logo img')), 'the bar has no small logo at the top of the page');
+    ok((await page.$('.sitebar .btn-red')) !== null && !(await page.isVisible('.sitebar .btn-red')),
+       'at the top of the page: Book isn’t in the bar yet');
+    const atTop = await across();
+    let stops = await tabStops();
+    ok(stops.includes('lang') && !stops.includes('book'), 'at the top of the page: Tab goes from the tabs to EN · VI, never to the hidden Book');
+    ok(await page.$eval('.sitebar', b => b.querySelector('.lang').getBoundingClientRect().right >
+                                         b.querySelector('.nav-links').getBoundingClientRect().right + 100 &&
+                                         b.querySelector('.wrap').getBoundingClientRect().right - b.querySelector('.lang').getBoundingClientRect().right < 40),
+       'at the top of the page: the tabs in the middle, EN · VI at the right edge');
     await page.mouse.wheel(0, 900);
     await page.waitForTimeout(600);
     ok(await page.isVisible('.sitebar-logo img') && (await page.$eval('.sitebar', b => b.getBoundingClientRect().top)) === 0,
        'scrolled: the bar stays at the top with the small logo');
-    ok(await page.isVisible('.sitebar .btn-red'), 'scrolled: Book is still there');
+    ok(await page.isVisible('.sitebar .btn-red') && (await page.$eval('.sitebar .btn-red', b => getComputedStyle(b).opacity)) === '1',
+       'scrolled: Book has faded in');
+    ok((await across()) === atTop, 'scrolled: nothing else in the bar has moved (' + atTop + ')');
+    stops = await tabStops();
+    ok(stops.indexOf('book') > 0 && stops.indexOf('book') < stops.indexOf('lang'), 'scrolled: Tab reaches Book, between the tabs and EN · VI');
     await page.hover('.sitebar [data-menu-link]');
     ok(await page.isVisible('.sitebar .subnav-drop'), 'Food / Wine / Bar open under Menu');
     await ctx.close();
@@ -262,6 +291,8 @@ async function main() {
     const events = () => page.evaluate(() => (window.dataLayer || []).filter(e => e[0] === 'event').map(e => e[1]));
     ok((await events()).includes('menu_view'), 'menu_view on a menu page');
     await page.evaluate(() => document.addEventListener('click', e => e.preventDefault()));
+    await page.mouse.wheel(0, 900);                 // the bar's Book button is there once the page has scrolled
+    await page.waitForTimeout(600);
     await page.click('.sitebar .btn-red');
     ok((await events()).includes('book_click'), 'book_click from the Book button');
     await page.click('.site-footer a[href^="tel:"]');

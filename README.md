@@ -46,9 +46,11 @@ use. The old addresses in `src/_redirects` (`/story`, `/visit`, `/wine`, `/wines
 pages with a 301, and keep any `?lang=vi`, which then opens the Vietnamese page.
 
 The header: the logo at the top; under it a bar that stays at the top of the window as the
-page scrolls, with Menu · About · Events · Private dining · Visit (`NAV_TABS` and `BUILT`
-in `build/gen.py`), EN · VI and the red **Book** button, which goes to the
-booking page in the same language. On phones and tablets (below 1024px wide): a slim bar
+page scrolls, with Menu · About · Events · Private dining · Visit in the middle (`NAV_TABS`
+and `BUILT` in `build/gen.py`) and EN · VI at the right. Once the big logo has scrolled
+away, a small one fades in at the left and the red **Book** button before EN · VI; it goes
+to the booking page in the same language. (At the top of a page the bar has no Book button:
+it would sit alone at one side, and the home page's own Book a table is in view.) On phones and tablets (below 1024px wide): a slim bar
 with EN · VI, the logo and the menu button, and at the foot of the window a bar with Book,
 Call on English pages and Zalo on Vietnamese ones (Call until there's a Zalo number), and
 Directions, hidden on the booking page, and on the role pages while a hiring round
@@ -243,7 +245,9 @@ price. `"updated"` (`YYYY-MM-DD`) puts "Menu updated …" at the foot of each me
 The Food page explains its marks (Veg: vegetarian); add a mark only once the kitchen
 confirms it, with its Vietnamese name (`tag_labels_vi`) and its meaning in both languages
 (`tag_meaning`, `tag_meaning_vi`).
-The menus print cleanly: no bars, banners or buttons on paper.
+The menus print cleanly: no bars, banners or buttons on paper, and the dishes closer
+together than on screen, where they have had more air since November 2026 (a menu
+prints on the pages it always did).
 
 The wine and bar pages end with the line on alcohol (`drinks` in the data: "We don't
 serve alcohol to anyone under 18…"). The count lines on the wine page ("3 wines, 2 by

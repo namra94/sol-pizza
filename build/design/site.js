@@ -2,9 +2,9 @@
    loaded with defer. The head script (build/gen.py, _head_script()) has already
    set <html> classes before first paint: consent-ask (no cookie choice yet),
    is-open (from opening day), ann-<id> (an announcement showing), js.
-   1. The header: on a wide screen (1024px and up), Food / Wine / Bar under Menu
-      and the bar's small logo once the big one has scrolled away; narrower, the
-      nav sheet behind the menu button.
+   1. The header: on a wide screen (1024px and up), Food / Wine / Bar under Menu,
+      and the bar's small logo and Book button once the big logo has scrolled away;
+      narrower, the nav sheet behind the menu button.
    2. EN · VI: links to the page in the other language; the choice is remembered
       (localStorage sol-lang), and the home page opens in it next time.
    3. Cookies: the banner, the choice (localStorage sol-consent), and the tools it
@@ -57,12 +57,15 @@
         closeTabs();
       });
     }
-    // The small logo appears once the masthead has scrolled out of sight
+    // The small logo and the Book button appear once the masthead has scrolled out of
+    // sight (site.css: .is-stuck). A browser that can't tell shows them all the time.
     var mark = document.querySelector('.sitebar-mark');
     if (mark && 'IntersectionObserver' in window) {
       new IntersectionObserver(function (entries) {
         bar.classList.toggle('is-stuck', !entries[entries.length - 1].isIntersecting);
       }).observe(mark);
+    } else {
+      bar.classList.add('is-stuck');
     }
   }
 

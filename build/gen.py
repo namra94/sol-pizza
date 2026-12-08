@@ -262,8 +262,37 @@ def slug(s):
     return re.sub(r'[^a-z0-9]+', '-', s.lower()).strip('-')
 
 
-def sun(n):
-    return '<svg class="sun" aria-hidden="true" focusable="false"><use href="#sun-%d"/></svg>' % n
+def sun(n, upright=False):
+    """A sun ornament: one of the eight in build/assets/suns-sprite.svg, used as drawn.
+    On a guest page each then sits at its own angle (turn_suns(), from page()), unless
+    it is upright: a sun used as a list's bullet, which stays as it was drawn."""
+    return ('<svg class="sun%s" aria-hidden="true" focusable="false"><use href="#sun-%d"/></svg>'
+            % (' sun-upright' if upright else '', n))
+
+
+# The angles the sun ornaments sit at, in degrees: Sol's branding scatters its suns,
+# none upright and no two alike side by side (website review, November 2026). Sixteen,
+# about 22 degrees apart, none of them 0.
+SUN_TURNS = (-158, -136, -113, -91, -68, -47, -29, -12, 14, 31, 49, 67, 92, 114, 137, 161)
+_SUN = '<svg class="sun" '
+
+
+def turn_suns(path, body):
+    """Turn each sun ornament on a guest page (--turn, which .sun in printed-menu.css
+    applies; the artwork itself is untouched). The angle looks random but is fixed when
+    the site is built: it comes from the page's address and the sun's place on the page
+    (a hash, so it's the same on every machine), which keeps a page the same on every
+    load and the screenshots from changing by themselves. A sun never gets an angle
+    within 60 degrees of the sun before it on the page."""
+    parts = body.split(_SUN)
+    out, last, n = [parts[0]], None, len(SUN_TURNS)
+    for i, part in enumerate(parts[1:]):
+        k = int(hashlib.sha1(('%s#%d' % (path, i)).encode('utf-8')).hexdigest(), 16) % n
+        if last is not None and min((k - last) % n, (last - k) % n) < 3:
+            k = (k + 5) % n             # three to seven steps from the last one, whichever way
+        last = k
+        out.append('%sstyle="--turn:%ddeg" %s' % (_SUN, SUN_TURNS[k], part))
+    return ''.join(out)
 
 
 def wine_counts():
@@ -1058,8 +1087,10 @@ def tab_current(key, cur):
 
 def header(cur, en_href, vi_href):
     """The masthead and the bar under it. Wide screens (1024px and up): the big logo at
-    the top, then the bar, which stays at the top of the window as the page scrolls, with
-    a small logo once the big one has gone, the tabs, EN · VI and the red Book button.
+    the top, then the bar, which stays at the top of the window as the page scrolls: the
+    tabs in the middle and EN · VI at the right, and, once the big logo has scrolled
+    away, a small logo at the left and the red Book button before EN · VI (both fade in:
+    site.css, .is-stuck; at the top of a page the bar is just the tabs and EN · VI).
     Narrower: the slim bar (EN · VI, logo, menu button) and the phone bar at the foot of
     the window (actionbar()). Menu pages show Food / Wine / Bar under the bar; elsewhere
     they open under Menu on a wide screen (site.js)."""
@@ -1092,7 +1123,7 @@ def header(cur, en_href, vi_href):
   <div class="wrap sitebar-in">
     <a class="sitebar-logo" href="/" {home}>{logo_xs}</a>
     <ul class="nav-links">{tabs}</ul>
-    <div class="sitebar-end">{sw}{book}</div>
+    <div class="sitebar-end">{book}{sw}</div>
   </div>
 {dropdown}</nav>
 {static}<div class="navsheet" id="navsheet" role="dialog" aria-modal="true" {sheet_l} tabindex="-1" hidden>
@@ -1275,6 +1306,7 @@ def page(path, body_class, title, desc, main, cur=None, og=None, ogtype='website
     body += main if verbatim else nbsp(main)
     if not bare:
         body += nbsp(footer(news) + (actionbar() if bar else ''))
+    body = turn_suns(path, body)
     bad = re.search(r'="[^"<>]*<span data-l=', body)
     if bad:
         raise SystemExit('%s: t() inside an attribute (use label(), or one element per language): …%s…'
@@ -3184,7 +3216,9 @@ def build_jobs():
              'hiệp. Chúng tôi tìm những người quan tâm đến món ăn ngon, lòng hiếu khách chân thành '
              'và làm mọi việc cho tử tế.'),
         sun5=sun(5), h_ben=t('What you get, in any role', 'Quyền lợi, dù bạn ở vị trí nào'),
-        benefits=''.join('<li>%s%s</li>' % (sun(i + 1), t(en, vi)) for i, (en, vi) in enumerate(BENEFITS)),
+        # the suns here are a list's bullets: upright, so they line up down the list's edge
+        benefits=''.join('<li>%s%s</li>' % (sun(i + 1, upright=True), t(en, vi))
+                         for i, (en, vi) in enumerate(BENEFITS)),
         h_apply=t('How to apply', 'Cách ứng tuyển'),
         apply=t('Email your CV to jobs@sol.pizza with the role in the subject line. We read every '
                 'application within 5 working days and reply to everyone, including the people we can’t '
