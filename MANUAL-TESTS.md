@@ -59,6 +59,10 @@ Put the mouse away; Tab moves forward, Shift+Tab back, Enter or Space presses.
       cookie banner's links and buttons, then the header. **Reject all** with Enter.
 - [ ] Every link and button shows a clear outline when it has the focus, and nothing
       with the focus hides behind the cookie banner or the bar at the top.
+- [ ] At the top of a page (1,024 px or wider), the bar has the tabs and EN · VI and no
+      **Book** button, and Tab goes from the last tab straight to EN. Scroll down: the
+      small logo and **Book** fade in, nothing else in the bar moves, and Tab now stops
+      on **Book** before EN.
 - [ ] Narrow the window below 1,024 px: the menu button opens the menu with Enter, and
       Esc closes it, the focus back on the button.
 - [ ] `/private-dining/`: fill the form and send it with the keyboard alone.
@@ -81,7 +85,8 @@ move, double-tap to press.
 
 - [ ] `/menu/`, `/menu/wine/`, `/menu/bar/`: Print (or Save as PDF). The logo at the top;
       no bars, banners or buttons; sections not split across pages where it can be
-      helped; the prices (once set) line up.
+      helped; the prices (once set) line up. The dishes sit closer together than on
+      screen: on A4, four pages for Food, five for Wine, three for Bar.
 
 ## 7. The back office, on a phone (iPhone and Android)
 

@@ -110,11 +110,17 @@ switched on, the design-system tokens (`--surface-raised`, `--ink-on-brand`,
 `--ink-on-sun`, `--focus`) and a 2px focus ring with a 2px offset, and the
 footer column headings in EB Garamond SemiBold (600, the one extra weight in
 `FONT_PLAN`; `<strong>` text uses it too). The feedback of 6 Oct 2026 took the
-rules off the home facts row. The header comment in each file lists what
-changed. Don't restyle them otherwise;
+rules off the home facts row. The website review of November 2026 changed three
+things in `printed-menu.css`: the sun ornaments turn, each by the angle `gen.py`
+gives it (`turn_suns()`: fixed when the site is built, so a page looks the same on
+every load; a sun used as a list's bullet stays upright); the menus have more air
+on screen (paper keeps the old rhythm: `site.css`, print); and the offer box has
+one rule above and one below, without the second line inside each. The header
+comment in each file lists what changed. Don't restyle them otherwise;
 put anything the design doesn't cover in `design/site.css`.
 `design/site.js` is the guest pages' script: the delivered header script (menu tabs,
-nav sheet), grown into the bar that stays at the top, EN · VI, the cookie banner and
+nav sheet), grown into the bar that stays at the top (and shows its small logo and
+Book button once the page has scrolled), EN · VI, the cookie banner and
 the analytics it allows, the events, the announcements.
 
 `design/kitchen/` is the kitchen pages' own shell, frozen as every page had it on

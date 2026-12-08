@@ -59,7 +59,6 @@ html[data-brand-fonts~="display"]:not(:lang(vi)) :is(h1, h2, h3, .h-lg) [lang="v
 /* "Build it with us": no rules, a plain centred call to action (24 Sep feedback:
    too many lines above the footer). */
 .page-about .offer { border-top: 0; border-bottom: 0; }
-.page-about .offer::before, .page-about .offer::after { content: none; }
 
 /* ------------------------------------------------------------------ characters
    Fixed-colour SVGs, placed as supplied: never recoloured or stretched, and only
@@ -182,9 +181,8 @@ html[data-brand-fonts~="display"]:not(:lang(vi)) :is(h1, h2, h3, .h-lg) [lang="v
   .role-list-3 .role { padding: 28px 22px 26px; }
 }
 /* How to apply, at the end of /jobs/: no rules, a plain centred call to action like
-   "Build it with us" on /about/ (December 2026: no double rules on the jobs pages). */
+   "Build it with us" on /about/ (December 2026). */
 .page-jobs .offer { border-top: 0; border-bottom: 0; }
-.page-jobs .offer::before, .page-jobs .offer::after { content: none; }
 
 .round-note { display: none; }
 .round-closed .round-note { display: block; }
@@ -234,10 +232,12 @@ html.js .no-email-copy { display: inline-block; }
 
 /* ------------------------------------------------------------------ header
    Wide screens (1024px and up): the masthead (the big logo) scrolls away, and the
-   bar under it (.sitebar) stays at the top of the window: a small logo once the
-   masthead has gone (.is-stuck, site.js; its space is kept, so nothing moves), the
-   tabs, EN · VI and the red Book button. Food / Wine / Bar open under Menu on
-   pointing or tabbing (.is-open), and sit under the bar on the menu pages.
+   bar under it (.sitebar) stays at the top of the window: the tabs in the middle
+   and EN · VI at the right, and once the masthead has gone (.is-stuck, site.js) a
+   small logo at the left and the red Book button before EN · VI. The two fade in;
+   their space is kept, so nothing moves, and while they're hidden they can't take
+   the focus. Food / Wine / Bar open under Menu on pointing or tabbing (.is-open),
+   and sit under the bar on the menu pages.
    Narrower: the slim bar (.mbar: EN · VI, logo, menu button), the nav sheet, and the
    phone bar at the foot of the window (.actionbar). */
 :root { --wrap-wide: 1440px; --sitebar-h: 60px; }
@@ -257,6 +257,20 @@ html.js .no-email-copy { display: inline-block; }
 .sitebar.is-stuck .sitebar-logo { visibility: visible; opacity: 1; transition: opacity .3s ease; }
 .sitebar-logo img { height: 21px; width: auto; }
 .sitebar-end { justify-self: end; display: flex; align-items: center; gap: 22px; }
+/* Book, like the small logo: not at the top of a page, where the bar would be lopsided
+   (nothing at the left, a red button at the right) and the home page's own Book a table
+   is in view; faded in once the bar sticks. Only with JavaScript, which sets .is-stuck:
+   without it the button is simply there. Its own colour changes keep their timing. */
+.js .sitebar-end .btn {
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity .3s ease, visibility 0s linear .3s, background-color .12s linear, color .12s linear, border-color .12s linear;
+}
+.js .sitebar.is-stuck .sitebar-end .btn {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity .3s ease, background-color .12s linear, color .12s linear, border-color .12s linear;
+}
 .sitebar .subnav-drop { display: none; position: absolute; left: 0; right: 0; top: 100%; }
 .sitebar.is-open .subnav-drop { display: block; }
 .sitebar.is-open .subnav ul { border-bottom-color: var(--line-brand); }
@@ -594,7 +608,7 @@ html:not(.js) .next-ev.is-next { display: block; }
    under its details; the currency once, under the page title. */
 .item-name.has-price { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
 .item-name .price { flex: none; font-variant-numeric: tabular-nums; color: var(--wood); }
-.item-price { margin-top: 3px; font-size: var(--fs-small); line-height: 1.5; font-variant-numeric: tabular-nums; color: var(--wood); }
+.item-price { margin-top: 6px; font-size: var(--fs-small); line-height: 1.5; font-variant-numeric: tabular-nums; color: var(--wood); }
 .currency { margin-top: 14px; text-align: center; font-size: var(--fs-small); line-height: 1.5; color: var(--ink-muted); }
 .menu-updated { margin-top: 18px; text-align: center; font-size: var(--fs-small); line-height: 1.5; color: var(--ink-muted); }
 
@@ -614,6 +628,15 @@ html:not(.js) .next-ev.is-next { display: block; }
   .menu-section, .menu-grid li, .offer, .good-to-know, .card, .ev, .gtk-items > div { break-inside: avoid; }
   .menu-section, .prose-section { margin-top: 36px; }
   .site-footer { margin-top: 36px; }
+  /* The menus on paper keep the rhythm they had before the screen got more air
+     (November 2026, printed-menu.css): a menu still fits the pages it did. */
+  .menu-grid { row-gap: 24px; }
+  .item-name { line-height: 1.3; }
+  .item-desc { margin-top: 3px; line-height: 1.5; }
+  .item-price { margin-top: 3px; }
+}
+@media print and (max-width: 760.98px) {
+  .menu-grid { row-gap: 18px; }
 }
 
 /* ------------------------------------------------------------------ press, 404 */

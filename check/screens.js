@@ -38,6 +38,11 @@ const PAGES = ['/', '/menu/', '/menu/wine/', '/menu/bar/', '/about/', '/events/'
         // A ResDiary that never answers holds up the booking pages' load event, not their content
         await page.goto(url, {waitUntil: 'load'}).catch(async e => { if (!(await page.$('.book-widget iframe'))) throw e; });
         await page.evaluate(() => document.querySelectorAll('.reveal').forEach(e => e.classList.add('is-in')));
+        // A whole-page picture is the top of the page, where the bar has no small logo or Book
+        // button yet. To take one, the browser shrinks its window for a moment, which the page
+        // reads as a scroll: the two would start to fade in, and some pictures would catch them
+        // a few percent of the way. Keep them out, so the same page always gives the same picture.
+        await page.addStyleTag({content: '.sitebar-logo, .sitebar-end .btn { visibility: hidden !important; opacity: 0 !important; transition: none !important; }'});
         // the booking frame comes from ResDiary, in its own time: wait until its button says Next
         // (Loading… before that, with no times yet) so the picture shows what a guest gets.
         // Only waits: pressing it would hold a real table.
