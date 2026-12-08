@@ -1,7 +1,8 @@
 # build/ — how the site is generated
 
 `python3 build/gen.py` (or `npm run build`) writes the public site into `dist/`:
-every page not in `HIDDEN`, which is empty, so the whole site.
+every page not taken down in `HIDDEN`, which is empty, and Events only while an
+Eclipse edition is coming up.
 `python3 build/gen.py --full` (or `npm run build:full`) writes every page, and every
 section still waiting for content, with `noindex`; see "Build modes" below. Either way:
 
@@ -14,8 +15,10 @@ section still waiting for content, with `noindex`; see "Build modes" below. Eith
    `og/html/` (for `npm run og`), and stops if a card's words have changed since its
    PNG was rendered, or the PNG isn't the one packed after (`og/cards.json`; "Share
    cards" below).
-3. **Pages.** Home, About, the three menu pages (from `menu-data.json`), Events and
-   each Eclipse edition (from `events-data.json`), Private dining, Visit, Booking,
+3. **Pages.** Home (About Sol, the next event, the newsletter, the team once we have
+   it, and Visit, its last section), About, the three menu pages (from
+   `menu-data.json`), Events and each Eclipse edition (from `events-data.json`),
+   Reservations (`/booking/`: the booking box, groups and private dining),
    Press, Gift cards, Jobs and the opening-team role pages (from `jobs-data.json` and
    `jobs/*.md`), the filled role pages and the applicant privacy notice (re-wrapped
    from `src/`), the cookie notice, the guest privacy notice and the accessibility
@@ -31,12 +34,14 @@ section still waiting for content, with `noindex`; see "Build modes" below. Eith
    once each, bilingual, in their own frozen shell (`kitchen_page()`), and so are the
    back office's (`/backoffice/` and the three under it, behind the staff password;
    `office_page()`).
-   The public build builds any page in `HIDDEN` but doesn't write it, so a
-   mistake in one still stops every build, pull request previews included.
+   The public build builds any page that isn't public (in `HIDDEN`, or Events with no
+   edition coming up) but doesn't write it, so a mistake in one still stops every
+   build, pull request previews included.
 4. **Support files.** `sitemap.xml` (every public page in both languages, each listing
    both and English as the default, including the five open role pages), `robots.txt`, and
-   `dist/_redirects`: `src/_redirects` as it is, or, in a public build while `HIDDEN`
-   lists a page, that file rewritten for it (below).
+   `dist/_redirects`: `src/_redirects` as it is, or, in a public build while a section
+   isn't public (`HIDDEN` lists it, or it is Events and no edition is coming up), that
+   file rewritten for it (below).
 5. **Optimise.** Minifies the CSS (csso) and JS (terser), gives everything in
    `dist/assets/` a content-hashed name, inlines the free fonts' `@font-face`
    rules into each page, quantises the share cards if Pillow is installed, and
@@ -52,8 +57,10 @@ section still waiting for content, with `noindex`; see "Build modes" below. Eith
    link, `og:url`, `og:image`, JSON-LD address, CSS `url()`, sitemap and
    `robots.txt` address, font preload and redirect destination must be a file in
    `dist/`, a redirect or an address the Worker answers (`WORKER_PATHS`: the
-   kitchen's and the back office's `/api/`), and none may lead to a page in `HIDDEN` (nor may such a
-   page be in `dist/`). If one does, the build stops and lists it.
+   kitchen's and the back office's `/api/`), and none may lead to a page that isn't
+   public (nor may such a page be in `dist/`). A link or a redirect to a part of a page
+   (`/#visit`, `/booking/#groups`) must find a part with that id on it. If one fails,
+   the build stops and lists it.
 
 The checks on the data run in both modes: the wine counts (`PROSE_WINE_COUNTS`),
 the job descriptions against `jobs-data.json` (pay, openings, dates, subject lines), the
@@ -73,31 +80,34 @@ every photo online (`media.js`).
 
 ## Build modes
 
-Every page is public: `HIDDEN`, near the top of `gen.py`, is empty, so the public
-build is the whole site and starts "Build mode: PUBLIC: not yet public: nothing,
-the whole site". To take a page down, add its section's key (`menu`, `about`, `visit`,
-`booking`, `events`, `private-dining`, as in `SECTIONS`); the Public column says what
-changes then. Every build prints its mode on its first line.
+Nothing is taken down by hand: `HIDDEN`, near the top of `gen.py`, is empty, and
+the public build starts "Build mode: PUBLIC: taken down by hand: nothing". To take
+a page down, add its section's key (`menu`, `about`, `booking`, `events`, as in
+`SECTIONS`); the Public column says what changes then. Events takes itself down the
+same way while `events-data.json` has no edition coming up, as now, and the build's
+second line says so ("Events: no Eclipse edition is coming up…"); add an edition and
+the next build brings it back. Every build prints its mode on its first line.
 
 | | Public (the default) | Full |
 | --- | --- | --- |
 | Run by | `npm run build`, `npm run deploy` (`--public`), Workers Builds on `main` and on every other branch (pull request previews) | `npm run build:full` (`--full`), Workers Builds on the `full-site` branch and on the `full/…` branches (`WORKERS_CI_BRANCH`), each pull request's full preview |
-| Pages | Every page not in `HIDDEN` (now all of them) or `WAITING` (gift cards, the legal drafts, an Eclipse edition without its details), in both languages. A hidden page isn't written, and neither are the share cards and illustrations only it uses | Every page, in both languages, and the components page |
+| Pages | Every page that is public: not in `HIDDEN` (now empty), not Events while no edition is coming up (as now), and not in `WAITING` (gift cards, the legal drafts, an Eclipse edition without its details), in both languages. A page that isn't public isn't written, and neither are the share cards and illustrations only it uses | Every page, in both languages, and the components page |
 | Sections waiting for content (`gate()`) | Left out | Shown, with a yellow "Content needed" label and the key in `CONTENT-NEEDED.md` |
-| Header | The public tabs whose pages exist (`BUILT`), plus Work with us while anything is hidden; no Food / Wine / Bar tabs while Menu is hidden. Now Menu · About · Events · Private dining · Visit | The same, whatever `HIDDEN` says |
-| Footer "More" | The public tabs, Booking, Press, Work with us, Privacy, Cookies (and the waiting pages once they're public) | The same, whatever `HIDDEN` says, with the waiting pages |
+| Header | Menu · Reservations · Careers: a tab goes while its page is taken down (Careers never is), and Menu's Food / Wine / Bar tabs with it | The three, whatever `HIDDEN` says |
+| Footer "More" | Menu, Reservations, About, Events (each while it's public: now not Events), Careers, Press, Privacy, Cookies (and the waiting pages once they're public) | All of them, whatever `HIDDEN` and the events' dates say, with the waiting pages |
 | Home buttons | The first two of Book a table, See the menu, See open roles and @solhanoi on Instagram whose page is public (red, then outline): now Book a table and See the menu | Book a table, See the menu |
-| 404 buttons | The first two of Menu, Booking, Home and See open roles whose page is public: now Menu and Booking | Menu, Booking |
+| 404 buttons | The first two of Menu, Reservations, Home and See open roles whose page is public: now Menu and Reservations. Under them, the other places: Home, About, Events (while public), Visit (`/#visit`), Careers | Menu, Reservations |
 | Home JSON-LD | `hasMenu` and `acceptsReservations` only while Menu and Booking are public (now both) | Both |
-| Sitemap | Only public pages (now all of them), in both languages: `/`, About, the three menu pages, Visit, Booking, `/jobs/` and the five open role pages | The same pages, whatever `HIDDEN` says |
-| `_redirects` | While anything is hidden, its pages (with and without the slash, and anything under them, English and `/vi/`) and every old address in `src/_redirects` that leads to one go to the home page in the same language with a **302** (browsers cache a 301, and these pages come back), and the rest of `src/_redirects` stays as it is. Now `src/_redirects` as it is | `src/_redirects` as it is |
+| Sitemap | Only public pages, in both languages: now `/`, About, the three menu pages, Reservations (`/booking/`), Press, `/jobs/` and the five open role pages (and Events with its editions while one is coming up) | Every page it has, whatever `HIDDEN` and the events' dates say |
+| `_redirects` | While a section isn't public, its pages (with and without the slash, and anything under them, English and `/vi/`) and every old address in `src/_redirects` that leads to one go to the home page in the same language with a **302** (browsers cache a 301, and these pages come back), and the rest of `src/_redirects` stays as it is. Now that is Events: `/events/` goes to `/` | `src/_redirects` as it is |
 | Search | Indexable | `noindex`: `X-Robots-Tag: noindex` in `_headers`, `Disallow: /` in `robots.txt` |
 | Link check | Yes | No |
 
 `--public` builds the public site even on the `full-site` and `full/…` branches; `npm
-run deploy` uses it, so a full build can't be deployed by accident. With `HIDDEN` empty,
-as now, the public build is every page, the same as the full build without `noindex`,
-the components page and the sections waiting for content.
+run deploy` uses it, so a full build can't be deployed by accident. With `HIDDEN` empty
+and an edition coming up, the public build is every page, the same as the full build
+without `noindex`, the components page and the sections waiting for content; now, with
+no edition, it is that without Events.
 
 ## The design files
 
@@ -169,7 +179,12 @@ npm run pack-assets    # reduces the PNGs to 96 colours (Pillow), packs them int
 npm run build          # passes again
 ```
 
-and commit `build/assets.b64.json` and `build/og/cards.json`. `npm run og` needs the
+and commit `build/assets.b64.json` and `build/og/cards.json`. To retire a card (as
+private dining's was in December 2026, when its page joined `/booking/`): take it out of
+`OG_CARDS`, delete its two PNGs from `build/og/png/` and its two entries from
+`og/cards.json`, and run `npm run pack-assets`: the pack loses just those two. Only the
+cards in `OG_CARDS` are copied into `dist/`, so a retired card's PNG left in another
+checkout's `build/og/png/` (git-ignored) does no harm. `npm run og` needs the
 check package (`npm --prefix check ci`); it answers the cards' font requests
 (`localhost:8897`) from `build/` itself, so no server runs. The build stops while any card
 was rendered from words that have since changed, or was rendered but not packed (the PNG

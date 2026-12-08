@@ -17,7 +17,9 @@
       enquiry forms, which write an email (4b).
    5. Announcements: closing one keeps it closed (localStorage sol-ann-<id>). And
       today's hours on the home page (5b).
-   6. Slow fades for .reveal, never for anyone who asks for less motion. */
+   6. Slow fades for .reveal, never for anyone who asks for less motion.
+   7. The map in the home page's Visit section: Google's frame, only once a guest
+      presses "Show the map". */
 (function () {
   'use strict';
   var root = document.documentElement;
@@ -291,6 +293,8 @@
     call_click: ['track', 'Contact', {contact_method: 'call'}],
     zalo_click: ['track', 'Contact', {contact_method: 'zalo'}],
     whatsapp_click: ['track', 'Contact', {contact_method: 'whatsapp'}],
+    messenger_click: ['track', 'Contact', {contact_method: 'messenger'}],
+    instagram_click: ['track', 'Contact', {contact_method: 'instagram'}],
     email_click: ['track', 'Contact', {contact_method: 'email'}],
     directions_click: ['track', 'FindLocation'],
     menu_view: ['track', 'ViewContent', {content_type: 'menu'}],
@@ -435,4 +439,26 @@
   } else {
     fades.forEach(function (el) { el.classList.add('is-in'); });
   }
+
+  /* 7. The map ---------------------------------------------------------- */
+  // The Visit section's panel (gen.py, visit_map()) holds the address and a button.
+  // Nothing comes from Google until the button is pressed: then its frame fills the
+  // panel, which keeps its size, so nothing on the page moves. The frame's title is the
+  // panel's own words ("Map: Sol, No 7…"), in the page's language; the focus goes to the
+  // frame, where the button that had it was.
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-map-show]');
+    var panel = b && b.closest('[data-map]');
+    if (!panel) return;
+    var title = [];
+    panel.querySelectorAll('[data-map-title]').forEach(function (el) { title.push(el.textContent.trim()); });
+    var frame = document.createElement('iframe');
+    frame.title = title.join(': ');
+    frame.setAttribute('allowfullscreen', '');
+    frame.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
+    frame.src = panel.getAttribute('data-map');
+    panel.textContent = '';
+    panel.appendChild(frame);
+    frame.focus();
+  });
 })();

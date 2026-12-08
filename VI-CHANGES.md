@@ -7,6 +7,62 @@ For Linh. Every Vietnamese line this build adds or changes, page by page: page �
 - To change a line, edit it in `build/gen.py` (or `build/menu-data.json` for the menu), in the `t('English', 'Tiếng Việt')` pair, and rebuild.
 - Not listed: typographic-only changes (straight to curly quotes, dash spacing), and the applicant privacy notice, whose text is unchanged.
 
+## Website review, November 2026: three tabs, a longer home page, one Reservations page (9 Dec 2026)
+
+Linh's and Quoc Anh's review, second of three pull requests. The header has three tabs: Thực đơn, **Đặt chỗ** (the booking page; the red button beside it still says Đặt bàn) and Tuyển dụng (the jobs pages: its English is now “Careers”; the Vietnamese is the word the footer already used). Giới thiệu and Sự kiện are no longer tabs, and Tiệc riêng and Ghé thăm no longer have pages: private dining is part of the booking page, and Visit is the last section of the home page. A group now starts at ten, not seven.
+
+Most Vietnamese only **moved**, word for word, and isn’t listed line by line:
+
+- From `/visit-us/` to the home page’s last section (`/vi/#visit`): Ghé thăm; “Sol nằm ở hai tầng đầu của tòa nhà số 7, ngõ 88 Quảng An. Chúng tôi sắp khai trương.”; Giờ mở cửa with Thứ Hai: Đóng cửa and “Từ ngày chúng tôi khai trương.”; Địa chỉ with Mở trong Google Maps, and Chỉ đường (the phone bar’s word) now beside it; Liên hệ; Thông tin hữu ích with Trẻ em and its answer, and the questions still waiting.
+- From `/private-dining/` to the booking page (`/vi/booking/#groups`): the heading Nhóm đông và tiệc riêng; “Cho chúng tôi biết về buổi tiệc” and the line under it; the form’s labels and its button; the three sections still waiting (Không gian, Thực đơn set, Mức chi tối thiểu).
+- On the home page: “Một nhà hàng của khu phố, lấy pizza làm trung tâm.” and “Ẩm thực Ý–Mỹ bắt đầu từ những người nhập cư…” are `/about/`’s title and first paragraph, now also in the home page’s About section, above “Sol Pizza đã đóng cửa năm ngoái…”, which was already there. Its small label, Về Sol, is the one `/jobs/` uses.
+- The rows Điện thoại, Email and Instagram (and Zalo, WhatsApp, Facebook once we have them) were in the booking box; they are now under a heading of their own on the booking page, and in the Liên hệ column of the home page’s Visit section.
+
+### New and changed
+
+| Page | English | Old VI | New VI |
+| --- | --- | --- | --- |
+| every page | header tab and the phone’s menu: Reservations (a new tab, to the booking page) | — | Đặt chỗ |
+| every page | footer list: Reservations (was: Booking) | Đặt bàn | Đặt chỗ |
+| /booking/ | page title: Reservations — Sol, Tây Hồ (was: Booking — Sol, Tây Hồ) | Đặt bàn — Sol, Tây Hồ | Đặt chỗ — Sol, Tây Hồ |
+| /booking/ | meta description: Book a table online at Sol, Tây Hồ, Hanoi, or tell us about a group of ten or more or a private dinner. Tuesday to Sunday, 5pm–11pm, from the day we open. (was: No 7, Lane 88 Quang An Street, Tây Hồ, Hanoi. Tuesday to Sunday, 5pm–11pm, from the day we open. Book online, or call or email us.) | Số 7, ngõ 88 Quảng An, Tây Hồ, Hà Nội. Thứ Ba đến Chủ Nhật, 17:00 – 23:00, kể từ ngày khai trương. Đặt bàn trực tuyến, hoặc gọi điện hay gửi email. | Đặt bàn trực tuyến tại Sol, Tây Hồ, Hà Nội, hoặc gửi yêu cầu cho nhóm từ mười khách và tiệc riêng. Thứ Ba đến Chủ Nhật, 17:00 – 23:00, kể từ ngày khai trương. |
+| /booking/ | under the booking form: Ten or more? Tell us about your group and we’ll look after you personally. (was: Seven or more? …) | Nhóm từ bảy người trở lên? Hãy cho chúng tôi biết về nhóm của bạn, chúng tôi sẽ sắp xếp riêng. | Nhóm từ mười khách trở lên? Hãy cho chúng tôi biết về nhóm của bạn, chúng tôi sẽ sắp xếp riêng. |
+| /booking/ | a new heading over the phone, email and Instagram rows: Other ways to reach us | — | Các cách liên hệ khác |
+| /booking/, / | the Facebook row, once we have the page’s address: its link reads Messenger, in both languages | — | Messenger |
+| /booking/ | Groups and private dining, the line under the heading, in Linh’s wording: For groups of ten or more and private dining, please call our hotline, +84 866 161 600, or send us the details below. (was, on /private-dining/: For seven or more, or a night that’s all yours: tell us what you have in mind, and we’ll come back to you.) | Từ bảy người trở lên, hay một buổi tối chỉ dành riêng cho bạn: hãy cho chúng tôi biết bạn muốn tổ chức thế nào, chúng tôi sẽ liên hệ lại. | Với nhóm từ mười khách trở lên hoặc tiệc riêng, vui lòng gọi hotline +84 866 161 600 hoặc gửi thông tin theo mẫu dưới đây. |
+| /booking/ | the enquiry form, a new line under Number of guests (which now starts at 10): Nine or fewer? Book online, above. | — | Nhóm từ chín khách trở xuống có thể đặt bàn trực tuyến ở phía trên. |
+| /booking/ | the enquiry form’s Email is required now: the word beside it goes | Email (không bắt buộc) | Email |
+| / | the About section’s small label: About Sol (was: Our story) | Câu chuyện của chúng tôi | Về Sol |
+| / | the map, in the Visit section (once we have Google’s address for it): its label, its button and the line under the button: Map · Show the map · The map is Google’s: it loads from Google Maps when you press the button. | — | Bản đồ · Xem bản đồ · Bản đồ do Google cung cấp: chỉ khi bạn bấm nút, bản đồ mới được tải từ Google Maps. |
+| / | the map’s name for screen readers: Map: Sol, No 7, Lane 88 Quang An Street, Tây Hồ, Hanoi | — | Bản đồ: Sol, Số 7, Ngõ 88 Quảng An, Tây Hồ, Hà Nội |
+| / (full preview only) | Our team, a new section waiting for its content; its placeholders: [Role] · [Two or three lines, to come] (the heading was The team, on /about/) | Đội ngũ · [Vài dòng giới thiệu, sẽ cập nhật] | Đội ngũ của chúng tôi · [Vị trí] · [Hai, ba dòng giới thiệu, sẽ cập nhật] |
+| / (full preview only) | the map’s placeholder: [It loads from Google only when a guest presses “Show the map”] | — | [Chỉ tải từ Google khi khách bấm “Xem bản đồ”] |
+| /404 | the second button: Reservations (was: Booking) | Đặt bàn | Đặt chỗ |
+| /404 | the links under the buttons: Home · About · Visit · Careers (was: About · Events · Private dining · Visit · Home) | Giới thiệu · Sự kiện · Tiệc riêng · Ghé thăm · Trang chủ | Trang chủ · Giới thiệu · Ghé thăm · Tuyển dụng |
+
+### No longer on the site
+
+| Page | English | Old VI |
+| --- | --- | --- |
+| every page | header tabs: About · Events · Private dining · Visit (About and Events stay in the footer) | Giới thiệu · Sự kiện · Tiệc riêng · Ghé thăm |
+| / | the three cards under the first screen: Menu · Pizza from the wood oven, pasta made in-house and 26 wines by the glass. · See the menu; Private dining · Seven or more, or a night that’s all yours. · Tell us about it; Events · Eclipse is Sol’s pop-up series. · See what’s on | Thực đơn · Pizza từ lò củi, mì Ý làm tại nhà hàng và 26 loại vang theo ly. · Xem thực đơn; Tiệc riêng · Từ bảy người trở lên, hay một buổi tối chỉ dành riêng cho bạn. · Cho chúng tôi biết; Sự kiện · Eclipse là chuỗi sự kiện pop-up của Sol. · Xem lịch sự kiện |
+| / | the story block’s heading (it is still `/about/`’s): We closed Sol Pizza to build Sol. | Chúng tôi đóng cửa Sol Pizza để xây dựng Sol. |
+| / | the old visit block: Opening · Soon; Where · Lane 88 Quang An, Tây Hồ; Kitchen · Wood-fired Italian-American; Hours · Tue–Sun, 5pm–11pm; and the button Hours and address | Khai trương · Sắp tới; Địa điểm · Ngõ 88 Quảng An, Tây Hồ; Bếp · Lò củi, ẩm thực Ý–Mỹ; Giờ mở cửa · Thứ Ba – CN, 17:00 – 23:00; Giờ mở cửa và địa chỉ |
+| /visit-us/ | page title and meta description: Visit — Sol, Tây Hồ · Sol is at No 7, Lane 88 Quang An Street, Tây Hồ, Hanoi. Open Tuesday to Sunday, 5pm–11pm, from the day we open. | Ghé thăm — Sol, Tây Hồ · Sol ở số 7, ngõ 88 Quảng An, Tây Hồ, Hà Nội. Mở cửa Thứ Ba đến Chủ Nhật, 17:00 – 23:00, kể từ ngày khai trương. |
+| /visit-us/ | the page’s title: Find us (still the footer’s first heading) | Tìm chúng tôi |
+| /visit-us/ | the Book a table box at the foot of the page, with the “Seven or more?” line | Đặt bàn · Nhóm từ bảy người trở lên? … |
+| /private-dining/ | page title and meta description: Private dining — Sol, Tây Hồ · Groups of seven or more and private dining at Sol, No 7, Lane 88 Quang An, Tây Hồ, Hanoi. Tell us what you have in mind. | Tiệc riêng — Sol, Tây Hồ · Nhóm từ bảy người trở lên và tiệc riêng tại Sol, số 7, ngõ 88 Quảng An, Tây Hồ, Hà Nội. Hãy cho chúng tôi biết bạn muốn tổ chức thế nào. |
+| /private-dining/ | the small label over the title: Private dining | Tiệc riêng |
+| /booking/ | the line under the title: Book online below, or call or email us. | Đặt bàn trực tuyến ngay bên dưới, hoặc gọi điện hay gửi email cho chúng tôi. |
+| /about/ | The team, and its line: Ngọc runs the kitchen. | Đội ngũ · Ngọc phụ trách bếp. |
+| /press/ | The facts, one row: The kitchen · Ngọc runs the kitchen. | Bếp · Ngọc phụ trách bếp. |
+
+### Questions for Linh
+
+1. **“Khách” or “người”.** Your line for groups says “nhóm từ mười khách trở lên”, so the line under the booking form now says “Nhóm từ mười khách trở lên?” too (it said “bảy người”). Say if it should stay “người”.
+2. **“Các cách liên hệ khác”** for “Other ways to reach us”, and **“Nhóm từ chín khách trở xuống có thể đặt bàn trực tuyến ở phía trên.”** under the number of guests: both are mine. Change either freely.
+3. **“Đặt chỗ” and “Đặt bàn”** now sit side by side in the header (the tab and the button). That is as decided; say if it reads oddly in use.
+
 ## Hiring round 4: five roles, 3 Dec 2026
 
 Five roles are open: the Sous Chef, open again and in Vietnamese for the first time; the Pizza Chef and the Commis, both new; the Steward, which is the Kitchen Porter renamed; and the Waiter / Waitress, which is the Server renamed. Applications close on Sunday 20 December, and the start is now “đi làm ngay”, with the exact date in the offer letter. Across the round, the pay is “Thu nhập” wherever it said “Lương cơ bản”, every open role’s pay adds “Thưởng Tết theo chính sách công ty.”, and How to apply adds “Gọi hoặc Zalo: 0866 161 600.”, on `/jobs/` and on every role page. No open role mentions the Head Chef (Bếp trưởng) any more: the kitchen roles report to the Sous Chef (Bếp phó), and their interview is “Trao đổi 30 phút tại Sol”. The applicant privacy notice doesn’t name the Head Chef either now, and it lists a call or a Zalo message to the hotline among the ways an application reaches Sol (“The applicant privacy notice”, below). The Host and the Bartender sit this round out, named under a new heading, “Hiện chưa tuyển”. Back on the site with their words unchanged, as they are whenever a round is open: “Cùng chúng tôi dựng nên Sol” and its lines on `/about/`, “Chúng tôi sắp khai trương…” on `/jobs/`, and on the role pages the Apply buttons and “Không có ứng dụng email?…” under them. The Vietnamese this round’s brief gave is used word for word: the five titles, the start, “Thu nhập”, the Tết line, the call line, the Steward’s probation and the Pizza Chef’s and the Commis’s apply questions. Where a line changed, the old English is in brackets.

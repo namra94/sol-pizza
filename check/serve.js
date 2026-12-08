@@ -25,7 +25,10 @@ module.exports = function serve(dist, port) {
         const splat = r.from.endsWith('*') && p.startsWith(r.from.slice(0, -1));
         if (p === r.from || splat) {
           const to = r.to.replace(':splat', splat ? p.slice(r.from.length - 1) : '');
-          res.writeHead(r.code, {Location: to + (to.includes('?') || to.includes('#') ? '' : url.search)});
+          // The query goes along, ahead of any #part, as on Cloudflare (/visit?lang=vi to
+          // /?lang=vi#visit, which then opens the Vietnamese page at that part)
+          const [dest, part] = to.split('#');
+          res.writeHead(r.code, {Location: dest + (dest.includes('?') ? '' : url.search) + (part === undefined ? '' : '#' + part)});
           return res.end();
         }
       }
