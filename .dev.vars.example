@@ -9,6 +9,11 @@ BACKOFFICE_PASSWORD=local-office-test
 # the real site. CHAT_WEBHOOK_URL stays out of this file: README-DEPLOY.md, "The back
 # office: purchase requests".
 BACKOFFICE_DRY_RUN=1
+# The enquiry form's dry run: an enquiry sent from the Reservations page is checked and
+# answered but never posted to Google Chat (the page says "Preview: nothing was sent" and
+# shows the message instead). Never set it on the real site. ENQUIRY_WEBHOOK_URL stays
+# out of this file: README-DEPLOY.md, "Group enquiries".
+ENQUIRY_DRY_RUN=1
 # The site password: while it's set, everything but the careers pages asks for it
 # (README-DEPLOY.md, "The site password"). Off here, so the site opens as it is.
 # SITE_PASSWORD=local-site-test

@@ -69,9 +69,11 @@ announcements' dates (`announcements.json`), and the settings (`SITE_STATE`,
 
 `npm run check` (in `check/`, its own package) runs both builds, then the back office's
 message for Google Chat as the Worker writes and posts it (`backoffice.js`, which needs
-no browser), then what a browser
+no browser) and the guests' enquiry as the Worker takes it and passes it on
+(`enquiry.js`, the same way), then what a browser
 can check: the behaviour (languages, cookie banner, header, phone bar, analytics events,
-forms, Eclipse's dates, the keyboard, structured data: `behaviour.js`), accessibility
+the enquiry form with the Worker stood in for, Eclipse's dates, the keyboard, structured
+data: `behaviour.js`), accessibility
 with axe on every page in both languages (`axe.js`), and screenshots at five widths in
 both languages (`screens.js`, of the URL when there is one); given a URL, also Lighthouse
 against the budgets
@@ -131,7 +133,8 @@ put anything the design doesn't cover in `design/site.css`.
 `design/site.js` is the guest pages' script: the delivered header script (menu tabs,
 nav sheet), grown into the bar that stays at the top (and shows its small logo and
 Book button once the page has scrolled), EN · VI, the cookie banner and
-the analytics it allows, the events, the announcements.
+the analytics it allows, the events, the enquiry form (which posts to the Worker:
+`/api/enquiry`), the announcements.
 
 `design/kitchen/` is the kitchen pages' own shell, frozen as every page had it on
 12 Oct 2026: `kitchen.css` is tokens.css, printed-menu.css and site.css of that day,

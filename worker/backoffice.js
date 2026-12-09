@@ -142,7 +142,7 @@ export async function purchase(env, db, body) {
   }
   const text = message(r, ref, env);
   const dry = env.BACKOFFICE_DRY_RUN === '1';
-  const error = dry ? '' : await post(env, text);
+  const error = dry ? '' : await post(env, 'CHAT_WEBHOOK_URL', text);
   const status = dry ? 'dry_run' : error ? 'failed' : 'sent';
   await db.prepare('UPDATE backoffice_requests SET slack_status = ?, slack_error = ? WHERE request_id = ?')
     .bind(status, error, id).run();
@@ -286,15 +286,19 @@ function unitText(unit) {
   return names[0] === names[1] ? names[0] : names.join('/');
 }
 
-// Posts to Supply, as Google Chat's incoming webhooks take a message: {"text": …} and
-// nothing else. '' when Chat took it, else what went wrong, for staff to read. The
-// webhook's address is a secret, so what went wrong is made of this file's own words,
-// the HTTP status and Chat's status word (INVALID_ARGUMENT, NOT_FOUND…) and nothing
-// else: never Chat's own sentence or an error's, which may quote the address.
-async function post(env, text) {
-  const url = typeof env.CHAT_WEBHOOK_URL === 'string' ? env.CHAT_WEBHOOK_URL.trim() : '';
-  if (!url) return 'CHAT_WEBHOOK_URL is not set';
-  if (!/^https?:\/\/\S+$/.test(url)) return 'CHAT_WEBHOOK_URL is not a web address';
+// Posts to a Google Chat space, as its incoming webhooks take a message: {"text": …}
+// and nothing else. The webhook's address is in the secret named: CHAT_WEBHOOK_URL is
+// Supply's, for the requests here; the guests' enquiries (worker/enquiry.js) go to a
+// space of their own, through ENQUIRY_WEBHOOK_URL. The name is always given, never
+// assumed, so nothing reaches Supply by default. '' when Chat took it, else what went
+// wrong, for staff to read. The webhook's address is a secret, so what went wrong is
+// made of this file's own words, the secret's name, the HTTP status and Chat's status
+// word (INVALID_ARGUMENT, NOT_FOUND…) and nothing else: never Chat's own sentence or
+// an error's, which may quote the address.
+export async function post(env, secret, text) {
+  const url = typeof env[secret] === 'string' ? env[secret].trim() : '';
+  if (!url) return secret + ' is not set';
+  if (!/^https?:\/\/\S+$/.test(url)) return secret + ' is not a web address';
   let res;
   try {
     res = await fetch(url, {
@@ -331,12 +335,15 @@ function usual(units) {
 }
 
 /* Text ----------------------------------------------------------------------- */
+// oneLine(), plain(), post() and the three for days at the foot of this file are also
+// what the guests' enquiries are written and posted with (worker/enquiry.js): one set of
+// rules for anything a person types into a message for Google Chat.
 // Someone's text on one line: no control or invisible formatting characters, line
 // breaks and tabs as spaces, Vietnamese in one form (NFC) so names match, and no 🛒
 // (nor :shopping_trolley:, the name Slack showed as one, left out as before): in
 // Supply that's an order to a supplier, never a request. Too long, or not text:
 // undefined.
-function oneLine(value, most) {
+export function oneLine(value, most) {
   if (typeof value !== 'string') return undefined;
   const s = value.normalize('NFC').replace(/[\r\n\t\u2028\u2029]+/g, ' ')
     .replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '')
@@ -352,7 +359,7 @@ function oneLine(value, most) {
 // space where it would start (https: //…, www. …, example. com): still readable,
 // never a mention or a link. A dot before one letter or a digit stays as typed
 // (D.O.P., 2.5 kg). check/backoffice.js proves it.
-function plain(s) {
+export function plain(s) {
   return s.replace(/</g, '‹').replace(/>/g, '›')
     .replace(/:(?=\/\/)/g, ': ')
     .replace(/www\.(?=\S)/gi, (www) => www + ' ')
@@ -371,18 +378,18 @@ function number(x) {
   return whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (part ? '.' + part : '');
 }
 
-function isDay(day) {
+export function isDay(day) {
   if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
   const d = new Date(day + 'T00:00:00Z');
   return !Number.isNaN(d.getTime()) && d.toISOString().startsWith(day);
 }
 
-function hanoiDay(ms) {
+export function hanoiDay(ms) {
   return new Date(ms + 7 * 3600e3).toISOString().slice(0, 10);
 }
 
 // Thu 5 Nov 2026, 10:00: the day and time as typed, Hanoi time
-function when(neededBy) {
+export function when(neededBy) {
   const [day, time] = neededBy.split(' ');
   const [y, m, d] = day.split('-').map(Number);
   return `${DAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]} ${d} ${MONTHS[m - 1]} ${y}` + (time ? ', ' + time : '');

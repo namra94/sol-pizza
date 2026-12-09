@@ -28,7 +28,8 @@ Last updated 9 December 2026.
 | WhatsApp number | `WHATSAPP` in `build/gen.py`: a row in the same two places. Blank in the November 2026 review | International, without the + (84 then nine digits) | Arman |
 | Facebook page | `FACEBOOK` in `build/gen.py`: a row in the same two places, as a link that opens Messenger, and Facebook in the footer and the structured data. Blank in the November 2026 review | The page's address, `https://www.facebook.com/…` | Arman |
 | Google Maps embed address | `MAPS_EMBED` in `build/gen.py`: the map in the home page's Visit section, which loads when a guest presses "Show the map" (nothing comes from Google before that). Blank in the November 2026 review: no map until it arrives | Google Maps → Sol's listing → Share → Embed a map: the `src="…"` address in the code it shows (`https://www.google.com/maps/embed?pb=…`) | Arman |
-| Inbox for enquiries | Where the group enquiry form (`/booking/#groups`) and the newsletter sign-up send their email (`ENQUIRIES` in `build/gen.py`) | An address (hello@sol.pizza unless you say otherwise) | Arman |
+| Inbox for enquiries | `ENQUIRIES` in `build/gen.py`: where the newsletter sign-up sends its email, and the address the group enquiry form (`/booking/#groups`) gives a guest whose enquiry didn't send. The enquiries themselves go to a Google Chat space (LAUNCH-CHECKLIST.md, section 10) | An address (hello@sol.pizza unless you say otherwise) | Arman |
+| A reply time for enquiries | The line a guest reads once a group enquiry is sent (`enquiry_form()` in `build/gen.py`). Nobody has set one, so it promises only "We'll be in touch soon" | How soon the team answers, and on which days: a line in English and Vietnamese | Arman, Supervisor |
 | The map pin | `GEO` in `build/gen.py`: the structured data (and the Directions button follows the Google listing). The Google listing "Sol Hanoi" carries Sol Pizza's reviews: say whether its pin is on the new building | Latitude and longitude, or the Google Maps link to the right place | Arman |
 | Holiday and Tết hours | `build/announcements.json`: the bar at the top of every page, leading to the home page's Visit section | Dates, and a line in English and Vietnamese | Arman, Supervisor |
 
@@ -81,7 +82,7 @@ and Trade notification for online booking). The drinks offers stay as they are.
 
 | What | Where it goes | Format | Who has it |
 | --- | --- | --- | --- |
-| The guest privacy notice's facts | `/privacy/guests/`: how long booking and enquiry details are kept, and who processes them (ResDiary, Google Workspace, Cloudflare, Adobe Fonts; Google Analytics and Meta with a yes to cookies) | Retention periods; any processor missing from the list | Arman, the lawyer |
+| The guest privacy notice's facts | `/privacy/guests/`: how long booking and enquiry details are kept, and who processes them (ResDiary, Google Workspace, Cloudflare, Adobe Fonts; Google Analytics and Meta with a yes to cookies). Since December 2026 the enquiry form sends through Cloudflare to Google Chat, and the draft says so: those lines are new to the lawyer (LAUNCH-CHECKLIST.md, section 15) | Retention periods, how long enquiries stay in Google Chat among them; any processor missing from the list | Arman, the lawyer |
 | Allergies (health data) | `/privacy/guests/` says the team asks a guest's consent before recording an allergy or dietary need: is that how it will work, and is that consent enough under Law 91/2025? | Yes or what to change | Arman, the lawyer |
 
 ## Gated sections
