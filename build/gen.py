@@ -182,8 +182,9 @@ assert not any('includejquery=false' in u.lower() for u in (RESDIARY_URL, RESDIA
     "the widget brings jQuery, and our frame has none: ResDiary then serves widget.js, which stops with " \
     "\"Bootstrap's JavaScript requires jQuery\" and leaves the frame blank (README.md, \"Booking\")."
 
-# Where the enquiry forms (groups and private dining, opening week) and the newsletter
-# sign-up send their email: an inbox the team reads every day.
+# The inbox the team reads every day: where the newsletter sign-up sends its email, and
+# the address an enquiry form gives when an enquiry didn't go (the forms themselves post
+# to the Worker, which passes them on to the team's chat: enquiry_form()).
 ENQUIRIES = EMAIL
 # Sol elsewhere, after Instagram, in the footer and the structured data, as we get them
 # (CONTENT-NEEDED.md): (name, address). Facebook comes from FACEBOOK above; add the
@@ -2448,17 +2449,28 @@ def reach_rows():
                    ('Instagram', link(INSTAGRAM, 'instagram_click', INSTA_HANDLE))]
 
 
-def mailform(kind, subject, fields, submit):
-    """A form that writes an email, for an enquiry (no server keeps it): the guest's email
-    app opens with the details filled in, to ENQUIRIES, the subject in English (the inbox
-    is sorted by it) and the details in the page's language (site.js builds it, and fires
-    enquiry_submit). Without JavaScript, just the address to write to.
-    The address is always on the form too, for a computer with no email app, and after
-    Send the message is on the page to copy.
+def enquiry_form(kind, subject, fields):
+    """A form that sends an enquiry to the team. site.js checks the fields and posts them
+    to the Worker (POST /api/enquiry; worker/enquiry.js), which checks every one again and
+    passes the enquiry on to the team's chat, keeping nothing (README.md, "Enquiries and
+    the newsletter").
+    While it goes, the button says so. Once it has gone, the form gives way to the
+    confirmation after it, which takes the focus, so nobody misses it; it promises only
+    that we'll be in touch soon (nobody has set a reply time: LAUNCH-CHECKLIST.md,
+    section 10). If it doesn't go, what was typed stays and the form says so plainly,
+    with the hotline, Zalo and the address to write to (ENQUIRIES; its link carries the
+    message, under `subject` and the guest's name) and the message ready to copy. A
+    Preview sends nothing, and its confirmation says that instead.
+    Without JavaScript the fields are hidden and a line gives the number and the address
+    (site.css: html:not(.js)); onsubmit stops a form ever sending itself to the page,
+    should site.js fail to load.
     fields: (name, label, type, required), or with a fifth, a dict of what else the field
     has: 'min' and 'value' (a number's smallest and starting values) and 'hint' (a line
     under it, in both languages, which the field is described by); type is an <input>
-    type or 'textarea'."""
+    type or 'textarea'. The names, and what each field may hold, are the Worker's too
+    (FORMS and TEXT in worker/enquiry.js): change them together.
+    After the fields comes a trap, a box named "topic" that no guest sees or can reach:
+    the Worker turns away whoever fills it in."""
     rows = []
     for name, text, kind_, required, *more in fields:
         more = more[0] if more else {}
@@ -2475,27 +2487,69 @@ def mailform(kind, subject, fields, submit):
                     % (' field-wide' if kind_ == 'textarea' else '', fid, text,
                        '' if required else ' <span class="opt">%s</span>' % t('(optional)', '(không bắt buộc)'),
                        control, hint))
+    fid = 'f-%s' % kind
+    trap = ('<div class="enquiry-trap" aria-hidden="true"><label for="%s-topic">%s</label>'
+            '<input id="%s-topic" name="topic" type="text" tabindex="-1" autocomplete="off"></div>'
+            % (fid, t('Leave this box empty', 'Vui lòng để trống ô này'), fid))
+    # The other ways to reach us, for an enquiry that didn't go and for a browser without
+    # JavaScript. The phone number is a link once contact is a tap away (CONTACT_LIVE),
+    # as everywhere; the address to write to always was one on these forms.
+    phone = ('<a class="nowrap" href="%s" data-track="call_click">%s</a>' % (PHONE_TEL, PHONE) if CONTACT_LIVE
+             else '<span class="nowrap">%s</span>' % PHONE)
     mail = '<a href="mailto:%s">%s</a>' % (ENQUIRIES, ENQUIRIES)
-    # No action: site.js writes the email. (A mailto: action is "mixed content" to
-    # browsers, and sends forms garbled.) Without JavaScript (rare) the fields stay
-    # hidden and the note gives the address (site.css: html:not(.js)); onsubmit stops a
-    # form ever sending itself to the page, should site.js fail to load.
-    return ('<form class="mailform" onsubmit="return false" '
-            'data-mailform="%s" data-category="%s" data-to="%s" data-subject="%s">'
-            '<div class="mailform-fields">%s</div>'
-            '<div class="actions"><button class="btn btn-red" type="submit">%s</button></div>'
-            '<p class="mailform-note">%s</p>'
-            '<div class="mailform-done" hidden><p tabindex="-1">%s</p><textarea readonly rows="8" %s></textarea></div>'
+    ways = ([phone] + (['<a href="%s" data-track="zalo_click">Zalo</a>' % zalo_url()] if ZALO and CONTACT_LIVE else [])
+            + [mail.replace('<a ', '<a data-enquiry-mail ', 1)])
+    # What the details are for; the guest privacy notice says the rest, once it is public
+    privacy = (t('We use these details only to answer your enquiry.',
+                 'Chúng tôi chỉ dùng những thông tin này để trả lời yêu cầu của bạn.')
+               if hidden('/privacy/guests/') else
+               t('We use these details only to answer your enquiry: see our <a href="/privacy/guests/">privacy '
+                 'notice</a>.',
+                 'Chúng tôi chỉ dùng những thông tin này để trả lời yêu cầu của bạn: xem <a href="/privacy/guests/">'
+                 'thông báo về quyền riêng tư</a>.'))
+    return ('<form class="enquiry" onsubmit="return false" '
+            'data-enquiry="%s" data-category="%s" data-to="%s" data-subject="%s">'
+            '<div class="enquiry-fields">%s</div>%s'
+            '<div class="actions"><button class="btn btn-red" type="submit"><span class="enquiry-go">%s</span>'
+            '<span class="enquiry-going" hidden>%s</span></button></div>'
+            '<p class="enquiry-status visually-hidden" role="status"></p>'
+            '<div class="enquiry-fail" hidden><p class="enquiry-fail-any" tabindex="-1">%s</p>'
+            '<p class="enquiry-fail-limit" tabindex="-1" hidden>%s</p>'
+            '<p class="enquiry-ways">%s</p>'
+            '<label for="%s-copy">%s</label><textarea id="%s-copy" readonly rows="8"></textarea></div>'
+            '<p class="enquiry-note">%s</p>'
+            '<p class="enquiry-nojs">%s</p>'
+            '<div class="enquiry-words" hidden><span data-say="check">%s</span><span data-say="email">%s</span></div>'
             '</form>'
-            % (kind, esc_attr(subject.rstrip(' —')), ENQUIRIES, esc_attr(subject), ''.join(rows), submit,
-               t('This opens your email app with the details filled in: send it from there. Or write to us at %s.' % mail,
-                 'Nút này mở ứng dụng email với nội dung đã điền sẵn: bạn chỉ cần gửi đi. Hoặc viết cho chúng tôi '
-                 'qua %s.' % mail),
-               t('Your email app should have opened with your message. If it didn’t, copy the message below and '
-                 'send it to %s.' % mail,
-                 'Ứng dụng email của bạn lẽ ra đã mở với nội dung điền sẵn. Nếu chưa thấy, hãy sao chép nội dung dưới '
-                 'đây và gửi tới %s.' % mail),
-               label('Your message', 'Nội dung email')))
+            '<div class="enquiry-done" hidden><p class="enquiry-done-sent" tabindex="-1">%s</p>'
+            '<p class="enquiry-done-preview" tabindex="-1" hidden>%s</p>'
+            '<pre class="enquiry-done-message" hidden></pre></div>'
+            % (kind, esc_attr(subject.rstrip(' —')), ENQUIRIES, esc_attr(subject), ''.join(rows), trap,
+               t('Send enquiry', 'Gửi yêu cầu'), t('Sending…', 'Đang gửi…'),
+               t('<strong>Sorry, your enquiry wasn’t sent.</strong> What you typed is still here. Please try again, '
+                 'or reach us another way:',
+                 '<strong>Rất tiếc, yêu cầu của bạn chưa được gửi đi.</strong> Những gì bạn đã nhập vẫn còn nguyên. '
+                 'Bạn vui lòng thử lại, hoặc liên hệ với chúng tôi theo cách khác:'),
+               t('<strong>Your enquiry wasn’t sent.</strong> Several have come from this connection in a short '
+                 'time, so we can’t take another just now. What you typed is still here. Please reach us another '
+                 'way:',
+                 '<strong>Yêu cầu của bạn chưa được gửi đi.</strong> Đã có nhiều yêu cầu được gửi từ kết nối này '
+                 'trong thời gian ngắn, nên lúc này chúng tôi chưa thể nhận thêm. Những gì bạn đã nhập vẫn còn '
+                 'nguyên. Bạn vui lòng liên hệ với chúng tôi theo cách khác:'),
+               ' · '.join(ways),
+               fid, t('Your message, ready to copy:', 'Nội dung của bạn, để tiện sao chép:'), fid,
+               privacy,
+               t('To send us an enquiry, call %s or write to %s.' % (phone, mail),
+                 'Để gửi yêu cầu, bạn vui lòng gọi %s hoặc viết cho chúng tôi qua %s.' % (phone, mail)),
+               t('Please check this and try again.', 'Bạn vui lòng kiểm tra lại mục này rồi thử lại.'),
+               t('Please check the email address.', 'Bạn vui lòng kiểm tra lại địa chỉ email.'),
+               t('<strong>Thank you. Your enquiry has been sent.</strong> We’ll be in touch soon.',
+                 '<strong>Cảm ơn bạn. Yêu cầu của bạn đã được gửi đi.</strong> Chúng tôi sẽ sớm liên hệ với bạn.'),
+               t('<strong>Preview: nothing was sent.</strong> This is a preview of the website, so your enquiry '
+                 'went nowhere. On sol.pizza, the team would receive this:',
+                 '<strong>Bản xem trước: chưa có gì được gửi đi.</strong> Đây là bản xem trước của trang web, nên '
+                 'yêu cầu của bạn chưa được chuyển đi đâu cả. Trên sol.pizza, đội ngũ Sol sẽ nhận được nội dung '
+                 'sau:')))
 
 
 def groups_line():
@@ -2534,8 +2588,9 @@ def build_booking():
             t('Call or email us and we’ll hold you a table.',
               'Hãy gọi điện hoặc gửi email, chúng tôi sẽ giữ bàn cho bạn.'))
         widget = '<!-- ResDiary: set RESDIARY_URL in build/gen.py and its widget appears here. -->\n  '
-    # Before online booking: a table for opening week, by email (until opening day:
-    # by_state() takes it off in the browser on the day)
+    # Before online booking: a table for opening week, asked for through the same kind of
+    # form as a group's enquiry (until opening day: by_state() takes it off in the browser
+    # on the day)
     hold = ''
     if not RESDIARY_URL and SITE_STATE != 'open':
         hold = ('<div class="wrap"><section class="form-section" aria-labelledby="s-hold"><header class="section-head">%s'
@@ -2543,14 +2598,14 @@ def build_booking():
                     sun(2), t('Hold me a table for opening week', 'Giữ bàn cho tôi trong tuần khai trương'),
                     t('Tell us who’s coming and when, and we’ll write back to confirm.',
                       'Hãy cho chúng tôi biết bạn đi mấy người và vào tối nào, chúng tôi sẽ trả lời để xác nhận.'),
-                    mailform('opening-week', 'Opening week — ', [
+                    enquiry_form('opening-week', 'Opening week — ', [
                         ('name', t('Name', 'Họ tên'), 'text', True),
                         ('phone', t('Phone or Zalo', 'Điện thoại hoặc Zalo'), 'tel', True),
                         ('email', 'Email', 'email', False),
                         ('guests', t('Number of guests', 'Số khách'), 'number', True),
                         ('night', t('Which night, and roughly what time', 'Tối nào, khoảng mấy giờ'), 'text', True),
                         ('notes', t('Anything else', 'Thông tin thêm'), 'textarea', False),
-                    ], t('Send by email', 'Gửi qua email'))))
+                    ])))
         hold = by_state(hold, '', tag='div')
 
     # Groups and private dining: what we know (the enquiry) is public; the spaces, set
@@ -2589,7 +2644,7 @@ def build_booking():
             t('The date, how many of you, and anything we should know. We’ll write back with what we can do.',
               'Ngày nào, bao nhiêu người, và những điều chúng tôi nên biết. Chúng tôi sẽ phản hồi và cho bạn biết '
               'những gì chúng tôi có thể sắp xếp.'),
-            mailform('private-dining', 'Private dining — ', [
+            enquiry_form('private-dining', 'Private dining — ', [
                 ('name', t('Name', 'Họ tên'), 'text', True),
                 ('phone', t('Phone or Zalo', 'Điện thoại hoặc Zalo'), 'tel', True),
                 # required, as the online booking's is (Linh, November 2026)
@@ -2603,7 +2658,7 @@ def build_booking():
                 ('occasion', t('The occasion', 'Dịp tổ chức'), 'text', False),
                 ('budget', t('Budget per person', 'Ngân sách mỗi người'), 'text', False),
                 ('notes', t('Anything else', 'Thông tin thêm'), 'textarea', False),
-            ], t('Send by email', 'Gửi qua email'))),
+            ])),
         '</section>'])
     terms = gate('booking-terms', 'the booking terms: cancellations, deposits, how long a table is held, the largest '
                  'party that can book online',
@@ -3684,12 +3739,14 @@ LEGAL_UPDATED = date(2026, 10, 13)
 TO_COME = t('[to come]', '[sẽ cập nhật]')
 
 
-def legal_page(path, eyebrow, h1, sections, title, desc, index=False):
+def legal_page(path, eyebrow, h1, sections, title, desc, index=False, updated=None):
+    """A legal page. updated: the day its text last changed, if later than LEGAL_UPDATED."""
+    day = updated or LEGAL_UPDATED
     draft = (note_box(t('Draft', 'Bản nháp'), t('For the lawyer’s review: not on sol.pizza until approved.',
                                                  'Chờ luật sư xem xét: chưa đăng lên sol.pizza cho đến khi được duyệt.'))
              if path in WAITING else '')
-    updated = t('Last updated %d %s %d' % (LEGAL_UPDATED.day, EN_MONTHS[LEGAL_UPDATED.month - 1], LEGAL_UPDATED.year),
-                'Cập nhật lần cuối: %02d/%02d/%d' % (LEGAL_UPDATED.day, LEGAL_UPDATED.month, LEGAL_UPDATED.year))
+    updated = t('Last updated %d %s %d' % (day.day, EN_MONTHS[day.month - 1], day.year),
+                'Cập nhật lần cuối: %02d/%02d/%d' % (day.day, day.month, day.year))
     main = ('<main id="main" class="wrap">\n<header class="page-title"><p class="eyebrow">%s</p><h1>%s</h1>'
             '<p class="page-lead updated">%s</p></header>\n%s<div class="prose prose-legal">\n%s\n</div>\n</main>\n'
             % (eyebrow, h1, updated, draft, '\n'.join(sections)))
@@ -3722,10 +3779,17 @@ def build_guest_privacy():
                     t('To hold your table, to reach you about it, and to get ready for your visit',
                       'Để giữ bàn, liên hệ với bạn về việc đặt bàn, và chuẩn bị cho buổi tối của bạn')),
                 row(t('You write to us', 'Bạn viết cho chúng tôi'),
-                    t('What you write, and your contact details (the private dining and opening-week forms '
-                      'write an email from your own app)',
-                      'Nội dung bạn viết và thông tin liên hệ (các biểu mẫu tiệc riêng và tuần khai trương soạn '
-                      'một email từ ứng dụng của chính bạn)'),
+                    # (December 2026: the enquiry forms post to the Worker, which passes them on
+                    # to Google Chat and keeps only the limit per address: worker/enquiry.js)
+                    t('What you write, and your contact details. The enquiry forms on this website pass '
+                      'them to our team’s chat (Google Chat). The website keeps no copy of an enquiry. It '
+                      'notes the internet address each one came from, only to limit how many can be sent, '
+                      'and removes addresses more than a day old each time a new enquiry arrives',
+                      'Nội dung bạn viết và thông tin liên hệ. Các biểu mẫu gửi yêu cầu trên trang web này '
+                      'chuyển những thông tin đó tới kênh trò chuyện của đội ngũ chúng tôi (Google Chat). Trang '
+                      'web không lưu lại bản sao nào của yêu cầu. Trang web chỉ ghi lại địa chỉ internet nơi mỗi '
+                      'yêu cầu được gửi đi, nhằm giới hạn số lượng yêu cầu có thể gửi, và xoá những địa chỉ đã '
+                      'lưu quá một ngày mỗi khi có yêu cầu mới'),
                     t('To answer you, and to plan your event', 'Để trả lời bạn, và lên kế hoạch cho buổi tiệc')),
                 row(t('You sign up for news', 'Bạn đăng ký nhận tin'),
                     t('Your email address, and the day you asked', 'Địa chỉ email, và ngày bạn đăng ký'),
@@ -3752,8 +3816,12 @@ def build_guest_privacy():
               'Các công ty sau lưu trữ hoặc xử lý thông tin thay mặt chúng tôi, và chỉ theo yêu cầu của chúng tôi:'),
             ''.join('<li>%s</li>' % x for x in [
                 t('ResDiary: our booking system', 'ResDiary: hệ thống đặt bàn của chúng tôi'),
-                t('Google Workspace: our email', 'Google Workspace: hộp thư của chúng tôi'),
-                t('Cloudflare: serves this website', 'Cloudflare: vận hành máy chủ cho trang web này'),
+                t('Google Workspace: our email, and Google Chat, where the enquiries sent from this website '
+                  'arrive',
+                  'Google Workspace: hộp thư của chúng tôi, và Google Chat, nơi tiếp nhận các yêu cầu gửi từ '
+                  'trang web này'),
+                t('Cloudflare: serves this website, and passes on the enquiries sent from it',
+                  'Cloudflare: vận hành máy chủ cho trang web này, và chuyển tiếp các yêu cầu gửi từ trang web'),
                 t('Adobe Fonts: the website’s typefaces (when they load, it sees your browser’s internet address '
                   'and counts the page view)',
                   'Adobe Fonts: phông chữ của trang web (khi tải phông chữ, dịch vụ này thấy địa chỉ internet của '
@@ -3795,7 +3863,8 @@ def build_guest_privacy():
                       t('Your privacy as our guest', 'Quyền riêng tư của khách'), sections,
                       ('Guest privacy — Sol', 'Quyền riêng tư của khách — Sol'),
                       ('What Sol keeps when you book, write to us or sign up for news, and your rights.',
-                       'Những gì Sol lưu khi bạn đặt bàn, viết cho chúng tôi hoặc đăng ký nhận tin, và quyền của bạn.'))
+                       'Những gì Sol lưu khi bạn đặt bàn, viết cho chúng tôi hoặc đăng ký nhận tin, và quyền của bạn.'),
+                      updated=date(2026, 12, 9))
 
 
 def build_accessibility():

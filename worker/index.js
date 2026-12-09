@@ -10,7 +10,10 @@
        and sends its purchase requests to Google Chat (worker/backoffice.js;
        README-DEPLOY.md, "The back office: purchase requests");
      - keeps the main site behind the site password while the secret SITE_PASSWORD
-       is set (README-DEPLOY.md, "The site password").
+       is set (README-DEPLOY.md, "The site password");
+     - takes the guests' enquiries from the form on the Reservations page and passes
+       them on to Google Chat, to a space of their own, keeping nothing
+       (worker/enquiry.js; README-DEPLOY.md, "Group enquiries").
    These are the sections below (KITCHEN, OFFICE, SITE), each with its own password,
    cookie, pages and API, so one password never opens another. Signed in = the
    section's cookie (sol_dough, sol_office, sol_site): an expiry and an HMAC of it
@@ -23,6 +26,7 @@
    page or the 404 page. */
 
 import * as backoffice from './backoffice.js';
+import * as enquiry from './enquiry.js';
 
 const SESSION_DAYS = 30;
 const PAGE = 50;                        // log entries per page
@@ -182,6 +186,7 @@ async function pages(s, request, env, url) {
 async function api(request, env, url) {
   const path = url.pathname;
   const method = request.method;
+  if (path === '/api/enquiry') return guestEnquiry(request, env, url);
   const s = [KITCHEN, OFFICE, SITE, SITE_VI].find((x) => path.startsWith(x.api));
   if (!s) return json({ error: 'not found' }, 404);
   if (path === s.api + 'login') return login(s, request, env);
@@ -233,6 +238,19 @@ async function login(s, request, env) {
   return redirect(next, { ...s.redirects, 'Set-Cookie': cookie(s, await session(s, env, now + maxAge), maxAge) });
 }
 
+/* Guests' enquiries ---------------------------------------------------------- */
+// POST /api/enquiry, from the form on the Reservations page: open to whoever the page
+// is open to. While the site is behind its password the page is too, so this asks for
+// the same sign-in. The limit per address is kept in D1, beside the sign-in limits;
+// where there's no database (a Preview) there is no limit, and nothing is sent from
+// there either. The work is in worker/enquiry.js.
+async function guestEnquiry(request, env, url) {
+  if (env[SITE.password] && !(await signedIn(SITE, request, env))) return json({ error: 'signed out' }, 401);
+  const db = env.DOUGH_DB ? await database(env, enquiry.SCHEMA) : null;
+  const [status, out] = await enquiry.receive(request, env, url, db);
+  return status === 405 ? withHeaders(json(out, status), { Allow: 'POST' }) : json(out, status);
+}
+
 /* The back office's API ------------------------------------------------------ */
 // What the forms ask for; the work is in worker/backoffice.js.
 async function office(request, env, url, db) {
@@ -253,7 +271,8 @@ async function office(request, env, url, db) {
 /* The log in D1 -------------------------------------------------------------- */
 // The tables are made on first use, so a new database (and `wrangler dev`'s local
 // one) needs no setup. To change them later, add a migration (README-DEPLOY.md).
-// The back office keeps its own tables in the same database (backoffice.SCHEMA).
+// The back office keeps its own tables in the same database (backoffice.SCHEMA), and
+// the enquiries' limit per address has one there too (enquiry.SCHEMA).
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS dough_log (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

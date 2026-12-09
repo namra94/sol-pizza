@@ -202,7 +202,8 @@ under "Mixed by". To look at it outside the site:
 D1's Time Travel can put the whole database back to an earlier minute (how far
 back depends on the Cloudflare plan): `npx wrangler d1 time-travel restore sol-dough --timestamp=<when>`.
 It rewinds everything logged since, so download the CSV first. The back office's
-requests are in the same database: a restore rewinds those too.
+requests are in the same database: a restore rewinds those too (and the enquiries' limit
+per address, which doesn't matter: "Group enquiries", below).
 
 ## The back office: purchase requests
 
@@ -405,3 +406,180 @@ Once the branch is merged (Workers Builds deploys it):
   npx wrangler d1 execute sol-dough --remote --command "DROP TABLE IF EXISTS backoffice_guide"
   npx wrangler d1 execute sol-dough --remote --command "DROP TABLE IF EXISTS backoffice_purchases"
   ```
+
+## Group enquiries
+
+The form on the Reservations page (`/booking/#groups`, for groups of ten or more and
+private dining) sends its enquiry through the Worker: the page posts it to
+`POST /api/enquiry`, and `worker/enquiry.js` checks every field again and passes it on
+to a Google Chat space, as one message (README.md, "Enquiries and the newsletter"):
+
+```
+📩 GROUP ENQUIRY
+Name: Lan
+Phone or Zalo: 0900000000
+Email: lan@example. com
+Date: Sat 19 Dec 2026
+Guests: 12
+Occasion: Sinh nhật
+Budget per person: —
+Notes: —
+Language: Vietnamese
+_Sent from sol.pizza/booking_
+```
+
+The labels are English and always the same, whatever language the guest used
+(**Language** says which page they wrote from, so the answer can be in it). A dash
+stands where nothing was typed, and the date comes with its day of the week. What the
+guest typed is there as typed, with one change, the same as in a purchase request
+(above): nothing typed can make a mention or a link, so `<` and `>` go as `‹` and `›`,
+and an address is opened up with a space. **That includes the email address**, which
+arrives as `lan@example. com`: take the space out to write back. `npm run check`
+proves it (`check/enquiry.js`).
+
+**Which space.** One that the people who answer enquiries read. **Never Supply**: an
+agent reads Supply's messages by their labels, and guests' names and numbers don't
+belong there. The Worker reads only `ENQUIRY_WEBHOOK_URL` for an enquiry and never
+`CHAT_WEBHOOK_URL`, so the code can't send one to Supply; what it can't know is which
+space a webhook's address belongs to. Make the webhook in the right space, and never
+paste Supply's address into this secret.
+
+**Nothing is kept.** The Worker passes the enquiry on and answers the page. No table
+has it, and no log line has a word a guest typed. The one thing kept is what the limit
+per address needs ("The limits and the data", below).
+
+### The secret
+
+| Secret | What it is |
+| --- | --- |
+| `ENQUIRY_WEBHOOK_URL` | The incoming webhook into the space where enquiries land (below) |
+
+```
+npx wrangler secret put ENQUIRY_WEBHOOK_URL     # paste the webhook's address
+```
+
+It goes straight into Cloudflare: never into the repo, a chat or a ticket. It takes
+effect at once, with no build.
+
+**Without it, sol.pizza takes no enquiries.** The endpoint answers "not set up", and
+the guest reads "Sorry, your enquiry wasn't sent", with the hotline and the email
+address to use instead (and Zalo, once `ZALO` is set in `build/gen.py`). The page
+never says "sent" when it wasn't. So set the secret as soon as the form is live, or
+before: a Worker that doesn't read the secret yet ignores it, and a secret stays put
+when a new version of the site is deployed.
+
+### Creating the webhook
+
+In a browser: webhooks can't be set up from the Chat app on a phone.
+
+1. chat.google.com → the space where enquiries should land (make one first if there
+   is none, with the people who answer them) → the arrow next to its name →
+   **Apps & integrations** → **Add webhooks**.
+2. Name it "Sol website" (the avatar's address can stay empty) → **Save**.
+3. On the webhook's line, **⋮** → **Copy link**: that's the webhook's address
+   (`https://chat.googleapis.com/v1/spaces/…`). Paste it into
+   `npx wrangler secret put ENQUIRY_WEBHOOK_URL`.
+4. Send one test enquiry from sol.pizza ("The production test", below).
+
+Anyone with that address can post to the space. If it ever leaks: the same
+**Apps & integrations** page → remove the webhook, add a new one, and put the new
+address as above. If **Add webhooks** can't be clicked, incoming webhooks are off for
+the organisation: a Google Workspace admin turns them on
+(https://support.google.com/a/answer/7651360).
+
+### When an enquiry doesn't send
+
+The guest is told only that it wasn't sent, and how else to reach us: what they typed
+stays in the form, with the message ready to copy. Why it didn't is in the Worker's
+logs (Cloudflare → Workers → sol-pizza; `observability` is on in `wrangler.jsonc`), or
+live with `npx wrangler tail`, as one line:
+
+| The log says | What it means |
+| --- | --- |
+| `enquiry: ENQUIRY_WEBHOOK_URL is not set` | The secret is missing: "The secret", above |
+| `enquiry: ENQUIRY_WEBHOOK_URL is not a web address` | Something other than the webhook's address was pasted in |
+| `enquiry: Google Chat answered 404: NOT_FOUND` | The webhook was removed, or its address is cut short: make a new one |
+| `enquiry: Google Chat answered 429…` | Chat takes one message a second in a space: the guest's second try works |
+| `enquiry: Google Chat could not be reached…` | No answer from Google in 10 seconds, or no connection: the guest's second try works |
+
+The line is the HTTP status and Google's own status word, never the webhook's address
+and never anything the guest typed. An enquiry the Worker turns away itself (a field
+that isn't right, too many from one address) leaves no line.
+
+### The limits and the data
+
+The Worker trusts nothing from the page. It takes JSON only, from this site's own
+pages only, 8 KB at most, and checks each field again: a name, a phone or Zalo number,
+an email address that looks like one, a date from today in Hanoi to two years on, ten
+to 500 guests. The form also has a box no guest sees or can reach: a program that
+fills in every box it finds fills that one too, and is turned away. There is no
+CAPTCHA.
+
+One internet address can send **five enquiries in an hour and ten in a day**; after
+that the page says that several have come from this connection, and gives the hotline
+and the email address. For that, and only for that, the Worker keeps one table in the
+kitchen's database (`sol-dough`, through `DOUGH_DB`), beside the sign-in limits:
+
+- `enquiry_sends`: the address an enquiry came from, and when. Nothing of the enquiry
+  itself. Rows over a day old go when the next enquiry comes in, as the sign-in
+  limits' do. To see how many it holds:
+  `npx wrangler d1 execute sol-dough --remote --command "SELECT COUNT(*) FROM enquiry_sends"`.
+  To lift the limit for everyone (after a busy test, say):
+  `npx wrangler d1 execute sol-dough --remote --command "DELETE FROM enquiry_sends"`.
+
+If junk ever gets through: the two numbers are `PER_HOUR` and `PER_DAY` in
+`worker/enquiry.js`, and Cloudflare's bot script can be switched back on
+(LAUNCH-CHECKLIST.md, section 6). A CAPTCHA would be the step after that; none is
+built.
+
+While `SITE_PASSWORD` is set, the endpoint asks for the site's sign-in, like the page
+the form is on ("The site password", above).
+
+### Previews and full-site
+
+A Preview has no secrets and no database (`"previews": {}` in `wrangler.jsonc`), so
+nothing can be sent from one. There the form completes as a **dry run**: the Worker
+checks the enquiry as it would on sol.pizza, posts nothing, and the page says
+"Preview: nothing was sent", with the message the team would have received. That is
+how a reviewer tries the form on a pull request. A Preview keeps no limit per
+address either: it has no database to keep one in.
+
+Only a Preview does this by itself (an address ending `.workers.dev`, with no
+`ENQUIRY_WEBHOOK_URL`). sol.pizza without the secret fails, as above. Don't give a
+Preview the secret (`npx wrangler preview secret put …`): it would then send for
+real, to the team's space.
+
+### On your own machine
+
+`.dev.vars` (copied from `.dev.vars.example`) has `ENQUIRY_DRY_RUN=1`. Run
+`npm run build`, then `npx wrangler dev`, and open
+`http://localhost:8787/booking/#groups`: the form completes as a dry run, as on a
+Preview. Never set `ENQUIRY_DRY_RUN` on the real site: every guest would be told
+nothing was sent.
+
+- The limit per address works here, in the local database: the sixth enquiry in an
+  hour gets the "several have come from this connection" message. To clear it:
+  `npx wrangler d1 execute sol-dough --local --command "DELETE FROM enquiry_sends"`.
+- The Worker's side (the message, every field, where it goes and never goes, what a
+  failed post says, the limit) is checked without a browser or `wrangler dev`:
+  `node check/enquiry.js`, which `npm run check` runs too. The page's side is in
+  `check/behaviour.js`, with the Worker stood in for; neither ever sends a real
+  enquiry. Run against a Preview URL, `behaviour.js` also sends one dry run through
+  that Preview's own Worker.
+
+### The production test
+
+Once the branch is merged (Workers Builds deploys it) and the secret is set. What is
+sent is real: it lands in the team's space, so say it's a test.
+
+1. Open sol.pizza/booking/#groups (signed in, while the site password is on).
+2. Fill the form: the name **TEST**, any phone number, your own email address, a date,
+   10 guests, and under **Anything else**:
+   `TEST — ignore <users/all> https://example.com`. Press **Send enquiry**: the button
+   says "Sending…", then the form gives way to "Thank you. Your enquiry has been sent."
+3. In the space: the 📩 message, once, its last lines
+   `Notes: TEST — ignore ‹users/all› https: //example. com` and `Language: English`.
+   Nobody is mentioned, and nothing in it is a link.
+4. Reload the page, turn on airplane mode, fill the form and send again: "Sorry, your
+   enquiry wasn't sent", everything typed is still there, and the hotline and
+   hello@sol.pizza are links. Airplane mode off, **Send enquiry** again: it arrives.

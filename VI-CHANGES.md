@@ -7,6 +7,44 @@ For Linh. Every Vietnamese line this build adds or changes, page by page: page �
 - To change a line, edit it in `build/gen.py` (or `build/menu-data.json` for the menu), in the `t('English', 'Tiếng Việt')` pair, and rebuild.
 - Not listed: typographic-only changes (straight to curly quotes, dash spacing), and the applicant privacy notice, whose text is unchanged.
 
+## Website review, November 2026: the group enquiry sends for real (9 Dec 2026)
+
+Linh's and Quoc Anh's review, third of three pull requests. The enquiry form on the booking page (`/vi/booking/#groups`) no longer opens the guest's email app. Pressing its button sends the enquiry to the team, and the page says whether it went. The form's labels, and the lines above it, are as they were. The same new lines are on the form that asks for a table in opening week, which is on `/booking/` only while online booking is off, so not today.
+
+### New and changed
+
+| Page | English | Old VI | New VI |
+| --- | --- | --- | --- |
+| /booking/ | the form's button: Send enquiry (was: Send by email) | Gửi qua email | Gửi yêu cầu |
+| /booking/ | on the button while the enquiry is on its way (a screen reader hears it too): Sending… | — | Đang gửi… |
+| /booking/ | once it has gone, in the form's place: Thank you. Your enquiry has been sent. We’ll be in touch soon. | — | Cảm ơn bạn. Yêu cầu của bạn đã được gửi đi. Chúng tôi sẽ sớm liên hệ với bạn. |
+| /booking/ | if it didn't go, under the button, followed by the hotline, Zalo (once we have the number) and hello@sol.pizza: Sorry, your enquiry wasn’t sent. What you typed is still here. Please try again, or reach us another way: | — | Rất tiếc, yêu cầu của bạn chưa được gửi đi. Những gì bạn đã nhập vẫn còn nguyên. Bạn vui lòng thử lại, hoặc liên hệ với chúng tôi theo cách khác: |
+| /booking/ | the same place, when too many enquiries have come from one connection: Your enquiry wasn’t sent. Several have come from this connection in a short time, so we can’t take another just now. What you typed is still here. Please reach us another way: | — | Yêu cầu của bạn chưa được gửi đi. Đã có nhiều yêu cầu được gửi từ kết nối này trong thời gian ngắn, nên lúc này chúng tôi chưa thể nhận thêm. Những gì bạn đã nhập vẫn còn nguyên. Bạn vui lòng liên hệ với chúng tôi theo cách khác: |
+| /booking/ | when it didn't go, over the box holding what the guest typed: Your message, ready to copy: | — | Nội dung của bạn, để tiện sao chép: |
+| /booking/ | under the form: We use these details only to answer your enquiry. | — | Chúng tôi chỉ dùng những thông tin này để trả lời yêu cầu của bạn. |
+| /booking/ | the same line once the guest privacy notice is public, the last words a link to it: We use these details only to answer your enquiry: see our privacy notice. | — | Chúng tôi chỉ dùng những thông tin này để trả lời yêu cầu của bạn: xem thông báo về quyền riêng tư. |
+| /booking/ | in the form's place, in a browser with JavaScript off: To send us an enquiry, call +84 866 161 600 or write to hello@sol.pizza. | — | Để gửi yêu cầu, bạn vui lòng gọi +84 866 161 600 hoặc viết cho chúng tôi qua hello@sol.pizza. |
+| /booking/ | the browser's bubble on a box the server didn't accept: Please check this and try again. On the email box: Please check the email address. | — | Bạn vui lòng kiểm tra lại mục này rồi thử lại. · Bạn vui lòng kiểm tra lại địa chỉ email. |
+| /booking/ (previews only, never sol.pizza) | where a preview of the website stands in for the confirmation: Preview: nothing was sent. This is a preview of the website, so your enquiry went nowhere. On sol.pizza, the team would receive this: | — | Bản xem trước: chưa có gì được gửi đi. Đây là bản xem trước của trang web, nên yêu cầu của bạn chưa được chuyển đi đâu cả. Trên sol.pizza, đội ngũ Sol sẽ nhận được nội dung sau: |
+| /booking/ (in the page, never shown) | the label of a box hidden from every guest, there to catch programs that fill in forms: Leave this box empty | — | Vui lòng để trống ô này |
+| /privacy/guests/ (draft: full preview only) | What we keep, and why, the row “You write to us”: What you write, and your contact details. The enquiry forms on this website pass them to our team’s chat (Google Chat). The website keeps no copy of an enquiry. It notes the internet address each one came from, only to limit how many can be sent, and removes addresses more than a day old each time a new enquiry arrives (was: What you write, and your contact details (the private dining and opening-week forms write an email from your own app)) | Nội dung bạn viết và thông tin liên hệ (các biểu mẫu tiệc riêng và tuần khai trương soạn một email từ ứng dụng của chính bạn) | Nội dung bạn viết và thông tin liên hệ. Các biểu mẫu gửi yêu cầu trên trang web này chuyển những thông tin đó tới kênh trò chuyện của đội ngũ chúng tôi (Google Chat). Trang web không lưu lại bản sao nào của yêu cầu. Trang web chỉ ghi lại địa chỉ internet nơi mỗi yêu cầu được gửi đi, nhằm giới hạn số lượng yêu cầu có thể gửi, và xoá những địa chỉ đã lưu quá một ngày mỗi khi có yêu cầu mới |
+| /privacy/guests/ (draft: full preview only) | Who handles it for us: Google Workspace: our email, and Google Chat, where the enquiries sent from this website arrive (was: Google Workspace: our email) | Google Workspace: hộp thư của chúng tôi | Google Workspace: hộp thư của chúng tôi, và Google Chat, nơi tiếp nhận các yêu cầu gửi từ trang web này |
+| /privacy/guests/ (draft: full preview only) | Who handles it for us: Cloudflare: serves this website, and passes on the enquiries sent from it (was: Cloudflare: serves this website) | Cloudflare: vận hành máy chủ cho trang web này | Cloudflare: vận hành máy chủ cho trang web này, và chuyển tiếp các yêu cầu gửi từ trang web |
+| /privacy/guests/ (draft: full preview only) | under the title: Last updated 9 December 2026 (was: 13 October 2026) | Cập nhật lần cuối: 13/10/2026 | Cập nhật lần cuối: 09/12/2026 |
+
+### No longer on the site
+
+| Page | English | Old VI |
+| --- | --- | --- |
+| /booking/ | under the form: This opens your email app with the details filled in: send it from there. Or write to us at hello@sol.pizza. | Nút này mở ứng dụng email với nội dung đã điền sẵn: bạn chỉ cần gửi đi. Hoặc viết cho chúng tôi qua hello@sol.pizza. |
+| /booking/ | after Send: Your email app should have opened with your message. If it didn’t, copy the message below and send it to hello@sol.pizza. The box with the message, for screen readers: Your message; in the box: To: · Subject: | Ứng dụng email của bạn lẽ ra đã mở với nội dung điền sẵn. Nếu chưa thấy, hãy sao chép nội dung dưới đây và gửi tới hello@sol.pizza.; Nội dung email; Gửi tới: · Tiêu đề: |
+
+### Questions for Linh
+
+1. **“Yêu cầu” for an enquiry.** The button says Gửi yêu cầu and the confirmation “Yêu cầu của bạn đã được gửi đi”. Your own line above the form says “gửi thông tin theo mẫu dưới đây”. Say if the button should follow it (Gửi thông tin), or if “yêu cầu” reads well.
+2. **“Chúng tôi sẽ sớm liên hệ với bạn.”** The English promises only “We’ll be in touch soon”: nobody has set a reply time. When one is set, both lines can say it.
+3. **The two lines for an enquiry that didn’t go** are the ones a guest reads when something has gone wrong. Say if “Rất tiếc, yêu cầu của bạn chưa được gửi đi” is the right tone, or too formal.
+
 ## Website review, November 2026: three tabs, a longer home page, one Reservations page (9 Dec 2026)
 
 Linh's and Quoc Anh's review, second of three pull requests. The header has three tabs: Thực đơn, **Đặt chỗ** (the booking page; the red button beside it still says Đặt bàn) and Tuyển dụng (the jobs pages: its English is now “Careers”; the Vietnamese is the word the footer already used). Giới thiệu and Sự kiện are no longer tabs, and Tiệc riêng and Ghé thăm no longer have pages: private dining is part of the booking page, and Visit is the last section of the home page. A group now starts at ten, not seven.

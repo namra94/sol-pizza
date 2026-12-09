@@ -14,7 +14,8 @@
    4. Events: what guests do (book, call, directions, menus, enquiries…), to GA4
       and, with the Advertising yes, to Meta. ?debug_analytics=1 logs every one to
       the console (and turns on GA4 DebugView); ?debug_analytics=0 stops it. And the
-      enquiry forms, which write an email (4b).
+      enquiry forms, which post to the Worker and say plainly whether the enquiry
+      went (4b).
    5. Announcements: closing one keeps it closed (localStorage sol-ann-<id>). And
       today's hours on the home page (5b).
    6. Slow fades for .reveal, never for anyone who asks for less motion.
@@ -299,7 +300,7 @@
     directions_click: ['track', 'FindLocation'],
     menu_view: ['track', 'ViewContent', {content_type: 'menu'}],
     newsletter_signup: ['track', 'Lead', {content_category: 'Newsletter'}],
-    enquiry_submit: ['track', 'Lead']             // content_category: the form's (Private dining, Opening week)
+    enquiry_submit: ['track', 'Lead']             // once an enquiry has gone; content_category: the form's (Private dining, Opening week)
   };
 
   function send(name, params) {
@@ -359,50 +360,119 @@
   if (section) track('menu_view', {menu_section: section});
 
   /* 4b. Enquiry forms --------------------------------------------------- */
-  // A form that writes an email (gen.py, mailform()): the guest's email app opens with
-  // the details in the page's language and the subject in English (the inbox is sorted
-  // by it). Nothing is stored or sent from here. The message also appears on the page,
-  // to copy, in case no email app opens.
+  // A form that sends an enquiry to the team (gen.py, enquiry_form()). Pressing Send
+  // checks the fields (the browser's own checks: what is needed, the email's shape, the
+  // fewest guests, a date from today on), then posts them as JSON to the Worker
+  // (POST /api/enquiry; worker/enquiry.js checks every one again and passes the enquiry
+  // on to the team's chat, keeping nothing). While it goes, the button says so.
+  //   Sent: the form gives way to the confirmation, which takes the focus, so everyone
+  //   learns it went (a screen reader reads it), and enquiry_submit fires, once.
+  //   A Preview has nowhere to send to: its confirmation says "Preview: nothing was
+  //   sent" instead, with the message the team would get, and no event fires.
+  //   Not sent: nothing typed is lost. If the Worker names a field, that field says so.
+  //   Otherwise the form says plainly that the enquiry didn't go, with the hotline, Zalo
+  //   and the address to write to (its link carries the message) and the message ready
+  //   to copy.
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.addEventListener('submit', function (e) {
     var form = e.target;
-    if (!form.matches || !form.matches('form[data-mailform]')) return;
+    if (!form.matches || !form.matches('form[data-enquiry]')) return;
     e.preventDefault();
-    var lines = [];
-    form.querySelectorAll('input, textarea, select').forEach(function (el) {
+    if (form.hasAttribute('data-sending')) return;      // one at a time, however often Send is pressed
+    var data = {kind: form.getAttribute('data-enquiry'), lang: root.lang === 'vi' ? 'vi' : 'en'};
+    var lines = [];                                     // the message as the guest would write it, to copy
+    form.querySelectorAll('input[name], textarea[name]').forEach(function (el) {
       var value = (el.value || '').trim();
-      if (!el.name || !value) return;
-      var label = form.querySelector('label[for="' + el.id + '"] .field-name');
-      lines.push((label ? label.textContent.trim() : el.name) + ': ' + value);
+      data[el.name] = el.type === 'number' ? Number(value) : value;
+      var label = form.querySelector('.field label[for="' + el.id + '"] .field-name');
+      if (value && label) lines.push(label.textContent.trim() + ': ' + value);
     });
-    var who = form.querySelector('[name="name"]');
-    var to = form.getAttribute('data-to');
-    var subject = form.getAttribute('data-subject') + (who && who.value.trim() ? who.value.trim() : '');
-    var body = lines.join('\n');
-    // One enquiry per form per visit, however many times Send is pressed
-    if (!form.hasAttribute('data-sent')) {
-      form.setAttribute('data-sent', '');
-      track('enquiry_submit', {enquiry_type: form.getAttribute('data-mailform'),
-                               content_category: form.getAttribute('data-category')});
+    var button = form.querySelector('[type="submit"]');
+    var status = form.querySelector('.enquiry-status');
+    var fail = form.querySelector('.enquiry-fail');
+    var done = form.nextElementSibling;
+    var timer = 0;
+
+    function going(on) {
+      if (on) form.setAttribute('data-sending', ''); else form.removeAttribute('data-sending');
+      form.setAttribute('aria-busy', on ? 'true' : 'false');
+      button.setAttribute('aria-disabled', on ? 'true' : 'false');
+      button.querySelector('.enquiry-go').hidden = on;
+      button.querySelector('.enquiry-going').hidden = !on;
+      status.textContent = on ? button.querySelector('.enquiry-going').textContent : '';
     }
-    var done = form.querySelector('.mailform-done');
-    if (done) {
-      var vi = root.lang === 'vi';
-      var copy = done.querySelector('textarea');
-      copy.rows = Math.min(10, lines.length + 3);
-      copy.value = (vi ? 'Gửi tới: ' : 'To: ') + to + '\n' + (vi ? 'Tiêu đề: ' : 'Subject: ') + subject + '\n\n' + body;
-      done.hidden = false;
-      // The guest sees (and a screen reader reads) what happened, even if no email app opens
-      var note = done.querySelector('p');
-      note.focus({preventScroll: true});
-      done.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+    // What happened, where nobody can miss it: on screen, and with the focus, so a screen
+    // reader reads it and the keyboard carries on from there
+    function show(box, line) {
+      box.hidden = false;
+      line.hidden = false;
+      line.focus({preventScroll: true});
+      box.scrollIntoView({block: 'nearest', behavior: calm ? 'auto' : 'smooth'});
     }
-    window.location.href = 'mailto:' + to + '?subject=' + encodeURIComponent(subject) +
-      '&body=' + encodeURIComponent(body.replace(/\n/g, '\r\n'));
+    function settle(code, out) {
+      clearTimeout(timer);
+      going(false);
+      if (code === 200 && out.ok === true) {
+        var preview = out.dry_run === true;
+        if (!preview && !form.hasAttribute('data-sent')) {
+          form.setAttribute('data-sent', '');
+          track('enquiry_submit', {enquiry_type: data.kind, content_category: form.getAttribute('data-category')});
+        }
+        var would = done.querySelector('.enquiry-done-message');
+        would.textContent = preview && typeof out.message === 'string' ? out.message : '';
+        would.hidden = !would.textContent;
+        done.querySelector('.enquiry-done-sent').hidden = true;
+        done.querySelector('.enquiry-done-preview').hidden = true;
+        form.hidden = true;
+        show(done, done.querySelector(preview ? '.enquiry-done-preview' : '.enquiry-done-sent'));
+        return;
+      }
+      // The Worker found a field wrong that the browser let through: that field says so
+      var field = code === 400 && out.error === 'invalid' && /^[a-z]+$/.test(out.field || '') &&
+        form.querySelector('.field [name="' + out.field + '"]');
+      if (field) {
+        var say = form.querySelector('[data-say="' + out.field + '"]') || form.querySelector('[data-say="check"]');
+        field.setCustomValidity(say.textContent);
+        field.addEventListener('input', function clear() {
+          field.setCustomValidity('');
+          field.removeEventListener('input', clear);
+        });
+        field.reportValidity();
+        return;
+      }
+      var limit = code === 429;
+      fail.querySelector('.enquiry-fail-any').hidden = true;
+      fail.querySelector('.enquiry-fail-limit').hidden = true;
+      var copy = fail.querySelector('textarea');
+      copy.value = lines.join('\n');
+      copy.rows = Math.min(10, lines.length + 1);
+      var mail = fail.querySelector('[data-enquiry-mail]');
+      if (mail) {
+        mail.href = 'mailto:' + form.getAttribute('data-to') +
+          '?subject=' + encodeURIComponent(form.getAttribute('data-subject') + data.name) +
+          '&body=' + encodeURIComponent(lines.join('\r\n'));
+      }
+      show(fail, fail.querySelector(limit ? '.enquiry-fail-limit' : '.enquiry-fail-any'));
+    }
+
+    fail.hidden = true;
+    going(true);
+    if (!window.fetch) { settle(0, {}); return; }
+    var stop = window.AbortController ? new AbortController() : null;
+    timer = setTimeout(function () { if (stop) stop.abort(); }, 20000);
+    window.fetch('/api/enquiry', {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data),
+      credentials: 'same-origin', signal: stop ? stop.signal : undefined
+    }).then(function (res) {
+      return res.json().then(function (out) { return [res.status, out && typeof out === 'object' ? out : {}]; },
+                             function () { return [res.status, {}]; });
+    }).then(function (r) { settle(r[0], r[1]); }, function () { settle(0, {}); });
   });
-  // A date to ask for can't be in the past (Hanoi's today)
-  var todayHanoi = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
-  document.querySelectorAll('form[data-mailform] input[type="date"]').forEach(function (el) {
-    el.min = todayHanoi;
+  // A date to ask for runs from today, Hanoi's today, to two years on, as the Worker has it
+  var hanoiNow = Date.now() + 7 * 36e5;
+  document.querySelectorAll('form[data-enquiry] input[type="date"]').forEach(function (el) {
+    el.min = new Date(hanoiNow).toISOString().slice(0, 10);
+    el.max = new Date(hanoiNow + 730 * 864e5).toISOString().slice(0, 10);
   });
 
   /* 5. Announcements ---------------------------------------------------- */

@@ -9,8 +9,9 @@
   "account_id": "8c4ec4948dc4732b29398c10fcb2020b",
   "compatibility_date": "2026-09-22",
   // The Worker's own code runs first (run_worker_first below) for the passwords on
-  // /dough/ and /backoffice/, the dough log's API and the purchase requests', and the
-  // site password on the main site while the secret SITE_PASSWORD is set
+  // /dough/ and /backoffice/, the dough log's API and the purchase requests', the
+  // guests' enquiries from the Reservations page (/api/enquiry), and the site password
+  // on the main site while the secret SITE_PASSWORD is set
   // (README-DEPLOY.md, "The site password"). The addresses with a ! skip the Worker:
   // the careers pages, the old /careers address and the applicant privacy notice, in
   // both languages, and the files those pages load. They stay open with or without the
@@ -34,14 +35,17 @@
   // approver for Kitchen requests, the Bar & FOH approver for Bar and FOH ones. Google
   // user ids, not secrets, and in quotes: they're too long to be numbers. The secrets
   // are never in this file: the kitchen's DOUGH_PASSWORD (README-DEPLOY.md, "The
-  // kitchen"), and the back office's two, BACKOFFICE_PASSWORD and CHAT_WEBHOOK_URL
-  // ("The back office: purchase requests").
+  // kitchen"), the back office's two, BACKOFFICE_PASSWORD and CHAT_WEBHOOK_URL
+  // ("The back office: purchase requests"), and ENQUIRY_WEBHOOK_URL, the webhook into
+  // the space where guests' enquiries land ("Group enquiries"): never Supply's.
   "vars": {
     "CHAT_APPROVER_KITCHEN": "108036895296289454007",
     "CHAT_APPROVER_BAR_FOH": "109880442911617688985"
   },
   // The dough log, and the back office's tables beside it (its purchase requests,
-  // the sign-in throttle), each made by the Worker on first use.
+  // the sign-in throttle), each made by the Worker on first use. The enquiries' limit
+  // per address has a table there too (enquiry_sends: an address and a time, nothing
+  // of an enquiry).
   "d1_databases": [
     {
       "binding": "DOUGH_DB",
@@ -54,7 +58,8 @@
   // that isn't main, and that command needs this block. Empty on purpose: a
   // Preview gets no database, no passwords and no vars, so its /dough/ and
   // /backoffice/ stay locked (they say so) and can't reach the real dough log or
-  // Google Chat. Production deploys (`wrangler deploy`, on main) use only the settings
-  // above.
+  // Google Chat, and an enquiry sent from its Reservations page is a dry run: nothing
+  // is posted, and the page says so. Production deploys (`wrangler deploy`, on main)
+  // use only the settings above.
   "previews": {}
 }

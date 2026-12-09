@@ -1,7 +1,8 @@
 // Accessibility: axe-core (WCAG 2.2 A and AA) on every page in dist/, in both
 // languages, at a phone's width and a laptop's, with the cookie banner open (a first
-// visit) and after a choice, plus the nav sheet open on a phone. Best-practice
-// findings are listed but don't fail the check.
+// visit) and after a choice, plus the nav sheet open on a phone, and the enquiry
+// form's two endings (not sent, sent). Best-practice findings are listed but don't
+// fail the check.
 //   node axe.js                 the local build (../dist)
 //   node axe.js <base URL>      a Preview URL or sol.pizza (the same pages)
 const {chromium} = require('playwright');
@@ -18,6 +19,23 @@ const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 // would leave out the element too, and 'html' on its own excludes nothing: axe's starting
 // point wins over an exclusion of the same element).
 const RESDIARY_FRAME_CONTENT = ['.book-widget iframe', 'html > *'];
+
+// The enquiry form's two endings, on the pages that have it: the box that says an
+// enquiry didn't go (what was typed still in the form), then the confirmation that
+// takes the form's place. The Worker is stood in for, so nothing is sent, whatever
+// address this runs against.
+async function enquire(page, status) {
+  await page.unroute('**/api/enquiry');
+  await page.route('**/api/enquiry', r => r.fulfill({status, contentType: 'application/json',
+    body: JSON.stringify(status === 200 ? {ok: true} : {error: 'chat'})}));
+  await page.fill('#f-private-dining-name', 'Lan');
+  await page.fill('#f-private-dining-phone', '0900000000');
+  await page.fill('#f-private-dining-email', 'lan@example.com');
+  await page.fill('#f-private-dining-date', new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10));
+  // (pressed from inside the page: on a first visit the cookie banner can lie over the button)
+  await page.$eval('#enquire form [type="submit"]', b => b.click());
+  await page.waitForSelector('#enquire ' + (status === 200 ? '.enquiry-done' : '.enquiry-fail') + ':not([hidden])');
+}
 
 function pages() {
   const out = [];
@@ -56,12 +74,21 @@ function pages() {
         console.log('(%s: the booking frame has not finished loading)', p);
       });
       // Sections below the first screen fade in as they come into view (.reveal). Here they
-      // show from the start, so every part of a page is checked, at the contrast a guest sees
-      await page.addStyleTag({content: '.reveal { opacity: 1 !important; transform: none !important; transition: none !important; }'});
+      // show from the start, so every part of a page is checked, at the contrast a guest sees.
+      // The bar's small logo and Book button fade in too, once a page has scrolled (the
+      // enquiry form's endings scroll it): here they are there at once, so they are checked
+      // as a guest ends up seeing them, never part of the way through the fade.
+      await page.addStyleTag({content: '.reveal { opacity: 1 !important; transform: none !important; transition: none !important; } ' +
+        '.sitebar-logo, .sitebar-end .btn { transition: none !important; }'});
+      // A state: its name, and what brings it about: a button to press (Esc undoes it) or a function
       const states = [['', null]];
       if (!choice && viewport.width < 1024 && (await page.$('[data-sheet-open]'))) states.push(['nav sheet open', '[data-sheet-open]']);
+      if (await page.$('#enquire form[data-enquiry="private-dining"]')) {
+        states.push(['an enquiry that didn’t go', pg => enquire(pg, 502)], ['an enquiry sent', pg => enquire(pg, 200)]);
+      }
       for (const [state, click] of states) {
-        if (click) { await page.click(click); await page.waitForTimeout(100); }
+        if (typeof click === 'function') await click(page);
+        else if (click) { await page.click(click); await page.waitForTimeout(100); }
         const r = await new AxeBuilder({page}).withTags(WCAG.concat(['best-practice'])).exclude(RESDIARY_FRAME_CONTENT).analyze();
         runs++;
         for (const v of r.violations) {
@@ -73,7 +100,7 @@ function pages() {
           console.log('%s %s on %s (%s%s): %s', wcag ? 'VIOLATION' : 'best practice', v.id, p, label,
                       state ? ', ' + state : '', v.nodes.slice(0, 3).map(n => n.target.join(' ')).join(' | '));
         }
-        if (click) await page.keyboard.press('Escape');
+        if (typeof click === 'string') await page.keyboard.press('Escape');
       }
     }
     await ctx.close();

@@ -497,12 +497,13 @@ span.gated .gated-label { margin: 0 6px 0 0; padding: 0 6px; }
 body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
 
 /* ------------------------------------------------------------------ forms
-   The enquiry forms (mailform() in gen.py, site.js): they write an email. Boxes like
-   the kitchen's: white, a 1px red rule, hard corners; labels in the small capitals. */
+   The enquiry forms (enquiry_form() in gen.py, site.js): they post to the Worker, which
+   passes the enquiry on to the team. Boxes like the kitchen's: white, a 1px red rule,
+   hard corners; labels in the small capitals. */
 .form-section { max-width: 760px; margin: 84px auto 0; }
 .form-section .section-head p { font-style: normal; max-width: 600px; margin: 10px auto 0; color: var(--ink); }
-.mailform { margin-top: 30px; }
-.mailform-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; }
+.enquiry { margin-top: 30px; }
+.enquiry-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; }
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .field-wide { grid-column: 1 / -1; }
 .field label {         /* type: the labels rule in printed-menu.css */
@@ -527,22 +528,43 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
 /* a line under a field that says more about it (the guests' box: nine or fewer book online) */
 .field-hint { font-size: var(--fs-small); line-height: 1.5; color: var(--ink-muted); }
 .field-hint a { color: var(--sol-red); border-bottom: 1px solid currentColor; }
-.mailform .actions { justify-content: flex-start; margin-top: 24px; }
-.mailform-note { margin-top: 14px; font-size: var(--fs-small); line-height: 1.5; color: var(--ink-muted); }
-.mailform-note a, .mailform-done a, .book-fallback a, .offer-note a { color: var(--sol-red); border-bottom: 1px solid currentColor; }
-.mailform-done { margin-top: 18px; padding: 16px 18px; border: 1px solid var(--line-brand); }
-.mailform-done p { font-size: var(--fs-small); line-height: 1.5; }
-.mailform-done textarea { width: 100%; margin-top: 12px; padding: 10px 12px; font: inherit; font-size: var(--fs-small);
+/* The trap: a box for programs that fill in whatever they find. No guest sees it or
+   reaches it (aria-hidden, no tab stop), and the Worker turns away whoever fills it in. */
+.enquiry-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.enquiry .actions { justify-content: flex-start; margin-top: 24px; }
+.enquiry .btn[aria-disabled="true"] { opacity: .85; cursor: progress; }     /* while it goes: "Sending…" stays easy to read */
+.enquiry-note, .enquiry-nojs { margin-top: 14px; font-size: var(--fs-small); line-height: 1.5; color: var(--ink-muted); }
+.enquiry-note a, .enquiry-nojs a, .enquiry-fail a, .book-fallback a, .offer-note a { color: var(--sol-red); border-bottom: 1px solid currentColor; }
+/* It didn't go: said plainly under the button, with other ways to reach us and the
+   message to copy. What was typed stays where it is. */
+.enquiry-fail { margin-top: 18px; padding: 16px 18px; border: 1px solid var(--sol-red); }
+.enquiry-fail p, .enquiry-fail label { font-size: var(--fs-small); line-height: 1.5; }
+.enquiry-fail strong { display: block; font-weight: normal; font-size: var(--fs-body); color: var(--sol-red); }
+.enquiry-fail .enquiry-ways { margin-top: 8px; font-size: var(--fs-body); }
+.enquiry-fail label { display: block; margin-top: 14px; color: var(--ink-muted); }
+.enquiry-fail textarea { width: 100%; margin-top: 6px; padding: 10px 12px; font: inherit; font-size: var(--fs-small);
   background: var(--surface-raised); border: 1px solid var(--line); color: var(--ink); }
+/* It went: the form gives way to this, in the form's place. */
+.enquiry-done { margin-top: 30px; padding: 36px 24px; border: 1px solid var(--line-brand); text-align: center; }
+.enquiry-done strong { display: block; margin-bottom: 10px; font-family: var(--display); font-weight: normal;
+  font-size: var(--fs-h3); line-height: 1.2; color: var(--sol-red); text-wrap: balance; }
+.enquiry-done-message { margin: 18px auto 0; max-width: 560px; padding: 14px 16px; text-align: left; white-space: pre-wrap;
+  overflow-wrap: anywhere; font-family: var(--serif); font-size: var(--fs-small); line-height: 1.5;
+  background: var(--surface-raised); border: 1px solid var(--line); }
+.enquiry-fail p:focus, .enquiry-done p:focus { outline: none; }      /* they take the focus to be read, not to be used */
+/* Brought into view when it appears (site.js), each keeps clear of the window's edge
+   (and of the bar at its top, which html's scroll-padding already allows for) */
+.enquiry-fail, .enquiry-done { scroll-margin: 24px 0; }
 @media (max-width: 760.98px) {
   .form-section { margin-top: 56px; }
-  .mailform-fields { grid-template-columns: minmax(0, 1fr); }
-  .mailform .actions { grid-template-columns: minmax(0, 1fr); }      /* the button as wide as the fields */
-  .mailform .actions .btn { width: 100%; }
+  .enquiry-fields { grid-template-columns: minmax(0, 1fr); }
+  .enquiry .actions { grid-template-columns: minmax(0, 1fr); }      /* the button as wide as the fields */
+  .enquiry .actions .btn { width: 100%; }
+  .enquiry-done { padding: 28px 18px; }
 }
-/* Without JavaScript the form can't write the email: just the address (the note) */
-html:not(.js) .mailform-fields, html:not(.js) .mailform .actions { display: none; }
-.mailform-done p:focus { outline: none; }
+/* Without JavaScript the form can't send: only the line with the number and the address */
+html:not(.js) .enquiry-fields, html:not(.js) .enquiry .actions, html:not(.js) .enquiry-note { display: none; }
+.js .enquiry-nojs { display: none; }
 
 /* ------------------------------------------------------------------ the site password
    /login/ (build_site_login() in gen.py): the password and the way to the careers

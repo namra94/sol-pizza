@@ -30,9 +30,17 @@ sol.pizza → Delete).
 - [ ] **Directions**: Google Maps (the app, or the website) opens with the way to Sol.
       Check the pin is on the new building.
 - [ ] `/booking/`, under Groups and private dining: the number of guests starts at 10 and
-      won't take 9; the email address is needed. Fill the form, **Send by email**: Mail
-      opens with the message ready, to hello@sol.pizza. The message is also on the page
-      below the form. (Don't send it, or send it to yourself.)
+      won't take 9; the email address is needed. **What this form sends is real**: it
+      lands in the team's Google Chat space, so put **TEST** as the name and **TEST —
+      ignore** under Anything else. Fill the form, **Send enquiry**: the button says
+      "Sending…", then the form gives way to "Thank you. Your enquiry has been sent.",
+      on screen without scrolling. The message is in the space, once.
+- [ ] Reload, turn on airplane mode, fill the form and **Send enquiry**: "Sorry, your
+      enquiry wasn't sent", everything typed is still there, the phone number and
+      hello@sol.pizza are links (and Zalo, once `ZALO` is set), and the message is in a
+      box to copy. Airplane mode off, **Send enquiry** again: it goes. (One connection
+      can send five in an hour: the sixth gets "Several have come from this connection",
+      and that isn't a fault.)
 - [ ] The footer's **Sign up by email**: Mail opens with "Please add this email address…".
 - [ ] Turn the phone sideways: nothing hides behind the notch.
 - [ ] Larger text: in Safari, the page menu (**aA** in the address bar) → the larger **A**
@@ -55,8 +63,11 @@ app (a Zalo chat, a Facebook message, an Instagram message), and open it there.
 - [ ] The preview in the chat shows the share card (the right language for `/vi/`).
 - [ ] The page opens inside the app; the cookie banner works; **Book** and **Directions**
       work.
-- [ ] A form's **Send by email**: these apps often don't open Mail. The message then
-      appears on the page to copy, with hello@sol.pizza: check that it does.
+- [ ] The group enquiry (`/booking/`, a test as in section 1) sends from inside each
+      app: **Send enquiry** ends on "Thank you. Your enquiry has been sent." It no
+      longer needs an email app. (The footer's **Sign up by email** still does, and
+      these apps often can't open Mail: a known gap, README.md, "Enquiries and the
+      newsletter".)
 - [ ] Instagram: the link in the profile's bio opens the right page.
 
 ## 4. Keyboard only (a laptop)
@@ -73,7 +84,9 @@ Put the mouse away; Tab moves forward, Shift+Tab back, Enter or Space presses.
       on **Book** before EN.
 - [ ] Narrow the window below 1,024 px: the menu button opens the menu with Enter, and
       Esc closes it, the focus back on the button.
-- [ ] `/booking/#groups`: fill the form and send it with the keyboard alone.
+- [ ] `/booking/#groups`: fill the form and send it with the keyboard alone (a test, as
+      in section 1). Tab goes from the number of guests through the optional boxes to
+      **Send enquiry**; Enter sends, and the focus lands on the confirmation.
 - [ ] The footer's **Cookie settings** opens the choices again.
 
 ## 5. VoiceOver, a spot check (iPhone)
@@ -85,8 +98,10 @@ move, double-tap to press.
       banner reads as one region with its three buttons.
 - [ ] `/vi/`: VoiceOver reads in its Vietnamese voice.
 - [ ] `/menu/` (once priced): each dish reads its name, then its price.
-- [ ] A form: each field reads its label (and "optional" where it is); after **Send by
-      email**, VoiceOver reads the message about your email app.
+- [ ] The group enquiry (a test, as in section 1): each field reads its label (and
+      "optional" where it is); after **Send enquiry**, VoiceOver says "Sending…", then
+      reads "Thank you. Your enquiry has been sent. We'll be in touch soon." without
+      being asked. In airplane mode it reads "Sorry, your enquiry wasn't sent…" instead.
 - [ ] Photos (once they're in): each reads its description, in the page's language.
 
 ## 6. The menu on paper

@@ -115,10 +115,14 @@ On sol.pizza (not on previews) Cloudflare adds a bot-detection script to the fir
 of every visit. Measured on a phone (Lighthouse, 13 October): it blocks the page for
 170–260 ms, against a budget of 200 ms and 0–20 ms without it, and a deprecated browser
 feature in it takes Best Practices from 100 to 81 (the budget is 95). It also sets the
-`cf_clearance` cookie (listed in the cookie notice). The site has no guest forms or
-logins for bots to attack (the kitchen's sign-in limits tries itself). To switch it off:
+`cf_clearance` cookie (listed in the cookie notice). The site has one guest form, the
+group enquiry on the Reservations page, and it looks after itself: the Worker checks
+every field again, turns away the programs that fill in its hidden box, and takes five
+enquiries an hour from one address (README.md, "Enquiries and the newsletter"); the
+sign-ins limit tries themselves. To switch the script off:
 **Security** → **Bots** → **JavaScript Detections** off (and **Bot Fight Mode** off, if
-it's on). Keep it if you'd rather have the protection: `npm run check -- https://sol.pizza`
+it's on). Keep it if you'd rather have the protection, and switch it back on if junk
+enquiries ever reach the team: `npm run check -- https://sol.pizza`
 then reports those two budgets as missed on every page, naming this section, while a
 preview shows the same pages without it.
 
@@ -196,16 +200,37 @@ The listing is "Sol Hanoi" and still carries Sol Pizza's reviews.
 
 ### 10. Enquiries and the newsletter
 
-The site's forms send email to hello@sol.pizza (`ENQUIRIES` in `build/gen.py`), with
-subjects that start the same way every time (`Private dining — Lan`, `Newsletter`):
+Group enquiries (the form at `/booking/#groups`) no longer arrive by email. Since the
+website review of November 2026 the form sends them through the Worker to a Google
+Chat space. The newsletter button still writes an email to hello@sol.pizza (`ENQUIRIES`
+in `build/gen.py`), its subject always `Newsletter`.
 
-- [ ] In Gmail, a filter for each, so nothing waits: **Subject** `"Private dining —"`
-      (label "Private dining", and star it), `Newsletter` (label "Newsletter").
+- [ ] **Once the pull request "the group enquiry sends for real" is merged: connect the
+      form.** Until this is done, the form on sol.pizza tells every guest their enquiry
+      wasn't sent, and gives the hotline and the email address instead.
+      1. In Google Chat, make an incoming webhook in the space where enquiries should
+         land. Not Supply: guests' details don't belong there.
+      2. `npx wrangler secret put ENQUIRY_WEBHOOK_URL`, and paste the webhook's address.
+      3. Send one test enquiry from sol.pizza, and see it arrive.
+
+      `README-DEPLOY.md`, "Group enquiries", has each step ("Creating the webhook", "The
+      production test"). Steps 1 and 2 can be done before the merge, and then there is
+      no such gap: the site as it is today ignores the secret, and the form works from
+      the moment the merge is live.
+- [ ] Decide who answers enquiries, and how soon. Nobody has set a reply time, so the
+      page promises only "We'll be in touch soon" once an enquiry is sent. With a time
+      decided, that line can say it (CONTENT-NEEDED.md, "A reply time for enquiries").
+- [ ] Tell whoever answers: an email address arrives in Chat with a space after its dot
+      (`lan@example. com`), so that nothing a guest types can be a link. Take the space
+      out to write back.
+- [ ] In Gmail, a filter for the newsletter, so nothing waits: **Subject** `Newsletter`
+      (label "Newsletter"). The filter this list used to ask for, **Subject**
+      `"Private dining —"`, no longer applies: delete it if it was made. An email with
+      that subject can still come, from a guest whose enquiry didn't send and who used
+      the email link the form gives them; it lands in the inbox like any other.
 - [ ] Newsletter: keep the addresses in one place (a Google Contacts label, or a sheet),
       with the date each asked. When you choose a newsletter tool, import them, and
       honour every "please take me off".
-- [ ] Decide who answers private dining enquiries, and how soon (the page promises
-      "we'll come back to you").
 
 ### 11. Search
 
@@ -287,10 +312,30 @@ Drafts waiting in the full preview, each marked "Draft": `/privacy/guests/` and
 - [ ] The guest privacy notice: the retention periods, the list of companies that handle
       guests' data, and the wording. Once approved, delete its line in `WAITING`
       (`build/gen.py`) and merge: it goes live, and into the footer.
+- [ ] **Send the lawyer the lines of the guest privacy notice that changed on 9 December
+      2026**, when the enquiry form began to send through Cloudflare to Google Chat
+      (the draft now says "Last updated 9 December 2026"; the full preview has it in
+      both languages, `/privacy/guests/` and `/vi/privacy/guests/`):
+      - "What we keep, and why", the row **You write to us**. It said: "What you write,
+        and your contact details (the private dining and opening-week forms write an
+        email from your own app)". It says: "What you write, and your contact details.
+        The enquiry forms on this website pass them to our team's chat (Google Chat).
+        The website keeps no copy of an enquiry. It notes the internet address each one
+        came from, only to limit how many can be sent, and removes addresses more than a
+        day old each time a new enquiry arrives".
+      - "Who handles it for us": "Google Workspace: our email" is now "Google Workspace:
+        our email, and Google Chat, where the enquiries sent from this website arrive",
+        and "Cloudflare: serves this website" is now "Cloudflare: serves this website,
+        and passes on the enquiries sent from it".
+
+      Two things for the lawyer to weigh: the internet address kept for the limit (a
+      day, then deleted when the next enquiry comes in), and how long enquiries stay in
+      Google Chat, which the notice's retention periods should cover.
 - [ ] The accessibility statement: the building's facts (step-free access, the lift, the
       toilets), then the same.
-- [ ] Once the guest notice is live, link it from the enquiry forms and the newsletter
-      sign-up.
+- [ ] Once the guest notice is live: the enquiry forms link to it by themselves (the
+      line under each form, "We use these details only to answer your enquiry", gains
+      "see our privacy notice"). Link it from the newsletter sign-up then.
 
 Already signed off by the lawyer (13 October 2026): the cookie banner and the cookie
 notice, the line on alcohol on the wine and bar pages, Happy hour and Wine night, and no

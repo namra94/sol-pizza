@@ -1,7 +1,8 @@
 // What the guest pages do, in a real browser: the language addresses and the EN · VI
 // choice, the cookie banner (and that nothing optional loads before a yes), the
-// header, the phone bar, the events, the booking frame, and that the kitchen and the
-// back office have none of it.
+// header, the phone bar, the events, the booking frame, the enquiry form (with the
+// Worker stood in for: sent, not sent, a dry run, from the keyboard), and that the
+// kitchen and the back office have none of it.
 //   node behaviour.js                 the local build (../dist), served by serve.js
 //   node behaviour.js <base URL>      a Preview URL or sol.pizza
 const {chromium} = require('playwright');
@@ -383,7 +384,10 @@ async function main() {
     await page.click('.site-footer a[href*="google.com/maps"]');
     ok((await events()).includes('directions_click'), 'directions_click from a map link');
     // The ways to reach us, on the Reservations page and in the home page's Visit section:
-    // each row is a link with its event (Zalo, WhatsApp and Messenger once we have them)
+    // each row is a link with its event (Zalo, WhatsApp and Messenger once we have them).
+    // Until online booking is live they are text to copy, and none is a link (README, "Booking").
+    await page.goto(base + '/booking/', {waitUntil: 'domcontentloaded'});
+    const tap = !!(await page.$('.book-widget'));
     const EVENT = [[/^tel:/, 'call_click'], [/^https:\/\/zalo\.me\//, 'zalo_click'], [/^https:\/\/wa\.me\//, 'whatsapp_click'],
                    [/^https:\/\/m\.me\//, 'messenger_click'], [/^mailto:/, 'email_click'], [/instagram\.com/, 'instagram_click']];
     for (const [p, list] of [['/booking/', '.reach .book-contact'], ['/', '#visit .book-contact']]) {
@@ -393,6 +397,11 @@ async function main() {
         const a = d.querySelector('dd a');
         return a ? [d.querySelector('dt').textContent.trim(), a.getAttribute('href'), a.getAttribute('data-track')] : [d.querySelector('dt').textContent.trim()];
       }));
+      if (!tap) {
+        ok(rows.length === 3 && rows.every(r => !r[1]), p + ': before online booking, the phone, the email and Instagram are text to ' +
+           'copy, not links (' + rows.map(r => r[0] + (r[1] ? ' a link' : '')).join(', ') + ')');
+        continue;
+      }
       const off = rows.filter(r => !r[1] || (EVENT.find(e => e[0].test(r[1])) || [])[1] !== r[2]);
       ok(rows.length >= 3 && !off.length, p + ': ' + rows.length + ' ways to reach us, each a link with its own event (' +
          rows.map(r => r[0] + ' ' + (r[2] || 'no link')).join(', ') + ')');
@@ -416,9 +425,28 @@ async function main() {
       const intro = await page.textContent('#groups .section-intro p');
       ok(/từ mười khách trở lên/.test(intro) && /\+84 866 161 600/.test(intro),
          'groups and private dining, on the Reservations page: for ten or more, the hotline or the form below');
-      const sentIt = () => page.isVisible('#enquire .mailform-done');
-      await page.click('#enquire [type="submit"]');
-      ok(!(await sentIt()), 'a form with empty required fields stays put');
+      // The form posts to the Worker (POST /api/enquiry). Here the check stands in for
+      // the Worker, to see what the page sends and what it does with each answer; the
+      // Worker's own part is checked without a browser (enquiry.js). So nothing in this
+      // file ever sends a real enquiry, whatever address it runs against.
+      let asked = [], answer = {status: 200, body: {ok: true}};
+      const stub = p => p.route('**/api/enquiry', async route => {
+        const req = route.request();
+        let body = null;
+        try { body = JSON.parse(req.postData() || 'null'); } catch (e) { /* not JSON */ }
+        asked.push({method: req.method(), type: req.headers()['content-type'] || '', body});
+        if (answer === 'offline') return route.abort('failed');
+        if (answer.wait) await new Promise(r => setTimeout(r, answer.wait));
+        await route.fulfill({status: answer.status, contentType: 'application/json', body: JSON.stringify(answer.body)});
+      });
+      await stub(page);
+      const form = '#enquire form[data-enquiry]';
+      const gone = () => page.isVisible('#enquire .enquiry-done');
+      const press = async () => { await page.click(form + ' [type="submit"]'); await page.waitForTimeout(250); };
+      ok((await page.textContent(form + ' [type="submit"] .enquiry-go')) === 'Gửi yêu cầu' && await page.isHidden(form + ' .enquiry-going'),
+         'the button says Send enquiry (Gửi yêu cầu)');
+      await press();
+      ok(!(await gone()) && !asked.length, 'a form with empty required fields stays put, and nothing is sent');
       const soon = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);
       await page.fill('#f-private-dining-name', 'Lan');
       await page.fill('#f-private-dining-phone', '0900000000');
@@ -426,43 +454,199 @@ async function main() {
       await page.fill('#f-private-dining-notes', 'Sinh nhật');
       const guests = await page.$eval('#f-private-dining-guests', el => [el.value, el.min, el.required].join(' '));
       ok(guests === '10 10 true', 'the number of guests starts at ten, the fewest a group is (' + guests + ')');
-      await page.click('#enquire [type="submit"]');
-      ok(!(await sentIt()) && await page.$eval('#f-private-dining-email', el => el.required && !el.validity.valid),
-         'the email address is required now: without it the form stays put');
+      await press();
+      ok(!(await gone()) && !asked.length && await page.$eval('#f-private-dining-email', el => el.required && !el.validity.valid),
+         'the email address is required: without it the form stays put');
+      await page.fill('#f-private-dining-email', 'lan@example,com');
+      await press();
+      ok(!asked.length && await page.$eval('#f-private-dining-email', el => !el.validity.valid),
+         'an email address typed with a comma (gmail,com) is caught before anything is sent');
       await page.fill('#f-private-dining-email', 'lan@example.com');
       await page.fill('#f-private-dining-guests', '9');
-      await page.click('#enquire [type="submit"]');
+      await press();
       const hint = await page.$eval('#f-private-dining-guests', el => {
         const said = document.getElementById(el.getAttribute('aria-describedby'));
         return said ? said.textContent.trim() + ' → ' + said.querySelector('a').getAttribute('href') : '';
       });
-      ok(!(await sentIt()) && /chín khách trở xuống/.test(hint) && hint.endsWith('→ /vi/booking/#book'),
+      ok(!(await gone()) && !asked.length && /chín khách trở xuống/.test(hint) && hint.endsWith('→ /vi/booking/#book'),
          'nine guests can’t be sent as a group, and the box says, in the page’s language, that nine or fewer book online above (' + hint + ')');
+      const day = await page.$eval('#f-private-dining-date', el => el.min + ' ' + el.max);
+      const hanoi = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
+      ok(day.startsWith(hanoi + ' ') && day.slice(11) > soon, 'the date runs from today in Hanoi to two years on (' + day + ')');
       await page.fill('#f-private-dining-guests', '12');
-      await page.click('#enquire [type="submit"]');
-      await page.waitForTimeout(300);
-      const text = await page.inputValue('#enquire .mailform-done textarea');
-      ok(/^Gửi tới: hello@sol\.pizza\nTiêu đề: Private dining — Lan\n/.test(text),
-         'the email: to the enquiries inbox, the subject in English with the name (the labels in Vietnamese)');
-      ok(/Họ tên: Lan/.test(text) && /Email: lan@example\.com/.test(text) && /Số khách: 12/.test(text) &&
-         /Thông tin thêm: Sinh nhật/.test(text) && !/Dịp tổ chức/.test(text),
-         'the details in Vietnamese, the empty ones left out');
-      ok(await page.evaluate(() => document.querySelector('#enquire .mailform-done').contains(document.activeElement)),
-         'after Send the focus moves to what happened, and the copy');
-      await page.click('#enquire [type="submit"]');
+
+      // It didn't go: the Worker says no, or can't be reached
+      answer = {status: 502, body: {error: 'chat'}};
+      await press();
+      const sentAs = asked[0] || {};
+      const wanted = {kind: 'private-dining', lang: 'vi', name: 'Lan', phone: '0900000000', email: 'lan@example.com', date: soon,
+                      guests: 12, occasion: '', budget: '', notes: 'Sinh nhật', topic: ''};
+      ok(asked.length === 1 && sentAs.method === 'POST' && /^application\/json/.test(sentAs.type) &&
+         JSON.stringify(Object.entries(sentAs.body || {}).sort()) === JSON.stringify(Object.entries(wanted).sort()),
+         'pressing Send posts the fields to the Worker as JSON: the form, the page’s language, every box, the number of guests as a ' +
+         'number, the trap empty (' + JSON.stringify(sentAs.body) + ')');
+      const failed = await page.evaluate(() => {
+        const f = document.querySelector('#enquire form'), box = f.querySelector('.enquiry-fail');
+        const shown = e => !!(e && e.offsetParent !== null);
+        const mail = box.querySelector('[data-enquiry-mail]');
+        return {
+          box: shown(box), said: shown(box.querySelector('.enquiry-fail-any')) ? box.querySelector('.enquiry-fail-any').textContent : '',
+          limit: shown(box.querySelector('.enquiry-fail-limit')), form: shown(f.querySelector('.enquiry-fields')),
+          done: shown(f.nextElementSibling), name: f.querySelector('[name="name"]').value, notes: f.querySelector('[name="notes"]').value,
+          call: (box.querySelector('a[href^="tel:"]') || {}).href || '', mail: mail ? mail.getAttribute('href') : '',
+          ways: box.querySelector('.enquiry-ways').textContent,
+          zalo: [document.querySelector('.reach a[data-track="zalo_click"]'), box.querySelector('a[data-track="zalo_click"]')]
+            .map(a => a ? a.getAttribute('href') : ''),
+          tap: !!document.querySelector('.reach a[href^="tel:"]'),      // contact is a tap away (online booking is live)
+          copy: box.querySelector('textarea').value, focus: box.contains(document.activeElement),
+          button: f.querySelector('[type="submit"]').getAttribute('aria-disabled'),
+        };
+      });
+      ok(failed.box && /chưa được gửi đi/.test(failed.said) && /vẫn còn nguyên/.test(failed.said) && !failed.done,
+         'when it doesn’t go, the form says so plainly, in the page’s language, and never that it was sent');
+      ok(failed.form && failed.name === 'Lan' && failed.notes === 'Sinh nhật' && failed.button === 'false',
+         'what was typed stays, and the button is ready to try again');
+      ok((failed.tap ? failed.call === 'tel:+84866161600' : !failed.call) && /\+84 866 161 600/.test(failed.ways) &&
+         failed.mail.startsWith('mailto:hello@sol.pizza?subject=Private%20dining%20%E2%80%94%20Lan&body=') &&
+         failed.mail.includes(encodeURIComponent('Số khách: 12')),
+         'with the hotline and the address to write to' + (failed.tap ? ' as links' : ' (the hotline as text, as on the rest ' +
+         'of the page until online booking is live)') + '; the email link carries the message');
+      ok(failed.zalo[0] === failed.zalo[1], failed.zalo[0] ? 'and Zalo, as a link, the one the page’s other ways to reach us use'
+         : 'and no Zalo link until there is a Zalo number, here as on the rest of the page');
+      ok(/^Họ tên: Lan\n/.test(failed.copy) && /Email: lan@example\.com/.test(failed.copy) && /Số khách: 12/.test(failed.copy) &&
+         /Thông tin thêm: Sinh nhật/.test(failed.copy) && !/Dịp tổ chức/.test(failed.copy),
+         'and the message ready to copy: the details under the page’s own labels, the empty ones left out');
+      ok(failed.focus, 'the focus moves to what happened, so a screen reader reads it');
+      answer = 'offline';
+      await press();
+      ok(await page.isVisible('#enquire .enquiry-fail-any') && !(await gone()), 'with no connection: the same, and what was typed stays');
+      answer = {status: 429, body: {error: 'limit'}};
+      await press();
+      ok(await page.isVisible('#enquire .enquiry-fail-limit') && !(await page.isVisible('#enquire .enquiry-fail-any')) && !(await gone()),
+         'too many from one address: it says that this one wasn’t sent and to reach us another way, not to try again');
+      ok(!(await events()).some(e => e[0] === 'enquiry_submit'), 'no enquiry_submit for an enquiry that didn’t go');
+
+      // The Worker finds a field wrong that the browser let through: that field says so
+      answer = {status: 400, body: {error: 'invalid', field: 'email'}};
+      await press();
+      const marked = await page.evaluate(() => {
+        const el = document.querySelector('#f-private-dining-email');
+        return {said: el.validationMessage, focus: document.activeElement === el,
+                box: document.querySelector('#enquire .enquiry-fail').hidden};
+      });
+      await page.fill('#f-private-dining-email', 'lan@example.com');
+      ok(/kiểm tra lại địa chỉ email/.test(marked.said) && marked.focus && marked.box && !(await gone()) &&
+         await page.$eval('#f-private-dining-email', el => el.validity.valid),
+         'a field the Worker turns down says so itself, with the focus on it, until it is changed (' + marked.said + ')');
+
+      // It goes: while it does the button says so, and a second press sends nothing more
+      asked = [];
+      answer = {status: 200, body: {ok: true}, wait: 700};
+      await page.click(form + ' [type="submit"]');
+      await page.waitForTimeout(150);
+      const going = await page.evaluate(() => {
+        const f = document.querySelector('#enquire form'), b = f.querySelector('[type="submit"]');
+        return {busy: f.getAttribute('aria-busy'), off: b.getAttribute('aria-disabled'),
+                says: [...b.children].filter(s => !s.hidden).map(s => s.textContent).join(''),
+                heard: f.querySelector('.enquiry-status').textContent, focus: document.activeElement === b};
+      });
+      await page.$eval(form + ' [type="submit"]', b => b.click());      // a second press, while the first is on its way
+      ok(going.busy === 'true' && going.off === 'true' && /^Đang gửi/.test(going.says) && /^Đang gửi/.test(going.heard) && going.focus,
+         'while it goes: the button says Sending (and a screen reader hears it), and keeps the focus (' + going.says + ')');
+      await page.waitForSelector('#enquire .enquiry-done:not([hidden])', {timeout: 5000}).catch(() => {});
+      // (the page scrolls the confirmation into view, smoothly: look once it has stopped)
+      for (let y = -1, i = 0; i < 30; i++) {
+        await page.waitForTimeout(150);
+        const now = await page.evaluate(() => Math.round(scrollY));
+        if (now === y) break;
+        y = now;
+      }
+      const went = await page.evaluate(() => {
+        const f = document.querySelector('#enquire form'), box = f.nextElementSibling;
+        const shown = e => !!(e && e.offsetParent !== null);
+        const r = box.getBoundingClientRect();
+        return {form: shown(f), box: shown(box), said: shown(box.querySelector('.enquiry-done-sent')) ? box.querySelector('.enquiry-done-sent').textContent : '',
+                preview: shown(box.querySelector('.enquiry-done-preview')), focus: document.activeElement === box.querySelector('.enquiry-done-sent'),
+                seen: r.top >= 8 && r.bottom <= innerHeight - 8, at: Math.round(r.top) + '–' + Math.round(r.bottom) + ' of ' + innerHeight};
+      });
+      ok(asked.length === 1, 'pressing Send twice sends one enquiry (' + asked.length + ')');
+      ok(!went.form && went.box && /Cảm ơn bạn/.test(went.said) && /đã được gửi đi/.test(went.said) && !went.preview,
+         'sent: the form gives way to the confirmation, in the page’s language');
+      ok(/sớm liên hệ/.test(went.said) && !/\d/.test(went.said), 'which promises only that we’ll be in touch soon: no day, no hour');
+      ok(went.focus && went.seen, 'the focus moves to it and it is on screen, clear of the window’s edges, so nobody misses it (' +
+         went.at + ' px)');
       const sent = (await events()).filter(e => e[0] === 'enquiry_submit');
-      ok(sent.length === 1 && sent[0][1].content_category === 'Private dining',
-         'enquiry_submit once per form, as Private dining (' + sent.length + ')');
+      ok(sent.length === 1 && sent[0][1].content_category === 'Private dining' && sent[0][1].enquiry_type === 'private-dining',
+         'enquiry_submit fires once, when it has gone, as Private dining (' + sent.length + ')');
       await page.evaluate(() => document.addEventListener('click', e => e.preventDefault()));
       await page.click('.footer-news .btn');
       ok((await events()).some(e => e[0] === 'newsletter_signup'), 'newsletter_signup from the footer');
       ok(/^mailto:hello@sol\.pizza\?subject=Newsletter&body=Vui/.test(await page.getAttribute('.footer-news .btn', 'href')),
          'the newsletter email asks, in Vietnamese, to be added');
+
+      // A dry run (a Preview, or wrangler dev): the page never says "sent"
+      const fill = async p => {
+        await p.fill('#f-private-dining-name', 'Lan');
+        await p.fill('#f-private-dining-phone', '0900000000');
+        await p.fill('#f-private-dining-email', 'lan@example.com');
+        await p.fill('#f-private-dining-date', soon);
+        await p.fill('#f-private-dining-guests', '12');
+      };
+      const preview = async p => p.evaluate(() => {
+        const box = document.querySelector('#enquire .enquiry-done'), shown = e => !!(e && e.offsetParent !== null);
+        return {said: shown(box.querySelector('.enquiry-done-preview')) ? box.querySelector('.enquiry-done-preview').textContent : '',
+                sent: shown(box.querySelector('.enquiry-done-sent')), message: shown(box.querySelector('pre')) ? box.querySelector('pre').textContent : ''};
+      });
+      await page.goto(base + '/booking/', {waitUntil: 'domcontentloaded'});
+      await fill(page);
+      answer = {status: 200, body: {ok: true, dry_run: true, message: '📩 GROUP ENQUIRY\nName: Lan'}};
+      await press();
+      const dry = await preview(page);
+      ok(/^Preview: nothing was sent\./.test(dry.said) && !dry.sent && dry.message === '📩 GROUP ENQUIRY\nName: Lan' &&
+         !(await events()).some(e => e[0] === 'enquiry_submit'),
+         'a dry run says “Preview: nothing was sent”, shows the message the team would get, and fires no enquiry_submit');
+      // On a Preview the Worker itself is there, with no secrets: one real dry run, end
+      // to end. Never on sol.pizza, where an enquiry would reach the team.
+      if (/\.workers\.dev$/.test(new URL(base).hostname)) {
+        await page.unroute('**/api/enquiry');
+        await page.goto(base + '/booking/', {waitUntil: 'domcontentloaded'});
+        await fill(page);
+        await page.fill('#f-private-dining-notes', 'TEST <users/all> https://example.com');
+        await page.click(form + ' [type="submit"]');
+        await page.waitForSelector('#enquire .enquiry-done:not([hidden]), #enquire .enquiry-fail:not([hidden])', {timeout: 20000}).catch(() => {});
+        const real = await preview(page);
+        ok(/^Preview: nothing was sent\./.test(real.said) && /^📩 GROUP ENQUIRY\nName: Lan\n/.test(real.message) &&
+           real.message.includes('Notes: TEST ‹users/all› https: //example. com') && real.message.includes('\nLanguage: English\n'),
+           'on this Preview, through the Worker itself: a dry run, with the message as the team would get it (nothing was sent)');
+      } else {
+        console.log('  (not a Preview: the Worker’s own dry run is not tried here; enquiry.js checks the Worker)');
+      }
     }
     await page.goto(base + '/booking/', {waitUntil: 'domcontentloaded'});
     const live = await page.evaluate(() => !!document.querySelector('.book-widget') || document.documentElement.classList.contains('is-open'));
     if (live) console.log('  (online booking or opening day: no opening-week form to check)');
-    else ok(await page.isVisible('#f-opening-week-name'), 'before online booking: the opening-week form on /booking/');
+    else {
+      ok(await page.isVisible('#f-opening-week-name'), 'before online booking: the opening-week form on /booking/');
+      // It sends the way the group enquiry does (the Worker stood in for again: nothing is sent)
+      let sentAs = null;
+      await page.unroute('**/api/enquiry');
+      await page.route('**/api/enquiry', route => {
+        try { sentAs = JSON.parse(route.request().postData()); } catch (e) { sentAs = null; }
+        return route.fulfill({status: 200, contentType: 'application/json', body: '{"ok":true}'});
+      });
+      await page.fill('#f-opening-week-name', 'Lan');
+      await page.fill('#f-opening-week-phone', '0900000000');
+      await page.fill('#f-opening-week-guests', '4');
+      await page.fill('#f-opening-week-night', 'Friday, about 7pm');
+      await page.click('form[data-enquiry="opening-week"] [type="submit"]');
+      await page.waitForTimeout(300);
+      const wanted = {kind: 'opening-week', lang: 'en', name: 'Lan', phone: '0900000000', email: '', guests: 4,
+                      night: 'Friday, about 7pm', notes: '', topic: ''};
+      ok(sentAs && JSON.stringify(Object.entries(sentAs).sort()) === JSON.stringify(Object.entries(wanted).sort()) &&
+         await page.isVisible('form[data-enquiry="opening-week"] + .enquiry-done .enquiry-done-sent'),
+         'and it sends the way the group enquiry does: to the Worker, as opening-week, then the confirmation (' +
+         JSON.stringify(sentAs) + ')');
+    }
     // The Reservations page, top to bottom: the booking box with nothing but its title over
     // the widget, other ways to reach us, groups and private dining, the hours and address
     const title = await page.$$eval('#book > *', els => els.map(e => e.tagName + (e.textContent.trim() ? '' : ' (empty)')).join(' '));
@@ -554,6 +738,12 @@ async function main() {
        await page.evaluate(() => document.activeElement.matches('[data-sheet-open]')),
        'Escape closes it, and the focus goes back to the button');
     if (await page.goto(base + '/booking/', {waitUntil: 'domcontentloaded'}).then(() => page.$('#enquire form'))) {
+      // (the Worker is stood in for here too: nothing is sent)
+      let posts = 0;
+      await page.route('**/api/enquiry', route => {
+        posts++;
+        return route.fulfill({status: 200, contentType: 'application/json', body: '{"ok":true}'});
+      });
       const soon = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);
       await page.focus('#f-private-dining-name');
       await page.keyboard.type('Lan');
@@ -563,9 +753,22 @@ async function main() {
       await page.focus('#f-private-dining-guests');                   // (Tab steps through the date's parts)
       await page.keyboard.press('ControlOrMeta+a');                   // over the ten it starts at
       await page.keyboard.type('14');
+      // On from there to the button: the link under the guests, the three optional boxes,
+      // then Send. The box no guest sees sits between them and takes no stop.
+      const stops = [];
+      for (let i = 0; i < 5; i++) {
+        await page.keyboard.press('Tab');
+        stops.push(await page.evaluate(() => document.activeElement.name || document.activeElement.type || document.activeElement.tagName));
+      }
+      ok(stops.join(' ') === 'A occasion budget notes submit', 'Tab goes on through the optional boxes to Send, and never into the box ' +
+         'no guest sees (' + stops.join(' ') + ')');
       await page.keyboard.press('Enter');
-      await page.waitForTimeout(300);
-      ok(await page.isVisible('#enquire .mailform-done'), 'an enquiry form fills and sends from the keyboard');
+      await page.waitForTimeout(400);
+      const landed = await page.evaluate(() => {
+        const box = document.querySelector('#enquire .enquiry-done');
+        return !box.hidden && box.contains(document.activeElement);
+      });
+      ok(posts === 1 && landed, 'an enquiry form fills and sends from the keyboard, and the focus lands on the confirmation');
     }
     await ctx.close();
   }
