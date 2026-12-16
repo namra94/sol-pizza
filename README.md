@@ -113,10 +113,10 @@ npm run deploy         # builds the public site, then deploys it; see README-DEP
 
 npm --prefix check ci  # once, for the two below: Playwright, axe and Lighthouse, in check/
 npm run og             # re-render the share cards (then npm run pack-assets)
-npm run check          # both builds, the back office's message, behaviour, accessibility,
-                       # screenshots; add -- <URL> to check that address too (Lighthouse
-                       # against the budgets, the photos online), and to take the
-                       # screenshots there instead of from dist/
+npm run check          # both builds, the back office's message, behaviour, events with a
+                       # test edition, accessibility, screenshots; add -- <URL> to check
+                       # that address too (Lighthouse against the budgets, the photos
+                       # online), and to take the screenshots there instead of from dist/
 ```
 
 `npm run check -- <Preview URL>` before merging a pull request, and `npm run check --
@@ -219,10 +219,13 @@ as it would a page in `HIDDEN`: no `/events/`, no footer link, sitemap entry, sh
 or structured data, nothing about events on the home page, and `/events/` goes to the
 home page with a 302. That is how it stands today: the file has no editions. Add one,
 and the next build brings all of it back by itself: the page, the footer link, the
-sitemap entry and the home page's block. After an edition's last night, the pages move
-it to Past in the browser as always; `/events/` itself goes with the next build (any
-merge to `main`). Each build's log says which way it went, on its second line. The full
-build keeps the page whatever the dates, like any page that isn't public.
+sitemap entry and the home page's block. An edition moves to Past by itself after its last
+night, and once the last one coming up is over, the home page's block and the links to
+Events in the footers and on the 404 page go too, at once, in the browser; `/events/` goes
+with the next build (any merge to `main`). While none is coming up, the build's log says so
+on its second line. The full build keeps the page and its links whatever the dates, like
+any page that isn't public. `npm run check` builds each case with a test edition, in a copy
+(`check/events.js`).
 
 ### Photographs
 
@@ -691,9 +694,10 @@ build/og/               share cards: card.html (the template), cards.json (what 
                         was rendered from); the words are OG_CARDS in gen.py
 build/assets.b64.json   the share-card PNGs and BN Arora, as text (see build/pack_assets.py)
 check/                  the checks and tools that need a browser (own package.json):
-                        og.js, behaviour.js, axe.js, lighthouse.js, media.js, screens.js,
-                        check.js; consent.js (the cookie choice they store, in the
-                        build's CONSENT_VERSION); and one that needs none: backoffice.js (the
+                        og.js, behaviour.js, events.js (the site built with a test Eclipse
+                        edition), axe.js, lighthouse.js, media.js, screens.js, check.js;
+                        consent.js (the cookie choice they store, in the build's
+                        CONSENT_VERSION); and one that needs none: backoffice.js (the
                         purchase request's message, as the Worker writes and posts it)
 src/jobs/ src/privacy/  role pages and the privacy notice, re-wrapped at build time
 src/_redirects          copied to dist/ as it is, or rewritten while HIDDEN lists a

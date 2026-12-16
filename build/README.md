@@ -78,7 +78,9 @@ message for Google Chat as the Worker writes and posts it (`backoffice.js`, whic
 no browser), then what a browser
 can check: the behaviour (languages, cookie banner, header, phone bar, analytics events,
 the Reservations page, Eclipse's dates, the keyboard, structured
-data, and that no two lines sit together on any public page: `behaviour.js`), accessibility
+data, and that no two lines sit together on any public page: `behaviour.js`), events (the
+public site built twice more, in a copy, with a test edition coming up and then over:
+`events.js`), accessibility
 with axe on every page in both languages (`axe.js`), and screenshots at five widths in
 both languages (`screens.js`, of the URL when there is one); given a URL, also Lighthouse
 against the budgets

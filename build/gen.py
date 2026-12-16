@@ -564,10 +564,20 @@ def ev_over(e):
 
 # The head script marks each edition that has ended (html.past-<slug>), and says
 # whether any are still to come (ev-none-up when none) or over (ev-some-past): these
-# rules show the right copy of each, so an edition moves to Past on time.
+# rules show the right copy of each, so an edition moves to Past on time. And once the
+# last one coming up is over, the links to Events go with the home page's block (ev_li()),
+# in the browser, until the next build takes the page down too (HIDE). Not in the full
+# build, which keeps the page and its links whatever the dates.
 EV_STYLE = ''.join('html.past-%s .ev-up[data-ev="%s"],html:not(.past-%s) .ev-past[data-ev="%s"]{display:none}'
                    'html.next-%s .next-ev[data-ev="%s"]{display:block}'
                    % ((e['slug'],) * 6) for e in ev_upcoming())
+if EV_STYLE and not FULL:
+    EV_STYLE += 'html.ev-none-up .ev-link{display:none}'
+
+
+def ev_li(href):
+    """The <li> of a link in a list: one to Events carries the class EV_STYLE hides it by."""
+    return '<li class="ev-link">' if href == '/events/' else '<li>'
 
 
 # --------------------------------------------------------------------------
@@ -636,8 +646,10 @@ assert set(HIDDEN) <= set(SECTIONS), 'HIDDEN: use the keys of SECTIONS'
 # entry, share card or structured data, and /events/ goes to the home page with a 302.
 # Add an edition to build/events-data.json and the next build brings all of it back,
 # the home page's block included, with nothing else to change. (An edition's last night
-# passes without a build: the pages move it to Past in the browser, as ever, and the
-# next build takes Events down.) The full build keeps the page, as it does any other.
+# passes without a build: the page moves it to Past in the browser, and once the last one
+# coming up is over, the browser hides the home page's block and the links to Events too;
+# the next build takes Events down.) The full build keeps the page, as it does any other.
+# check/events.js builds each case.
 if not ev_upcoming():
     if not FULL:
         HIDE.add('events')
@@ -1251,7 +1263,7 @@ def footer(news=True):
            closed='<p>%s</p>' % HOURS_CLOSED if HOURS_CLOSED else '',
            talk=t('Talk to us', 'Liên hệ'), tel=PHONE_TEL, phone=PHONE, email=EMAIL,
            insta=INSTA_LINK, more_l=label('More', 'Thêm'), more_h=t('More', 'Thêm'),
-           more=''.join('<li><a href="%s">%s</a></li>' % m for m in more),
+           more=''.join('%s<a href="%s">%s</a></li>' % (ev_li(href), href, name) for href, name in more),
            social=''.join('<p><a href="%s">%s</a></p>' % (esc_attr(url), esc(name)) for name, url in SOCIAL),
            legal=company_line(),
            settings=t('Cookie settings', 'Cài đặt cookie'), news=newsletter() if news else '')
@@ -4865,7 +4877,8 @@ def build_404():
                            t('It may have moved. Try one of these:', 'Có thể trang đã được chuyển. Bạn hãy thử một '
                                                                        'trong những trang sau:'),
                            buttons(options),
-                           ''.join('<li><a class="link-sc" href="%s">%s</a></li>' % p for p in paths)))
+                           ''.join('%s<a class="link-sc" href="%s">%s</a></li>' % (ev_li(href), href, name)
+                                   for href, name in paths)))
     # Workers serve the nearest 404.html: /vi/404.html for a missing /vi/… address, in
     # Vietnamese, and /404.html for the rest. EN · VI lead to the two home pages.
     return page('/404.html', 'page-404', ('Page not found — Sol', 'Không tìm thấy trang — Sol'),
