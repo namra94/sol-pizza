@@ -20,8 +20,9 @@ sol.pizza → Delete).
       **Reservations** each open their page; the × closes it. **Careers** is in the footer.
 - [ ] Scroll the home page to its end: About Sol, the newsletter and Visit each fade in
       as they arrive, and Visit is the last thing before the footer. There, **Open in
-      Google Maps** and **Directions** open Maps, and the phone number, the email and
-      Instagram each open their app. Once the map's address is in (`MAPS_EMBED`): **Show
+      Google Maps** and **Directions** open Maps, and each way to reach us opens its app at
+      Sol: the phone number, Zalo and WhatsApp (a chat with the hotline, 0866 161 600, under
+      Sol's name), Messenger ("Sol Hanoi"), the email and Instagram (@solhanoi). Once the map's address is in (`MAPS_EMBED`): **Show
       the map** puts the map in its box, and nothing else on the page moves.
 - [ ] Old links: `sol.pizza/visit-us/` opens the home page at Visit;
       `sol.pizza/private-dining/` opens Reservations at Groups and private dining;
@@ -165,5 +166,5 @@ the note **TEST — ignore**, and react ❌ to it in Supply afterwards.
 - [ ] The widget offers no party larger than nine: ten or more use the form further down
       the page ("Ten or more?", under the widget, leads there).
 - [ ] Under the widget, "Trouble with the booking form?" with the phone, Zalo and email.
-- [ ] The phone bar: **Call** on English pages, **Zalo** on Vietnamese ones (once
-      `ZALO` is set), and both open the right app.
+- [ ] The phone bar: **Call** on English pages, **Zalo** on Vietnamese ones, and both open
+      the right app.

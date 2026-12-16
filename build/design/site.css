@@ -114,14 +114,16 @@ html[data-brand-fonts~="display"]:not(:lang(vi)) :is(h1, h2, h3, .h-lg) [lang="v
    page, and in the last column of the home page's Visit section. Label and link, the
    labels' right edges and the links' left edges in line down the list. */
 .book-contact { margin-top: 26px; }
-.book-contact > div { display: flex; justify-content: center; align-items: baseline; gap: 12px; }
+/* (widths in px, not em: with a guest's own larger text the row still fits a phone, or the
+   link goes under its label, and neither goes off the edge) */
+.book-contact > div { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 12px; }
 .book-contact > div + div { margin-top: 6px; }
 .book-contact dt {     /* type: the labels rule in printed-menu.css */
-  min-width: 7.5em;
+  min-width: 98px;
   text-align: right;
   color: var(--sol-red);
 }
-.book-contact dd { min-width: 9.5em; text-align: left; font-size: var(--fs-lead); }
+.book-contact dd { min-width: 168px; text-align: left; font-size: var(--fs-lead); }
 .book-contact a:hover { color: var(--sol-red); }
 .visit-info .book-contact { margin-top: 10px; }
 .visit-info .book-contact dt { min-width: 7em; }
@@ -331,10 +333,10 @@ html.js .no-email-copy { display: inline-block; }
 }
 
 /* ------------------------------------------------------------------ phone bar
-   Book, Call (once online booking is live) and Directions, at the foot of the window
-   on narrow screens; not on the booking page, nor on a role page while its hiring round
-   is open (it has the Apply bar). The page keeps room
-   for it, and nothing it covers can hold the focus (scroll-padding). */
+   Book, Call (Zalo on Vietnamese pages; either once online booking is live) and
+   Directions, at the foot of the window on narrow screens; not on the booking page, nor
+   on a role page while its hiring round is open (it has the Apply bar). The page keeps
+   room for it, and nothing it covers can hold the focus (scroll-padding). */
 .actionbar { display: none; }
 @media (max-width: 1023.98px) {
   .actionbar {

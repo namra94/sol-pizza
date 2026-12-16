@@ -18,6 +18,12 @@ function ok(cond, what) {
   if (!cond) failures++;
 }
 
+// What gen.py is set to, for the facts the pages are built from: {ZALO: '…', RESDIARY_URL: '…', …}
+function setting() {
+  const gen = fs.readFileSync(path.resolve(__dirname, '..', 'build', 'gen.py'), 'utf8');
+  return Object.fromEntries([...gen.matchAll(/^([A-Z][A-Z_]+) *= '([^'\r\n]*)'/gm)].map(m => [m[1], m[2]]));
+}
+
 async function main() {
   let base = process.argv[2];
   let server = null;
@@ -268,6 +274,17 @@ async function main() {
     ok(await page.isVisible('.actionbar') && (await page.textContent('.actionbar .btn-red')).trim() === 'Đặt bàn',
        'phones: the Vietnamese phone bar with Đặt bàn');
     ok((await page.getAttribute('.actionbar .btn-red', 'href')) === '/vi/booking/#book', '…which books in Vietnamese');
+    // Beside it: Zalo on Vietnamese pages (Call there too without a Zalo number), Call on English
+    // ones; neither until online booking is live, when Directions is next (README, "Booking")
+    const second = async () => page.$eval('.actionbar .btn-red + a', a => [a.textContent.trim(), a.getAttribute('href'), a.getAttribute('data-track')].join(' '));
+    const {ZALO, RESDIARY_URL} = setting(), zalo = await second();
+    await page.goto(base + '/menu/');
+    const call = await second();
+    ok(RESDIARY_URL ? zalo === (ZALO ? 'Zalo https://zalo.me/' + ZALO + ' zalo_click' : 'Gọi tel:+84866161600 call_click') &&
+                      call === 'Call tel:+84866161600 call_click' : /^Chỉ đường .* directions_click$/.test(zalo) && /^Directions .* directions_click$/.test(call),
+       '…then ' + (RESDIARY_URL ? (ZALO ? 'Zalo' : 'Gọi') + ' on Vietnamese pages and Call on English ones' : 'Directions, until online booking is live') +
+       ' (' + zalo + ' | ' + call + ')');
+    await page.goto(base + '/vi/menu/');
     await page.click('[data-sheet-open]');
     ok(await page.isVisible('#navsheet'), 'the menu button opens the nav sheet');
     await page.keyboard.press('Escape');
@@ -462,12 +479,16 @@ async function main() {
     await page.click('.site-footer a[href*="google.com/maps"]');
     ok((await events()).includes('directions_click'), 'directions_click from a map link');
     // The ways to reach us, on the Reservations page and in the home page's Visit section:
-    // each row is a link with its event (Zalo, WhatsApp and Messenger once we have them).
-    // Until online booking is live they are text to copy, and none is a link (README, "Booking").
+    // each row is a link with its event. Zalo's, WhatsApp's and Messenger's addresses are made
+    // from ZALO, WHATSAPP and FACEBOOK (build/gen.py); an empty one has no row. Until online
+    // booking is live they are text to copy, and none is a link (README, "Booking").
+    const set = setting();
+    const WAYS = [['tel:+84866161600', 'call_click']].concat(
+      set.ZALO ? [['https://zalo.me/' + set.ZALO, 'zalo_click']] : [], set.WHATSAPP ? [['https://wa.me/' + set.WHATSAPP, 'whatsapp_click']] : [],
+      set.FACEBOOK ? [['https://m.me/' + set.FACEBOOK.replace(/\/$/, '').split(/[/=]/).pop(), 'messenger_click']] : [],
+      [['mailto:hello@sol.pizza', 'email_click'], ['https://www.instagram.com/solhanoi/', 'instagram_click']]);
     await page.goto(base + '/booking/', {waitUntil: 'domcontentloaded'});
     const tap = !!(await page.$('.book-widget'));
-    const EVENT = [[/^tel:/, 'call_click'], [/^https:\/\/zalo\.me\//, 'zalo_click'], [/^https:\/\/wa\.me\//, 'whatsapp_click'],
-                   [/^https:\/\/m\.me\//, 'messenger_click'], [/^mailto:/, 'email_click'], [/instagram\.com/, 'instagram_click']];
     for (const [p, list] of [['/booking/', '.reach .book-contact'], ['/', '#visit .book-contact']]) {
       await page.goto(base + p, {waitUntil: 'domcontentloaded'});
       await page.evaluate(() => document.addEventListener('click', e => e.preventDefault()));
@@ -480,9 +501,8 @@ async function main() {
            'copy, not links (' + rows.map(r => r[0] + (r[1] ? ' a link' : '')).join(', ') + ')');
         continue;
       }
-      const off = rows.filter(r => !r[1] || (EVENT.find(e => e[0].test(r[1])) || [])[1] !== r[2]);
-      ok(rows.length >= 3 && !off.length, p + ': ' + rows.length + ' ways to reach us, each a link with its own event (' +
-         rows.map(r => r[0] + ' ' + (r[2] || 'no link')).join(', ') + ')');
+      ok(JSON.stringify(rows.map(r => r.slice(1))) === JSON.stringify(WAYS), p + ': ' + rows.length + ' ways to reach us, each a link to its ' +
+         'own place with its own event (' + rows.map(r => r[0] + ' ' + (r[1] || 'no link') + ' ' + (r[2] || '')).join(', ') + ')');
       for (const [, , name] of rows) await page.click(list + ' a[data-track="' + name + '"]');
       const sent = await events();
       ok(rows.every(r => sent.includes(r[2])), p + ': and pressing each sends it (' + rows.map(r => r[2]).filter(n => sent.includes(n)).join(', ') + ')');
@@ -753,9 +773,7 @@ async function main() {
     // loads the first step and presses nothing: Next would hold a real table. A frame that
     // answers and stays blank fails (that's what ?includeJquery=false does); a ResDiary this
     // machine can't reach is only logged.
-    const gen = fs.readFileSync(path.resolve(__dirname, '..', 'build', 'gen.py'), 'utf8');
-    const address = name => (new RegExp('^' + name + " = '(.*)'", 'm').exec(gen) || [])[1] || '';
-    const en = address('RESDIARY_URL'), vi = address('RESDIARY_URL_VI') || en;
+    const en = setting().RESDIARY_URL, vi = setting().RESDIARY_URL_VI || en;
     if (!en) console.log('  (RESDIARY_URL is empty: no booking frame to check)');
     for (const [p, url] of en ? [['/booking/', en], ['/vi/booking/', vi]] : []) {
       const {ctx, page} = await visitor({width: 390, height: 844});
@@ -1032,6 +1050,11 @@ async function main() {
     const rest = ld.find(x => x['@type'] === 'Restaurant');
     ok(rest && rest.address.addressRegion === 'Hà Nội' && rest.url.endsWith('/vi/') && ld.some(x => x['@type'] === 'WebSite'),
        'structured data: the restaurant in Vietnamese on /vi/, and the site\'s name');
+    const {FACEBOOK} = setting();
+    if (FACEBOOK) {
+      ok(rest.sameAs.includes(FACEBOOK) && (await page.$$eval('.site-footer a', as => as.map(a => a.getAttribute('href')))).includes(FACEBOOK),
+         'the Facebook page is in the structured data and in the footer (' + FACEBOOK + ')');
+    }
     await page.goto(base + '/menu/wine/', {waitUntil: 'load'});
     const crumbs = await page.$$eval('script[type="application/ld+json"]', ss => ss.map(x => JSON.parse(x.textContent))
       .filter(x => x['@type'] === 'BreadcrumbList').map(x => x.itemListElement.map(i => i.name).join(' › ')));

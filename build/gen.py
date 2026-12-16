@@ -171,17 +171,17 @@ CONTACT_LIVE = bool(RESDIARY_URL)
 # Does the ResDiary widget take payments (deposits) inside its frame? Then the pages
 # let that frame use the browser's payment feature (Permissions-Policy in _headers).
 RESDIARY_PAYMENTS = False
-# Zalo, WhatsApp and Facebook (CONTENT-NEEDED.md), once we have them: Zalo's number as
-# Zalo shows it ('0866161600'), WhatsApp's in international form without the +
-# ('84866161600'), and the Facebook page's address ('https://www.facebook.com/…').
-# With online booking live they join the phone, email and Instagram under "Other ways
-# to reach us" on the Reservations page and in the home page's Visit section
-# (reach_rows()): Facebook as a link that opens Messenger. Zalo is also the phone bar's
-# button on Vietnamese pages (Call on English ones), and Facebook goes in the footer
-# and the structured data (SOCIAL). Empty: no link anywhere.
-ZALO     = ''
-WHATSAPP = ''
-FACEBOOK = ''
+# Zalo, WhatsApp and Facebook (from Arman, 16 Dec 2026; the hotline is on both Zalo and
+# WhatsApp): Zalo's number as Zalo shows it, WhatsApp's in international form without the
+# +, and the Facebook page's address. With online booking live they join the phone, email
+# and Instagram under "Other ways to reach us" on the Reservations page and in the home
+# page's Visit section (reach_rows()): Facebook as a link that opens Messenger. Zalo is
+# also the phone bar's button on Vietnamese pages (Call on English ones), and Facebook
+# goes in the footer and the structured data (SOCIAL). Emptied ('') one has no link
+# anywhere.
+ZALO     = '0866161600'
+WHATSAPP = '84866161600'
+FACEBOOK = 'https://www.facebook.com/solhanoi'
 assert re.fullmatch(r'(0\d{9})?', ZALO), "ZALO: the number as Zalo shows it, ten digits from 0, or ''"
 assert re.fullmatch(r'(84\d{9})?', WHATSAPP), "WHATSAPP: 84 then nine digits, no + or spaces, or ''"
 assert re.fullmatch(r'(https://www\.facebook\.com/(profile\.php\?id=\d+|[A-Za-z0-9.]+)/?)?', FACEBOOK), \
@@ -205,9 +205,9 @@ assert not any('includejquery=false' in u.lower() for u in (RESDIARY_URL, RESDIA
 # the address an enquiry form gives when an enquiry didn't go (the forms themselves post
 # to the Worker, which passes them on to the team's chat: enquiry_form()).
 ENQUIRIES = EMAIL
-# Sol elsewhere, after Instagram, in the footer and the structured data, as we get them
-# (CONTENT-NEEDED.md): (name, address). Facebook comes from FACEBOOK above; add the
-# others here, such as ('TikTok', 'https://www.tiktok.com/@…').
+# Sol elsewhere, after Instagram, in the footer and the structured data: (name, address).
+# Facebook comes from FACEBOOK above; add the others here as we get them
+# (CONTENT-NEEDED.md), such as ('TikTok', 'https://www.tiktok.com/@…').
 SOCIAL = ([('Facebook', FACEBOOK)] if FACEBOOK else []) + []
 # The company's details for the footer's last line (CONTENT-NEEDED.md): the tax code
 # (mã số thuế), and the registered address if it isn't the restaurant's, as
@@ -1291,7 +1291,7 @@ def whatsapp_url():
 def actionbar():
     """The phone bar (narrow screens): Book (while the booking page is public), then, once
     online booking is live (CONTACT_LIVE), Call on English pages and Zalo on Vietnamese
-    ones (Call until there's a Zalo number), then Directions. Not on /booking/ (it is the
+    ones (Call there too if ZALO is emptied), then Directions. Not on /booking/ (it is the
     booking page), and on a role page only once its hiring round has closed (until then it
     has the Apply bar)."""
     book = ('<a class="btn btn-red" href="/booking/#book" data-track="book_click">%s</a>' % BOOK_SHORT
@@ -2443,8 +2443,9 @@ def reach_rows():
     """The ways to reach Sol, as (label, link) rows, on the Reservations page ("Other
     ways to reach us") and in the home page's Visit section: phone, Zalo, WhatsApp,
     Facebook (a link that opens Messenger), email and Instagram, each a link with its
-    event for the analytics (data-track; site.js), and a row only for what we have:
-    ZALO, WHATSAPP and FACEBOOK start empty.
+    event for the analytics (data-track; site.js), and a row only for what we have (none
+    for ZALO, WHATSAPP or FACEBOOK if it's emptied). The numbers are spaced as the phone's
+    is, to read alike.
     Until online booking is live (CONTACT_LIVE) the phone, the email and the Instagram
     handle are text to copy, not buttons that open another app (Linh, 23 Sep; Anh
     Hoang, 24 Sep), and there are no other rows."""
@@ -2455,9 +2456,10 @@ def reach_rows():
         return '<a href="%s" data-track="%s">%s</a>' % (href, event, text)
     rows = [(t('Phone', 'Điện thoại'), link(PHONE_TEL, 'call_click', PHONE))]
     if ZALO:
-        rows.append(('Zalo', link(zalo_url(), 'zalo_click', ZALO)))
+        rows.append(('Zalo', link(zalo_url(), 'zalo_click', '%s %s %s' % (ZALO[:4], ZALO[4:7], ZALO[7:]))))
     if WHATSAPP:
-        rows.append(('WhatsApp', link(whatsapp_url(), 'whatsapp_click', '+' + WHATSAPP)))
+        rows.append(('WhatsApp', link(whatsapp_url(), 'whatsapp_click', '+%s %s %s %s' % (
+            WHATSAPP[:2], WHATSAPP[2:5], WHATSAPP[5:8], WHATSAPP[8:]))))
     if FACEBOOK:
         rows.append(('Facebook', link(messenger_url(), 'messenger_click', 'Messenger')))
     return rows + [('Email', link('mailto:' + EMAIL, 'email_click', EMAIL)),

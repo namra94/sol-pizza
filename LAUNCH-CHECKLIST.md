@@ -159,8 +159,7 @@ The listing is "Sol Hanoi" and still carries Sol Pizza's reviews.
 - [x] Widget: ResDiary → **Promote** → **Widget configurator** → **Embed Code**: the
       widget's address, without `?includeJquery=false`, is in `RESDIARY_URL` in
       `build/gen.py` (README.md, "Booking"). The widget is on `/booking/` and
-      `/vi/booking/`, and the phone number and Call are tappable across the site (Zalo
-      too, once `ZALO` is set).
+      `/vi/booking/`, and the phone number, Call and Zalo are tappable across the site.
 - [ ] **Stop online bookings at nine guests.** Decided in the website review of November
       2026: a group is ten or more, and goes to the enquiry form on the same page
       (`/booking/#groups`); nine or fewer book online, and the site says so. Seen in the
@@ -367,9 +366,11 @@ What the site still waits for after Linh's and Quoc Anh's review. Each is a row 
 - [ ] The team, for "Our team" on the home page: each person's name and role, two or
       three lines on them in English and Vietnamese, and a portrait. No one is named on
       the site until this arrives.
-- [ ] The Zalo number, the WhatsApp number and the Facebook page's address, for the ways
+- [x] The Zalo number, the WhatsApp number and the Facebook page's address, for the ways
       to reach us on the Reservations page and in the home page's Visit section (`ZALO`,
-      `WHATSAPP`, `FACEBOOK` in `build/gen.py`).
+      `WHATSAPP`, `FACEBOOK` in `build/gen.py`): in since 16 December 2026. The hotline's
+      number is the one for both Zalo and WhatsApp. Try each from a phone
+      (`MANUAL-TESTS.md`, section 1): what opens must be Sol.
 - [ ] The address to embed Google's map of Sol, for the Visit section (`MAPS_EMBED`):
       Google Maps → Sol's listing → **Share** → **Embed a map** → the `src="…"` address.
       The map loads only when a guest presses "Show the map".

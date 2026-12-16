@@ -13,7 +13,9 @@ When something arrives, send it over (or put it where the table says), and the s
 goes live with the next build. Every key in `backticks` below is a gated section: the
 build stops if `gen.py` gates a section that isn't listed here.
 
-Last updated 16 December 2026.
+Last updated 16 December 2026. Ticked off that day, and live with the next build: the Zalo
+number and the WhatsApp number (the hotline is on both) and the Facebook page, in `ZALO`,
+`WHATSAPP` and `FACEBOOK` near the top of `build/gen.py`.
 
 ## Needed soon: before opening
 
@@ -24,9 +26,6 @@ Last updated 16 December 2026.
 | A Vietnamese ResDiary widget | `RESDIARY_URL_VI` in `build/gen.py`, if ResDiary can give one. The widget itself is in: `RESDIARY_URL` since 4 November 2026, one widget, in English, on `/booking/` and `/vi/booking/` | The Vietnamese widget's address, without `?includeJquery=false` (README.md, "Booking") | Host and Supervisor |
 | Deposits in the widget | Whether `/booking/` must allow payments in the widget's frame (`Permissions-Policy`) | Yes or no, and which payment screen it shows | Supervisor (ResDiary) |
 | Booking terms | The booking policy on `/booking/`: cancellations, deposits, how long a table is held, the largest party that can book online | A few lines, English and Vietnamese | Supervisor |
-| Zalo number | `ZALO` in `build/gen.py`: the phone bar on Vietnamese pages, and a row under "Other ways to reach us" on the Reservations page and in the home page's Visit section. Blank in the November 2026 review: no Zalo link until it arrives | The number as Zalo shows it, ten digits from 0 | Arman |
-| WhatsApp number | `WHATSAPP` in `build/gen.py`: a row in the same two places. Blank in the November 2026 review | International, without the + (84 then nine digits) | Arman |
-| Facebook page | `FACEBOOK` in `build/gen.py`: a row in the same two places, as a link that opens Messenger, and Facebook in the footer and the structured data. Blank in the November 2026 review | The page's address, `https://www.facebook.com/…` | Arman |
 | Google Maps embed address | `MAPS_EMBED` in `build/gen.py`: the map in the home page's Visit section, which loads when a guest presses "Show the map" (nothing comes from Google before that). Blank in the November 2026 review: no map until it arrives | Google Maps → Sol's listing → Share → Embed a map: the `src="…"` address in the code it shows (`https://www.google.com/maps/embed?pb=…`) | Arman |
 | Inbox for enquiries | `ENQUIRIES` in `build/gen.py`: where the newsletter sign-up sends its email, and the address the group enquiry form (`/booking/#groups`) gives a guest whose enquiry didn't send. The enquiries themselves go to a Google Chat space (LAUNCH-CHECKLIST.md, section 10) | An address (hello@sol.pizza unless you say otherwise) | Arman |
 | A reply time for enquiries | The line a guest reads once a group enquiry is sent (`enquiry_form()` in `build/gen.py`). Nobody has set one, so it promises only "We'll be in touch soon" | How soon the team answers, and on which days: a line in English and Vietnamese | Arman, Supervisor |
@@ -56,7 +55,7 @@ Last updated 16 December 2026.
 | Press contact | `PRESS_CONTACT` in `build/gen.py`: `/press/`, which is live with the facts and the logo, and says hello@sol.pizza until then | Name and email | Arman |
 | Gift cards | `/gift-cards/`, built and waiting: values, how long a card lasts; how to buy is "at the restaurant, or by email" (online sales would need the Ministry of Industry and Trade notification first) | Values in đồng, how long a card lasts | Arman |
 | Takeaway and delivery | An Order page, only if you want one: which apps carry Sol (the Host job description mentions ordering platforms). Linh asked in the November 2026 review: "how about delivery?" Nothing is decided yet, so nothing is built | Yes or no; then app names and links | Arman |
-| Social links | `SOCIAL` in `build/gen.py`: the footer and the structured data (Instagram is there; Facebook comes from `FACEBOOK`, under "Needed soon") | TikTok, Zalo OA… addresses | Arman |
+| Social links | `SOCIAL` in `build/gen.py`: the footer and the structured data (Instagram and Facebook are there) | TikTok, Zalo OA… addresses | Arman |
 | Tax code | `TAX_CODE` in `build/gen.py`: the footer, beside Công ty TNHH Aurelian; and `REGISTERED_ADDRESS` if the company's registered address isn't the restaurant's | Mã số thuế; the registered address | The accountant |
 | The public name | The structured data and Google: "Sol" with "Sol Hanoi" as its other name, until you decide | Sol or Sol Hanoi | Arman |
 

@@ -51,21 +51,20 @@ the site goes to an old address: the build's link check stops on one.
 The header: the logo at the top; under it a bar that stays at the top of the window as the
 page scrolls, with three tabs in the middle, Menu · About · Reservations (`NAV_TABS`
 in `build/gen.py`; the bar's lower line is thicker under the current one), and EN · VI at
-the right. Once the big logo has scrolled
-away, a small one fades in at the left and the red **Book** button before EN · VI; like
-the Reservations tab, it goes to the booking page in the same language. (At the top of a
-page the bar has no Book button: it would sit alone at one side, and the home page's own
-Book a table is in view.) Careers and Events have no tab: the footer leads to both, and
-the home page shows the next event when there is one. On phones and tablets (below 1024px wide): a slim bar
-with EN · VI, the logo and the menu button, and at the foot of the window a bar with Book,
-Call on English pages and Zalo on Vietnamese ones (Call until there's a Zalo number), and
-Directions, hidden on the booking page, and on the role pages while a hiring round
-is open (they have the Apply bar then). Menu keeps its Food /
-Wine / Bar tabs. The footer has the newsletter sign-up (on the home page it's in the
-page instead), Instagram and any other address in `SOCIAL`, and lists Menu, About,
-Reservations, Events (while it's public), Careers, Press and Privacy & cookies (one link, for the
-page with both notices); its last line is the company, with its tax code once `TAX_CODE`
-is set, and **Cookie settings**.
+the right. Once the big logo has scrolled away, a small one fades in at the left and the
+red **Book** button before EN · VI; like the Reservations tab, it goes to the booking page
+in the same language. (At the top of a page the bar has no Book button: it would sit alone
+at one side, and the home page's own Book a table is in view.) Careers and Events have no
+tab: the footer leads to both, and the home page shows the next event when there is one. On
+phones and tablets (below 1024px wide): a slim bar with EN · VI, the logo and the menu
+button, and at the foot of the window a bar with Book, Call on English pages and Zalo on
+Vietnamese ones, and Directions, hidden on the booking page, and on the role pages while a
+hiring round is open (they have the Apply bar then). Menu keeps its Food / Wine / Bar tabs.
+The footer has the newsletter sign-up (on the home page it's in the page instead),
+Instagram, Facebook and any other address in `SOCIAL`, and lists Menu, About, Reservations,
+Events (while it's public), Careers, Press and Privacy & cookies (one link, for the page
+with both notices); its last line is the company, with its tax code once `TAX_CODE` is set,
+and **Cookie settings**.
 
 ### Taking a page down
 
@@ -196,10 +195,10 @@ The questions under Good to know, in the home page's Visit section (`VISIT_FAQ`:
 parking, access, paying, corkage, dress, dogs, smoking, big groups) work the same way:
 write the answer as `t('English', 'Tiếng Việt')` in place of `None`, and it goes live.
 
-Facts we don't have yet work the same way too: `ZALO`, `WHATSAPP`, `FACEBOOK` and
-`MAPS_EMBED`, near the top of `build/gen.py`, are empty, so there is no Zalo, WhatsApp
-or Messenger link and no map; fill one in and its row, or the map, appears
-(CONTENT-NEEDED.md says what each wants). The team ("Our team", on the home page) waits
+Facts we don't have yet work the same way too: `MAPS_EMBED`, near the top of
+`build/gen.py`, is empty, so there is no map; fill it in and the map appears
+(CONTENT-NEEDED.md says what it wants). `ZALO`, `WHATSAPP` and `FACEBOOK`, beside it, came
+in December 2026; empty one and its links go. The team ("Our team", on the home page) waits
 for names, roles, portraits and a few lines: no one is named on the site until then.
 
 ### Events
@@ -321,8 +320,8 @@ Only the address goes in, not the embed code, and without its `?includeJquery=fa
 
 With `RESDIARY_URL` set, contact is a tap away (`CONTACT_LIVE`). Under "Other ways to reach
 us", and in the home page's Visit section, the phone number, email and Instagram are links,
-with a row each for Zalo, WhatsApp and Facebook (which opens Messenger) once `ZALO`,
-`WHATSAPP` and `FACEBOOK` are set; the phone bar has Call. If `RESDIARY_URL` is ever
+with a row each for Zalo, WhatsApp and Facebook (which opens Messenger), from `ZALO`,
+`WHATSAPP` and `FACEBOOK`; the phone bar has Call, or Zalo on Vietnamese pages. If `RESDIARY_URL` is ever
 emptied, they go back to text to copy (the team's call, 23 Sep), the phone bar loses Call,
 and `/booking/` gets back its line on how to book and its form to ask for a table in
 opening week. If guests pay a deposit inside the widget, set

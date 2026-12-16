@@ -9,13 +9,16 @@ For Linh. Every Vietnamese line this build adds or changes, page by page: page �
 
 ## Website review: Linh’s and Quoc Anh’s summary (16 Dec 2026)
 
-The second pass on the website review, from Linh’s and Quoc Anh’s summary of it. The header has three tabs: Thực đơn, **Giới thiệu** (back, with the word it always had) and Đặt chỗ. Tuyển dụng leaves the header and stays in the footer, whose list now starts with the same three, in the same order.
+The second pass on the website review, from Linh’s and Quoc Anh’s summary of it. The header has three tabs: Thực đơn, **Giới thiệu** (back, with the word it always had) and Đặt chỗ. Tuyển dụng leaves the header and stays in the footer, whose list now starts with the same three, in the same order. Zalo, WhatsApp and Facebook are in: their names are the same in both languages, so the only Vietnamese that changes is the phone bar's button.
 
 ### New and changed
 
 | Page | English | Old VI | New VI |
 | --- | --- | --- | --- |
 | every page | header tab and the phone’s menu: About (back: it was a tab until the review’s first pass) | — | Giới thiệu |
+| every page but /booking/ | the bar at the foot of the phone’s window, the button after Đặt bàn, now that we have the Zalo number (the English pages keep Call) | Gọi | Zalo |
+| /booking/, / | the ways to reach us, three new rows: Zalo · 0866 161 600, WhatsApp · +84 866 161 600, Facebook · Messenger | — | the same |
+| every page | the footer’s Talk to us, a new link under Instagram: Facebook | — | Facebook |
 
 ### No longer on the site
 
