@@ -133,8 +133,9 @@ rules off the home facts row. The website review of November 2026 changed three
 things in `printed-menu.css`: the sun ornaments turn, each by the angle `gen.py`
 gives it (`turn_suns()`: fixed when the site is built, so a page looks the same on
 every load; a sun used as a list's bullet stays upright); the menus have more air
-on screen (paper keeps the old rhythm: `site.css`, print); and the offer box has
-one rule above and one below, without the second line inside each. The header
+on screen (paper keeps the old rhythm: `site.css`, print), phones more again in December
+2026, where the space between two dishes was barely twice the space inside one; and the
+offer box has one rule above and one below, without the second line inside each. The header
 comment in each file lists what changed. Don't restyle them otherwise;
 put anything the design doesn't cover in `design/site.css`.
 

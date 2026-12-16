@@ -281,8 +281,11 @@ The Food page explains its marks (Veg: vegetarian); add a mark only once the kit
 confirms it, with its Vietnamese name (`tag_labels_vi`) and its meaning in both languages
 (`tag_meaning`, `tag_meaning_vi`).
 The menus print cleanly: no bars, banners or buttons on paper, and the dishes closer
-together than on screen, where they have had more air since November 2026 (a menu
-prints on the pages it always did).
+together than on screen, where they have had more air since November 2026, and on phones
+more again since December (a menu prints on the pages it always did). `npm run check`
+measures them at 360, 390, 430 and 1,280 px in both languages: the space between two
+dishes against the space inside one, the size of the descriptions, the space over each
+section, and the Food / Wine / Bar tabs, at least 44px tall.
 
 The wine and bar pages end with the line on alcohol (`drinks` in the data: "We don't
 serve alcohol to anyone under 18…"). The count lines on the wine page ("3 wines, 2 by

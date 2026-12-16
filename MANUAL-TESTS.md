@@ -103,7 +103,7 @@ move, double-tap to press.
 - [ ] `/menu/`, `/menu/wine/`, `/menu/bar/`: Print (or Save as PDF). The logo at the top;
       no bars, banners or buttons; sections not split across pages where it can be
       helped; the prices (once set) line up. The dishes sit closer together than on
-      screen: on A4, four pages for Food, five for Wine, three for Bar.
+      screen: on A4, five pages for Food, five for Wine, four for Bar.
 
 ## 7. The back office, on a phone (iPhone and Android)
 

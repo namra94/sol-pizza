@@ -1,8 +1,8 @@
 // What the guest pages do, in a real browser: the language addresses and the EN · VI
 // choice, the cookie banner (and that nothing optional loads before a yes), the
 // header, the phone bar, the events, the Reservations page and its booking frame, that
-// no two lines sit together on any page, and that the kitchen and the back office have
-// none of it.
+// no two lines sit together on any page, the menus' room on a phone, and that the kitchen
+// and the back office have none of it.
 //   node behaviour.js                 the local build (../dist), served by serve.js
 //   node behaviour.js <base URL>      a Preview URL or sol.pizza
 const {chromium} = require('playwright');
@@ -830,6 +830,57 @@ async function main() {
     }
     ok(pages.length > 20 && !found.length, 'no two lines with nothing between them, on ' + pages.length + ' pages at a phone’s width and ' +
        'a laptop’s, nor in the cookie banner' + (found.length ? ' (' + found.join('; ') + ')' : ''));
+  }
+
+  console.log('The menus');
+  {
+    // Easy to read on a phone (website review: "too little leading, items too close together"):
+    // the space between two dishes plainly more than the space inside one, descriptions of 15px
+    // or more with room for Vietnamese accents, clear space over each section, long names and
+    // details that wrap inside the page, and tabs a thumb can hit. On screen: paper is tighter
+    // on purpose (site.css, print).
+    const tight = [], said = [];
+    for (const width of [360, 390, 430, 1280]) {
+      const {ctx, page} = await visitor({width, height: 900});
+      await ctx.addInitScript(consent.store, consent.choice({}, V));
+      for (const p of ['/menu/', '/menu/wine/', '/menu/bar/', '/vi/menu/', '/vi/menu/wine/', '/vi/menu/bar/']) {
+        await page.goto(base + p, {waitUntil: 'load'});
+        await page.evaluate(() => document.fonts.ready);
+        const m = await page.evaluate(() => {
+          const all = (s, r) => [...(r || document).querySelectorAll(s)], box = e => e.getBoundingClientRect(), least = a => Math.min(...a);
+          const between = [], inside = [], past = [];
+          for (const ul of all('.menu-grid')) {
+            const lis = all('li', ul);
+            for (const [i, li] of lis.entries()) {
+              const under = all('.item-desc, .item-price', li)[0];
+              if (under) inside.push(box(under).top - box(all('.item-name', li)[0]).bottom);
+              // (the next in its column by order, not by place: one printed over another is less than no space)
+              const next = lis.slice(i + 1).find(x => Math.abs(box(x).left - box(li).left) < 2);
+              if (next) between.push(box(next).top - box(li).bottom);
+              const text = document.createRange();
+              text.selectNodeContents(li);
+              if ([...text.getClientRects()].some(r => r.right > box(ul).right + 1)) past.push(all('.item-name', li)[0].textContent.trim());
+            }
+          }
+          const desc = all('.item-desc').map(e => getComputedStyle(e));
+          return {
+            between: least(between), inside: Math.max(...inside), closest: least(inside), size: least(desc.map(s => parseFloat(s.fontSize))),
+            names: least(all('.item-name').map(e => parseFloat(getComputedStyle(e).lineHeight) / parseFloat(getComputedStyle(e).fontSize))),
+            leading: least(desc.map(s => parseFloat(s.lineHeight) / parseFloat(s.fontSize))),
+            over: least(all('.menu-section').map(s => box(s).top - box(s.previousElementSibling).bottom)),
+            tabs: least(all('.subnav-static a').map(a => box(a).height)), past, sideways: document.documentElement.scrollWidth > innerWidth,
+          };
+        });
+        const good = m.between >= 5 * m.inside && m.closest >= 4 && m.names >= 1.3 && m.size >= 15 && m.leading >= 1.55 && m.over >= 2 * m.between &&
+                     m.tabs >= 44 && !m.past.length && !m.sideways;
+        if (!good) tight.push(p + ' at ' + width + ' ' + JSON.stringify(m));
+        if (p === '/menu/') said.push(width + ': ' + m.between + 'px between dishes, ' + m.inside + ' inside one, ' + m.over + ' over a section, text ' +
+                                      m.size + 'px, tabs ' + m.tabs + 'px');
+      }
+      await ctx.close();
+    }
+    ok(!tight.length, 'Food, Wine and Bar in both languages, on three phones and a laptop: room between dishes and over sections, nothing past the ' +
+       'edge, tabs at least 44px tall (' + (tight.length ? tight.join('; ') : said.join('; ')) + ')');
   }
 
   console.log('Pages: events, the home page, 404');

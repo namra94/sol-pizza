@@ -19,7 +19,9 @@
    Website review (November 2026): the sun ornaments (.sun) turn, each by the angle
    gen.py gives it (--turn), as Sol's branding scatters them; the menus have more
    air on screen (.menu-section, .menu-grid, .item-name, .item-desc: paper keeps the
-   old rhythm, site.css); and the offer box (.offer) has one rule above and one
+   old rhythm, site.css), and phones more again after the review's summary (December
+   2026: between dishes as much as on a laptop, and more above each section); and the
+   offer box (.offer) has one rule above and one
    below, without the second line its ::before and ::after drew 5px inside each.
    (build/design/kitchen/kitchen.css, the staff pages' frozen copy, keeps all three
    as they were.)
@@ -466,9 +468,9 @@ html.sheet-open { overflow: hidden; }
   .page-title h1 { margin: 10px 0; }
   .note-box { margin-top: 28px; padding: 16px 18px 18px; }
   .legend { gap: 4px 14px; }
-  .menu-section { margin-top: 72px; }
+  .menu-section { margin-top: 88px; }
   .section-head .sun { width: 22px; height: 22px; }
-  .menu-grid { grid-template-columns: 1fr; row-gap: 26px; margin-top: 24px; }
+  .menu-grid { grid-template-columns: 1fr; row-gap: 36px; margin-top: 24px; }     /* between dishes, as much as on a laptop */
   .good-to-know { grid-template-columns: 1fr; margin-top: 64px; }
   .good-to-know > div { padding: 28px 4px 30px; }
   .good-to-know > div + div { border-left: 0; border-top: 1px solid var(--line-brand); }
