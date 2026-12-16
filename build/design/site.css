@@ -5,7 +5,8 @@
    the long-text pages (privacy and cookie notices, role pages), and the parts the
    pages are built from (after-dark sections, image bands, galleries, cards, quotes).
    Brand colours only (tokens.css). The kitchen's pages don't load this file: they
-   keep their own, build/design/kitchen/kitchen.css. */
+   keep their own, build/design/kitchen/kitchen.css.
+   A rule no page used, out (December 2026): .btn-sun. */
 
 /* ------------------------------------------------------------------ EN / VI
    Each page is in one language (/… English, /vi/… Vietnamese); EN · VI are links to
@@ -438,8 +439,8 @@ html:not(.is-open) .when-open, html.is-open .when-pre { display: none !important
 .after-dark a:not(.btn) { color: var(--cream); border-bottom: 1px solid currentColor; }
 .after-dark a:not(.btn):hover { color: var(--sun); }
 .after-dark .link-sc { color: var(--sun); }
-.after-dark .btn-red, .btn-sun { background: var(--sun); border-color: var(--sun); color: var(--wood); }
-.after-dark .btn-red:hover, .btn-sun:hover { background: var(--cream); border-color: var(--cream); color: var(--wood); }
+.after-dark .btn-red { background: var(--sun); border-color: var(--sun); color: var(--wood); }
+.after-dark .btn-red:hover { background: var(--cream); border-color: var(--cream); color: var(--wood); }
 .after-dark .btn-outline { border-color: var(--cream); color: var(--cream); }
 .after-dark .btn-outline:hover { background: var(--cream); border-color: var(--cream); color: var(--wood); }
 .after-dark .item-desc, .after-dark .offer-note { color: var(--cream); }

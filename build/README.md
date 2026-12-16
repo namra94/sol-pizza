@@ -35,6 +35,10 @@ section still waiting for content, with `noindex`; see "Build modes" below. Eith
    once each, bilingual, in their own frozen shell (`kitchen_page()`), and so are the
    back office's (`/backoffice/` and the three under it, behind the staff password;
    `office_page()`).
+   A guest page carries, inline, only the suns it draws from `assets/suns-sprite.svg`
+   (`sun_sprite()`): the eight together are 16 KB, about half a page's HTML once
+   compressed, while most pages draw a few and the role pages, where the ads lead, none.
+   The staff pages keep all eight, as their frozen shell has them.
    The public build builds any page that isn't public (in `HIDDEN`, or Events with no
    edition coming up) but doesn't write it, so a mistake in one still stops every
    build, pull request previews included.

@@ -89,7 +89,26 @@ def write(path, text):
 
 
 MENU = json.loads(read(os.path.join(HERE, 'menu-data.json')))
+# The eight suns, each a <symbol> of about 2 KB. A guest page carries only the ones it
+# draws (sun_sprite()): all eight are 16 KB, about half a page's HTML once compressed,
+# while most pages draw a few and the role pages, the ads' landing pages, none. (The
+# kitchen's and the back office's pages keep the whole sprite, as their frozen shell
+# has it.)
 SUN_SPRITE = read(os.path.join(ASSETS, 'suns-sprite.svg')).strip()
+SUN_SYMBOLS = {m.group(1): m.group(0) for m in
+               re.finditer(r'<symbol\b[^>]*\bid="(sun-\d+)"[^>]*>.*?</symbol>', SUN_SPRITE, re.S)}
+assert len(SUN_SYMBOLS) == 8 and re.sub(r'<symbol\b.*?</symbol>', '', SUN_SPRITE, flags=re.S).count('<') == 2, \
+    'build/assets/suns-sprite.svg: eight <symbol id="sun-N"> in one <svg>, and nothing else'
+
+
+def sun_sprite(html):
+    """The sprite for one page: only the suns it draws (sun(n): <use href="#sun-n"/>), in the
+    sprite's own order; nothing for a page that draws none."""
+    used = [k for k in SUN_SYMBOLS if 'href="#%s"' % k in html]
+    if not used:
+        return ''
+    return re.match(r'<svg\b[^>]*>', SUN_SPRITE).group(0) + ''.join(SUN_SYMBOLS[k] for k in used) + '</svg>\n'
+
 
 # --------------------------------------------------------------------------
 # fonts
@@ -1349,7 +1368,8 @@ def page(path, body_class, title, desc, main, cur=None, og=None, ogtype='website
             main = re.sub(r'(<main\b[^>]*>)', lambda m: m.group(1) + (
                 '<div class="wrap"><p class="gated-label gated-page">%s <code>%s</code>: %s</p></div>'
                 % (t('Content needed', 'Cần nội dung'), key, esc(what))), main, count=1)
-    body = '<body class="%s%s"%s>\n%s\n' % (body_class, ' has-actionbar' if bar and not bare else '', body_attrs, SUN_SPRITE)
+    top = '<body class="%s%s"%s>\n' % (body_class, ' has-actionbar' if bar and not bare else '', body_attrs)
+    body = ''
     if not bare:
         body += nbsp('<a class="skip" href="#main">%s</a>\n' % t('Skip to content', 'Chuyển đến nội dung chính')
                      + consent_banner() + announcement_bars() + header(cur, en_href, vi_href))
@@ -1357,6 +1377,7 @@ def page(path, body_class, title, desc, main, cur=None, og=None, ogtype='website
     if not bare:
         body += nbsp(footer(news) + (actionbar() if bar else ''))
     body = turn_suns(path, body)
+    body = top + sun_sprite(body) + body
     bad = re.search(r'="[^"<>]*<span data-l=', body)
     if bad:
         raise SystemExit('%s: t() inside an attribute (use label(), or one element per language): …%s…'
@@ -2973,6 +2994,11 @@ def trieu(lo_hi):
     return '–'.join(('%g' % (n / 1e6)).replace('.', ',') for n in figures(lo_hi)) + ' triệu'
 
 
+def million(lo_hi):
+    """11–14 million, 6.5–7.5 million, 25 million: trieu() in English (the role pages' descriptions)."""
+    return '–'.join('%g' % (n / 1e6) for n in figures(lo_hi)) + ' million'
+
+
 def encode_uri_component(s):
     """JavaScript's encodeURIComponent, for the Apply links' no-JS href."""
     return quote(s, safe="-_.!~*'()")
@@ -3478,10 +3504,12 @@ def build_open_role(r):
     og_title = 'Tuyển %s — Sol, Tây Hồ' % r['name_en']
     og_desc = 'Thu nhập %s + phí phục vụ ước tính %s/tháng. Hạn nộp %s.' % (
         trieu(r['base']), trieu(SERVICE), vi_date(CLOSES, True).split(' ')[-1])
-    desc_en = ('%s at Sol, Tây Hồ, Hanoi. Pay %s VND a month, plus service charge and tips, est. '
-               '%s VND a month. Applications close %d %s %d.'     # no weekday: it would cut the longest (fit)
-               % (r['name_en'], band_en(r['base'], '–'), band_en(SERVICE, '–'),
-                  CLOSES.day, EN_MONTHS[CLOSES.month - 1], CLOSES.year))
+    # Within the 160 characters search results show (check_search()): the figures in
+    # millions, as the Vietnamese has them, and no weekday
+    desc_en = ('%s at Sol, Tây Hồ, Hanoi: pay %s VND a month + service charge and tips (est. %s). '
+               'Applications close %d %s %d.'
+               % (r['name_en'], million(r['base']), million(SERVICE), CLOSES.day, EN_MONTHS[CLOSES.month - 1],
+                  CLOSES.year))
     desc_vi = 'Tuyển %s tại Sol, Tây Hồ, Hà Nội. %s' % (r['name_vi'], og_desc)
     page(open_role_path(r), 'page-role',
          (esc_attr('%s — Sol, Tây Hồ' % r['name_en']), esc_attr('%s — Sol, Tây Hồ' % r['name_vi'])),
