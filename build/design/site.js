@@ -18,8 +18,8 @@
    5. Announcements: closing one keeps it closed (localStorage sol-ann-<id>). And
       today's hours on the home page (5b).
    6. Slow fades for .reveal, never for anyone who asks for less motion.
-   7. The map in the home page's Visit section: Google's frame, only once a guest
-      presses "Show the map". */
+   7. The map in the Reservations page's Visit section: Google's frame, only once a
+      guest presses "Show the map". */
 (function () {
   'use strict';
   var root = document.documentElement;
@@ -354,7 +354,8 @@
       else if (/^https:\/\/zalo\.me\//.test(href)) name = 'zalo_click';
       else if (/^https:\/\/wa\.me\//.test(href)) name = 'whatsapp_click';
       else if (/^https:\/\/(www\.)?google\.[a-z.]+\/maps|^https:\/\/maps\.app\.goo\.gl\//.test(href)) name = 'directions_click';
-      else if (/^(\/vi)?\/booking\/(#|$)/.test(href)) name = 'book_click';
+      // (to the page or its booking box; not to its other parts, such as #visit, nor EN · VI on it)
+      else if (/^(\/vi)?\/booking\/(#book)?$/.test(href) && !a.hasAttribute('data-lang-link')) name = 'book_click';
     }
     if (!name) return;
     var params = {link_location: where(a)};

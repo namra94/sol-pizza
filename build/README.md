@@ -15,10 +15,10 @@ section still waiting for content, with `noindex`; see "Build modes" below. Eith
    `og/html/` (for `npm run og`), and stops if a card's words have changed since its
    PNG was rendered, or the PNG isn't the one packed after (`og/cards.json`; "Share
    cards" below).
-3. **Pages.** Home (About Sol, the next event, the newsletter, the team once we have
-   it, and Visit, its last section), About, the three menu pages (from
+3. **Pages.** Home (About Sol, the next event, the newsletter, and the team once we have
+   it), About, the three menu pages (from
    `menu-data.json`), Events and each Eclipse edition (from `events-data.json`),
-   Reservations (`/booking/`: the booking box, groups and private dining),
+   Reservations (`/booking/`: the booking box, groups and private dining, delivery, Visit),
    Press, Gift cards, Jobs and the opening-team role pages (from `jobs-data.json` and
    `jobs/*.md`), the filled role pages (re-wrapped from `src/`), Privacy (the applicant
    privacy notice, re-wrapped from `src/`, then the cookie notice, at `#cookies`), the
@@ -64,7 +64,7 @@ section still waiting for content, with `noindex`; see "Build modes" below. Eith
    `dist/`, a redirect or an address the Worker answers (`WORKER_PATHS`: the
    kitchen's and the back office's `/api/`), and none may lead to a page that isn't
    public (nor may such a page be in `dist/`). A link or a redirect to a part of a page
-   (`/#visit`, `/booking/#groups`, `/privacy/#cookies`) must find a part with that id on
+   (`/booking/#visit`, `/privacy/#cookies`) must find a part with that id on
    it, and no link may go to an old address, one that only redirects: it gives the new
    one. If one fails, the build stops and lists it.
 
@@ -103,7 +103,7 @@ the next build brings it back. Every build prints its mode on its first line.
 | Header | Menu · About · Reservations: a tab goes while its page is taken down, and Menu's Food / Wine / Bar tabs with it | The three, whatever `HIDDEN` says |
 | Footer "More" | Menu, About, Reservations, Events (each while it's public: now not Events), Careers, Press, Privacy & cookies (and gift cards and the accessibility statement once they're public) | All of them, whatever `HIDDEN` and the events' dates say, with gift cards and the accessibility statement (the guest privacy notice's draft is linked from nowhere: open `/privacy/guests/` itself) |
 | Home buttons | The first two of Book a table, See the menu, See open roles and @solhanoi on Instagram whose page is public (red, then outline): now Book a table and See the menu | Book a table, See the menu |
-| 404 buttons | The first two of Menu, Reservations, Home and See open roles whose page is public: now Menu and Reservations. Under them, the other places: Home, About, Events (while public), Visit (`/#visit`), Careers | Menu, Reservations |
+| 404 buttons | The first two of Menu, Reservations, Home and See open roles whose page is public: now Menu and Reservations. Under them, the other places: Home, About, Events (while public), Visit (`/booking/#visit`), Careers | Menu, Reservations |
 | Home JSON-LD | `hasMenu` and `acceptsReservations` only while Menu and Booking are public (now both) | Both |
 | Sitemap | Only public pages, in both languages: now `/`, About, the three menu pages, Reservations (`/booking/`), Press, `/jobs/` and the five open role pages (and Events with its editions while one is coming up) | Every page it has, whatever `HIDDEN` and the events' dates say |
 | `_redirects` | While a section isn't public, its pages (with and without the slash, and anything under them, English and `/vi/`) and every old address in `src/_redirects` that leads to one go to the home page in the same language with a **302** (browsers cache a 301, and these pages come back), and the rest of `src/_redirects` stays as it is. Now that is Events: `/events/` goes to `/` | `src/_redirects` as it is |

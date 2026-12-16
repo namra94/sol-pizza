@@ -18,13 +18,16 @@ sol.pizza → Delete).
       `sol.pizza` again: it opens in Vietnamese. **EN**: back to English.
 - [ ] The menu button (top right): the menu opens over the page; **Menu**, **About** and
       **Reservations** each open their page; the × closes it. **Careers** is in the footer.
-- [ ] Scroll the home page to its end: About Sol, the newsletter and Visit each fade in
-      as they arrive, and Visit is the last thing before the footer. There, **Open in
-      Google Maps** and **Directions** open Maps, and each way to reach us opens its app at
-      Sol: the phone number, Zalo and WhatsApp (a chat with the hotline, 0866 161 600, under
-      Sol's name), Messenger ("Sol Hanoi"), the email and Instagram (@solhanoi). Once the map's address is in (`MAPS_EMBED`): **Show
-      the map** puts the map in its box, and nothing else on the page moves.
-- [ ] Old links: `sol.pizza/visit-us/` opens the home page at Visit;
+- [ ] Scroll the home page to its end: About Sol and the newsletter each fade in as they
+      arrive, and the newsletter is the last thing before the footer.
+- [ ] Reservations, under "Other ways to reach us": each row opens its app at Sol: the phone
+      number, Zalo and WhatsApp (a chat with the hotline, 0866 161 600, under Sol's name),
+      Messenger ("Sol Hanoi"), the email and Instagram (@solhanoi). The same links, but for
+      the email, are under Delivery.
+- [ ] Reservations, at its foot, under Visit: **Open in Google Maps** and **Directions** open
+      Maps. Once the map's address is in (`MAPS_EMBED`): **Show the map** puts the map in
+      its box, and nothing else on the page moves.
+- [ ] Old links: `sol.pizza/visit-us/` opens Reservations at Visit;
       `sol.pizza/private-dining/` opens Reservations at Groups and private dining;
       `sol.pizza/privacy/cookies/` opens the privacy page at "Cookies on sol.pizza", below
       the applicants' notice.

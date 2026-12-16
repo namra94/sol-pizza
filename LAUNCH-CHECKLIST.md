@@ -327,15 +327,19 @@ What the site still waits for after Linh's and Quoc Anh's review. Each is a row 
       three lines on them in English and Vietnamese, and a portrait. No one is named on
       the site until this arrives.
 - [x] The Zalo number, the WhatsApp number and the Facebook page's address, for the ways
-      to reach us on the Reservations page and in the home page's Visit section (`ZALO`,
-      `WHATSAPP`, `FACEBOOK` in `build/gen.py`): in since 16 December 2026. The hotline's
-      number is the one for both Zalo and WhatsApp. Try each from a phone
-      (`MANUAL-TESTS.md`, section 1): what opens must be Sol.
+      to reach us on the Reservations page (`ZALO`, `WHATSAPP`, `FACEBOOK` in
+      `build/gen.py`): in since 16 December 2026. The hotline's number is the one for both
+      Zalo and WhatsApp. Try each from a phone (`MANUAL-TESTS.md`, section 1): what opens
+      must be Sol.
 - [ ] The address to embed Google's map of Sol, for the Visit section (`MAPS_EMBED`):
       Google Maps → Sol's listing → **Share** → **Embed a map** → the `src="…"` address.
       The map loads only when a guest presses "Show the map".
-- [ ] Delivery: decide. Linh asked "how about delivery?"; nothing is built until there's
-      an answer (the "Takeaway and delivery" row).
+- [x] Delivery: decided in December 2026, after Linh asked "how about delivery?". We
+      deliver within 3 km, ordered by phone or message, and the site says so on the
+      Reservations page and under Good to know on the menus.
+- [ ] What delivery still needs, before the site can say more: a fee, the hours, a minimum
+      order, any delivery apps, and whether guests can order to take away (the "Takeaway
+      and delivery" row).
 
 ---
 
@@ -346,19 +350,20 @@ If the site password is on, turn it off (`README-DEPLOY.md`, "The site password"
 hours or the booking page, and search engines are told to leave those pages out.
 
 - [ ] Make the merged pages' redirects permanent. In `src/_redirects`, `/visit-us`
-      (to `/#visit`), `/private-dining` (to `/booking/#groups`), `/privacy/cookies` (to
-      `/privacy/#cookies`) and the older `/visit` go to their new places with a **302**,
-      because this structure has changed before and browsers hold on to a 301. Once the
-      three tabs, the long home page and the one privacy page have settled, change those
-      rules to 301, so search engines move the old addresses' standing to the new ones.
+      and the older `/visit` (to `/booking/#visit`), `/private-dining` (to
+      `/booking/#groups`) and `/privacy/cookies` (to `/privacy/#cookies`) go to their new
+      places with a **302**, because this structure has changed before and browsers hold on
+      to a 301. Once the one Reservations page and the one privacy page have settled, change
+      those rules to 301, so search engines move the old addresses' standing to the new ones.
 
 ## Opening day
 
 1. [ ] In `build/gen.py`, set `SITE_STATE = 'open'` (and `OPENING_DATE`, if it isn't set
-       already). Merge it: the home page (its Visit section too), Reservations, the
-       descriptions and the structured data all switch, and every "opening soon" line goes. (With an
-       `OPENING_DATE` set, the pages already switch in the browser at the opening time;
-       this makes it permanent and tells search engines.)
+       already). Merge it: the home page, Reservations (its Delivery and Visit sections), the
+       menus' line on delivery, the descriptions and the structured data all switch, and
+       every "opening soon" line goes.
+       (With an `OPENING_DATE` set, the pages already switch in the browser at the opening
+       time; this makes it permanent and tells search engines.)
 2. [ ] ResDiary live, and `RESDIARY_URL` set.
 3. [ ] Google Business Profile: open.
 4. [ ] `npm run check -- https://sol.pizza` after the deploy, and Google's own measurement:

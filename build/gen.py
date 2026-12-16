@@ -163,10 +163,9 @@ RESDIARY_URL = 'https://booking.resdiary.com/widget/Standard/SolPizza/12890'
 # The widget in Vietnamese, if ResDiary gives a separate address for it (the Widget
 # configurator, Vietnamese selected); empty: Vietnamese pages use RESDIARY_URL too.
 RESDIARY_URL_VI = ''
-# Until online booking is live, the phone number on the Reservations page and in the
-# home page's Visit section is text to copy, not a button that opens another app (Linh,
-# 23 Sep), and the phone bar has no Call button. Both follow RESDIARY_URL: once it is
-# set, contact is a tap away.
+# Until online booking is live, the phone number on the Reservations page is text to copy,
+# not a button that opens another app (Linh, 23 Sep), and the phone bar has no Call
+# button. Both follow RESDIARY_URL: once it is set, contact is a tap away.
 CONTACT_LIVE = bool(RESDIARY_URL)
 # Does the ResDiary widget take payments (deposits) inside its frame? Then the pages
 # let that frame use the browser's payment feature (Permissions-Policy in _headers).
@@ -174,11 +173,11 @@ RESDIARY_PAYMENTS = False
 # Zalo, WhatsApp and Facebook (from Arman, 16 Dec 2026; the hotline is on both Zalo and
 # WhatsApp): Zalo's number as Zalo shows it, WhatsApp's in international form without the
 # +, and the Facebook page's address. With online booking live they join the phone, email
-# and Instagram under "Other ways to reach us" on the Reservations page and in the home
-# page's Visit section (reach_rows()): Facebook as a link that opens Messenger. Zalo is
-# also the phone bar's button on Vietnamese pages (Call on English ones), and Facebook
-# goes in the footer and the structured data (SOCIAL). Emptied ('') one has no link
-# anywhere.
+# and Instagram under "Other ways to reach us" on the Reservations page (reach_rows()), and
+# the phone under the booking box and in Delivery (message_links()): Facebook as a link
+# that opens Messenger. Zalo is also the phone bar's button on Vietnamese pages (Call on
+# English ones), and Facebook goes in the footer and the structured data (SOCIAL). Emptied
+# ('') one has no link anywhere.
 ZALO     = '0866161600'
 WHATSAPP = '84866161600'
 FACEBOOK = 'https://www.facebook.com/solhanoi'
@@ -186,7 +185,7 @@ assert re.fullmatch(r'(0\d{9})?', ZALO), "ZALO: the number as Zalo shows it, ten
 assert re.fullmatch(r'(84\d{9})?', WHATSAPP), "WHATSAPP: 84 then nine digits, no + or spaces, or ''"
 assert re.fullmatch(r'(https://www\.facebook\.com/(profile\.php\?id=\d+|[A-Za-z0-9.]+)/?)?', FACEBOOK), \
     "FACEBOOK: the page's address, https://www.facebook.com/<name> (or …/profile.php?id=<number>), or ''"
-# The map in the home page's Visit section (CONTENT-NEEDED.md): the address Google gives
+# The map in the Reservations page's Visit section (CONTENT-NEEDED.md): the address Google gives
 # to embed Sol's listing (Google Maps > Sol's listing > Share > Embed a map: the src="…"
 # of the code it shows, 'https://www.google.com/maps/embed?pb=…'). The map loads only
 # when a guest presses "Show the map": nothing comes from Google before that (README.md,
@@ -221,8 +220,8 @@ PRESS_CONTACT = None
 GEO = None
 # How guests can pay (CONTENT-NEEDED.md, "Payment methods"): ('English', 'Tiếng Việt'),
 # e.g. ('Cash, Visa, Mastercard, bank transfer and MoMo', 'Tiền mặt, Visa, Mastercard,
-# chuyển khoản và MoMo'). The "Paying" answer in the home page's Visit section, and the
-# structured data. Empty until we know.
+# chuyển khoản và MoMo'). The "Paying" answer under Good to know, in the Reservations page's
+# Visit section, and the structured data. Empty until we know.
 PAYMENT_ACCEPTED = ('', '')
 # Google Search Console's HTML-tag code, if the site is verified that way rather than by
 # DNS (LAUNCH-CHECKLIST.md): the content="…" value. Empty: no tag.
@@ -235,16 +234,17 @@ assert len(PAYMENT_ACCEPTED) == 2 and bool(PAYMENT_ACCEPTED[0]) == bool(PAYMENT_
 # --------------------------------------------------------------------------
 # opening and hours: EDIT THESE
 #   SITE_STATE: 'preopening' until the day we open, then 'open'. It switches the
-#   home page's opening line and the lines in its About and Visit sections, the
-#   Reservations page's line, the meta descriptions and the opening hours in the
-#   structured data, and takes every "opening soon" line off the site.
+#   home page's opening line and the line in its About section, the lines in the
+#   Reservations page's Delivery and Visit sections, the menus' line on delivery, the
+#   meta descriptions and the opening hours in the structured data, and takes every
+#   "opening soon" line off the site.
 #   OPENING_DATE: the day the doors first open, 'YYYY-MM-DD', once it is set (None
 #   until then). From that day's opening time (Hanoi time) the pages switch to open
 #   by themselves, in the browser, before anyone rebuilds; then set SITE_STATE =
 #   'open' so the descriptions and structured data follow (LAUNCH-CHECKLIST.md).
-#   HOURS: the regular week, everywhere hours appear (footer, menu sheet, the home
-#   page's Visit section, Reservations, descriptions, structured data). days: 0 is Monday. Holidays and Tết go in
-#   build/announcements.json.
+#   HOURS: the regular week, everywhere hours appear (footer, menu sheet, the
+#   Reservations page's Visit section, descriptions, structured data). days: 0 is Monday.
+#   Holidays and Tết go in build/announcements.json.
 # --------------------------------------------------------------------------
 SITE_STATE   = 'preopening'
 OPENING_DATE = None
@@ -574,16 +574,15 @@ EV_STYLE = ''.join('html.past-%s .ev-up[data-ev="%s"],html:not(.past-%s) .ev-pas
 # sections and tabs
 # --------------------------------------------------------------------------
 # The guest sections, by the key HIDDEN takes, and their addresses. Two that had pages
-# of their own until the website review of November 2026 are parts of other pages now,
-# and their old addresses lead there (src/_redirects): Visit is the last section of the
-# home page (/#visit; it was /visit-us/, and before that /visit/, whose old 301 to
-# /booking/ browsers still remember), and private dining is on the Reservations page
-# (/booking/#groups; it was /private-dining/).
+# of their own until the website review of November 2026 are parts of the Reservations
+# page now, and their old addresses lead there (src/_redirects): Visit (/booking/#visit;
+# it was /visit-us/, and before that /visit/) and private dining (/booking/#groups; it was
+# /private-dining/).
 SECTIONS = {
     'menu': '/menu/',                       # Food, with Wine and Bar under it
     'about': '/about/',
     'events': '/events/',                   # public only while an edition is coming up (below)
-    'booking': '/booking/',                 # Reservations: the booking box, groups and private dining
+    'booking': '/booking/',                 # Reservations: the booking box, groups, delivery, Visit
 }
 # The sections this build has pages for. A tab whose page doesn't exist yet stays
 # out of the header, the nav sheet and the footer.
@@ -1737,11 +1736,10 @@ def website_ld(lang):
 # full width and each fading in as it comes into view (.reveal):
 #   About Sol       what Sol is and the lines on closing Sol Pizza, leading to /about/
 #   press quotes    once we have them
-#   news and events the next Eclipse when one is coming up, and the newsletter
-#   our team        waiting for its content
-#   Visit           last, at /#visit: hours, address, the ways to reach us, the map, the
-#                   photo and good to know (it was a page of its own, /visit-us/)
-# No row of cards, tabs or carousel.
+#   news and events the next Eclipse when one is coming up, and the newsletter, last
+#   our team        after it, waiting for its content
+# Visit, which was the last section for a while, is on the Reservations page
+# (visit_section()). No row of cards, tabs or carousel.
 # ==========================================================================
 def today_line():
     """Before opening: the opening date (or "soon"). Open: today's hours, worked out in
@@ -1798,112 +1796,6 @@ def home_team():
     return '<div class="wrap reveal">%s</div>' % team if team else ''
 
 
-# Good to know, in the home page's Visit section: the questions guests ask before they
-# come, each answered once we have the facts (CONTENT-NEEDED.md, "Getting here"). (gate
-# key, what's missing, question, answer): an answer of None keeps the question in the
-# full previews only, marked; write the answer as t('English', 'Tiếng Việt') and it
-# goes live.
-VISIT_FAQ = [
-    ('visit-capacity', 'how many seats in all, and the largest table',
-     t('Big groups', 'Nhóm đông'), None),
-    ('visit-getting-here', 'motorbike and car parking, and where Grab drops off',
-     t('Getting here and parking', 'Đường đến và chỗ gửi xe'), None),
-    ('visit-access', 'the lift, steps, and the toilets: step-free or not',
-     t('Step-free access and the lift', 'Lối vào không bậc thềm và thang máy'), None),
-    ('visit-payment', 'how guests can pay: cash, which cards, transfer, e-wallets (PAYMENT_ACCEPTED in gen.py)',
-     t('Paying', 'Thanh toán'),
-     t(esc(PAYMENT_ACCEPTED[0]) + '.', esc(PAYMENT_ACCEPTED[1]) + '.') if PAYMENT_ACCEPTED[0] else None),
-    ('visit-corkage', 'whether guests can bring their own wine, and the corkage fee',
-     t('Bringing your own wine', 'Mang rượu vang riêng'), None),
-    ('visit-dress', 'whether there is a dress code',
-     t('What to wear', 'Trang phục'), None),
-    ('visit-dogs', 'whether dogs are welcome, inside or out',
-     t('Dogs', 'Mang theo chó'), None),
-    ('visit-smoking', 'whether there is anywhere to smoke',
-     t('Smoking', 'Hút thuốc'), None),
-]
-
-
-def visit_faq():
-    """Good to know: the answers we have, then (full build only) the questions waiting."""
-    have = [(q, a) for _, _, q, a in VISIT_FAQ if a]
-    rows = [(t('Children', 'Trẻ em'),
-             t('Very welcome. We have high chairs, and the kitchen will happily make something plain.',
-               'Rất hoan nghênh. Có ghế ăn cho bé, và bếp sẵn sàng làm món đơn giản.'))] + have
-    waiting = ''.join(gate(key, what, '<dl class="gtk-items"><div><dt>%s</dt><dd>%s</dd></div></dl>'
-                           % (q, t('[to come]', '[sẽ cập nhật]')))
-                      for key, what, q, a in VISIT_FAQ if not a)
-    return ('<dl class="gtk-items">%s</dl>%s'
-            % (''.join('<div><dt>%s</dt><dd>%s</dd></div>' % r for r in rows), waiting))
-
-
-def visit_map():
-    """The map in the Visit section. With MAPS_EMBED set: a panel with the address and a
-    "Show the map" button; pressing it puts Google's frame in the panel (site.js), which
-    keeps its size, so nothing on the page moves. Until then nothing comes from Google,
-    as nothing does before a cookie choice (README.md, "Cookies and analytics"). The
-    frame's title is the panel's first two lines, in the page's language. Without
-    JavaScript there's no button to press and the panel isn't shown (site.css): Open in
-    Google Maps is beside the address. With MAPS_EMBED empty: nothing on sol.pizza, and
-    a marked placeholder in the full build."""
-    if not MAPS_EMBED:
-        return gate('visit-map', 'the address to embed Google’s map of Sol (MAPS_EMBED in gen.py: Google Maps, Sol’s '
-                    'listing, Share, Embed a map, the src address of the code it shows)',
-                    '<div class="map-panel"><div class="map-ask"><p class="label">%s</p><p>%s</p></div></div>'
-                    % (t('Map', 'Bản đồ'), t('[It loads from Google only when a guest presses “Show the map”]',
-                                             '[Chỉ tải từ Google khi khách bấm “Xem bản đồ”]')))
-    return ('<div class="map-panel" data-map="%s"><div class="map-ask"><p class="label" data-map-title>%s</p>'
-            '<p data-map-title>Sol, %s</p><button class="btn btn-outline" type="button" data-map-show>%s</button>'
-            '<p class="map-note">%s</p></div></div>'
-            % (esc_attr(MAPS_EMBED), t('Map', 'Bản đồ'), t(ADDRESS_EN, ADDRESS_VI),
-               t('Show the map', 'Xem bản đồ'),
-               t('The map is Google’s: it loads from Google Maps when you press the button.',
-                 'Bản đồ do Google cung cấp: chỉ khi bạn bấm nút, bản đồ mới được tải từ Google Maps.')))
-
-
-def home_visit():
-    """Visit, the home page's last section, at /#visit (and /vi/#visit): what the Visit
-    page held until the website review of November 2026. The hours with the closed day
-    and, until we open, "from the day we open"; the address with Open in Google Maps and
-    Directions; the ways to reach us (reach_rows(), as on the Reservations page); the
-    map (visit_map()); the photo of the building; and Good to know (visit_faq(), with
-    its gates)."""
-    hours_rows = ''.join('<div><dt>%s</dt><dd>%s</dd></div>' % row for row in (
-        [(t(en_list([EN_DAYS[d] for d in CLOSED_DAYS]), ' và '.join(VI_DAYS_CAP[d] for d in CLOSED_DAYS)),
-          t('Closed', 'Đóng cửa'))] if CLOSED_DAYS else []) + [(HOURS_DAYS, HOURS_SPAN)])
-    the_map = visit_map()
-    return """<section class="home-visit reveal" id="visit" aria-labelledby="s-visit">
-<div class="wrap"><header class="section-intro">{sun}<h2 class="h-lg" id="s-visit">{h}</h2><p>{lead}</p></header></div>
-<div class="wrap"><div class="visit-info">
-  <section aria-labelledby="v-hours"><h3 class="label" id="v-hours">{l_hours}</h3><dl class="hours">{hours_rows}</dl>{last}{from_open}</section>
-  <section aria-labelledby="v-addr"><h3 class="label" id="v-addr">{l_addr}</h3><p>{addr}</p><p class="visit-links"><a class="link-sc" href="{maps}">{maps_t}</a><a class="link-sc" href="{directions}" data-track="directions_click">{directions_t}</a></p></section>
-  <section aria-labelledby="v-contact"><h3 class="label" id="v-contact">{l_talk}</h3><dl class="book-contact">{reach}</dl></section>
-</div></div>
-{the_map}{photo}
-<div class="wrap"><section class="prose-section" aria-labelledby="s-gtk"><header class="section-head"><h3 id="s-gtk">{gtk}</h3></header>{faq}</section></div>
-</section>
-""".format(
-        sun=sun(6), h=t('Visit', 'Ghé thăm'),
-        lead=t('Sol is on the first two floors of No 7, Lane 88 Quang An.%s'
-               % by_state(' We’re opening soon.', ''),
-               'Sol nằm ở hai tầng đầu của tòa nhà số 7, ngõ 88 Quảng An.%s'
-               % by_state(' Chúng tôi sắp khai trương.', '')),
-        l_hours=t('Opening hours', 'Giờ mở cửa'), hours_rows=hours_rows,
-        last=('<p class="small">%s</p>' % LAST_ORDERS if LAST_ORDERS else
-              gate('visit-last-orders', 'the time of last orders (HOURS in gen.py)',
-                   '<p class="small">%s</p>' % t('Last orders [to come]', 'Nhận gọi món đến [sẽ cập nhật]'))),
-        from_open=by_state('<p class="small">%s</p>' % t('From the day we open.', 'Từ ngày chúng tôi khai trương.'), '',
-                           tag='div'),
-        l_addr=t('Address', 'Địa chỉ'), addr=t(ADDRESS_EN, ADDRESS_VI),
-        maps=MAPS_URL, maps_t=MAPS_LINK_TEXT, directions=DIRECTIONS_URL, directions_t=DIRECTIONS,
-        l_talk=t('Talk to us', 'Liên hệ'),
-        reach=''.join('<div><dt>%s</dt><dd>%s</dd></div>' % r for r in reach_rows()),
-        the_map='<div class="wrap">%s</div>\n' % the_map if the_map else '',
-        photo=band('visit', 'band wrap-wide'),
-        gtk=t('Good to know', 'Thông tin hữu ích'), faq=visit_faq(),
-    )
-
-
 def build_home():
     # The lines on closing Sol Pizza, before and after we open (by_state(): in the browser
     # on the day)
@@ -1940,7 +1832,7 @@ def build_home():
 </section>
 {press}{next_event}
 <div class="wrap reveal">{news}</div>
-{team}{visit}</main>
+{team}</main>
 """.format(
         eyebrow=t('Italian-American · Tây Hồ, Hanoi', 'Ẩm thực Ý–Mỹ · Tây Hồ, Hà Nội'),
         # lang="vi": BN Arora has no Vietnamese letters, so site.css sets the name in Philosopher
@@ -1964,7 +1856,6 @@ def build_home():
         next_event=next_event(),
         news=newsletter('home-news offer', 'btn btn-red'),
         team=team + '\n' if team else '',
-        visit=home_visit(),
     )
     return page('/', 'page-home',
                 ('Sol — Italian-American restaurant in Tây Hồ, Hanoi',
@@ -2065,9 +1956,14 @@ def item(name, desc, desc_vi, after_name='', cls='', price='', price_line=''):
 
 def good_to_know(drinks=False):
     """Allergies and the house rules, at the foot of each menu page. drinks: the wine and
-    bar pages, which add the line on alcohol (Law 44/2019 on alcohol)."""
+    bar pages, which add the line on alcohol (Law 44/2019 on alcohol). {from_opening} in a
+    rule is ", from the day we open" until then, as under Delivery, and nothing after
+    (by_state())."""
     g = MENU['good_to_know']
     rules = list(zip(g['rules'], g['rules_vi'])) + ([(g['drinks'], g['drinks_vi'])] if drinks else [])
+
+    def rule(text, until):                        # (3 km stays on one line, as under Delivery)
+        return esc(text).replace('3 km', '3&nbsp;km').replace('{from_opening}', by_state(until, ''))
     updated = ('<p class="menu-updated">%s</p>' % t('Menu updated %d %s %d.' % (
         MENU_UPDATED.day, EN_MONTHS[MENU_UPDATED.month - 1], MENU_UPDATED.year),
         'Thực đơn cập nhật ngày %02d/%02d/%d.' % (MENU_UPDATED.day, MENU_UPDATED.month, MENU_UPDATED.year))
@@ -2075,7 +1971,8 @@ def good_to_know(drinks=False):
     return ('<section class="good-to-know" %s><div><h2>%s</h2><p>%s</p></div><div><h2>%s</h2><ul>%s</ul></div></section>%s'
             % (label('Good to know', 'Thông tin hữu ích'), t('Allergies', 'Dị ứng thực phẩm'),
                t(esc(g['allergies']), esc(g['allergies_vi'])), t('Good to know', 'Thông tin hữu ích'),
-               ''.join('<li>%s</li>' % t(esc(en), esc(vi)) for en, vi in rules), updated))
+               ''.join('<li>%s</li>' % t(rule(en, ', from the day we open'), rule(vi, ', kể từ ngày khai trương'))
+                       for en, vi in rules), updated))
 
 
 MENU_PATHS = ('/menu/', '/menu/wine/', '/menu/bar/')
@@ -2412,12 +2309,13 @@ def build_about():
 # every Book button, old link and the Google listing still lead to it
 #   #book     the booking box, where every Book button leads: the widget, and under it
 #             a way round it
-#   then      other ways to reach us (reach_rows())
+#   then      other ways to reach us (reach_rows()), and the booking terms (waiting)
 #   #groups   groups of eight or more and private dining, by phone: what /private-dining/
 #             held until the website review of November 2026 (its photos, the spaces, set
 #             menus and minimum spend, all waiting for their content)
-#   then      the booking terms (waiting), and the hours and address, with the way to
-#             the home page's Visit section (/#visit)
+#   #delivery how far we deliver, and how to order (delivery_section())
+#   #visit    last: the hours, the address, the map, the photo and good to know
+#             (visit_section())
 # ==========================================================================
 # A group is eight or more, and books by phone; seven or fewer book online, in the widget
 # (ResDiary must not offer more than seven: LAUNCH-CHECKLIST.md, section 9). The copy
@@ -2453,7 +2351,10 @@ def hotline():
 
 def message_links():
     """The apps a guest can write to us in, as links to the chat: Zalo, WhatsApp and
-    Messenger, each only if we have it (ZALO, WHATSAPP, FACEBOOK)."""
+    Messenger, each only if we have it (ZALO, WHATSAPP, FACEBOOK). None until contact is a
+    tap away (CONTACT_LIVE)."""
+    if not CONTACT_LIVE:
+        return []
     return ([reach_link(zalo_url(), 'zalo_click', 'Zalo')] if ZALO else []) \
         + ([reach_link(whatsapp_url(), 'whatsapp_click', 'WhatsApp')] if WHATSAPP else []) \
         + ([reach_link(messenger_url(), 'messenger_click', 'Messenger')] if FACEBOOK else [])
@@ -2466,7 +2367,7 @@ def in_a_line(links):
 
 def reach_rows():
     """The ways to reach Sol, as (label, link) rows, on the Reservations page ("Other
-    ways to reach us") and in the home page's Visit section: phone, Zalo, WhatsApp,
+    ways to reach us"): phone, Zalo, WhatsApp,
     Facebook (a link that opens Messenger), email and Instagram, each a link with its
     event for the analytics (data-track; site.js), and a row only for what we have (none
     for ZALO, WHATSAPP or FACEBOOK if it's emptied). The numbers are spaced as the phone's
@@ -2493,6 +2394,125 @@ def groups_line():
     """Eight or more: by phone, as online booking stops at seven."""
     return t('%s or more? Call us on %s.' % (GROUP_EN.capitalize(), hotline()),
              'Nhóm từ %s khách trở lên? Hãy gọi cho chúng tôi qua số %s.' % (GROUP_VI, hotline()))
+
+
+def delivery_section():
+    """Delivery, at /booking/#delivery: how far, and how to order (the summary of the website
+    review, December 2026). No fee, hours, minimum order or delivery apps: none is decided
+    (CONTENT-NEEDED.md, "Takeaway and delivery"). The menus say it too, in a line under Good
+    to know (build/menu-data.json)."""
+    ways = in_a_line([hotline()] + message_links()
+                     + [reach_link(INSTAGRAM, 'instagram_click', 'Instagram') if CONTACT_LIVE else INSTA_HANDLE])
+    return """<section class="delivery" id="delivery" aria-labelledby="s-delivery">
+<div class="wrap"><header class="section-intro">{sun}<h2 class="h-lg" id="s-delivery">{h}</h2><p>{line}</p></header>
+<p class="delivery-ways">{ways}</p></div>
+</section>""".format(
+        sun=sun(3), h=t('Delivery', 'Giao hàng'), ways=ways,
+        line=t('We deliver within 3&nbsp;km of the restaurant%s. To order, call us or send us a message.'
+               % by_state(', from the day we open', ''),
+               'Chúng tôi giao hàng trong bán kính 3&nbsp;km quanh nhà hàng%s. Để đặt món, bạn cứ gọi điện hoặc nhắn '
+               'tin cho chúng tôi.' % by_state(', kể từ ngày khai trương', '')))
+
+
+# Good to know, in the Visit section: the questions guests ask before they come, each
+# answered once we have the facts (CONTENT-NEEDED.md, "Getting here"). (gate key, what's
+# missing, question, answer): an answer of None keeps the question in the full previews
+# only, marked; write the answer as t('English', 'Tiếng Việt') and it goes live.
+VISIT_FAQ = [
+    ('visit-capacity', 'how many seats in all, and the largest table',
+     t('Big groups', 'Nhóm đông'), None),
+    ('visit-getting-here', 'motorbike and car parking, and where Grab drops off',
+     t('Getting here and parking', 'Đường đến và chỗ gửi xe'), None),
+    ('visit-access', 'the lift, steps, and the toilets: step-free or not',
+     t('Step-free access and the lift', 'Lối vào không bậc thềm và thang máy'), None),
+    ('visit-payment', 'how guests can pay: cash, which cards, transfer, e-wallets (PAYMENT_ACCEPTED in gen.py)',
+     t('Paying', 'Thanh toán'),
+     t(esc(PAYMENT_ACCEPTED[0]) + '.', esc(PAYMENT_ACCEPTED[1]) + '.') if PAYMENT_ACCEPTED[0] else None),
+    ('visit-corkage', 'whether guests can bring their own wine, and the corkage fee',
+     t('Bringing your own wine', 'Mang rượu vang riêng'), None),
+    ('visit-dress', 'whether there is a dress code',
+     t('What to wear', 'Trang phục'), None),
+    ('visit-dogs', 'whether dogs are welcome, inside or out',
+     t('Dogs', 'Mang theo chó'), None),
+    ('visit-smoking', 'whether there is anywhere to smoke',
+     t('Smoking', 'Hút thuốc'), None),
+]
+
+
+def visit_faq():
+    """Good to know: the answers we have, then (full build only) the questions waiting."""
+    have = [(q, a) for _, _, q, a in VISIT_FAQ if a]
+    rows = [(t('Children', 'Trẻ em'),
+             t('Very welcome. We have high chairs, and the kitchen will happily make something plain.',
+               'Rất hoan nghênh. Có ghế ăn cho bé, và bếp sẵn sàng làm món đơn giản.'))] + have
+    waiting = ''.join(gate(key, what, '<dl class="gtk-items"><div><dt>%s</dt><dd>%s</dd></div></dl>'
+                           % (q, t('[to come]', '[sẽ cập nhật]')))
+                      for key, what, q, a in VISIT_FAQ if not a)
+    return ('<dl class="gtk-items">%s</dl>%s'
+            % (''.join('<div><dt>%s</dt><dd>%s</dd></div>' % r for r in rows), waiting))
+
+
+def visit_map():
+    """The map in the Visit section. With MAPS_EMBED set: a panel with the address and a
+    "Show the map" button; pressing it puts Google's frame in the panel (site.js), which
+    keeps its size, so nothing on the page moves. Until then nothing comes from Google,
+    as nothing does before a cookie choice (README.md, "Cookies and analytics"). The
+    frame's title is the panel's first two lines, in the page's language. Without
+    JavaScript there's no button to press and the panel isn't shown (site.css): Open in
+    Google Maps is beside the address. With MAPS_EMBED empty: nothing on sol.pizza, and
+    a marked placeholder in the full build."""
+    if not MAPS_EMBED:
+        return gate('visit-map', 'the address to embed Google’s map of Sol (MAPS_EMBED in gen.py: Google Maps, Sol’s '
+                    'listing, Share, Embed a map, the src address of the code it shows)',
+                    '<div class="map-panel"><div class="map-ask"><p class="label">%s</p><p>%s</p></div></div>'
+                    % (t('Map', 'Bản đồ'), t('[It loads from Google only when a guest presses “Show the map”]',
+                                             '[Chỉ tải từ Google khi khách bấm “Xem bản đồ”]')))
+    return ('<div class="map-panel" data-map="%s"><div class="map-ask"><p class="label" data-map-title>%s</p>'
+            '<p data-map-title>Sol, %s</p><button class="btn btn-outline" type="button" data-map-show>%s</button>'
+            '<p class="map-note">%s</p></div></div>'
+            % (esc_attr(MAPS_EMBED), t('Map', 'Bản đồ'), t(ADDRESS_EN, ADDRESS_VI),
+               t('Show the map', 'Xem bản đồ'),
+               t('The map is Google’s: it loads from Google Maps when you press the button.',
+                 'Bản đồ do Google cung cấp: chỉ khi bạn bấm nút, bản đồ mới được tải từ Google Maps.')))
+
+
+def visit_section():
+    """Visit, the Reservations page's last section, at /booking/#visit (and
+    /vi/booking/#visit): what the Visit page held until the website review of November 2026.
+    The hours with the closed day and, until we open, "from the day we open"; the address
+    with Open in Google Maps and Directions; the map (visit_map()); the photo of the
+    building; and Good to know (visit_faq(), with its gates). The ways to reach us are
+    further up the page."""
+    hours_rows = ''.join('<div><dt>%s</dt><dd>%s</dd></div>' % row for row in (
+        [(t(en_list([EN_DAYS[d] for d in CLOSED_DAYS]), ' và '.join(VI_DAYS_CAP[d] for d in CLOSED_DAYS)),
+          t('Closed', 'Đóng cửa'))] if CLOSED_DAYS else []) + [(HOURS_DAYS, HOURS_SPAN)])
+    the_map = visit_map()
+    return """<section class="visit" id="visit" aria-labelledby="s-visit">
+<div class="wrap"><header class="section-intro">{sun}<h2 class="h-lg" id="s-visit">{h}</h2><p>{lead}</p></header></div>
+<div class="wrap"><div class="visit-info">
+  <section aria-labelledby="v-hours"><h3 class="label" id="v-hours">{l_hours}</h3><dl class="hours">{hours_rows}</dl>{last}{from_open}</section>
+  <section aria-labelledby="v-addr"><h3 class="label" id="v-addr">{l_addr}</h3><p>{addr}</p><p class="visit-links"><a class="link-sc" href="{maps}">{maps_t}</a><a class="link-sc" href="{directions}" data-track="directions_click">{directions_t}</a></p></section>
+</div></div>
+{the_map}{photo}
+<div class="wrap"><section class="prose-section" aria-labelledby="s-gtk"><header class="section-head"><h3 id="s-gtk">{gtk}</h3></header>{faq}</section></div>
+</section>""".format(
+        sun=sun(6), h=t('Visit', 'Ghé thăm'),
+        lead=t('Sol is on the first two floors of No 7, Lane 88 Quang An.%s'
+               % by_state(' We’re opening soon.', ''),
+               'Sol nằm ở hai tầng đầu của tòa nhà số 7, ngõ 88 Quảng An.%s'
+               % by_state(' Chúng tôi sắp khai trương.', '')),
+        l_hours=t('Opening hours', 'Giờ mở cửa'), hours_rows=hours_rows,
+        last=('<p class="small">%s</p>' % LAST_ORDERS if LAST_ORDERS else
+              gate('visit-last-orders', 'the time of last orders (HOURS in gen.py)',
+                   '<p class="small">%s</p>' % t('Last orders [to come]', 'Nhận gọi món đến [sẽ cập nhật]'))),
+        from_open=by_state('<p class="small">%s</p>' % t('From the day we open.', 'Từ ngày chúng tôi khai trương.'), '',
+                           tag='div'),
+        l_addr=t('Address', 'Địa chỉ'), addr=t(ADDRESS_EN, ADDRESS_VI),
+        maps=MAPS_URL, maps_t=MAPS_LINK_TEXT, directions=DIRECTIONS_URL, directions_t=DIRECTIONS,
+        the_map='<div class="wrap">%s</div>\n' % the_map if the_map else '',
+        photo=band('visit', 'band wrap-wide'),
+        gtk=t('Good to know', 'Thông tin hữu ích'), faq=visit_faq(),
+    )
 
 
 def build_booking():
@@ -2565,9 +2585,9 @@ def build_booking():
 <div class="wrap"><section class="reach" aria-labelledby="s-reach"><header class="section-head"><h2 id="s-reach">{reach_h}</h2></header>
   <dl class="book-contact">{rows}</dl>
 </section></div>
-{groups}
-<div class="wrap">{terms}</div>
-<div class="wrap"><p class="booking-visit">{hours} · {addr}<br><a class="link-sc" href="/#visit">{visit}</a></p></div>
+{terms}{groups}
+{delivery}
+{visit}
 </main>
 """.format(
         title=page_title(RESERVATIONS, BOOK, booking_p).replace(
@@ -2575,10 +2595,8 @@ def build_booking():
         widget=widget, groups_line=groups_line(),
         reach_h=t('Other ways to reach us', 'Các cách liên hệ khác'),
         rows=''.join('<div><dt>%s</dt><dd>%s</dd></div>' % r for r in reach_rows()),
-        groups=groups, terms=terms,
-        hours=t(*HOURS_PLAIN) + by_state(t(', from the day we open', ', kể từ ngày khai trương'), ''),
-        addr=t(ADDRESS_EN, ADDRESS_VI),
-        visit=t('Hours, address and getting here', 'Giờ mở cửa, địa chỉ và đường đến'),
+        terms='<div class="wrap">%s</div>\n' % terms if terms else '',
+        groups=groups, delivery=delivery_section(), visit=visit_section(),
     )
     group = ('For a group of %s or more or a private dinner, call us.' % GROUP_EN,
              'Nhóm từ %s khách hoặc tiệc riêng, vui lòng gọi điện.' % GROUP_VI)
@@ -3941,7 +3959,7 @@ def build_styleguide():
         '<section class="after-dark" aria-labelledby="sg-dark"><div class="wrap measure">'
         '<p class="eyebrow">%s</p><h2 class="h-lg" id="sg-dark">%s</h2><p>%s</p>'
         '<div class="actions"><a class="btn btn-red" href="/booking/#book">%s</a><a class="btn btn-outline" href="/menu/">%s</a></div>'
-        '<p style="margin-top:22px"><a href="/#visit">%s</a></p></div></section>' % (
+        '<p style="margin-top:22px"><a href="/booking/#visit">%s</a></p></div></section>' % (
             t('After dark', 'Sau hoàng hôn'), t('Wood brown, cream and sun', 'Nâu gỗ, kem và vàng nắng'),
             t('Cream type on wood is 11:1, sun yellow 8.5:1. Buttons turn sun yellow here, and so does the focus ring.',
               'Chữ màu kem trên nền nâu gỗ đạt 11:1, vàng nắng 8,5:1. Ở đây nút bấm và viền tiêu điểm chuyển sang vàng nắng.'),
@@ -3959,7 +3977,7 @@ def build_styleguide():
                                      (t('About', 'Giới thiệu'), t('Three to a row on a wide screen.',
                                                                   'Ba thẻ một hàng trên màn hình rộng.'), '/about/'),
                                      (t('Visit', 'Ghé thăm'), t('One to a row on a phone.', 'Một thẻ một hàng trên điện thoại.'),
-                                      '/#visit'))),
+                                      '/booking/#visit'))),
         '<figure class="quote wrap"><blockquote><p>%s</p></blockquote><figcaption>%s</figcaption></figure>' % (
             t('We’d rather cook a short menu well than a long one adequately.',
               'Chúng tôi thà nấu ít món cho thật ngon, còn hơn nhiều món mà tàm tạm.'), 'Sol'),
@@ -4831,14 +4849,14 @@ def build_purchase_list():
 def build_404():
     # Menu and Reservations; while those pages aren't public, Home and See open roles.
     # Then the other places to go: the home page, About, Events while it's public, Visit
-    # (the home page's last section) and Careers.
+    # (on the Reservations page) and Careers.
     options = [('menu', '/menu/', t('Menu', 'Thực đơn')), ('booking', '/booking/', RESERVATIONS),
                (None, '/', t('Home', 'Trang chủ')), (None, '/jobs/', SEE_ROLES)]
     as_buttons = [href for key, href, _ in options if key is None or live(key)][:2]
     paths = [(href, name) for key, href, name in ((None, '/', t('Home', 'Trang chủ')),
                                                    ('about', '/about/', t('About', 'Giới thiệu')),
                                                    ('events', '/events/', t('Events', 'Sự kiện')),
-                                                   (None, '/#visit', t('Visit', 'Ghé thăm')),
+                                                   ('booking', '/booking/#visit', t('Visit', 'Ghé thăm')),
                                                    (None, '/jobs/', CAREERS))
              if (key is None or live(key)) and href not in as_buttons]
     main = ('<main id="main" class="wrap">\n<header class="page-title"><h1>%s</h1><p class="page-lead">%s</p></header>\n'
@@ -4979,7 +4997,7 @@ def redirects():
     lines += rules('Not public', [(p, '/', 302) for p in pages if not dynamic(p)]
                    + [(p, '/vi/', 302) for p in vi_pages if not dynamic(p)])
     lines += rules('Old addresses (src/_redirects) that led to them',
-                   ((p, '/', 302) for p in old if not dynamic(p)))
+                   ((p, '/vi/' if p.startswith('/vi/') else '/', 302) for p in old if not dynamic(p)))
     lines += rules('The rest of src/_redirects', (r for r in kept if not dynamic(r[0])))
     lines += rules('Splats last: anything else under a page not public, then src/_redirects',
                    [('%s*' % p, '/', 302) for p in HIDDEN_PATHS] + [('/vi%s*' % p, '/vi/', 302) for p in HIDDEN_PATHS]
@@ -5163,7 +5181,7 @@ def optimise():
 # to a page that isn't public yet: href and src (canonical and alternate links
 # included), og:url and og:image, the JSON-LD, CSS url()s, the sitemap,
 # robots.txt, the font preloads in _headers and the redirects' destinations.
-# A link to a part of a page (/#visit, /booking/#groups, #main) must find a part
+# A link to a part of a page (/booking/#visit, /booking/#groups, #main) must find a part
 # with that id there: sections moved between pages in the website review of
 # November 2026, and their old addresses now lead to parts. And no link may go to an
 # old address, one that only redirects (/privacy/cookies/): it gives the new one.
@@ -5282,7 +5300,7 @@ def check_links():
         elif what == '<a href>' and moved(path):
             problems.append('%s: %s %s is an old address: link to %s, where it leads' % (where, what, url, moved(path)))
         elif what == '<a href>' or where == 'dist/_redirects':
-            # A link, or a redirect, to a part of a page (/#visit, /booking/#groups): the
+            # A link, or a redirect, to a part of a page (/booking/#visit, #groups): the
             # part is there. (#en and #vi are the language, which the head script reads;
             # the #… of a structured-data @id is a name, not a place.)
             part = unquote(urlsplit(url).fragment)
