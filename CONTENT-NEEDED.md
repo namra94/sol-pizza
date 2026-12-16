@@ -25,10 +25,9 @@ number and the WhatsApp number (the hotline is on both) and the Facebook page, i
 | Last orders | `HOURS['last_orders']` in `build/gen.py`: the footer and the home page's Visit section | `HH:MM` | The kitchen |
 | A Vietnamese ResDiary widget | `RESDIARY_URL_VI` in `build/gen.py`, if ResDiary can give one. The widget itself is in: `RESDIARY_URL` since 4 November 2026, one widget, in English, on `/booking/` and `/vi/booking/` | The Vietnamese widget's address, without `?includeJquery=false` (README.md, "Booking") | Host and Supervisor |
 | Deposits in the widget | Whether `/booking/` must allow payments in the widget's frame (`Permissions-Policy`) | Yes or no, and which payment screen it shows | Supervisor (ResDiary) |
-| Booking terms | The booking policy on `/booking/`: cancellations, deposits, how long a table is held, the largest party that can book online | A few lines, English and Vietnamese | Supervisor |
+| Booking terms | The booking policy on `/booking/`: cancellations, deposits, how long a table is held, booking online (seven at most: eight or more call) | A few lines, English and Vietnamese | Supervisor |
 | Google Maps embed address | `MAPS_EMBED` in `build/gen.py`: the map in the home page's Visit section, which loads when a guest presses "Show the map" (nothing comes from Google before that). Blank in the November 2026 review: no map until it arrives | Google Maps → Sol's listing → Share → Embed a map: the `src="…"` address in the code it shows (`https://www.google.com/maps/embed?pb=…`) | Arman |
-| Inbox for enquiries | `ENQUIRIES` in `build/gen.py`: where the newsletter sign-up sends its email, and the address the group enquiry form (`/booking/#groups`) gives a guest whose enquiry didn't send. The enquiries themselves go to a Google Chat space (LAUNCH-CHECKLIST.md, section 10) | An address (hello@sol.pizza unless you say otherwise) | Arman |
-| A reply time for enquiries | The line a guest reads once a group enquiry is sent (`enquiry_form()` in `build/gen.py`). Nobody has set one, so it promises only "We'll be in touch soon" | How soon the team answers, and on which days: a line in English and Vietnamese | Arman, Supervisor |
+| Inbox for the newsletter | `ENQUIRIES` in `build/gen.py`: where the newsletter sign-up sends its email, and where a guest books an Eclipse edition that has no booking address of its own | An address (hello@sol.pizza unless you say otherwise) | Arman |
 | The map pin | `GEO` in `build/gen.py`: the structured data (and the Directions button follows the Google listing). The Google listing "Sol Hanoi" carries Sol Pizza's reviews: say whether its pin is on the new building | Latitude and longitude, or the Google Maps link to the right place | Arman |
 | Holiday and Tết hours | `build/announcements.json`: the bar at the top of every page, leading to the home page's Visit section | Dates, and a line in English and Vietnamese | Arman, Supervisor |
 
@@ -86,7 +85,7 @@ below).
 
 | What | Where it goes | Format | Who has it |
 | --- | --- | --- | --- |
-| The guest privacy notice's facts | `/privacy/guests/` while it's a draft (a part of `/privacy/` once approved): how long booking and enquiry details are kept, and who processes them (ResDiary, Google Workspace, Cloudflare, Adobe Fonts; Google Analytics and Meta with a yes to cookies). Since December 2026 the enquiry form sends through Cloudflare to Google Chat, and the draft says so: those lines are new to the lawyer (LAUNCH-CHECKLIST.md, section 15) | Retention periods, how long enquiries stay in Google Chat among them; any processor missing from the list | Arman, the lawyer |
+| The guest privacy notice's facts | `/privacy/guests/` while it's a draft (a part of `/privacy/` once approved): how long booking details, emails and messages are kept, and who processes them (ResDiary, Google Workspace, Cloudflare, Adobe Fonts; Google Analytics and Meta with a yes to cookies). Guests can message us on Zalo, WhatsApp and Messenger since December 2026, which the draft doesn't name (LAUNCH-CHECKLIST.md, section 15) | Retention periods; any processor missing from the list | Arman, the lawyer |
 | Allergies (health data) | `/privacy/guests/` says the team asks a guest's consent before recording an allergy or dietary need: is that how it will work, and is that consent enough under Law 91/2025? | Yes or what to change | Arman, the lawyer |
 
 ## Gated sections
@@ -95,7 +94,7 @@ Each key below is a section the public build leaves out until its content arrive
 
 | Key | What it waits for |
 | --- | --- |
-| `booking-terms` | `/booking/`, "Before you book": cancellations, deposits, how long a table is held, the largest party that can book online (Booking terms, above) |
+| `booking-terms` | `/booking/`, "Before you book": cancellations, deposits, how long a table is held, booking online, seven at most (Booking terms, above) |
 | `private-dining-spaces` | `/booking/#groups`, "The spaces": each floor and the whole restaurant, and how many each seats (Private dining, above) |
 | `private-dining-menus` | `/booking/#groups`, "Set menus": menus for groups and their prices |
 | `private-dining-minimum` | `/booking/#groups`, "Minimum spend" for a private space |
@@ -118,5 +117,5 @@ Each key below is a section the public build leaves out until its content arrive
 | `home-press` | The home page: press or review quotes (Press and review quotes, above) |
 | `event-<slug>` | The whole page of each Eclipse edition, `/events/<slug>/`: a line or two on what it is. It goes live by itself once `summary_en` and `summary_vi` are in `build/events-data.json`; a new edition needs nothing here |
 | `gift-cards` | The whole page `/gift-cards/`: the values, how long a card lasts, how to buy one (Gift cards, above). To publish it, delete its line in `WAITING` in `build/gen.py` |
-| `legal-guest-privacy` | The guest privacy notice, a page of its own, `/privacy/guests/`, only while it's a draft: the lawyer's approval, and the retention periods (Legal, above). Once approved it joins `/privacy/` as a third notice, at `#guests`: its sections move into `build_privacy()` as the cookie notice's did (`cookie_notice()`), the line under the enquiry forms links to it there, and `/privacy/guests/`, its draft page and its line in `WAITING` go. The build stops, and says this, if that line is deleted on its own |
+| `legal-guest-privacy` | The guest privacy notice, a page of its own, `/privacy/guests/`, only while it's a draft: the lawyer's approval, and the retention periods (Legal, above). Once approved it joins `/privacy/` as a third notice, at `#guests`: its sections move into `build_privacy()` as the cookie notice's did (`cookie_notice()`), and `/privacy/guests/`, its draft page and its line in `WAITING` go. The build stops, and says this, if that line is deleted on its own |
 | `legal-accessibility` | The whole page `/accessibility/`, the accessibility statement: the lawyer's approval, and the building's access facts (Getting here, above). Then delete its line in `WAITING` |

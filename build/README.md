@@ -75,10 +75,9 @@ announcements' dates (`announcements.json`), and the settings (`SITE_STATE`,
 
 `npm run check` (in `check/`, its own package) runs both builds, then the back office's
 message for Google Chat as the Worker writes and posts it (`backoffice.js`, which needs
-no browser) and the guests' enquiry as the Worker takes it and passes it on
-(`enquiry.js`, the same way), then what a browser
+no browser), then what a browser
 can check: the behaviour (languages, cookie banner, header, phone bar, analytics events,
-the enquiry form with the Worker stood in for, Eclipse's dates, the keyboard, structured
+the Reservations page, Eclipse's dates, the keyboard, structured
 data, and that no two lines sit together on any public page: `behaviour.js`), accessibility
 with axe on every page in both languages (`axe.js`), and screenshots at five widths in
 both languages (`screens.js`, of the URL when there is one); given a URL, also Lighthouse
@@ -102,7 +101,7 @@ the next build brings it back. Every build prints its mode on its first line.
 | Pages | Every page that is public: not in `HIDDEN` (now empty), not Events while no edition is coming up (as now), and not in `WAITING` (gift cards, the legal drafts, an Eclipse edition without its details), in both languages. A page that isn't public isn't written, and neither are the share cards and illustrations only it uses | Every page, in both languages, and the components page |
 | Sections waiting for content (`gate()`) | Left out | Shown, with a yellow "Content needed" label and the key in `CONTENT-NEEDED.md` |
 | Header | Menu · About · Reservations: a tab goes while its page is taken down, and Menu's Food / Wine / Bar tabs with it | The three, whatever `HIDDEN` says |
-| Footer "More" | Menu, About, Reservations, Events (each while it's public: now not Events), Careers, Press, Privacy & cookies (and gift cards and the accessibility statement once they're public) | All of them, whatever `HIDDEN` and the events' dates say, with gift cards and the accessibility statement (the guest privacy notice's draft is linked only from the line under the enquiry form) |
+| Footer "More" | Menu, About, Reservations, Events (each while it's public: now not Events), Careers, Press, Privacy & cookies (and gift cards and the accessibility statement once they're public) | All of them, whatever `HIDDEN` and the events' dates say, with gift cards and the accessibility statement (the guest privacy notice's draft is linked from nowhere: open `/privacy/guests/` itself) |
 | Home buttons | The first two of Book a table, See the menu, See open roles and @solhanoi on Instagram whose page is public (red, then outline): now Book a table and See the menu | Book a table, See the menu |
 | 404 buttons | The first two of Menu, Reservations, Home and See open roles whose page is public: now Menu and Reservations. Under them, the other places: Home, About, Events (while public), Visit (`/#visit`), Careers | Menu, Reservations |
 | Home JSON-LD | `hasMenu` and `acceptsReservations` only while Menu and Booking are public (now both) | Both |
@@ -155,8 +154,7 @@ and `site.css` list them.
 `design/site.js` is the guest pages' script: the delivered header script (menu tabs,
 nav sheet), grown into the bar that stays at the top (and shows its small logo and
 Book button once the page has scrolled), EN · VI, the cookie banner and
-the analytics it allows, the events, the enquiry form (which posts to the Worker:
-`/api/enquiry`), the announcements.
+the analytics it allows, the events, the announcements.
 
 `design/kitchen/` is the kitchen pages' own shell, frozen as every page had it on
 12 Oct 2026: `kitchen.css` is tokens.css, printed-menu.css and site.css of that day,

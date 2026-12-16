@@ -9,7 +9,9 @@ For Linh. Every Vietnamese line this build adds or changes, page by page: page �
 
 ## Website review: Linh’s and Quoc Anh’s summary (16 Dec 2026)
 
-The second pass on the website review, from Linh’s and Quoc Anh’s summary of it. The header has three tabs: Thực đơn, **Giới thiệu** (back, with the word it always had) and Đặt chỗ. Tuyển dụng leaves the header and stays in the footer, whose list now starts with the same three, in the same order. Zalo, WhatsApp and Facebook are in: their names are the same in both languages, so the only Vietnamese that changes is the phone bar's button.
+The second pass on the website review, from Linh’s and Quoc Anh’s summary of it. The header has three tabs: Thực đơn, **Giới thiệu** (back, with the word it always had) and Đặt chỗ. Tuyển dụng leaves the header and stays in the footer, whose list now starts with the same three, in the same order. Zalo, WhatsApp and Facebook are in: their names are the same in both languages, so the only Vietnamese that changes with them is the phone bar's button.
+
+On the booking page (`/vi/booking/`) a group starts at **tám khách**, not ten, and books by phone: the form to send the team an enquiry is gone, and your sentence over it stays without its last part. No line on the page sends an email any more; the address is still there, under “Các cách liên hệ khác”.
 
 ### New and changed
 
@@ -19,12 +21,22 @@ The second pass on the website review, from Linh’s and Quoc Anh’s summary of
 | every page but /booking/ | the bar at the foot of the phone’s window, the button after Đặt bàn, now that we have the Zalo number (the English pages keep Call) | Gọi | Zalo |
 | /booking/, / | the ways to reach us, three new rows: Zalo · 0866 161 600, WhatsApp · +84 866 161 600, Facebook · Messenger | — | the same |
 | every page | the footer’s Talk to us, a new link under Instagram: Facebook | — | Facebook |
+| /booking/ | under the booking form: Eight or more? Call us on +84 866 161 600. (was: Ten or more? Tell us about your group and we’ll look after you personally.) | Nhóm từ mười khách trở lên? Hãy cho chúng tôi biết về nhóm của bạn, chúng tôi sẽ sắp xếp riêng. | Nhóm từ tám khách trở lên? Hãy gọi cho chúng tôi qua số +84 866 161 600. |
+| /booking/ | under the booking form: Trouble with the booking form? +84 866 161 600 · Zalo · WhatsApp · Messenger. (was: … +84 866 161 600 · hello@sol.pizza.) | Không đặt được qua biểu mẫu? +84 866 161 600 · hello@sol.pizza. | Không đặt được qua biểu mẫu? +84 866 161 600 · Zalo · WhatsApp · Messenger. |
+| /booking/ | Groups and private dining, the line under the heading: For groups of eight or more and private dining, please call our hotline, +84 866 161 600. (was: For groups of ten or more and private dining, please call our hotline, +84 866 161 600, or send us the details below.) | Với nhóm từ mười khách trở lên hoặc tiệc riêng, vui lòng gọi hotline +84 866 161 600 hoặc gửi thông tin theo mẫu dưới đây. | Với nhóm từ tám khách trở lên hoặc tiệc riêng, vui lòng gọi hotline +84 866 161 600. |
+| /booking/ | meta description: Book a table online at Sol, Tây Hồ, Hanoi. For a group of eight or more or a private dinner, call us. Tuesday to Sunday, 5pm–11pm, from the day we open. (was: Book a table online at Sol, Tây Hồ, Hanoi, or tell us about a group of ten or more or a private dinner. …) | Đặt bàn trực tuyến tại Sol, Tây Hồ, Hà Nội, hoặc gửi yêu cầu cho nhóm từ mười khách và tiệc riêng. Thứ Ba đến Chủ Nhật, 17:00 – 23:00, kể từ ngày khai trương. | Đặt bàn trực tuyến tại Sol, Tây Hồ, Hà Nội. Nhóm từ tám khách hoặc tiệc riêng, vui lòng gọi điện. Thứ Ba đến Chủ Nhật, 17:00 – 23:00, kể từ ngày khai trương. |
+| /privacy/guests/ (draft: full preview only) | What we keep, and why, the row “You write to us”, without the form: What you write, and your contact details | Nội dung bạn viết và thông tin liên hệ. Các biểu mẫu gửi yêu cầu trên trang web này chuyển những thông tin đó tới kênh trò chuyện của đội ngũ chúng tôi (Google Chat). … | Nội dung bạn viết và thông tin liên hệ |
+| /privacy/guests/ (draft: full preview only) | Who handles it for us, two lines without the form, as they were before it: Google Workspace: our email · Cloudflare: serves this website | Google Workspace: hộp thư của chúng tôi, và Google Chat, nơi tiếp nhận các yêu cầu gửi từ trang web này · Cloudflare: vận hành máy chủ cho trang web này, và chuyển tiếp các yêu cầu gửi từ trang web | Google Workspace: hộp thư của chúng tôi · Cloudflare: vận hành máy chủ cho trang web này |
+| /privacy/guests/ (draft: full preview only) | How long we keep it: Emails and messages: [to come] (was: Emails and enquiries: [to come]); and under the title, Last updated 16 December 2026 | Email và yêu cầu: [sẽ cập nhật] · Cập nhật lần cuối: 09/12/2026 | Email và tin nhắn: [sẽ cập nhật] · Cập nhật lần cuối: 16/12/2026 |
+| /accessibility/ (draft: full preview only) | The website, what is checked with a keyboard: the menu and the cookie choices (was: the menu, the cookie choices and the enquiry forms); and under the title, Last updated 16 December 2026 | …và kiểm tra menu, lựa chọn cookie và các biểu mẫu bằng bàn phím. · Cập nhật lần cuối: 13/10/2026 | …và kiểm tra menu cùng các lựa chọn cookie bằng bàn phím. · Cập nhật lần cuối: 16/12/2026 |
 
 ### No longer on the site
 
 | Page | English | Old VI |
 | --- | --- | --- |
 | every page | header tab and the phone’s menu: Careers (it stays in the footer) | Tuyển dụng |
+| /booking/ | the enquiry form: its heading and the line under it (Tell us about it · The date, how many of you, and anything we should know. We’ll write back with what we can do.), its labels, the line “Nine or fewer? Book online, above.”, its button, and everything it said once an enquiry was sent or not. Those last are listed below, under “the group enquiry sends for real” | Cho chúng tôi biết về buổi tiệc · Ngày nào, bao nhiêu người, và những điều chúng tôi nên biết. Chúng tôi sẽ phản hồi và cho bạn biết những gì chúng tôi có thể sắp xếp. · Họ tên · Điện thoại hoặc Zalo · Email · Ngày · Số khách · Nhóm từ chín khách trở xuống có thể đặt bàn trực tuyến ở phía trên. · Dịp tổ chức · Ngân sách mỗi người · Thông tin thêm · (không bắt buộc) · Gửi yêu cầu |
+| /booking/ (only while online booking is off, so not today) | the form to ask for a table in opening week: Hold me a table for opening week · Tell us who’s coming and when, and we’ll write back to confirm. · Which night, and roughly what time | Giữ bàn cho tôi trong tuần khai trương · Hãy cho chúng tôi biết bạn đi mấy người và vào tối nào, chúng tôi sẽ trả lời để xác nhận. · Tối nào, khoảng mấy giờ |
 
 ## Website review follow-ups: privacy and cookies on one page (16 Dec 2026)
 
