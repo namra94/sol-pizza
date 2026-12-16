@@ -341,13 +341,22 @@ feature (if its payment step comes from another address, add that origin too: as
 Under the widget there's always a way round it (call, Zalo, WhatsApp, Messenger), and the
 booking terms ("Before you book") wait for their content (CONTENT-NEEDED.md).
 
-The frame is 760px tall, 860px on phones (`build/design/site.css`), so the widget's steps fit
-without a scrollbar inside it. Measured on 4 Nov 2026, by the frame's width: step 1 needs
-706px at 304px (the frame on a 360px phone) and 677px from 360px up; step 2 needs 850px at
-304px, 766px at 390px and 649px from 768px up. Step 3 is for the test booking in
-MANUAL-TESTS.md. The frame has no background of its own, so ResDiary's panel, 600px wide at
-most, sits straight on the page. That only blends while the panel's background colour in the
-Widget configurator (`#f9e9d3`) matches `--cream`: change one, change the other.
+The frame is 760px tall, 860px on phones (`build/design/site.css`), so each of the widget's
+steps shows whole. Measured on 4 Nov 2026, by the frame's width: step 1 needs 706px at 304px
+(the frame on a 360px phone) and 677px from 360px up; step 2 needs 850px at 304px, 766px at
+390px and 649px from 768px up. On 16 Dec 2026 all three steps were tried at windows from 320
+to 1,440px wide, with a mistyped email address and with every box empty: the messages and
+the buttons were in view at every width, without scrolling inside the frame. While messages
+show, and on the last step on a narrow phone, the widget can be a little taller than the
+frame (by 101px at most, at 320px), but all that is below the edge is its small logo; a
+taller frame would leave that much more empty paper under the first step, which every guest
+sees. What the widget does with a mistyped address, and why it's easy to miss, is in
+LAUNCH-CHECKLIST.md (section 9); the whole booking, confirmation email included, is a test
+for a person (MANUAL-TESTS.md, section 8).
+
+The frame has no background of its own, so ResDiary's panel, 600px wide at most, sits
+straight on the page. That only blends while the panel's background colour in the Widget
+configurator (`#f9e9d3`) matches `--cream`: change one, change the other.
 
 `npm run check` loads the live widget's first step on both booking pages, and only logs it
 if ResDiary can't be reached from where it runs. It never presses **Next**, which holds a real

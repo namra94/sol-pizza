@@ -35,8 +35,8 @@ sol.pizza → Delete).
       cookie banner has one along its top and its three buttons share theirs, the bar at
       the foot has one above Book · Call · Directions, the last box of the menu ends on the
       footer's line, and the job cards share the line between them.
-- [ ] **Book** in the phone bar: the booking page: the booking form loads, and a test
-      booking goes through (cancel it after).
+- [ ] **Book** in the phone bar: the booking page, and the booking form loads (a booking
+      made and cancelled: section 8).
 - [ ] **Directions**: Google Maps (the app, or the website) opens with the way to Sol.
       Check the pin is on the new building.
 - [ ] `/booking/`, under the widget: "Eight or more? Call us on…" calls the hotline, and so
@@ -138,19 +138,35 @@ the note **TEST — ignore**, and react ❌ to it in Supply afterwards.
 - [ ] **Recent requests**: both, with their items, "Sent to Google Chat".
 - [ ] **Sign out**: the sign-in page. `sol.pizza/dough/` still asks for the kitchen password.
 
-## Once ResDiary is live
+## 8. The booking form, start to end (ResDiary)
 
-- [ ] `/booking/` and `/vi/booking/`: the widget loads in both (in Vietnamese on `/vi/` if
-      ResDiary has a Vietnamese widget, `RESDIARY_URL_VI`).
-- [ ] A test booking through to its confirmation (cancel it after), on a phone and on a
-      tablet: no scrollbar inside the frame at any step. Step 3 hasn't been measured, nor
-      step 2 on a tablet: if a scrollbar shows, note the step and the width, for the
-      frame's height in `build/design/site.css`.
-- [ ] With deposits: a test booking reaches the payment step, and it works inside the
-      page.
-- [ ] The widget offers no party larger than seven: eight or more call ("Eight or more?",
-      under the widget).
-- [ ] Under the widget, "Trouble with the booking form?" with the phone, Zalo, WhatsApp and
-      Messenger.
-- [ ] The phone bar: **Call** on English pages, **Zalo** on Vietnamese ones, and both open
-      the right app.
+**This makes a real booking, then cancels it**, so it's for a person, never for a check or
+a script. Once on a phone, at `/booking/`, and once on a computer, at `/vi/booking/`.
+Reaching "Contact Details" holds a real table for five minutes: go straight through.
+
+- [ ] The form loads on both pages (in Vietnamese on `/vi/` if ResDiary has a Vietnamese
+      widget, `RESDIARY_URL_VI`; until then in English on both).
+- [ ] The party list stops at 7 (LAUNCH-CHECKLIST.md, section 9; on 16 December 2026 it
+      still went up to 15). Pick 2, a day at least three weeks away and a time, then
+      **Next**.
+- [ ] Fill in your details, with a mistake in the email address: a comma for the dot
+      (`name@gmail,com`). "A Valid Email is Required" shows under the box, in small red
+      letters. Press **Next**: the form stays where it is, and the button turns grey as if
+      it were off (it isn't). The message and **Next** are both in view, with no scrolling
+      inside the form.
+- [ ] Put the dot back, with a space after the address: still refused. Take the space out:
+      the message goes, and **Next** moves on to "Confirm Your Details Below".
+- [ ] Check the day, the time, the party and your details, accept the terms, and press the
+      last button. Note the time: the booking is made.
+- [ ] The confirmation email: how many minutes it took, whether it landed in spam, and that
+      the name, day, time, party, address and phone number in it are right.
+- [ ] Cancel the booking, from the email if it has a link for it, else in ResDiary. It's
+      gone from the diary, and the email about it comes.
+- [ ] No step hides a button or a message below the edge of the form, on the phone, on the
+      computer and on a tablet if there's one at hand. If one does, note the step and the
+      width, for the frame's height in `build/design/site.css`.
+- [ ] With deposits: the booking reaches the payment step, and it works inside the page.
+- [ ] Under the form: "Trouble with the booking form?" with the phone, Zalo, WhatsApp and
+      Messenger, then "Eight or more? Call us on…".
+- [ ] The phone bar, on any other page: **Call** on English pages, **Zalo** on Vietnamese
+      ones, and both open the right app.

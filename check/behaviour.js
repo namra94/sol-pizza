@@ -669,6 +669,16 @@ async function main() {
          'the map: “Show the map” loads Google’s frame, titled in the page’s language, with the focus on it (' + frame.title + ')');
       ok((await box()) === before, 'the map: the panel keeps its size and place, so nothing moves (' + before + ')');
     }
+    // ResDiary's is the only form that asks a guest for anything: no page has a field of its own,
+    // but the cookie choices and the site password's sign-in page. (So no two forms can ask for
+    // an email address under different rules.)
+    const asking = [];
+    for (const p of (await everyPage()).filter(x => !/\/login\/$/.test(x))) {
+      await page.goto(base + p, {waitUntil: 'domcontentloaded'});
+      const n = await page.evaluate(() => [...document.querySelectorAll('form, input, textarea, select')].filter(e => !e.closest('#consent')).length);
+      if (n) asking.push(p + ' ' + n);
+    }
+    ok(!asking.length, 'no page for guests has a form or a field of its own: the booking form is ResDiary’s' + (asking.length ? ' (' + asking.join('; ') + ')' : ''));
     // The address the old enquiry form posted to: the Worker answers 404, as for any address it
     // doesn't know. Here its own code says so; on a Preview or sol.pizza, the Worker itself does.
     const post = {method: 'POST', headers: {'Content-Type': 'application/json', Origin: server ? 'https://sol.pizza' : base}, body: '{"kind":"private-dining"}'};

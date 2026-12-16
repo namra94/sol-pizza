@@ -159,12 +159,26 @@ The listing is "Sol Hanoi" and still carries Sol Pizza's reviews.
       `/vi/booking/`, and the phone number, Call and Zalo are tappable across the site.
 - [ ] **Stop online bookings at seven guests.** Decided in the summary of the website
       review, December 2026: a group is eight or more, and calls the hotline; seven or
-      fewer book online, and the site says so. Seen in the widget on 4 Nov 2026: it offered
-      tables for up to 12. Set the largest party that can book online to 7 in ResDiary.
-- [ ] The rest of the diary against the site. Seen in the widget on 4 Nov 2026: it offers
-      tables on Mondays, when the site says closed; from tonight, with no opening date
-      set; and up to 10:30pm with the table back by midnight, when the site says 11pm.
+      fewer book online, and the site says so. Seen on 16 Dec 2026: the widget's list goes
+      from 1 to 15 (ResDiary's own setting), with tables for up to 12. Set the largest
+      party that can book online to 7 in ResDiary.
+- [ ] The rest of the diary against the site. Seen in the widget on 4 Nov 2026, and again
+      on 16 Dec: it offers tables on Mondays, when the site says closed; from the next
+      evening, with no opening date set; the first at 5:30pm, when the site says 5pm; and
+      the last at 10:30pm with the table back by midnight, when the site says 11pm.
       Decide each, and set it in ResDiary (or change the site).
+- [ ] **A mistyped email address is easy to miss in the widget**: it is why Linh couldn't
+      press Next. Tried on 16 Dec 2026: the widget says "A Valid Email is Required",
+      in small red letters under the box, but every box has a red border already, so the
+      one with the mistake looks like the rest; and **Next** turns grey once it's pressed
+      (ResDiary's own colour for that), which reads as switched off. It also refuses an
+      address with a space after it, which phones add by themselves. None of that is ours to
+      change on the page. In the **Widget configurator**, try a quieter colour for the boxes'
+      borders, and one for a pressed button if it has the setting; or ask ResDiary.
+- [ ] The widget's last step asks guests to accept the "Booking Terms And Conditions", and
+      all they say is "Thank you for your booking. We look forward to welcoming you." Put
+      the real terms there (CONTENT-NEEDED.md, "Booking terms"), or take them out so nobody
+      is asked.
 - [ ] The small Sol logo under the widget's Next button (Quoc Anh asked, November 2026):
       it comes from the widget's theme, not from this site. To change or remove it:
       ResDiary → **Promote** → **Widget configurator** → **Custom Logo**.
@@ -370,4 +384,4 @@ hours or the booking page, and search engines are told to leave those pages out.
        https://pagespeed.web.dev/ on `https://sol.pizza/`, `/menu/` and `/booking/` (Mobile).
        `/booking/` misses its budgets because of the widget (README.md, "Booking").
 5. [ ] On a phone: the home page says it's open, **Book** reaches the booking form, and a
-       test booking goes through (`MANUAL-TESTS.md`, "Once ResDiary is live").
+       test booking goes through (`MANUAL-TESTS.md`, section 8).
