@@ -23,7 +23,7 @@ come" and `README-DEPLOY.md`).
 | `/menu/bar/` | Menu: Bar | Public |
 | `/events/` | Events: Eclipse, Sol's popup series, coming up and past (from `build/events-data.json`) | Public only while an edition is coming up ("Events", below). None is now: the address goes to the home page |
 | `/events/<slug>/` | An Eclipse edition: what it is, when, the chefs, the menu, the price, how to book | Waits for its details (`summary_en`, `summary_vi`) |
-| `/booking/` | Reservations (the tab's name; the address is the one every Book button, old link and the Google listing use): the booking box at `/booking/#book`; other ways to reach us; the booking terms (waiting); groups of eight or more and private dining, by phone, at `/booking/#groups` (the spaces, set menus and minimum spend wait for their figures); delivery, at `/booking/#delivery`; and Visit, last, at `/booking/#visit`: hours, address, the map (waiting) and good to know. There is no form on it but ResDiary's. The old `/book` and `/reservations` redirect here | Public |
+| `/booking/` | Reservations (the tab's name; the address is the one every Book button, old link and the Google listing use): the booking box at `/booking/#book`; other ways to reach us; the booking terms (waiting); groups of eight or more and private dining, by phone, at `/booking/#groups` (the spaces, set menus and minimum spend wait for their figures); delivery, at `/booking/#delivery`; and Visit, last, at `/booking/#visit`: the hours and the address, then the map, the photo and Good to know, which wait for their content. There is no form on it but ResDiary's. The old `/book` and `/reservations` redirect here | Public |
 | `/visit-us/`, `/private-dining/`, `/privacy/cookies/` | No longer pages (website review, November 2026, and its follow-ups): Visit and private dining are on the Reservations page, the cookie notice is on the privacy page | Redirect to `/booking/#visit`, `/booking/#groups` and `/privacy/#cookies`, in the same language |
 | `/press/` | Press: the facts, the logo to download, photographs (waiting) and who to ask | Public |
 | `/gift-cards/` | Gift cards: values, how long a card lasts, how to buy | Waits for its facts (`WAITING`) |
@@ -193,6 +193,9 @@ where it goes and who has it; the build stops if a gated section isn't listed th
 The questions under Good to know, in the Reservations page's Visit section (`VISIT_FAQ`:
 parking, access, paying, corkage, dress, dogs, smoking, big groups) work the same way:
 write the answer as `t('English', 'Tiếng Việt')` in place of `None`, and it goes live.
+None has one yet, so sol.pizza has no Good to know there, not even its heading: the first
+answer brings it. (The menus have a Good to know of their own: `good_to_know` in
+`build/menu-data.json`.)
 
 Facts we don't have yet work the same way too: `MAPS_EMBED`, near the top of
 `build/gen.py`, is empty, so there is no map; fill it in and the map appears

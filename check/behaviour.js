@@ -595,7 +595,7 @@ async function main() {
           maps: ['search', 'dir'].map(k => document.querySelectorAll('#visit a[href*="google.com/maps/' + k + '"]').length).join(' '),
           directions: (document.querySelector('#visit a[href*="google.com/maps/dir"]') || document.body).getAttribute('data-track'),
           reach: document.querySelectorAll('#visit .book-contact, #visit a[href^="tel:"], #visit a[href^="mailto:"]').length,
-          know: document.querySelectorAll('#visit .gtk-items > div').length,
+          know: document.querySelectorAll('#visit .gtk-items > div').length, knowTitle: !!document.querySelector('#visit #s-gtk'),
         };
       });
       ok(at.h1 === say.title && (at.live ? at.title === 'P H1' && at.over : /^P H1 P$/.test(at.title)), p + ': over the booking box, its title and no ' +
@@ -618,9 +618,9 @@ async function main() {
          !/\d/.test(at.deliverySays.replace(/3 km/g, '').split(phone).join('')) && !/grab|shopee|\bfee\b|phí|minimum|tối thiểu/i.test(at.deliverySays),
          p + ': delivery, how far and how to order, with the phone and the messages, and no fee, hours, minimum order or app (' + at.delivery + ' ' +
          at.deliveryLinks.join(', ') + ')');
-      ok(say.hours.test(at.hours) && at.maps === '1 1' && at.directions === 'directions_click' && at.reach === 0 && at.know >= 1,
-         p + ': Visit has the hours with the closed day, the address with Open in Google Maps and Directions, and Good to know, but not the ways to ' +
-         'reach us again (' + at.hours + '; ' + at.know + ' answers)');
+      ok(say.hours.test(at.hours) && at.maps === '1 1' && at.directions === 'directions_click' && at.reach === 0 && at.knowTitle === at.know > 0,
+         p + ': Visit has the hours with the closed day and the address with Open in Google Maps and Directions, not the ways to reach us again, and ' +
+         'Good to know only with something in it (' + at.hours + '; ' + at.know + ' answers)');
       if (at.live) {
         // Pressing each of those links sends its own event
         await page.evaluate(() => document.addEventListener('click', e => e.preventDefault()));
@@ -834,6 +834,14 @@ async function main() {
 
   console.log('The menus');
   {
+    // Nothing about children, on any page for guests (the summary of the website review). The
+    // careers pages are about something else, and so is the line on alcohol and under-18s
+    const about = [];
+    for (const p of (await everyPage()).filter(x => !/\/(jobs|privacy)\//.test(x))) {
+      const said = /\bchild(ren)?\b|\bkids?\b|high chair|trẻ em|trẻ nhỏ|các bé|ghế ăn/i.exec((await (await fetch(base + p)).text()).replace(/<script[\s\S]*?<\/script>/g, ''));
+      if (said) about.push(p + ': ' + said[0]);
+    }
+    ok(!about.length, 'no page for guests says anything about children' + (about.length ? ' (' + about.join('; ') + ')' : ''));
     // Easy to read on a phone (website review: "too little leading, items too close together"):
     // the space between two dishes plainly more than the space inside one, descriptions of 15px
     // or more with room for Vietnamese accents, clear space over each section, long names and

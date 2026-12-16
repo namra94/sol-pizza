@@ -437,8 +437,8 @@ html:not(.is-open) .when-open, html.is-open .when-pre { display: none !important
 /* ------------------------------------------------------------------ reservations
    /booking/: the booking box (#book), other ways to reach us, groups and private dining
    (#groups), delivery (#delivery), then Visit (#visit): the hours and the address side by
-   side, the map, the photo of the building and Good to know. Space sets the sections
-   apart, never a rule. */
+   side, then the map, the photo of the building and Good to know, once we have them. Space
+   sets the sections apart, never a rule. */
 .page-booking .offer.booking { margin-top: 40px; }
 .offer.booking .offer-note { margin-top: 22px !important; }
 .reach { margin-top: 84px; }
@@ -450,6 +450,10 @@ html:not(.is-open) .when-open, html.is-open .when-pre { display: none !important
 .visit-info .visit-links { margin-top: 0; }
 .visit-info .visit-links .link-sc + .link-sc { margin-top: 10px; }
 .visit .prose-section { margin-top: 72px; }
+/* the last thing on the page (the hours and the address, or the map once it's in, until there
+   is a photo or an answer under Good to know): the footer's rule is its lower one, as it is
+   for the menus' last box (printed-menu.css) */
+.visit > .wrap:last-child > :is(.visit-info, .map-panel) { margin-bottom: calc(-1 * var(--foot)); border-bottom: 0; }
 @media (min-width: 901px) {
   .visit .visit-info { grid-template-columns: repeat(2, 1fr); }     /* two columns: the third was the ways to reach us */
 }
@@ -674,6 +678,8 @@ main > .wrap:last-child > .home-news { margin-bottom: calc(-1 * var(--foot)); bo
 .map-ask .map-note { margin-top: 16px; font-size: var(--fs-small); line-height: 1.5; color: var(--ink-muted); }
 .map-panel iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 html:not(.js) .map-panel[data-map] { display: none; }
+/* (and when it was the last thing on the page, the box above it keeps its own lower line) */
+html:not(.js) main:has(> .visit > .wrap:last-child > .map-panel[data-map]) + .site-footer .footer-inner { border-top: 0; }
 /* straight under the hours and the address: their lower rule is its top */
 .map-panel[data-map] { border-top: 0; }
 @media (max-width: 760.98px) {
@@ -723,6 +729,8 @@ html:not(.js) .map-panel[data-map] { display: none; }
     border-bottom: 1px solid var(--line-brand);
   }
   .section-menu .footer-inner, .page-press .footer-inner, .page-event .footer-inner { border-top: 0; }
+  .visit > .wrap:last-child > .visit-info { margin-bottom: 0; border-bottom: 1px solid var(--line-brand); }
+  main:has(> .visit > .wrap:last-child > :is(.visit-info, .map-panel)) + .site-footer .footer-inner { border-top: 0; }
 }
 
 /* ------------------------------------------------------------------ press, 404

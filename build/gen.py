@@ -2452,16 +2452,18 @@ VISIT_FAQ = [
 
 
 def visit_faq():
-    """Good to know: the answers we have, then (full build only) the questions waiting."""
-    have = [(q, a) for _, _, q, a in VISIT_FAQ if a]
-    rows = [(t('Children', 'Trẻ em'),
-             t('Very welcome. We have high chairs, and the kitchen will happily make something plain.',
-               'Rất hoan nghênh. Có ghế ăn cho bé, và bếp sẵn sàng làm món đơn giản.'))] + have
-    waiting = ''.join(gate(key, what, '<dl class="gtk-items"><div><dt>%s</dt><dd>%s</dd></div></dl>'
-                           % (q, t('[to come]', '[sẽ cập nhật]')))
-                      for key, what, q, a in VISIT_FAQ if not a)
-    return ('<dl class="gtk-items">%s</dl>%s'
-            % (''.join('<div><dt>%s</dt><dd>%s</dd></div>' % r for r in rows), waiting))
+    """Good to know, under its heading: the answers we have, then (full build only) the
+    questions waiting. While there is no answer at all, as now, sol.pizza has none of it,
+    heading included."""
+    have = ''.join('<div><dt>%s</dt><dd>%s</dd></div>' % (q, a) for _, _, q, a in VISIT_FAQ if a)
+    rows = ('<dl class="gtk-items">%s</dl>' % have if have else '') + ''.join(
+        gate(key, what, '<dl class="gtk-items"><div><dt>%s</dt><dd>%s</dd></div></dl>'
+             % (q, t('[to come]', '[sẽ cập nhật]')))
+        for key, what, q, a in VISIT_FAQ if not a)
+    if not rows:
+        return ''
+    return ('<div class="wrap"><section class="prose-section" aria-labelledby="s-gtk"><header class="section-head">'
+            '<h3 id="s-gtk">%s</h3></header>%s</section></div>\n' % (t('Good to know', 'Thông tin hữu ích'), rows))
 
 
 def visit_map():
@@ -2493,8 +2495,8 @@ def visit_section():
     /vi/booking/#visit): what the Visit page held until the website review of November 2026.
     The hours with the closed day and, until we open, "from the day we open"; the address
     with Open in Google Maps and Directions; the map (visit_map()); the photo of the
-    building; and Good to know (visit_faq(), with its gates). The ways to reach us are
-    further up the page."""
+    building; and Good to know (visit_faq(), with its gates), once it has an answer. The
+    ways to reach us are further up the page."""
     hours_rows = ''.join('<div><dt>%s</dt><dd>%s</dd></div>' % row for row in (
         [(t(en_list([EN_DAYS[d] for d in CLOSED_DAYS]), ' và '.join(VI_DAYS_CAP[d] for d in CLOSED_DAYS)),
           t('Closed', 'Đóng cửa'))] if CLOSED_DAYS else []) + [(HOURS_DAYS, HOURS_SPAN)])
@@ -2505,9 +2507,7 @@ def visit_section():
   <section aria-labelledby="v-hours"><h3 class="label" id="v-hours">{l_hours}</h3><dl class="hours">{hours_rows}</dl>{last}{from_open}</section>
   <section aria-labelledby="v-addr"><h3 class="label" id="v-addr">{l_addr}</h3><p>{addr}</p><p class="visit-links"><a class="link-sc" href="{maps}">{maps_t}</a><a class="link-sc" href="{directions}" data-track="directions_click">{directions_t}</a></p></section>
 </div></div>
-{the_map}{photo}
-<div class="wrap"><section class="prose-section" aria-labelledby="s-gtk"><header class="section-head"><h3 id="s-gtk">{gtk}</h3></header>{faq}</section></div>
-</section>""".format(
+{the_map}{photo}{faq}</section>""".format(
         sun=sun(6), h=t('Visit', 'Ghé thăm'),
         lead=t('Sol is on the first two floors of No 7, Lane 88 Quang An.%s'
                % by_state(' We’re opening soon.', ''),
@@ -2522,8 +2522,7 @@ def visit_section():
         l_addr=t('Address', 'Địa chỉ'), addr=t(ADDRESS_EN, ADDRESS_VI),
         maps=MAPS_URL, maps_t=MAPS_LINK_TEXT, directions=DIRECTIONS_URL, directions_t=DIRECTIONS,
         the_map='<div class="wrap">%s</div>\n' % the_map if the_map else '',
-        photo=band('visit', 'band wrap-wide'),
-        gtk=t('Good to know', 'Thông tin hữu ích'), faq=visit_faq(),
+        photo=band('visit', 'band wrap-wide'), faq=visit_faq(),
     )
 
 
