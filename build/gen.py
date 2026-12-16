@@ -3636,13 +3636,14 @@ def build_site_login():
 #     December 2026: that address leads here now (src/_redirects), and so does the
 #     cookie banner's "Cookie notice" link. Cleared by the lawyer (13 Oct 2026)
 # Each keeps its own title and "Last updated" date, word for word: they are two
-# notices, so the page has two h1s. The guest privacy notice joins them as a third
-# section, not a page, once the lawyer approves it (build_guest_privacy()). The page
-# is noindex, and stays outside the site password (wrangler.jsonc).
+# notices, so the page has two h1s. The title in the browser's tab names the page, so it
+# names both (the one in src/privacy/index.html names the applicants' notice alone, and
+# isn't used). The guest privacy notice joins them as a third section, not a page, once
+# the lawyer approves it (build_guest_privacy()). The page is noindex, and stays outside
+# the site password (wrangler.jsonc).
 # ==========================================================================
 def build_privacy():
     h = read(os.path.join(SRC, 'privacy', 'index.html'))
-    title = re.search(r'<title>(.*?)</title>', h, re.S).group(1)
     desc = re.search(r'<meta name="description" content="([^"]*)"', h).group(1)
     body = re.search(r'<main><div class="wrap">(.*)</div></main>', h, re.S).group(1)
     en = body.split('<div class="langblock" id="en">', 1)[1].split('<div class="langblock">', 1)[0]
@@ -3662,7 +3663,7 @@ def build_privacy():
     main = ('<main id="main" class="wrap">\n' + block(en, 'en', 'en') + block(vi, 'vi', 'vi-notice')
             + nbsp(cookie_notice()) + '</main>\n')
     return page('/privacy/', 'page-privacy',
-                (title, 'Thông báo bảo mật dành cho ứng viên — Sol'),
+                ('Privacy and cookies — Sol', 'Bảo mật và cookie — Sol'),
                 (desc, 'Cách Sol thu thập, sử dụng và lưu trữ dữ liệu cá nhân của ứng viên, theo Luật '
                        'Bảo vệ dữ liệu cá nhân số 91/2025/QH15.'),
                 main, index=False, extra='<meta name="robots" content="noindex, follow">',

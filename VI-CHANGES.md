@@ -18,17 +18,18 @@ The rest of this pull request changes no Vietnamese: there are fewer lines (rule
 | Page | English | Old VI | New VI |
 | --- | --- | --- | --- |
 | every page, the footer | Privacy & cookies: one link, where there were two (was: Privacy · Cookies) | Bảo mật · Cookie | Bảo mật & cookie |
+| /privacy/ | page title, in the browser’s tab and in a shared link: Privacy and cookies — Sol (was: Applicant privacy notice — Sol) | Thông báo bảo mật dành cho ứng viên — Sol | Bảo mật và cookie — Sol |
 
 ### No longer on the site
 
 | Page | English | Old VI |
 | --- | --- | --- |
-| /privacy/cookies/ | page title and meta description: Cookies — Sol · What sol.pizza keeps in your browser, and how to change your choice. (`/privacy/` keeps its own, unchanged) | Cookie — Sol · Những gì sol.pizza lưu trong trình duyệt của bạn, và cách thay đổi lựa chọn. |
+| /privacy/cookies/ | page title and meta description: Cookies — Sol · What sol.pizza keeps in your browser, and how to change your choice. (`/privacy/` keeps its own meta description; its title is new, above) | Cookie — Sol · Những gì sol.pizza lưu trong trình duyệt của bạn, và cách thay đổi lựa chọn. |
 | every page, the footer (full preview only) | the two links meant for the day the guest privacy notice became a page: Privacy · Applicant privacy. It will join the privacy page instead, and the footer keeps its one link | Quyền riêng tư · Bảo mật cho ứng viên |
 
 ### Questions for Linh
 
-1. **“Bảo mật & cookie”**, the footer’s one link to the privacy page: is “&” right there, or would “Bảo mật và cookie” read better?
+1. **“Bảo mật & cookie”**, the footer’s one link to the privacy page: is “&” right there, or would “Bảo mật và cookie” read better? (The page’s title says “và”, as the English says “and”.)
 
 ## Website review, November 2026: the group enquiry sends for real (9 Dec 2026)
 

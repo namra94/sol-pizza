@@ -396,16 +396,17 @@ async function main() {
                       await lands('/privacy/cookies/', '/privacy/', 'cookies'), await lands('/privacy/cookies/?lang=vi', '/vi/privacy/', 'cookies')];
     ok(landings.every(l => l.ok), 'and the browser lands on the part itself, below the bar, in the right language (' +
        landings.map(l => l.text).join('; ') + ')');
-    // The privacy page: both notices, each under its own title, in each language
-    for (const [p, want] of [['/privacy/', 'Applicant privacy notice | Cookies on sol.pizza'],
-                             ['/vi/privacy/', 'Thông báo bảo mật dành cho ứng viên | Cookie trên sol.pizza']]) {
+    // The privacy page: its title names both notices, and each is there under its own, in each language
+    for (const [p, name, want] of [['/privacy/', 'Privacy and cookies — Sol', 'Applicant privacy notice | Cookies on sol.pizza'],
+                                   ['/vi/privacy/', 'Bảo mật và cookie — Sol', 'Thông báo bảo mật dành cho ứng viên | Cookie trên sol.pizza']]) {
       await page.goto(base + p, {waitUntil: 'domcontentloaded'});
+      const tab = await page.title();
       const titles = await page.$$eval('main h1', hs => hs.map(h => h.textContent.trim()).join(' | '));
       const tables = await page.$$eval('#cookies table', ts => ts.length);
       await page.click('#cookies [data-consent-open]');
-      ok(titles === want && tables === 3 && await page.isVisible('#consent-settings'),
-         p + ': the applicants’ notice, then the cookie notice with its tables and its own Cookie settings button, which opens the choices (' +
-         titles + ')');
+      ok(tab === name && titles === want && tables === 3 && await page.isVisible('#consent-settings'),
+         p + ', “' + tab + '”: the applicants’ notice, then the cookie notice with its tables and its own Cookie settings button, which ' +
+         'opens the choices (' + titles + ')');
       await page.reload({waitUntil: 'domcontentloaded'});
     }
     await page.goto(base + '/privacy/#cookies', {waitUntil: 'domcontentloaded'});
