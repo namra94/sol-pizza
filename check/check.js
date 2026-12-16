@@ -9,7 +9,7 @@
 //      Worker runs it: the message, every field checked again, where it goes (never
 //      Supply) and where it doesn't, and the limit per address (enquiry.js; no browser)
 //   4. behaviour: languages, cookies, header, phone bar, events, the booking frame, the
-//      enquiry form (behaviour.js)
+//      enquiry form, and that no two lines sit together on any page (behaviour.js)
 //   5. accessibility: axe on every page in both languages, and on the enquiry form's
 //      two endings, not sent and sent (axe.js)
 //   with a URL (npm run check -- https://…): behaviour and axe there too,

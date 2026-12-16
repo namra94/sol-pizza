@@ -1,7 +1,7 @@
 /* Sol — "Printed menu" layout.
    Cream paper, centred type, red rules: the site reads like a trattoria menu card.
    Load after tokens.css. One stylesheet for every page; mobile layout below 761px.
-   No shadows, no rounded cards: hard corners and 1px rules only.
+   No shadows, no rounded cards: hard corners and 1px rules only, one at a time.
    sol.pizza repo: so a bilingual label keeps its look, three descendant-span
    selectors below skip [data-l] (the English / Vietnamese spans), and
    .filled li span + span is now a child selector (.filled li > span + span).
@@ -23,6 +23,12 @@
    below, without the second line its ::before and ::after drew 5px inside each.
    (build/design/kitchen/kitchen.css, the staff pages' frozen copy, keeps all three
    as they were.)
+   Single lines (December 2026): where two rules met with nothing but paper between them
+   there is one now. The current Food / Wine / Bar tab is marked on the line under the
+   tabs, not above it; "Good to know" shares a line with Happy hour above it and with the
+   footer below it (--foot, tokens.css); the role cards on /jobs/ share the lines between
+   them (three to a row: site.css); and the offer box's rules run the full width of the
+   column (they stopped 8px short at each end).
    Rules no page used, out (December 2026): the old header (.site-header, .navbar and the
    language buttons, .lang button: the guest pages' header is in site.css, the staff
    pages' in kitchen.css), .menu-card (which had a second rule 7px outside its border),
@@ -152,10 +158,12 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* the Food / Wine / Bar tabs */
 .subnav { display: none; background: var(--surface); }
 .section-menu .subnav { display: block; }
-.subnav ul { display: flex; justify-content: center; gap: 56px; padding-top: 20px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.subnav ul { display: flex; justify-content: center; gap: 56px; padding-top: 20px; border-bottom: 1px solid var(--line); }
+.subnav li { display: grid; }      /* the tabs equally tall, though one's name takes two lines */
 .subnav a {
   display: block;
-  padding-bottom: 6px;
+  margin-bottom: -1px;             /* onto the line under the tabs: the current one's mark is part of it */
+  padding-bottom: 17px;
   border-bottom: 2px solid transparent;
   font-family: var(--display);
   font-size: var(--fs-h3);
@@ -305,11 +313,17 @@ html.sheet-open { overflow: hidden; }
 .good-to-know ul { padding-left: 20px; list-style: disc; }
 .good-to-know li + li { margin-top: 4px; }
 .good-to-know li::marker { color: var(--sol-red); }
+/* One line where two boxes meet: straight after an offer (Happy hour), the offer's lower
+   rule is this box's upper one; and at the end of a page the footer's rule is its lower
+   one (the box takes up the space before the footer, --foot; on paper: site.css, print). */
+.offer + .good-to-know { margin-top: 0; border-top: 0; }
+.good-to-know:last-child { margin-bottom: calc(-1 * var(--foot)); border-bottom: 0; }
 
 /* the offer box: wine night, happy hour, calls to action. One rule above and one
-   below (November 2026: it had a second line, 5px inside each) */
+   below (November 2026: it had a second line, 5px inside each), as wide as the page's
+   other rules, so that two can be one where boxes meet */
 .offer {
-  margin: 100px 8px 0;
+  margin: 100px 0 0;
   padding: 48px 24px 50px;
   border-top: 1px solid var(--line-brand);
   border-bottom: 1px solid var(--line-brand);
@@ -387,7 +401,7 @@ html.sheet-open { overflow: hidden; }
 .privacy-links [lang="vi"] { font-family: "EB Garamond", Georgia, serif; }
 
 /* ------------------------------------------------------------------ footer */
-.site-footer { margin-top: 120px; text-align: center; }
+.site-footer { margin-top: var(--foot); text-align: center; }
 .footer-inner { padding-top: 52px; padding-bottom: 40px; border-top: 1px solid var(--line-brand); }
 .footer-logo { display: inline-block; }
 .footer-logo img { height: 32px; width: auto; }
@@ -415,7 +429,8 @@ html.sheet-open { overflow: hidden; }
   .visit-info { grid-template-columns: 1fr; }
   .visit-info > section { border-left: 0; }
   .visit-info > section + section { border-top: 1px solid var(--line-brand); }
-  .role-list { grid-template-columns: 1fr; }
+  .role-list { grid-template-columns: 1fr; gap: 0; }       /* one under another, they share the line between them */
+  .role + .role { border-top: 0; }
   .footer-cols { grid-template-columns: repeat(2, 1fr); row-gap: 36px; }
 }
 
@@ -433,8 +448,8 @@ html.sheet-open { overflow: hidden; }
   .mbar img { height: 26px; width: auto; }
   .burger { justify-self: end; width: 44px; height: 44px; margin-right: -10px; display: grid; place-items: center; color: var(--wood); }
 
-  .subnav ul { gap: 28px; padding-top: 14px; padding-bottom: 12px; }
-  .subnav a { padding-bottom: 4px; line-height: 30px; }
+  .subnav ul { gap: 28px; padding-top: 14px; }
+  .subnav a { padding-bottom: 12px; line-height: 30px; }
   .subnav a span:not([data-l]) { display: none; }
 
   .hero { margin-top: 36px; }
@@ -467,7 +482,6 @@ html.sheet-open { overflow: hidden; }
   .split.about { margin-top: 72px; }
   .benefit-list li { padding-left: 30px; }
   .benefit-list .sun { top: 16px; width: 16px; height: 16px; }
-  .site-footer { margin-top: 80px; }
   .footer-inner { padding-top: 40px; padding-bottom: 32px; }
   .footer-cols { grid-template-columns: 1fr; gap: 26px; margin-top: 30px; }
   .legal { margin-top: 36px; }

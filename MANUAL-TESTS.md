@@ -27,6 +27,10 @@ sol.pizza → Delete).
       `sol.pizza/private-dining/` opens Reservations at Groups and private dining;
       `sol.pizza/privacy/cookies/` opens the privacy page at "Cookies on sol.pizza", below
       the applicants' notice.
+- [ ] Lines: look down a menu page and `/jobs/` on the phone. No two lines sit together: the
+      cookie banner has one along its top and its three buttons share theirs, the bar at
+      the foot has one above Book · Call · Directions, the last box of the menu ends on the
+      footer's line, and the job cards share the line between them.
 - [ ] **Book** in the phone bar: the booking page: the booking form loads, and a test
       booking goes through (cancel it after).
 - [ ] **Directions**: Google Maps (the app, or the website) opens with the way to Sol.

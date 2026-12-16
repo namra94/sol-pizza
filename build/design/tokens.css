@@ -63,6 +63,7 @@
   /* layout */
   --wrap: 1040px;
   --gutter: 24px;
+  --foot: 120px;          /* the space between a page and its footer's rule */
 }
 
 /* brand faces, per licence (English pages only) */
@@ -79,6 +80,7 @@ html:not(:lang(vi)) {
 @media (max-width: 760.98px) {
   :root {
     --gutter: 20px;
+    --foot: 80px;
     --fs-label: 12px;
     --fs-small: 15px;
     --fs-body: 17px;

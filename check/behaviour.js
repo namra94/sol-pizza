@@ -1,8 +1,9 @@
 // What the guest pages do, in a real browser: the language addresses and the EN · VI
 // choice, the cookie banner (and that nothing optional loads before a yes), the
 // header, the phone bar, the events, the booking frame, the enquiry form (with the
-// Worker stood in for: sent, not sent, a dry run, from the keyboard), and that the
-// kitchen and the back office have none of it.
+// Worker stood in for: sent, not sent, a dry run, from the keyboard), that no two
+// lines sit together on any page, and that the kitchen and the back office have none
+// of it.
 //   node behaviour.js                 the local build (../dist), served by serve.js
 //   node behaviour.js <base URL>      a Preview URL or sol.pizza
 const {chromium} = require('playwright');
@@ -113,6 +114,12 @@ async function main() {
     ok(new Set(sizes).size === 1, 'Accept all, Reject all and Settings look alike (' + sizes.join(' | ') + ')');
     ok((await page.getAttribute('#consent .consent-text a', 'href')) === '/privacy/#cookies',
        'its Cookie notice link goes to the notice’s part of the privacy page');
+    ok(await page.$eval('#consent', b => getComputedStyle(b).borderTopWidth === '1px' && getComputedStyle(b, '::before').content === 'none'),
+       'one line along its top, not two');
+    ok(await page.evaluate(() => {
+      const [all, none, settings] = ['all', 'none', 'settings'].map(w => document.querySelector('#consent [data-consent="' + w + '"]').getBoundingClientRect());
+      return all.right === none.left && Math.abs(all.bottom - settings.top) < 0.5 && Math.abs(settings.right - none.right) < 0.5;
+    }), 'its three buttons share the lines between them');
     await page.click('[data-consent="none"]');
     ok(!(await page.isVisible('#consent')), 'Reject all closes the banner');
     ok(await page.isVisible('.actionbar'), 'the phone bar appears');
@@ -332,6 +339,18 @@ async function main() {
     const marks = [await current('/booking/'), await current('/jobs/'), await current('/jobs/waiter/'), await current('/menu/wine/'), await current('/about/')];
     ok(marks.join(' | ') === 'Reservations=page | Careers=page | Careers=true | Menu=true | ',
        'the current tab: Reservations on /booking/, Careers on the jobs pages, Menu on the menus, none on /about/ (' + marks.join(' | ') + ')');
+    await page.goto(base + '/jobs/', {waitUntil: 'domcontentloaded'});
+    const mark = await page.evaluate(() => {
+      const tab = document.querySelector('.sitebar .nav-links a[aria-current]'), line = getComputedStyle(tab, '::after');
+      return {foot: tab.getBoundingClientRect().bottom - parseFloat(line.bottom) - document.querySelector('.sitebar').getBoundingClientRect().bottom,
+              thick: line.borderBottomWidth, underline: getComputedStyle(tab).textDecorationLine};
+    });
+    ok(Math.abs(mark.foot) < 0.5 && mark.thick === '3px' && mark.underline === 'none',
+       'it is marked on the bar’s own rule, thicker there, with no second line above it (' + JSON.stringify(mark) + ')');
+    await page.hover('.sitebar [data-menu-link]');
+    ok(await page.isVisible('.sitebar .subnav-drop') &&
+       (await page.$eval('.sitebar .nav-links a[aria-current]', a => getComputedStyle(a, '::after').content)) === 'none',
+       'and with Food / Wine / Bar open over that rule, no mark is left without it');
     await ctx.close();
   }
   {
@@ -822,6 +841,82 @@ async function main() {
       ok(posts === 1 && landed, 'an enquiry form fills and sends from the keyboard, and the focus lands on the confirmation');
     }
     await ctx.close();
+  }
+
+  console.log('Single lines');
+  {
+    // Arman wants no double lines (December 2026): where two would meet with nothing but paper
+    // between them, there is one. This measures the lines on every public page, those across it
+    // and the upright ones, on a phone and a laptop:
+    //   a rule: an edge drawn across a part of the page that isn't a closed box
+    //   a box's edge, unless the box is filled (a red button, a form's white field)
+    //   an underline: a link's own
+    // Two rules with nothing between them, however far apart (up to 130px: the space before the
+    // footer is 120), two boxes one right under the other or side by side, a box right under a
+    // rule (or over one), and an underline right above either are double lines. Only borders can
+    // be measured, so a line drawn any other way (a ::before or ::after, an outline, a shadow) is
+    // reported as it is: the one there should be is the current tab's mark, on the bar's own rule.
+    const doubled = () => {
+      const clear = c => /rgba\(.*, 0\)|transparent/.test(c), paper = getComputedStyle(document.body).backgroundColor;
+      const drawn = (s, side) => parseFloat(s['border' + side + 'Width']) > 0 && s['border' + side + 'Style'] !== 'none' &&
+                                 !clear(s['border' + side + 'Color']);
+      const name = e => e.tagName.toLowerCase() + (e.id ? '#' + e.id : e.classList.length ? '.' + [...e.classList].join('.') : '');
+      const across = [], upright = [], things = [], out = [];            // a line: p0 to p1 thick, q0 to q1 long
+      const layer = e => { for (; e; e = e.parentElement) if (getComputedStyle(e).position === 'fixed') return e; return null; };
+      for (const e of document.body.querySelectorAll('*')) {
+        const s = getComputedStyle(e), r = e.getBoundingClientRect();
+        if (s.visibility === 'hidden' || !r.width || !r.height) continue;
+        for (const p of ['::before', '::after']) {
+          const q = getComputedStyle(e, p);
+          if (q.content === 'none' || q.content === 'normal' || e.matches('.sitebar .nav-links a[aria-current]')) continue;
+          if (drawn(q, 'Top') || drawn(q, 'Bottom') || (parseFloat(q.height) <= 3 && parseFloat(q.width) >= 30 && !clear(q.backgroundColor))) {
+            out.push(name(e) + p + ' draws a line');
+          }
+        }
+        if (s.boxShadow !== 'none' || (s.outlineStyle !== 'none' && !e.matches('.gated'))) out.push(name(e) + ' has an outline or a shadow');
+        const own = layer(e), filled = s.backgroundImage !== 'none' || !(clear(s.backgroundColor) || s.backgroundColor === paper);
+        const sides = drawn(s, 'Left') || drawn(s, 'Right');
+        if (/^(img|svg|iframe|input|textarea)$/i.test(e.tagName) || (sides && filled)) { things.push({own, r}); continue; }
+        const kind = sides ? 'box' : e.tagName === 'A' || /^inline/.test(s.display) ? 'underline' : 'rule';
+        const wide = {own, e, kind, q0: r.left, q1: r.right}, tall = {own, e, kind, q0: r.top, q1: r.bottom};
+        if (drawn(s, 'Top')) across.push({...wide, p0: r.top, p1: r.top + parseFloat(s.borderTopWidth)});
+        if (drawn(s, 'Bottom')) across.push({...wide, p0: r.bottom - parseFloat(s.borderBottomWidth), p1: r.bottom});
+        if (drawn(s, 'Left')) upright.push({...tall, p0: r.left, p1: r.left + parseFloat(s.borderLeftWidth)});
+        if (drawn(s, 'Right')) upright.push({...tall, p0: r.right - parseFloat(s.borderRightWidth), p1: r.right});
+      }
+      for (let n, w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); (n = w.nextNode());) {
+        if (!n.data.trim() || !n.parentElement.offsetParent || n.parentElement.closest('.visually-hidden')) continue;
+        const range = document.createRange(), own = layer(n.parentElement);
+        range.selectNodeContents(n);
+        for (const r of range.getClientRects()) things.push({own, r});
+      }
+      const far = {'rule rule': 130, 'box box': 45, 'rule box': 45, 'box rule': 45, 'underline rule': 20, 'underline box': 20};
+      for (const [lines, p0, p1, q0, q1] of [[across, 'top', 'bottom', 'left', 'right'], [upright, 'left', 'right', 'top', 'bottom']]) {
+        for (const a of lines) for (const b of lines) {
+          const gap = b.p0 - a.p1, from = Math.max(a.q0, b.q0), to = Math.min(a.q1, b.q1);
+          if (a.e === b.e || a.own !== b.own || gap < 0 || !(gap <= far[a.kind + ' ' + b.kind]) || to - from < 30) continue;
+          if (things.some(t => t.own === a.own && t.r[p1] > a.p1 + 1 && t.r[p0] < b.p0 - 1 && t.r[q1] > from && t.r[q0] < to)) continue;
+          out.push(name(a.e) + ' and ' + name(b.e) + ', ' + Math.round(gap) + 'px' + (lines === upright ? ' side by side' : ''));
+        }
+      }
+      return [...new Set(out)];
+    };
+    const found = [], pages = await everyPage();
+    for (const width of [390, 1280]) {
+      for (const [list, first] of [[pages, false], [['/', '/vi/'], true]]) {                   // then a first visit, the cookie banner up
+        const {ctx, page} = await visitor({width, height: 900});
+        if (!first) await ctx.addInitScript(consent.store, consent.choice({}, V));
+        for (const p of list) {
+          await page.goto(base + p, {waitUntil: 'domcontentloaded'});      // (not 'load': that waits for ResDiary)
+          // the sections that fade in, where they end up
+          await page.addStyleTag({content: '.reveal { transform: none !important; transition: none !important; }'});
+          for (const d of await page.evaluate(doubled)) found.push(p + ' at ' + width + (first ? ', first visit' : '') + ': ' + d);
+        }
+        await ctx.close();
+      }
+    }
+    ok(pages.length > 20 && !found.length, 'no two lines with nothing between them, on ' + pages.length + ' pages at a phone’s width and ' +
+       'a laptop’s, nor in the cookie banner' + (found.length ? ' (' + found.join('; ') + ')' : ''));
   }
 
   console.log('Pages: events, the home page, 404');

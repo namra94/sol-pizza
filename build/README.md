@@ -79,7 +79,7 @@ no browser) and the guests' enquiry as the Worker takes it and passes it on
 (`enquiry.js`, the same way), then what a browser
 can check: the behaviour (languages, cookie banner, header, phone bar, analytics events,
 the enquiry form with the Worker stood in for, Eclipse's dates, the keyboard, structured
-data: `behaviour.js`), accessibility
+data, and that no two lines sit together on any public page: `behaviour.js`), accessibility
 with axe on every page in both languages (`axe.js`), and screenshots at five widths in
 both languages (`screens.js`, of the URL when there is one); given a URL, also Lighthouse
 against the budgets
@@ -136,6 +136,21 @@ on screen (paper keeps the old rhythm: `site.css`, print); and the offer box has
 one rule above and one below, without the second line inside each. The header
 comment in each file lists what changed. Don't restyle them otherwise;
 put anything the design doesn't cover in `design/site.css`.
+
+**One line at a time.** Arman wants no double lines anywhere on the site (December 2026).
+Where two would meet with nothing but paper between them, one goes: a box that ends a
+page has no lower rule of its own, because the footer's closes it (`--foot` in
+`tokens.css` is the space it takes up; on paper, where a sheet can end between the two,
+the box keeps its line and the footer gives its up); Happy hour and the box under it share
+a line; a current tab is marked on the line under the tabs, not above it; the phone bar has
+its one rule, and no outlines on Call and Directions right beneath it; and boxes that stand
+together share the lines between them, like the cells of a table: the role cards, the
+cookie banner's buttons, and the team's and Eclipse's cards once those are in. A link in a
+sentence keeps its underline, and a form's fields their boxes. `check/behaviour.js`
+("Single lines") measures the lines on every public page, the upright ones too, on a phone
+and a laptop, and fails on a pair; it can measure borders only, so draw a line as a border.
+The same follow-up took out rules no page used: the header comments in `printed-menu.css`
+and `site.css` list them.
 
 `design/site.js` is the guest pages' script: the delivered header script (menu tabs,
 nav sheet), grown into the bar that stays at the top (and shows its small logo and
