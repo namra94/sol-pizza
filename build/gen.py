@@ -355,7 +355,7 @@ BOOK_SHORT = t('Book', 'Đặt bàn')
 INSTA_TEXT = t('@solhanoi on Instagram', '@solhanoi trên Instagram')
 INSTA_LINK = '<a href="%s">%s</a>' % (INSTAGRAM, INSTA_TEXT)
 JOBS_TAB   = t('Work with us', 'Tuyển dụng')           # the jobs pages' own name for themselves
-CAREERS    = t('Careers', 'Tuyển dụng')                # their tab and footer link
+CAREERS    = t('Careers', 'Tuyển dụng')                # their link in the footer and on the 404 page
 # The booking page's tab, footer link and eyebrow. Đặt chỗ, not Đặt bàn: the red button
 # beside the tab says Đặt bàn (Book).
 RESERVATIONS = t('Reservations', 'Đặt chỗ')
@@ -611,23 +611,20 @@ for _e in EVENTS:
                                'Eclipse %d: the line on what it is, then times, guest chefs, menu, price, how to '
                                'book' % _e['edition'])
 
-# The header's tabs and the nav sheet's: (key, href, name). Three, since the website
-# review of November 2026: Menu, which keeps its Food / Wine / Bar sub-tabs (MENU_TABS);
-# Reservations, the booking page (the red Book button beside it leads to the same page:
-# it is the call to action once a page has scrolled); and Careers, the jobs pages, which
-# are always public (its key is no section's). About and Events have no tab: the home
-# page leads to About, and shows the next event when there is one. The footer lists more
-# (FOOTER_PAGES).
+# The header's tabs and the nav sheet's: (SECTIONS key, href, name). Three, as Linh and
+# Quoc Anh asked (the summary of their website review, December 2026): Menu, which keeps
+# its Food / Wine / Bar sub-tabs (MENU_TABS); About; and Reservations, the booking page
+# (the red Book button beside it leads to the same page: it is the call to action once a
+# page has scrolled). Careers and Events have no tab: the footer leads to both, Events only
+# while it's public, and the home page shows the next event when there is one.
 NAV_TABS = [('menu', '/menu/', t('Menu', 'Thực đơn')),
-            ('booking', '/booking/', RESERVATIONS),
-            ('jobs', '/jobs/', CAREERS)]
-# The pages in the footer's list, in order, before Press and the legal pages: (key, or
-# None for a page that is always public, href, name).
-FOOTER_PAGES = [('menu', '/menu/', t('Menu', 'Thực đơn')),
-                ('booking', '/booking/', RESERVATIONS),
-                ('about', '/about/', t('About', 'Giới thiệu')),
-                ('events', '/events/', t('Events', 'Sự kiện')),
-                (None, '/jobs/', CAREERS)]
+            ('about', '/about/', t('About', 'Giới thiệu')),
+            ('booking', '/booking/', RESERVATIONS)]
+# The pages in the footer's list, in order, before Press and the legal pages: the header's
+# three first, in the header's order, then the two that have no tab: (key, or None for a
+# page that is always public, href, name).
+FOOTER_PAGES = NAV_TABS + [('events', '/events/', t('Events', 'Sự kiện')),
+                           (None, '/jobs/', CAREERS)]
 MENU_TABS = [  # (key, href, name, descriptor)
     ('food', '/menu/',      t('Food', 'Món ăn'),   t('Pizza, pasta and small plates', 'Pizza, mì Ý và món khai vị')),
     ('wine', '/menu/wine/', t('Wine', 'Vang'),     WINE_TAB),
@@ -678,9 +675,8 @@ def hidden_section(url):
 
 
 def shown_tabs():
-    """The tabs in the header and the nav sheet: those whose pages are public (Careers
-    always is)."""
-    return [tab for tab in NAV_TABS if tab[0] == 'jobs' or live(tab[0])]
+    """The tabs in the header and the nav sheet: those whose pages are public."""
+    return [tab for tab in NAV_TABS if live(tab[0])]
 
 
 def buttons(options):
@@ -1147,11 +1143,10 @@ def lang_switch(en_href, vi_href):
 def tab_current(key, cur):
     """aria-current for a header tab. cur: menu section (food / wine / bar), a SECTIONS key,
     jobs / role, or None. Menu is the current page on Food (/menu/) and the current section
-    on Wine and Bar; Careers is the current page on /jobs/ and the current section on the
-    role pages."""
+    on Wine and Bar. The careers pages (jobs, role) have no tab, so none is marked there."""
     if key == cur or (key == 'menu' and cur == 'food'):
         return ' aria-current="page"'
-    if (key == 'menu' and cur in ('wine', 'bar')) or (key == 'jobs' and cur == 'role'):
+    if key == 'menu' and cur in ('wine', 'bar'):
         return ' aria-current="true"'
     return ''
 
@@ -1234,7 +1229,7 @@ def company_line():
 
 
 def footer(news=True):
-    # Menu, Reservations, About, Events (only while it's public), Careers, Press, then
+    # Menu, About, Reservations, Events (only while it's public), Careers, Press, then
     # gift cards and the legal pages as they become public
     more = ([(href, name) for key, href, name in FOOTER_PAGES if key is None or live(key)]
             + [(href, name) for href, name in (('/press/', t('Press', 'Báo chí')),
@@ -2278,9 +2273,9 @@ def build_bar():
 # ABOUT  /about/   the restaurant introduction (/story/ redirects here)
 # Copy that was on home and /story/, in this order: "What Sol is" (its heading
 # is the page title), the three boxes, the home pull quote, then the Story page
-# as it was, under one heading. No tab leads here since the website review of
-# November 2026: the home page's About section does ("Read our story"), and the
-# footer.
+# as it was, under one heading. Its tab went with the website review of November
+# 2026 and came back with the review's summary (December 2026); the home page's
+# About section leads here too ("Read our story"), and the footer.
 # ==========================================================================
 # What Sol is: /about/'s title and its first lines, and the home page's About section
 ABOUT_H = t('A neighbourhood restaurant built around pizza.',

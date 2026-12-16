@@ -16,8 +16,8 @@ sol.pizza → Delete).
 - [ ] Scroll the home page: nothing jumps as it loads; the bar at the foot stays.
 - [ ] **VI** (top left): the page in Vietnamese at `sol.pizza/vi/`. In the same tab, type
       `sol.pizza` again: it opens in Vietnamese. **EN**: back to English.
-- [ ] The menu button (top right): the menu opens over the page; **Menu**,
-      **Reservations** and **Careers** each open their page; the × closes it.
+- [ ] The menu button (top right): the menu opens over the page; **Menu**, **About** and
+      **Reservations** each open their page; the × closes it. **Careers** is in the footer.
 - [ ] Scroll the home page to its end: About Sol, the newsletter and Visit each fade in
       as they arrive, and Visit is the last thing before the footer. There, **Open in
       Google Maps** and **Directions** open Maps, and the phone number, the email and

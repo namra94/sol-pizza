@@ -34,10 +34,10 @@ html[data-brand-fonts~="display"]:not(:lang(vi)) :is(h1, h2, h3, .h-lg) [lang="v
 }
 
 /* ------------------------------------------------------------------ tabs
-   Menu · Reservations · Careers in the header and the nav sheet. The current tab
-   (aria-current: "page", or "true" for Menu on Wine and Bar and for Careers on a role
-   page) is underlined in the sheet; in the bar, the bar's own lower rule is thicker under
-   it, rather than a second line above that rule. */
+   Menu · About · Reservations in the header and the nav sheet. The current tab
+   (aria-current: "page", or "true" for Menu on Wine and Bar) is underlined in the sheet;
+   in the bar, the bar's own lower rule is thicker under it, rather than a second line
+   above that rule. */
 .nav-links a[aria-current] { position: relative; }
 .nav-links a[aria-current]::after {
   content: "";

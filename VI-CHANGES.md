@@ -7,6 +7,22 @@ For Linh. Every Vietnamese line this build adds or changes, page by page: page �
 - To change a line, edit it in `build/gen.py` (or `build/menu-data.json` for the menu), in the `t('English', 'Tiếng Việt')` pair, and rebuild.
 - Not listed: typographic-only changes (straight to curly quotes, dash spacing), and the applicant privacy notice, whose text is unchanged.
 
+## Website review: Linh’s and Quoc Anh’s summary (16 Dec 2026)
+
+The second pass on the website review, from Linh’s and Quoc Anh’s summary of it. The header has three tabs: Thực đơn, **Giới thiệu** (back, with the word it always had) and Đặt chỗ. Tuyển dụng leaves the header and stays in the footer, whose list now starts with the same three, in the same order.
+
+### New and changed
+
+| Page | English | Old VI | New VI |
+| --- | --- | --- | --- |
+| every page | header tab and the phone’s menu: About (back: it was a tab until the review’s first pass) | — | Giới thiệu |
+
+### No longer on the site
+
+| Page | English | Old VI |
+| --- | --- | --- |
+| every page | header tab and the phone’s menu: Careers (it stays in the footer) | Tuyển dụng |
+
 ## Website review follow-ups: privacy and cookies on one page (16 Dec 2026)
 
 The cookie notice (`/vi/privacy/cookies/`) is now on the privacy page, `/vi/privacy/`, under the applicant privacy notice, at `#cookies`, and the old address leads there. Both notices are word for word as they were, with their tables and their “Cập nhật lần cuối” dates (checked: the two old pages held 144 pieces of text, and the one page holds the same 144, in the same order, in each language). One link changed where it goes, not its words: in the cookie notice’s Câu hỏi, “thông báo bảo mật dành cho ứng viên” now goes to that notice’s heading, higher up the same page, where it used to open the applicants’ page.

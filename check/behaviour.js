@@ -301,12 +301,13 @@ async function main() {
   // its address goes to the home page (build/gen.py, HIDE).
   const eventsPublic = (await fetch(base + '/events/', {redirect: 'manual'})).status === 200;
   {
-    // Three tabs (website review, November 2026), the same in the bar and in the phone's nav
-    // sheet, in each language, with the red Book button beside them
-    const want = {en: [['Menu', '/menu/'], ['Reservations', '/booking/'], ['Careers', '/jobs/']],
-                  vi: [['Thực đơn', '/vi/menu/'], ['Đặt chỗ', '/vi/booking/'], ['Tuyển dụng', '/vi/jobs/']]};
-    const more = {en: ['/menu/', '/booking/', '/about/'].concat(eventsPublic ? ['/events/'] : [], ['/jobs/', '/press/']),
-                  vi: ['/vi/menu/', '/vi/booking/', '/vi/about/'].concat(eventsPublic ? ['/vi/events/'] : [], ['/vi/jobs/', '/vi/press/'])};
+    // Three tabs (the summary of the website review, December 2026), the same in the bar and in
+    // the phone's nav sheet, in each language, with the red Book button beside them. The footer
+    // lists them first, in the same order, then Events (while public), Careers and Press
+    const want = {en: [['Menu', '/menu/'], ['About', '/about/'], ['Reservations', '/booking/']],
+                  vi: [['Thực đơn', '/vi/menu/'], ['Giới thiệu', '/vi/about/'], ['Đặt chỗ', '/vi/booking/']]};
+    const more = {en: ['/menu/', '/about/', '/booking/'].concat(eventsPublic ? ['/events/'] : [], ['/jobs/', '/press/']),
+                  vi: ['/vi/menu/', '/vi/about/', '/vi/booking/'].concat(eventsPublic ? ['/vi/events/'] : [], ['/vi/jobs/', '/vi/press/'])};
     for (const [lang, home] of [['en', '/'], ['vi', '/vi/']]) {
       const {ctx, page} = await visitor();
       await ctx.addInitScript(consent.store, consent.choice({}, V));
@@ -317,11 +318,11 @@ async function main() {
          ' (' + bar.map(t => t.join(' ')).join(', ') + ')');
       ok(JSON.stringify(sheet) === JSON.stringify(want[lang]), lang + ': the nav sheet lists the same three');
       const book = await links('.sitebar .btn-red');
-      ok(book.length === 1 && book[0][1] === want[lang][1][1] + '#book' && book[0][0] === (lang === 'vi' ? 'Đặt bàn' : 'Book'),
+      ok(book.length === 1 && book[0][1] === want[lang][2][1] + '#book' && book[0][0] === (lang === 'vi' ? 'Đặt bàn' : 'Book'),
          lang + ': and the red Book button stays, to the same page (' + book.map(t => t.join(' ')).join(', ') + ')');
       const footer = (await links('.footer-cols nav a')).map(t => t[1]);
       ok(JSON.stringify(footer.slice(0, more[lang].length)) === JSON.stringify(more[lang]),
-         lang + ': the footer lists Menu, Reservations, About, ' + (eventsPublic ? 'Events, ' : '') + 'Careers, Press, then the legal pages (' +
+         lang + ': the footer lists Menu, About, Reservations, ' + (eventsPublic ? 'Events, ' : '') + 'Careers, Press, then the legal pages (' +
          footer.join(' ') + ')');
       const notices = (await links('.site-footer a')).filter(t => /\/privacy\//.test(t[1]));
       ok(JSON.stringify(notices) === JSON.stringify([lang === 'vi' ? ['Bảo mật & cookie', '/vi/privacy/'] : ['Privacy & cookies', '/privacy/']]) &&
@@ -336,10 +337,11 @@ async function main() {
       await page.goto(base + p, {waitUntil: 'domcontentloaded'});
       return page.$$eval('.sitebar .nav-links a[aria-current]', as => as.map(a => a.textContent.trim() + '=' + a.getAttribute('aria-current')).join(' '));
     };
-    const marks = [await current('/booking/'), await current('/jobs/'), await current('/jobs/waiter/'), await current('/menu/wine/'), await current('/about/')];
-    ok(marks.join(' | ') === 'Reservations=page | Careers=page | Careers=true | Menu=true | ',
-       'the current tab: Reservations on /booking/, Careers on the jobs pages, Menu on the menus, none on /about/ (' + marks.join(' | ') + ')');
-    await page.goto(base + '/jobs/', {waitUntil: 'domcontentloaded'});
+    const marks = [await current('/booking/'), await current('/about/'), await current('/menu/wine/'), await current('/jobs/'), await current('/jobs/waiter/')];
+    ok(marks.join(' | ') === 'Reservations=page | About=page | Menu=true |  | ',
+       'the current tab: Reservations on /booking/, About on /about/, Menu on the menus, none on the careers pages, which the footer leads to (' +
+       marks.join(' | ') + ')');
+    await page.goto(base + '/booking/', {waitUntil: 'domcontentloaded'});
     const mark = await page.evaluate(() => {
       const tab = document.querySelector('.sitebar .nav-links a[aria-current]'), line = getComputedStyle(tab, '::after');
       return {foot: tab.getBoundingClientRect().bottom - parseFloat(line.bottom) - document.querySelector('.sitebar').getBoundingClientRect().bottom,
@@ -991,7 +993,7 @@ async function main() {
        'home: the hero, About Sol, ' + (eventsPublic ? 'the next Eclipse, ' : '') + 'the newsletter, then Visit, last (' + home.order + ')');
     ok(home.old === 0 && home.stacked, 'home: no row of section cards, tabs or carousel: the sections sit one under another');
     ok(home.fade, 'home: every section below the hero fades in as it comes into view, the hero never');
-    ok(home.about === '/about/', 'home: About Sol leads to the About page, which has no tab');
+    ok(home.about === '/about/', 'home: About Sol leads to the About page');
     const visit = await page.evaluate(() => {
       const v = document.getElementById('visit'), q = s => v.querySelector(s), all = s => [...v.querySelectorAll(s)];
       return {

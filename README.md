@@ -17,7 +17,7 @@ come" and `README-DEPLOY.md`).
 | Route (English; Vietnamese under `/vi/`) | Page | On sol.pizza |
 | --- | --- | --- |
 | `/` | Home, one long page: the hero (Book a table, See the menu) with the opening date or today's hours; then About Sol, which leads to `/about/`; the next Eclipse, when one is coming up; the newsletter; and Visit, last, at `/#visit`: hours, address, the ways to reach us, the map and good to know | Public (press quotes, the team and the map wait for their content) |
-| `/about/` | About: the restaurant introduction and our story (the old `/story/` redirects here). It has no tab: the home page's About section leads here, and the footer | Public |
+| `/about/` | About: the restaurant introduction and our story (the old `/story/` redirects here). The home page's About section leads here too | Public |
 | `/menu/` | Menu: Food | Public |
 | `/menu/wine/` | Menu: Wine (the old `/wine/` redirects here) | Public |
 | `/menu/bar/` | Menu: Bar | Public |
@@ -49,21 +49,21 @@ use. The old addresses in `src/_redirects` (`/story`, `/wine`, `/wines`, `/drink
 the site goes to an old address: the build's link check stops on one.
 
 The header: the logo at the top; under it a bar that stays at the top of the window as the
-page scrolls, with three tabs in the middle, Menu · Reservations · Careers (`NAV_TABS`
+page scrolls, with three tabs in the middle, Menu · About · Reservations (`NAV_TABS`
 in `build/gen.py`; the bar's lower line is thicker under the current one), and EN · VI at
 the right. Once the big logo has scrolled
 away, a small one fades in at the left and the red **Book** button before EN · VI; like
 the Reservations tab, it goes to the booking page in the same language. (At the top of a
 page the bar has no Book button: it would sit alone at one side, and the home page's own
-Book a table is in view.) About and Events have no tab: the home page leads to About, and
-shows the next event when there is one. On phones and tablets (below 1024px wide): a slim bar
+Book a table is in view.) Careers and Events have no tab: the footer leads to both, and
+the home page shows the next event when there is one. On phones and tablets (below 1024px wide): a slim bar
 with EN · VI, the logo and the menu button, and at the foot of the window a bar with Book,
 Call on English pages and Zalo on Vietnamese ones (Call until there's a Zalo number), and
 Directions, hidden on the booking page, and on the role pages while a hiring round
 is open (they have the Apply bar then). Menu keeps its Food /
 Wine / Bar tabs. The footer has the newsletter sign-up (on the home page it's in the
-page instead), Instagram and any other address in `SOCIAL`, and lists Menu, Reservations,
-About, Events (while it's public), Careers, Press and Privacy & cookies (one link, for the
+page instead), Instagram and any other address in `SOCIAL`, and lists Menu, About,
+Reservations, Events (while it's public), Careers, Press and Privacy & cookies (one link, for the
 page with both notices); its last line is the company, with its tax code once `TAX_CODE`
 is set, and **Cookie settings**.
 
