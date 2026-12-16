@@ -19,12 +19,13 @@ The rest of this pull request changes no Vietnamese: there are fewer lines (rule
 | --- | --- | --- | --- |
 | every page, the footer | Privacy & cookies: one link, where there were two (was: Privacy · Cookies) | Bảo mật · Cookie | Bảo mật & cookie |
 | /privacy/ | page title, in the browser’s tab and in a shared link: Privacy and cookies — Sol (was: Applicant privacy notice — Sol) | Thông báo bảo mật dành cho ứng viên — Sol | Bảo mật và cookie — Sol |
+| /privacy/ | meta description, under the title in a shared link, the two old pages’ joined: How Sol collects, uses and stores personal data from job applicants, what sol.pizza keeps in your browser, and how to change your choice. (was, for the applicants’ notice alone: How Sol collects, uses and stores personal data from job applicants, under the Law on Personal Data Protection 91/2025/QH15.) | Cách Sol thu thập, sử dụng và lưu trữ dữ liệu cá nhân của ứng viên, theo Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15. | Cách Sol thu thập, sử dụng và lưu trữ dữ liệu cá nhân của ứng viên, những gì sol.pizza lưu trong trình duyệt của bạn, và cách thay đổi lựa chọn. |
 
 ### No longer on the site
 
 | Page | English | Old VI |
 | --- | --- | --- |
-| /privacy/cookies/ | page title and meta description: Cookies — Sol · What sol.pizza keeps in your browser, and how to change your choice. (`/privacy/` keeps its own meta description; its title is new, above) | Cookie — Sol · Những gì sol.pizza lưu trong trình duyệt của bạn, và cách thay đổi lựa chọn. |
+| /privacy/cookies/ | page title and meta description: Cookies — Sol · What sol.pizza keeps in your browser, and how to change your choice. (`/privacy/`’s own are for both notices now, above) | Cookie — Sol · Những gì sol.pizza lưu trong trình duyệt của bạn, và cách thay đổi lựa chọn. |
 | every page, the footer (full preview only) | the two links meant for the day the guest privacy notice became a page: Privacy · Applicant privacy. It will join the privacy page instead, and the footer keeps its one link | Quyền riêng tư · Bảo mật cho ứng viên |
 
 ### Questions for Linh

@@ -396,17 +396,22 @@ async function main() {
                       await lands('/privacy/cookies/', '/privacy/', 'cookies'), await lands('/privacy/cookies/?lang=vi', '/vi/privacy/', 'cookies')];
     ok(landings.every(l => l.ok), 'and the browser lands on the part itself, below the bar, in the right language (' +
        landings.map(l => l.text).join('; ') + ')');
-    // The privacy page: its title names both notices, and each is there under its own, in each language
-    for (const [p, name, want] of [['/privacy/', 'Privacy and cookies — Sol', 'Applicant privacy notice | Cookies on sol.pizza'],
-                                   ['/vi/privacy/', 'Bảo mật và cookie — Sol', 'Thông báo bảo mật dành cho ứng viên | Cookie trên sol.pizza']]) {
+    // The privacy page: its title and its description (what a shared link shows) are for both notices,
+    // and each notice is there under its own title, in each language
+    for (const [p, name, both, want] of [
+      ['/privacy/', 'Privacy and cookies — Sol', /job applicants.*your browser/, 'Applicant privacy notice | Cookies on sol.pizza'],
+      ['/vi/privacy/', 'Bảo mật và cookie — Sol', /ứng viên.*trình duyệt/, 'Thông báo bảo mật dành cho ứng viên | Cookie trên sol.pizza']]) {
       await page.goto(base + p, {waitUntil: 'domcontentloaded'});
       const tab = await page.title();
+      const shared = await page.$$eval('meta[name="description"], meta[property="og:description"]', ms => ms.map(m => m.content));
       const titles = await page.$$eval('main h1', hs => hs.map(h => h.textContent.trim()).join(' | '));
       const tables = await page.$$eval('#cookies table', ts => ts.length);
       await page.click('#cookies [data-consent-open]');
-      ok(tab === name && titles === want && tables === 3 && await page.isVisible('#consent-settings'),
-         p + ', “' + tab + '”: the applicants’ notice, then the cookie notice with its tables and its own Cookie settings button, which ' +
-         'opens the choices (' + titles + ')');
+      ok(tab === name && shared.length === 2 && shared.every(d => both.test(d)),
+         p + ': its title and description are for both notices (' + tab + ': ' + shared[0] + ')');
+      ok(titles === want && tables === 3 && await page.isVisible('#consent-settings'),
+         p + ': the applicants’ notice, then the cookie notice with its tables and its own Cookie settings button, which opens the choices (' +
+         titles + ')');
       await page.reload({waitUntil: 'domcontentloaded'});
     }
     await page.goto(base + '/privacy/#cookies', {waitUntil: 'domcontentloaded'});
