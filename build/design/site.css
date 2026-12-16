@@ -412,8 +412,13 @@ html:not(.is-open) .when-open, html.is-open .when-pre { display: none !important
   .groups .form-section { margin-top: 48px; }
 }
 
-/* ------------------------------------------------------------------ legal pages
-   The cookie notice: long text with tables. */
+/* ------------------------------------------------------------------ privacy and cookies
+   /privacy/ holds two notices: the applicants', then the cookie notice (#cookies), long
+   text with tables, which keeps its own title. Space sets the two apart, not a rule. A
+   link to #cookies lands with that title clear of the bar that stays at the top
+   (scroll-padding-top, on wide screens) and a little air above it. */
+.page-part { margin-top: 120px; scroll-margin-top: 24px; }
+@media (max-width: 760.98px) { .page-part { margin-top: 80px; } }
 .prose-legal code, .prose code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .85em; overflow-wrap: anywhere; }
 .prose .btn { margin-top: 6px; }
 .page-title .updated { font-size: var(--fs-small); color: var(--ink-muted); }

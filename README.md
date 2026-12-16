@@ -24,16 +24,15 @@ come" and `README-DEPLOY.md`).
 | `/events/` | Events: Eclipse, Sol's popup series, coming up and past (from `build/events-data.json`) | Public only while an edition is coming up ("Events", below). None is now: the address goes to the home page |
 | `/events/<slug>/` | An Eclipse edition: what it is, when, the chefs, the menu, the price, how to book | Waits for its details (`summary_en`, `summary_vi`) |
 | `/booking/` | Reservations (the tab's name; the address is the one every Book button, old link and the Google listing use): the booking box at `/booking/#book`; other ways to reach us; then groups of ten or more and private dining at `/booking/#groups`, with the enquiry form, also at `#enquire`, which sends through the Worker ("Enquiries and the newsletter", below; the spaces, set menus and minimum spend wait for their figures). The old `/book` and `/reservations` redirect here | Public |
-| `/visit-us/`, `/private-dining/` | No longer pages (website review, November 2026): Visit is the home page's last section, private dining is on the Reservations page | Redirect to `/#visit` and `/booking/#groups`, in the same language |
+| `/visit-us/`, `/private-dining/`, `/privacy/cookies/` | No longer pages (website review, November 2026, and its follow-up): Visit is the home page's last section, private dining is on the Reservations page, the cookie notice is on the privacy page | Redirect to `/#visit`, `/booking/#groups` and `/privacy/#cookies`, in the same language |
 | `/press/` | Press: the facts, the logo to download, photographs (waiting) and who to ask | Public |
 | `/gift-cards/` | Gift cards: values, how long a card lasts, how to buy | Waits for its facts (`WAITING`) |
 | `/jobs/` | Work with us: the opening-team cards, plus the role pages under `/jobs/` | Public |
 | `/jobs/<slug>/` | The opening-team roles listed this round: `sous-chef`, `pizza-chef`, `commis`, `steward`, `waiter`. The three sitting it out have no page: `host` and `bartender`, named on `/jobs/` under "Not open right now", and `restaurant-supervisor`. Their addresses go to `/jobs/` with a 302 ("Jobs", below). The old addresses of the Kitchen Porter, the Server, the Pizzaiolo and the Line Cook go to `steward`, `waiter`, `pizza-chef` and `commis` with a 301 (`src/_redirects`) | Public |
 | `/jobs/<slug>` | The filled role, under "Recently filled": `restaurant-accountant`. Its description is in English only: the Vietnamese page says so, in Vietnamese, above the English text | Public, `noindex` |
 | `/login/` | The site password's sign-in page, with a link to careers (below) | Only while `SITE_PASSWORD` is set, `noindex` |
-| `/privacy/` | Applicant privacy notice (the address in the job descriptions and ads; `/privacy/#vi` opens `/vi/privacy/`) | Public, `noindex` |
-| `/privacy/cookies/` | Cookie notice: what the site keeps in the browser, and the choice | Public, `noindex` |
-| `/privacy/guests/` | Guest privacy notice: bookings, enquiries, the newsletter, rights | Draft, waits for the lawyer (`WAITING`), then `noindex` |
+| `/privacy/` | Privacy and cookies, two notices on one page: the applicant privacy notice first (this is the address in the job descriptions and ads; `/privacy/#vi` opens `/vi/privacy/`), then the cookie notice, at `#cookies`: what the site keeps in the browser, and the choice | Public, `noindex`, open while the site password is on |
+| `/privacy/guests/` | Guest privacy notice: bookings, enquiries, the newsletter, rights. A page only while it's a draft: once approved it joins `/privacy/` as a third notice (CONTENT-NEEDED.md, `legal-guest-privacy`) | Draft, waits for the lawyer (`WAITING`) |
 | `/accessibility/` | Accessibility statement: the site and the restaurant | Draft, waits for the lawyer (`WAITING`) |
 | `/styleguide/` | The parts pages are built from (after-dark sections, image bands, galleries, cards, quotes) | Full build only, never on sol.pizza |
 | `/dough/`, `/dough/log/` | The kitchen's dough calculator and dough log (below) | Behind the kitchen password (`/dough/login/`): no tab or footer link, `noindex`, not in the sitemap, no analytics, no `/vi/` copy |
@@ -43,10 +42,11 @@ Also public: the 404 pages (English, and Vietnamese for any missing `/vi/…` ad
 `sitemap.xml` (both languages), `robots.txt`, and the assets and share cards those pages
 use. The old addresses in `src/_redirects` (`/story`, `/wine`, `/wines`, `/drinks`,
 `/menu.html`, `/book`, `/reservations`, `/careers` and the rest) go to their pages with a
-301, and keep any `?lang=vi`, which then opens the Vietnamese page. `/visit-us` and
-`/private-dining`, and the older `/visit`, go to their new places with a 302 for now: this
-structure has changed before, and browsers hold on to a 301 (LAUNCH-CHECKLIST.md, "When
-the site is ready", says when to make them 301).
+301, and keep any `?lang=vi`, which then opens the Vietnamese page. `/visit-us`,
+`/private-dining`, `/privacy/cookies` and the older `/visit` go to their new places with a
+302 for now: this structure has changed before, and browsers hold on to a 301
+(LAUNCH-CHECKLIST.md, "When the site is ready", says when to make them 301). No link on
+the site goes to an old address: the build's link check stops on one.
 
 The header: the logo at the top; under it a bar that stays at the top of the window as the
 page scrolls, with three tabs in the middle, Menu · Reservations · Careers (`NAV_TABS`
@@ -62,8 +62,9 @@ Directions, hidden on the booking page, and on the role pages while a hiring rou
 is open (they have the Apply bar then). Menu keeps its Food /
 Wine / Bar tabs. The footer has the newsletter sign-up (on the home page it's in the
 page instead), Instagram and any other address in `SOCIAL`, and lists Menu, Reservations,
-About, Events (while it's public), Careers, Press, Privacy, Cookies and **Cookie
-settings**; its last line is the company, with its tax code once `TAX_CODE` is set.
+About, Events (while it's public), Careers, Press and Privacy & cookies (one link, for the
+page with both notices); its last line is the company, with its tax code once `TAX_CODE`
+is set, and **Cookie settings**.
 
 ### Taking a page down
 
@@ -125,7 +126,7 @@ Accessibility 100, Best Practices 95+, SEO 100, LCP 2.5 s or less, CLS under 0.1
 200 ms or less, for Home, Menu and Booking, each run three times as a guest's first page
 (the median counts). On sol.pizza, Cloudflare's bot script costs every first page Best
 Practices points and some blocking time (LAUNCH-CHECKLIST.md §6); previews don't have it.
-Screenshots of 12 pages (13 while Events is public) at 360, 390, 768, 1,024 and 1,440 px
+Screenshots of 11 pages (12 while Events is public) at 360, 390, 768, 1,024 and 1,440 px
 in both languages land in `check/out/screens/` (open its `index.html`); a page that
 scrolls sideways fails the check. What only people can check (real phones, the apps' own
 browsers, a screen reader, paper) is in `MANUAL-TESTS.md`.
@@ -184,7 +185,8 @@ A section that needs something we don't have yet (prices, photos, the team, the
 booking terms…) is built, but kept off sol.pizza: `gate()` in `build/gen.py`. A whole
 page that does (gift cards, an Eclipse edition without its details, the legal drafts
 waiting for the lawyer) is in `WAITING`: built every time, written only in the full
-build, and linked from nowhere public; delete its line to publish it. The full build
+build, and linked from nowhere public; delete its line to publish it (all but the guest
+privacy notice, which joins `/privacy/` instead: CONTENT-NEEDED.md). The full build
 (full-site, and the `full/…` preview of each pull request) shows both with a yellow
 **Content needed** label. Everything waiting is listed in `CONTENT-NEEDED.md`, with
 where it goes and who has it; the build stops if a gated section isn't listed there.
@@ -400,8 +402,8 @@ and its number of guests starts at ten, the fewest it takes: the box says that n
 fewer book online above. A second form, a table for opening week, is on `/booking/`
 only while `RESDIARY_URL` is empty; it is the same `enquiry_form()` and sends the same
 way, as 📩 OPENING WEEK: A TABLE. Under each, a line says the details are used only to
-answer the enquiry; it links to the guest privacy notice by itself once that page is
-public (its line in `WAITING` deleted). Without JavaScript the form shows the hotline
+answer the enquiry; it gains a link to the guest privacy notice when that joins `/privacy/`
+(the full build links to the draft now). Without JavaScript the form shows the hotline
 and the address instead of its fields. A field's name, and what it may hold, is in
 two places, `enquiry_form()`'s callers in `build/gen.py` and `FORMS` and `TEXT` in
 `worker/enquiry.js`: change them together.
@@ -611,7 +613,7 @@ in the sitemap. `build/gen.py` assembles a page with every line in both language
 Vietnamese pages.
 
 EN · VI in the header (and the menu sheet) are links to the same page in the other
-language. The choice is remembered (`localStorage` key `sol-lang`): opening the home page
+language, at the same part of it (`/privacy/#cookies`). The choice is remembered (`localStorage` key `sol-lang`): opening the home page
 (`sol.pizza`) next time goes straight to `/vi/` for someone who chose Vietnamese. Nothing
 else is redirected by it (a link to an English page opens in English), and the browser's
 own language is never read: Google advises against that.
@@ -668,8 +670,10 @@ says yes, on the guest pages only (never the kitchen's), from `build/design/site
   is asked again sooner if the banner's wording changes (`CONSENT_VERSION` in
   `build/gen.py`). **Cookie settings** in every footer reopens it; taking a yes back
   removes that tool's cookies.
-- `/privacy/cookies/` lists everything kept in the browser. If that changes, change the
-  notice, the banner and `CONSENT_VERSION` together.
+- The cookie notice, on `/privacy/` at `#cookies`, under the applicant privacy notice (the
+  banner's "Cookie notice" link and the old `/privacy/cookies/` lead there), lists
+  everything kept in the browser. If that changes, change the notice, the banner and
+  `CONSENT_VERSION` together.
 - The map in the home page's Visit section is Google's too, and follows the same rule in
   its own way: nothing comes from Google until a guest presses **Show the map**; then
   Google's frame loads in the panel, whatever the cookie choice (the panel says so).

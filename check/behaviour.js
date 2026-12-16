@@ -40,6 +40,10 @@ async function main() {
   }
   const html = p => p.evaluate(() => ({lang: document.documentElement.lang, cls: document.documentElement.className,
                                          path: location.pathname + location.search + location.hash}));
+  // Every public page, in both languages: the sitemap's, and those kept out of search
+  const everyPage = async () => [...(await (await fetch(base + '/sitemap.xml')).text()).matchAll(/<loc>([^<]+)<\/loc>/g)]
+    .map(m => new URL(m[1]).pathname)
+    .concat(...['', '/vi'].map(l => ['/privacy/', '/jobs/restaurant-accountant', '/login/', '/no-such-page/'].map(p => l + p)));
 
   console.log('Languages');
   {
@@ -107,6 +111,8 @@ async function main() {
     const sizes = await page.$$eval('#consent [data-consent="all"], #consent [data-consent="none"], #consent [data-consent="settings"]',
       bs => bs.map(b => [b.className, Math.round(b.getBoundingClientRect().height)].join(' ')));
     ok(new Set(sizes).size === 1, 'Accept all, Reject all and Settings look alike (' + sizes.join(' | ') + ')');
+    ok((await page.getAttribute('#consent .consent-text a', 'href')) === '/privacy/#cookies',
+       'its Cookie notice link goes to the notice’s part of the privacy page');
     await page.click('[data-consent="none"]');
     ok(!(await page.isVisible('#consent')), 'Reject all closes the banner');
     ok(await page.isVisible('.actionbar'), 'the phone bar appears');
@@ -310,6 +316,10 @@ async function main() {
       ok(JSON.stringify(footer.slice(0, more[lang].length)) === JSON.stringify(more[lang]),
          lang + ': the footer lists Menu, Reservations, About, ' + (eventsPublic ? 'Events, ' : '') + 'Careers, Press, then the legal pages (' +
          footer.join(' ') + ')');
+      const notices = (await links('.site-footer a')).filter(t => /\/privacy\//.test(t[1]));
+      ok(JSON.stringify(notices) === JSON.stringify([lang === 'vi' ? ['Bảo mật & cookie', '/vi/privacy/'] : ['Privacy & cookies', '/privacy/']]) &&
+         (await page.$('.site-footer [data-consent-open]')) !== null,
+         lang + ': with one link for the notices, beside Cookie settings (' + notices.map(t => t.join(' ')).join(', ') + ')');
       await ctx.close();
     }
     // Which tab is the current one
@@ -325,11 +335,13 @@ async function main() {
     await ctx.close();
   }
   {
-    // Visit and private dining are parts of other pages now. Their old addresses lead to
-    // those parts, in the same language, with a 302 for now (src/_redirects).
+    // Visit, private dining and the cookie notice are parts of other pages now. Their old
+    // addresses lead to those parts, in the same language, with a 302 for now (src/_redirects).
     const moved = [['/visit-us/', '/#visit'], ['/visit-us', '/#visit'], ['/vi/visit-us/', '/vi/#visit'], ['/visit/', '/#visit'],
                    ['/private-dining/', '/booking/#groups'], ['/private-dining', '/booking/#groups'],
-                   ['/vi/private-dining/', '/vi/booking/#groups']];
+                   ['/vi/private-dining/', '/vi/booking/#groups'],
+                   ['/privacy/cookies/', '/privacy/#cookies'], ['/privacy/cookies', '/privacy/#cookies'],
+                   ['/vi/privacy/cookies/', '/vi/privacy/#cookies'], ['/vi/privacy/cookies', '/vi/privacy/#cookies']];
     const wrong = [];
     for (const [from, to] of moved) {
       const r = await fetch(base + from, {redirect: 'manual'});
@@ -337,7 +349,10 @@ async function main() {
       if (r.status !== 302 || where.pathname + where.hash !== to) wrong.push(from + ' → ' + r.status + ' ' + where.pathname + where.hash);
     }
     ok(!wrong.length, 'old addresses: /visit-us/ and /visit/ go to the home page’s Visit section, /private-dining/ to the groups part of ' +
-       '/booking/, each with a 302' + (wrong.length ? ' (' + wrong.join('; ') + ')' : ''));
+       '/booking/, /privacy/cookies/ to the cookie part of /privacy/, each with a 302' + (wrong.length ? ' (' + wrong.join('; ') + ')' : ''));
+    const stray = [];
+    for (const p of await everyPage()) if (/\/privacy\/cookies/.test(await (await fetch(base + p)).text())) stray.push(p);
+    ok(!stray.length, 'and no page mentions the cookie notice’s old address any more' + (stray.length ? ' (' + stray.join(' ') + ')' : ''));
     if (!eventsPublic) {
       const r = await fetch(base + '/vi/events/', {redirect: 'manual'});
       ok(r.status === 302 && new URL(r.headers.get('location'), base).pathname === '/vi/',
@@ -358,9 +373,45 @@ async function main() {
               text: from + ' → ' + at.pathname + at.search + at.hash + (top ? ', #' + id + ' ' + top[0] + 'px down, the bar ends at ' + top[1] : ', no #' + id)};
     };
     const landings = [await lands('/visit-us/', '/', 'visit'), await lands('/visit/?lang=vi', '/vi/', 'visit'),
-                      await lands('/vi/private-dining/', '/vi/booking/', 'groups'), await lands('/booking/#enquire', '/booking/', 'enquire')];
+                      await lands('/vi/private-dining/', '/vi/booking/', 'groups'), await lands('/booking/#enquire', '/booking/', 'enquire'),
+                      await lands('/privacy/cookies/', '/privacy/', 'cookies'), await lands('/privacy/cookies/?lang=vi', '/vi/privacy/', 'cookies')];
     ok(landings.every(l => l.ok), 'and the browser lands on the part itself, below the bar, in the right language (' +
        landings.map(l => l.text).join('; ') + ')');
+    // The privacy page: both notices, each under its own title, in each language
+    for (const [p, want] of [['/privacy/', 'Applicant privacy notice | Cookies on sol.pizza'],
+                             ['/vi/privacy/', 'Thông báo bảo mật dành cho ứng viên | Cookie trên sol.pizza']]) {
+      await page.goto(base + p, {waitUntil: 'domcontentloaded'});
+      const titles = await page.$$eval('main h1', hs => hs.map(h => h.textContent.trim()).join(' | '));
+      const tables = await page.$$eval('#cookies table', ts => ts.length);
+      await page.click('#cookies [data-consent-open]');
+      ok(titles === want && tables === 3 && await page.isVisible('#consent-settings'),
+         p + ': the applicants’ notice, then the cookie notice with its tables and its own Cookie settings button, which opens the choices (' +
+         titles + ')');
+      await page.reload({waitUntil: 'domcontentloaded'});
+    }
+    await page.goto(base + '/privacy/#cookies', {waitUntil: 'domcontentloaded'});
+    await page.click('.sitebar [data-lang-link="vi"]');
+    await page.waitForURL(u => new URL(u).pathname === '/vi/privacy/');
+    ok(new URL(page.url()).hash === '#cookies', 'VI, pressed while reading the cookie notice, opens the same notice in Vietnamese (' +
+       new URL(page.url()).pathname + new URL(page.url()).hash + ')');
+    // ... and only while it is being read: the links follow the address, there and back
+    const goes = async hash => {
+      await page.waitForFunction(h => location.hash === h, hash);
+      await page.waitForTimeout(100);                                  // (the links change just after the address does)
+      return page.$$eval('[data-lang-link="vi"]', as => [...new Set(as.map(a => new URL(a.href).pathname + new URL(a.href).hash))].join(' and '));
+    };
+    const vi = [];
+    await page.goto(base + '/booking/', {waitUntil: 'domcontentloaded'});
+    vi.push(await goes(''));
+    await page.click('main a[href="/booking/#groups"]');
+    vi.push(await goes('#groups'));
+    await page.goBack({waitUntil: 'commit'});
+    vi.push(await goes(''));
+    await page.goto(base + '/privacy/#cookies', {waitUntil: 'domcontentloaded'});
+    await page.click('#cookies a[href="/privacy/#en"]');
+    vi.push(await goes('#en'));
+    ok(vi.join(', ') === '/vi/booking/, /vi/booking/#groups, /vi/booking/, /vi/privacy/',
+       'EN · VI go to the part being read, and to the top again once it has been left (' + vi.join(', ') + ')');
     await ctx.close();
   }
 

@@ -13,7 +13,7 @@ When something arrives, send it over (or put it where the table says), and the s
 goes live with the next build. Every key in `backticks` below is a gated section: the
 build stops if `gen.py` gates a section that isn't listed here.
 
-Last updated 9 December 2026.
+Last updated 16 December 2026.
 
 ## Needed soon: before opening
 
@@ -80,9 +80,14 @@ Cleared by the lawyer on 13 October 2026: the cookie banner and its notice, no a
 for the drinks pages, and the site is not an e-commerce platform (no Ministry of Industry
 and Trade notification for online booking). The drinks offers stay as they are.
 
+Since December 2026 the cookie notice is on `/privacy/`, at `#cookies`, under the applicant
+privacy notice, word for word as the lawyer cleared it. The guest privacy notice joins the
+two there once it is approved: it doesn't become a page of its own (`legal-guest-privacy`,
+below).
+
 | What | Where it goes | Format | Who has it |
 | --- | --- | --- | --- |
-| The guest privacy notice's facts | `/privacy/guests/`: how long booking and enquiry details are kept, and who processes them (ResDiary, Google Workspace, Cloudflare, Adobe Fonts; Google Analytics and Meta with a yes to cookies). Since December 2026 the enquiry form sends through Cloudflare to Google Chat, and the draft says so: those lines are new to the lawyer (LAUNCH-CHECKLIST.md, section 15) | Retention periods, how long enquiries stay in Google Chat among them; any processor missing from the list | Arman, the lawyer |
+| The guest privacy notice's facts | `/privacy/guests/` while it's a draft (a part of `/privacy/` once approved): how long booking and enquiry details are kept, and who processes them (ResDiary, Google Workspace, Cloudflare, Adobe Fonts; Google Analytics and Meta with a yes to cookies). Since December 2026 the enquiry form sends through Cloudflare to Google Chat, and the draft says so: those lines are new to the lawyer (LAUNCH-CHECKLIST.md, section 15) | Retention periods, how long enquiries stay in Google Chat among them; any processor missing from the list | Arman, the lawyer |
 | Allergies (health data) | `/privacy/guests/` says the team asks a guest's consent before recording an allergy or dietary need: is that how it will work, and is that consent enough under Law 91/2025? | Yes or what to change | Arman, the lawyer |
 
 ## Gated sections
@@ -114,5 +119,5 @@ Each key below is a section the public build leaves out until its content arrive
 | `home-press` | The home page: press or review quotes (Press and review quotes, above) |
 | `event-<slug>` | The whole page of each Eclipse edition, `/events/<slug>/`: a line or two on what it is. It goes live by itself once `summary_en` and `summary_vi` are in `build/events-data.json`; a new edition needs nothing here |
 | `gift-cards` | The whole page `/gift-cards/`: the values, how long a card lasts, how to buy one (Gift cards, above). To publish it, delete its line in `WAITING` in `build/gen.py` |
-| `legal-guest-privacy` | The whole page `/privacy/guests/`, the guest privacy notice: the lawyer's approval, and the retention periods (Legal, above). Then delete its line in `WAITING` |
+| `legal-guest-privacy` | The guest privacy notice, a page of its own, `/privacy/guests/`, only while it's a draft: the lawyer's approval, and the retention periods (Legal, above). Once approved it joins `/privacy/` as a third notice, at `#guests`: its sections move into `build_privacy()` as the cookie notice's did (`cookie_notice()`), the line under the enquiry forms links to it there, and `/privacy/guests/`, its draft page and its line in `WAITING` go. The build stops, and says this, if that line is deleted on its own |
 | `legal-accessibility` | The whole page `/accessibility/`, the accessibility statement: the lawyer's approval, and the building's access facts (Getting here, above). Then delete its line in `WAITING` |

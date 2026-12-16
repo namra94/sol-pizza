@@ -20,8 +20,9 @@ section still waiting for content, with `noindex`; see "Build modes" below. Eith
    `menu-data.json`), Events and each Eclipse edition (from `events-data.json`),
    Reservations (`/booking/`: the booking box, groups and private dining),
    Press, Gift cards, Jobs and the opening-team role pages (from `jobs-data.json` and
-   `jobs/*.md`), the filled role pages and the applicant privacy notice (re-wrapped
-   from `src/`), the cookie notice, the guest privacy notice and the accessibility
+   `jobs/*.md`), the filled role pages (re-wrapped from `src/`), Privacy (the applicant
+   privacy notice, re-wrapped from `src/`, then the cookie notice, at `#cookies`), the
+   guest privacy notice and the accessibility
    statement, 404, and in the full build the components page (`/styleguide/`). Pages
    in `WAITING` (gift cards, an edition without its details, the legal drafts) are
    built in both modes but written only in the full build. Photographs come from
@@ -59,8 +60,9 @@ section still waiting for content, with `noindex`; see "Build modes" below. Eith
    `dist/`, a redirect or an address the Worker answers (`WORKER_PATHS`: the
    kitchen's and the back office's `/api/`), and none may lead to a page that isn't
    public (nor may such a page be in `dist/`). A link or a redirect to a part of a page
-   (`/#visit`, `/booking/#groups`) must find a part with that id on it. If one fails,
-   the build stops and lists it.
+   (`/#visit`, `/booking/#groups`, `/privacy/#cookies`) must find a part with that id on
+   it, and no link may go to an old address, one that only redirects: it gives the new
+   one. If one fails, the build stops and lists it.
 
 The checks on the data run in both modes: the wine counts (`PROSE_WINE_COUNTS`),
 the job descriptions against `jobs-data.json` (pay, openings, dates, subject lines), the
@@ -96,7 +98,7 @@ the next build brings it back. Every build prints its mode on its first line.
 | Pages | Every page that is public: not in `HIDDEN` (now empty), not Events while no edition is coming up (as now), and not in `WAITING` (gift cards, the legal drafts, an Eclipse edition without its details), in both languages. A page that isn't public isn't written, and neither are the share cards and illustrations only it uses | Every page, in both languages, and the components page |
 | Sections waiting for content (`gate()`) | Left out | Shown, with a yellow "Content needed" label and the key in `CONTENT-NEEDED.md` |
 | Header | Menu · Reservations · Careers: a tab goes while its page is taken down (Careers never is), and Menu's Food / Wine / Bar tabs with it | The three, whatever `HIDDEN` says |
-| Footer "More" | Menu, Reservations, About, Events (each while it's public: now not Events), Careers, Press, Privacy, Cookies (and the waiting pages once they're public) | All of them, whatever `HIDDEN` and the events' dates say, with the waiting pages |
+| Footer "More" | Menu, Reservations, About, Events (each while it's public: now not Events), Careers, Press, Privacy & cookies (and gift cards and the accessibility statement once they're public) | All of them, whatever `HIDDEN` and the events' dates say, with gift cards and the accessibility statement (the guest privacy notice's draft is linked only from the line under the enquiry form) |
 | Home buttons | The first two of Book a table, See the menu, See open roles and @solhanoi on Instagram whose page is public (red, then outline): now Book a table and See the menu | Book a table, See the menu |
 | 404 buttons | The first two of Menu, Reservations, Home and See open roles whose page is public: now Menu and Reservations. Under them, the other places: Home, About, Events (while public), Visit (`/#visit`), Careers | Menu, Reservations |
 | Home JSON-LD | `hasMenu` and `acceptsReservations` only while Menu and Booking are public (now both) | Both |
@@ -130,6 +132,7 @@ on screen (paper keeps the old rhythm: `site.css`, print); and the offer box has
 one rule above and one below, without the second line inside each. The header
 comment in each file lists what changed. Don't restyle them otherwise;
 put anything the design doesn't cover in `design/site.css`.
+
 `design/site.js` is the guest pages' script: the delivered header script (menu tabs,
 nav sheet), grown into the bar that stays at the top (and shows its small logo and
 Book button once the page has scrolled), EN · VI, the cookie banner and

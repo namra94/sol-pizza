@@ -5,8 +5,9 @@
    1. The header: on a wide screen (1024px and up), Food / Wine / Bar under Menu,
       and the bar's small logo and Book button once the big logo has scrolled away;
       narrower, the nav sheet behind the menu button.
-   2. EN · VI: links to the page in the other language; the choice is remembered
-      (localStorage sol-lang), and the home page opens in it next time.
+   2. EN · VI: links to the page in the other language, at the same part of it
+      (/privacy/#cookies); the choice is remembered (localStorage sol-lang), and the
+      home page opens in it next time.
    3. Cookies: the banner, the choice (localStorage sol-consent), and the tools it
       allows. Nothing optional loads before a choice: Google Analytics (gtag.js,
       consent mode in its basic form) only after a yes to Analytics, the Meta Pixel
@@ -119,6 +120,15 @@
   }
   document.addEventListener('click', langChoice);
   document.addEventListener('auxclick', langChoice);      // opened in a new tab
+
+  // The links go to the part being read (the cookie notice, the groups form, Visit), for
+  // as long as the address names it. (#en and #vi are languages, not parts: the head script.)
+  function langPart() {
+    var part = /^#(en|vi)$/.test(location.hash) ? '' : location.hash;
+    document.querySelectorAll('[data-lang-link]').forEach(function (a) { if (a.hash !== part) a.hash = part; });
+  }
+  langPart();
+  window.addEventListener('hashchange', langPart);
 
   /* 3. Cookies ---------------------------------------------------------- */
   var CONSENT_VERSION = Number('__CONSENT_VERSION__');   // build/gen.py CONSENT_VERSION fills it in

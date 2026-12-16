@@ -7,6 +7,29 @@ For Linh. Every Vietnamese line this build adds or changes, page by page: page �
 - To change a line, edit it in `build/gen.py` (or `build/menu-data.json` for the menu), in the `t('English', 'Tiếng Việt')` pair, and rebuild.
 - Not listed: typographic-only changes (straight to curly quotes, dash spacing), and the applicant privacy notice, whose text is unchanged.
 
+## Website review follow-ups: privacy and cookies on one page (16 Dec 2026)
+
+The cookie notice (`/vi/privacy/cookies/`) is now on the privacy page, `/vi/privacy/`, under the applicant privacy notice, at `#cookies`, and the old address leads there. Both notices are word for word as they were, with their tables and their “Cập nhật lần cuối” dates (checked: the two old pages held 144 pieces of text, and the one page holds the same 144, in the same order, in each language). One link changed where it goes, not its words: in the cookie notice’s Câu hỏi, “thông báo bảo mật dành cho ứng viên” now goes to that notice’s heading, higher up the same page, where it used to open the applicants’ page.
+
+The rest of this pull request changes no Vietnamese: there are fewer lines (rules) on the pages, and the job pages’ descriptions in search results are shorter in English only (the Vietnamese ones already fitted).
+
+### New and changed
+
+| Page | English | Old VI | New VI |
+| --- | --- | --- | --- |
+| every page, the footer | Privacy & cookies: one link, where there were two (was: Privacy · Cookies) | Bảo mật · Cookie | Bảo mật & cookie |
+
+### No longer on the site
+
+| Page | English | Old VI |
+| --- | --- | --- |
+| /privacy/cookies/ | page title and meta description: Cookies — Sol · What sol.pizza keeps in your browser, and how to change your choice. (`/privacy/` keeps its own, unchanged) | Cookie — Sol · Những gì sol.pizza lưu trong trình duyệt của bạn, và cách thay đổi lựa chọn. |
+| every page, the footer (full preview only) | the two links meant for the day the guest privacy notice became a page: Privacy · Applicant privacy. It will join the privacy page instead, and the footer keeps its one link | Quyền riêng tư · Bảo mật cho ứng viên |
+
+### Questions for Linh
+
+1. **“Bảo mật & cookie”**, the footer’s one link to the privacy page: is “&” right there, or would “Bảo mật và cookie” read better?
+
 ## Website review, November 2026: the group enquiry sends for real (9 Dec 2026)
 
 Linh's and Quoc Anh's review, third of three pull requests. The enquiry form on the booking page (`/vi/booking/#groups`) no longer opens the guest's email app. Pressing its button sends the enquiry to the team, and the page says whether it went. The form's labels, and the lines above it, are as they were. The same new lines are on the form that asks for a table in opening week, which is on `/booking/` only while online booking is off, so not today.

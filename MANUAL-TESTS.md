@@ -24,7 +24,9 @@ sol.pizza → Delete).
       Instagram each open their app. Once the map's address is in (`MAPS_EMBED`): **Show
       the map** puts the map in its box, and nothing else on the page moves.
 - [ ] Old links: `sol.pizza/visit-us/` opens the home page at Visit;
-      `sol.pizza/private-dining/` opens Reservations at Groups and private dining.
+      `sol.pizza/private-dining/` opens Reservations at Groups and private dining;
+      `sol.pizza/privacy/cookies/` opens the privacy page at "Cookies on sol.pizza", below
+      the applicants' notice.
 - [ ] **Book** in the phone bar: the booking page: the booking form loads, and a test
       booking goes through (cancel it after).
 - [ ] **Directions**: Google Maps (the app, or the website) opens with the way to Sol.
@@ -87,7 +89,9 @@ Put the mouse away; Tab moves forward, Shift+Tab back, Enter or Space presses.
 - [ ] `/booking/#groups`: fill the form and send it with the keyboard alone (a test, as
       in section 1). Tab goes from the number of guests through the optional boxes to
       **Send enquiry**; Enter sends, and the focus lands on the confirmation.
-- [ ] The footer's **Cookie settings** opens the choices again.
+- [ ] The footer's **Cookie settings** opens the choices again, and the banner's **Cookie
+      notice** link goes to "Cookies on sol.pizza" on the privacy page, the title clear of
+      the bar at the top.
 
 ## 5. VoiceOver, a spot check (iPhone)
 

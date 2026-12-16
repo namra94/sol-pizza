@@ -95,7 +95,8 @@ understand:
  and not starts_with(http.request.uri.path, "/careers")
  and not http.request.uri.path in {"/story" "/story/" "/visit" "/visit/" "/wine" "/wine/"
    "/wines" "/wine-list" "/winelist" "/drinks" "/book" "/book/" "/reservations" "/reservations/"
-   "/visit-us" "/visit-us/" "/private-dining" "/private-dining/"})
+   "/visit-us" "/visit-us/" "/private-dining" "/private-dining/"
+   "/privacy/cookies" "/privacy/cookies/"})
 ```
 
 Then: **Dynamic**, `concat("https://sol.pizza/vi", http.request.uri.path)`, **301**,
@@ -106,8 +107,8 @@ reaches `/vi/about/`. Left out: the kitchen (`/dough/`) and the back office
 add the `/backoffice` line to it), files
 (addresses with a dot), and the old addresses in `src/_redirects`: those go to their new
 page first, which then opens in Vietnamese. If `src/_redirects` gains an address, add it
-to the list in braces: `/visit-us` and `/private-dining` joined it in December 2026, so
-if the rule is already in place, add those four entries to it.
+to the list in braces: `/visit-us`, `/private-dining` and `/privacy/cookies` joined it in
+December 2026, so if the rule is already in place, add those six entries to it.
 
 ### 6. Cloudflare's bot script (decide)
 
@@ -192,7 +193,7 @@ The listing is "Sol Hanoi" and still carries Sol Pizza's reviews.
         off, which sets a cookie, `m`, on `m.stripe.com` for 13 months.
 
       Ask ResDiary whether Google's tags can be turned off for Sol's widget. Ask the lawyer
-      whether the cookie notice (`/privacy/cookies/`) needs a line until then. (Watched from
+      whether the cookie notice (`/privacy/#cookies`) needs a line until then. (Watched from
       a PC with AdGuard, which stops the ad servers and Cloudflare Insights, and in Google's
       PageSpeed Insights, which has no blocker and where they all went through. No Google
       Analytics hit, `/g/collect`, showed in either. On a PC with a blocker, this list can't
@@ -310,8 +311,10 @@ Drafts waiting in the full preview, each marked "Draft": `/privacy/guests/` and
 `/accessibility/`. (The booking terms on `/booking/` wait for their content first.)
 
 - [ ] The guest privacy notice: the retention periods, the list of companies that handle
-      guests' data, and the wording. Once approved, delete its line in `WAITING`
-      (`build/gen.py`) and merge: it goes live, and into the footer.
+      guests' data, and the wording. Once approved, it joins `/privacy/` as a third
+      notice, beside the applicants' and the cookie notice, not as a page of its own
+      (CONTENT-NEEDED.md, `legal-guest-privacy`, says how). The footer keeps its one
+      "Privacy & cookies" link.
 - [ ] **Send the lawyer the lines of the guest privacy notice that changed on 9 December
       2026**, when the enquiry form began to send through Cloudflare to Google Chat
       (the draft now says "Last updated 9 December 2026"; the full preview has it in
@@ -332,14 +335,24 @@ Drafts waiting in the full preview, each marked "Draft": `/privacy/guests/` and
       day, then deleted when the next enquiry comes in), and how long enquiries stay in
       Google Chat, which the notice's retention periods should cover.
 - [ ] The accessibility statement: the building's facts (step-free access, the lift, the
-      toilets), then the same.
-- [ ] Once the guest notice is live: the enquiry forms link to it by themselves (the
-      line under each form, "We use these details only to answer your enquiry", gains
-      "see our privacy notice"). Link it from the newsletter sign-up then.
+      toilets). Once approved, delete its line in `WAITING` (`build/gen.py`) and merge: it
+      goes live, and into the footer.
+- [ ] When the guest notice joins `/privacy/`: the line under each enquiry form ("We use
+      these details only to answer your enquiry") gains its link, "see our privacy
+      notice". Link it from the newsletter sign-up too.
+- [ ] **Ask the lawyer about the "Cookies" part of the applicant privacy notice.** It was
+      written before the cookie banner: it says the Meta Pixel and Google Analytics "set
+      cookies in your browser" on the careers pages, and that you can block them in your
+      browser's settings. Below it, on the same page since December 2026, the cookie notice
+      says neither loads until you say yes, which is how the site works. Neither text was
+      changed. The cookie notice is as the lawyer cleared it in October 2026; nothing here
+      records that they have seen the applicants' notice as it stands since 4 December
+      2026 (the hotline and Zalo, and who sees an application), so send it along.
 
 Already signed off by the lawyer (13 October 2026): the cookie banner and the cookie
-notice, the line on alcohol on the wine and bar pages, Happy hour and Wine night, and no
-age check. The site isn't an e-commerce platform: booking a table needs no notification.
+notice (on `/privacy/` since December 2026, word for word), the line on alcohol on the
+wine and bar pages, Happy hour and Wine night, and no age check. The site isn't an
+e-commerce platform: booking a table needs no notification.
 
 - [ ] **Before selling anything on the site** (gift cards bought online, Eclipse tickets
       paid on sol.pizza): the notification to the Ministry of Industry and Trade
@@ -372,11 +385,11 @@ If the site password is on, turn it off (`README-DEPLOY.md`, "The site password"
 hours or the booking page, and search engines are told to leave those pages out.
 
 - [ ] Make the merged pages' redirects permanent. In `src/_redirects`, `/visit-us`
-      (to `/#visit`), `/private-dining` (to `/booking/#groups`) and the older `/visit`
-      go to their new places with a **302**, because this structure has changed before
-      and browsers hold on to a 301. Once the three tabs and the long home page have
-      settled, change those rules to 301, so search engines move the old addresses'
-      standing to the new ones.
+      (to `/#visit`), `/private-dining` (to `/booking/#groups`), `/privacy/cookies` (to
+      `/privacy/#cookies`) and the older `/visit` go to their new places with a **302**,
+      because this structure has changed before and browsers hold on to a 301. Once the
+      three tabs, the long home page and the one privacy page have settled, change those
+      rules to 301, so search engines move the old addresses' standing to the new ones.
 
 ## Opening day
 

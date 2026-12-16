@@ -25,6 +25,13 @@
 /vi/private-dining   /vi/booking/#groups  302
 /vi/private-dining/  /vi/booking/#groups  302
 
+# The cookie notice is on the privacy page, under the applicants' notice, at #cookies
+# (December 2026; it was a page of its own). 302 for now, for the same reason.
+/privacy/cookies      /privacy/#cookies     302
+/privacy/cookies/     /privacy/#cookies     302
+/vi/privacy/cookies   /vi/privacy/#cookies  302
+/vi/privacy/cookies/  /vi/privacy/#cookies  302
+
 # Wine moved under Menu (Printed menu build)
 /wine /menu/wine/ 301
 /wine/ /menu/wine/ 301
