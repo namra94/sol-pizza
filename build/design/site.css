@@ -6,11 +6,12 @@
    pages are built from (after-dark sections, image bands, galleries, cards, quotes).
    Brand colours only (tokens.css). The kitchen's pages don't load this file: they
    keep their own, build/design/kitchen/kitchen.css.
-   One rule at a time, never two side by side (13 Nov 2026): the cookie banner has one
-   rule along its top (its ::before drew a second, 4px below it), and where the parts
-   of a page meet (/booking/, /privacy/) only space sets them apart.
-   Rules no page uses, out (13 Nov 2026): .btn-sun, and the booking page's closing
-   line (.booking-visit), which the merge with Visit made redundant. */
+   One line at a time, as in printed-menu.css (December 2026): where two would meet, with
+   nothing but paper between them, one of the two goes. Here that is the cookie banner's
+   top, the phone bar, the current tab in the header, the note at the top of a role page,
+   "Recently filled" on /jobs/, the role cards there, the cookie banner's buttons, and the
+   last box on /press/.
+   A rule no page used, out (December 2026): .btn-sun. */
 
 /* ------------------------------------------------------------------ EN / VI
    Each page is in one language (/… English, /vi/… Vietnamese); EN · VI are links to
@@ -33,18 +34,29 @@ html[data-brand-fonts~="display"]:not(:lang(vi)) :is(h1, h2, h3, .h-lg) [lang="v
 }
 
 /* ------------------------------------------------------------------ tabs
-   Menu · About · Events · Private dining · Visit in the header and the nav sheet. The
-   current tab (aria-current: "page", or "true" for Menu on Wine and Bar) is underlined. */
-.nav-links a[aria-current],
+   Menu · About · Reservations in the header and the nav sheet. The current tab
+   (aria-current: "page", or "true" for Menu on Wine and Bar) is underlined in the sheet;
+   in the bar, the bar's own lower rule is thicker under it, rather than a second line
+   above that rule. */
+.nav-links a[aria-current] { position: relative; }
+.nav-links a[aria-current]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(50% - 30px);         /* the bar's rule: 30px under its middle, which is the tab's */
+  border-bottom: 3px solid var(--line-brand);
+}
+/* Food / Wine / Bar open under the bar cover that rule: no mark left without it */
+.sitebar.is-open .nav-links a[aria-current]::after { content: none; }
+.navsheet-pages { margin-top: 36px; }
 .navsheet-pages a[aria-current] {
   color: var(--sol-red);
   text-decoration-line: underline;
   text-decoration-thickness: 2px;
   text-decoration-color: var(--line-brand);
-  text-underline-offset: 6px;
+  text-underline-offset: 10px;
 }
-.navsheet-pages { margin-top: 36px; }
-.navsheet-pages a[aria-current] { text-underline-offset: 10px; }
 
 /* ------------------------------------------------------------------ about
    The three boxes and the story, moved from home and /story/. */
@@ -96,19 +108,23 @@ html[data-brand-fonts~="display"]:not(:lang(vi)) :is(h1, h2, h3, .h-lg) [lang="v
   .title-art img { order: -1; width: calc(var(--art-w) * .7); margin-block: 6px 2px; }
 }
 
-/* ------------------------------------------------------------------ booking
-   The booking box (#book): phone, email and Instagram as plain text to copy,
-   not buttons. */
+/* ------------------------------------------------------------------ ways to reach us
+   Phone, Zalo, WhatsApp, Facebook (Messenger), email and Instagram, a row for each we
+   have (reach_rows() in gen.py): under "Other ways to reach us" on the Reservations
+   page. Label and link, the labels' right edges and the links' left edges in line down
+   the list. */
 .book-contact { margin-top: 26px; }
-.book-contact > div { display: flex; justify-content: center; align-items: baseline; gap: 12px; }
+/* (widths in px, not em: with a guest's own larger text the row still fits a phone, or the
+   link goes under its label, and neither goes off the edge) */
+.book-contact > div { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 12px; }
 .book-contact > div + div { margin-top: 6px; }
 .book-contact dt {     /* type: the labels rule in printed-menu.css */
-  min-width: 7.5em;
+  min-width: 98px;
   text-align: right;
   color: var(--sol-red);
 }
-.book-contact dd { min-width: 9.5em; text-align: left; font-size: var(--fs-lead); }
-.book-contact + .offer-note { margin-top: 22px !important; }
+.book-contact dd { min-width: 168px; text-align: left; font-size: var(--fs-lead); }
+.book-contact a:hover { color: var(--sol-red); }
 
 /* ------------------------------------------------------------------ long text */
 .prose h2 {
@@ -154,13 +170,15 @@ html[data-brand-fonts~="display"]:not(:lang(vi)) :is(h1, h2, h3, .h-lg) [lang="v
 /* role pages: the Vietnamese note above an English-only description */
 .prose .vi-note { color: var(--ink-muted); }
 
-/* links in the "Recently filled" list on /jobs/ */
-.filled a { border-bottom: 1px solid var(--line-brand); }
-.filled a:hover { color: var(--sol-red); }
+/* links in the "Recently filled" list on /jobs/: red, with no underline, as the row has
+   its own line just below */
+.filled a { color: var(--sol-red); }
+.filled a:hover { color: var(--wood); }
 
 /* ------------------------------------------------------------------ opening team
    /jobs/: a card per role, grouped Leading the floor / Kitchen / Front of house, three
-   to a row (a card alone on its row, as in a group of one, sits in the middle).
+   to a row (a card alone on its row, as in a group of one, sits in the middle). Like the
+   cells of a table, the cards of a group share the lines between them.
    /jobs/<slug>/: the role pages, with an Apply button under the title, another
    at the end, and on phones a slim Apply bar while neither is on screen.
    After the round closes, <html class="round-closed"> (a head script, or the build
@@ -176,9 +194,15 @@ html[data-brand-fonts~="display"]:not(:lang(vi)) :is(h1, h2, h3, .h-lg) [lang="v
 .role-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 20px; margin-top: 22px; }
 .role .role-links .link-sc { margin-top: 0; }
 @media (min-width: 901px) {
-  /* minmax(0, …): the cards share the width evenly, whatever the longest line in them */
-  .role-list-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .role-list-3 .role:last-child:nth-child(3n+1) { grid-column: 2; }
+  /* minmax(0, …): the cards share the width evenly, whatever the longest line in them.
+     Each line is drawn once: a card draws its lower and right-hand ones, the first row its
+     upper ones too, and the first card of a row its left-hand one (which, for a card alone
+     in the middle of its row, continues the line above it) */
+  .role-list-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .role-list-3 .role { border-width: 0 1px 1px 0; }
+  .role-list-3 .role:nth-child(-n+3) { border-top-width: 1px; }
+  .role-list-3 .role:nth-child(3n+1) { border-left-width: 1px; }
+  .role-list-3 .role:last-child:nth-child(3n+1) { grid-column: 2; margin-left: -1px; }
   .role-list-3 .role { display: flex; flex-direction: column; }
   .role-list-3 .role-links { margin-top: auto; padding-top: 22px; }
 }
@@ -186,7 +210,7 @@ html[data-brand-fonts~="display"]:not(:lang(vi)) :is(h1, h2, h3, .h-lg) [lang="v
   .role-list-3 .role { padding: 28px 22px 26px; }
 }
 /* How to apply, at the end of /jobs/: no rules, a plain centred call to action like
-   "Build it with us" on /about/ (December 2026: no double rules on the jobs pages). */
+   "Build it with us" on /about/ (December 2026). */
 .page-jobs .offer { border-top: 0; border-bottom: 0; }
 
 .round-note { display: none; }
@@ -196,6 +220,10 @@ html[data-brand-fonts~="display"]:not(:lang(vi)) :is(h1, h2, h3, .h-lg) [lang="v
 /* A role page: the Apply bar while the round is open, the phone bar (Book) after it closes
    (and without JS, which the Apply bar needs) */
 html.js:not(.round-closed) body[data-page="role"] .actionbar { display: none; }
+
+/* The note a filled role opens with, and every role once its round has closed: between
+   the header's rule and one of its own, not in a box right under that rule */
+.page-role .note-box { margin-top: 0; padding: 26px 0 28px; border-width: 0 0 1px; }
 
 .page-role .role-facts { margin-top: 44px; }
 .page-role .role-facts dd { text-wrap: balance; }
@@ -237,10 +265,12 @@ html.js .no-email-copy { display: inline-block; }
 
 /* ------------------------------------------------------------------ header
    Wide screens (1024px and up): the masthead (the big logo) scrolls away, and the
-   bar under it (.sitebar) stays at the top of the window: a small logo once the
-   masthead has gone (.is-stuck, site.js; its space is kept, so nothing moves), the
-   tabs, EN · VI and the red Book button. Food / Wine / Bar open under Menu on
-   pointing or tabbing (.is-open), and sit under the bar on the menu pages.
+   bar under it (.sitebar) stays at the top of the window: the tabs in the middle
+   and EN · VI at the right, and once the masthead has gone (.is-stuck, site.js) a
+   small logo at the left and the red Book button before EN · VI. The two fade in;
+   their space is kept, so nothing moves, and while they're hidden they can't take
+   the focus. Food / Wine / Bar open under Menu on pointing or tabbing (.is-open),
+   and sit under the bar on the menu pages.
    Narrower: the slim bar (.mbar: EN · VI, logo, menu button), the nav sheet, and the
    phone bar at the foot of the window (.actionbar). */
 :root { --wrap-wide: 1440px; --sitebar-h: 60px; }
@@ -260,6 +290,20 @@ html.js .no-email-copy { display: inline-block; }
 .sitebar.is-stuck .sitebar-logo { visibility: visible; opacity: 1; transition: opacity .3s ease; }
 .sitebar-logo img { height: 21px; width: auto; }
 .sitebar-end { justify-self: end; display: flex; align-items: center; gap: 22px; }
+/* Book, like the small logo: not at the top of a page, where the bar would be lopsided
+   (nothing at the left, a red button at the right) and the home page's own Book a table
+   is in view; faded in once the bar sticks. Only with JavaScript, which sets .is-stuck:
+   without it the button is simply there. Its own colour changes keep their timing. */
+.js .sitebar-end .btn {
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity .3s ease, visibility 0s linear .3s, background-color .12s linear, color .12s linear, border-color .12s linear;
+}
+.js .sitebar.is-stuck .sitebar-end .btn {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity .3s ease, background-color .12s linear, color .12s linear, border-color .12s linear;
+}
 .sitebar .subnav-drop { display: none; position: absolute; left: 0; right: 0; top: 100%; }
 .sitebar.is-open .subnav-drop { display: block; }
 .sitebar.is-open .subnav ul { border-bottom-color: var(--line-brand); }
@@ -286,10 +330,10 @@ html.js .no-email-copy { display: inline-block; }
 }
 
 /* ------------------------------------------------------------------ phone bar
-   Book, Call (once online booking is live) and Directions, at the foot of the window
-   on narrow screens; not on the booking page, nor on a role page while its hiring round
-   is open (it has the Apply bar). The page keeps room
-   for it, and nothing it covers can hold the focus (scroll-padding). */
+   Book, Call (Zalo on Vietnamese pages; either once online booking is live) and
+   Directions, at the foot of the window on narrow screens; not on the booking page, nor
+   on a role page while its hiring round is open (it has the Apply bar). The page keeps
+   room for it, and nothing it covers can hold the focus (scroll-padding). */
 .actionbar { display: none; }
 @media (max-width: 1023.98px) {
   .actionbar {
@@ -305,6 +349,7 @@ html.js .no-email-copy { display: inline-block; }
     border-top: 1px solid var(--line-brand);
   }
   .actionbar .btn { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 10px 8px; }
+  .actionbar .btn-outline { border-color: transparent; }     /* no outlines right under the bar's own rule */
   .has-actionbar { padding-bottom: calc(61px + env(safe-area-inset-bottom)); }
   html:has(.has-actionbar) { scroll-padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
   .consent-ask .actionbar, .consent-open .actionbar { display: none; }
@@ -326,7 +371,7 @@ html.js .no-email-copy { display: inline-block; }
   overflow-y: auto;
   padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   background: var(--surface);
-  border-top: 1px solid var(--line-brand);       /* one rule: no second line under it (13 Nov 2026) */
+  border-top: 1px solid var(--line-brand);       /* one rule, with no second line under it */
 }
 .consent-ask .consent, .consent-open .consent { display: block; }
 /* While it's up, the page keeps room for it below the footer, and whatever has the focus
@@ -342,10 +387,22 @@ html.consent-ask body.has-actionbar, html.consent-open body.has-actionbar { padd
 .consent-choice { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
 .consent-choice input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--sol-red); cursor: pointer; }
 .consent-choice b { font-weight: 600; }
-.consent-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.consent-actions .btn { min-width: 9.5em; }
+/* The buttons share the lines between them, like the cells of a table: in a row on a wide
+   screen, two to a row on a phone (there Settings has the second row to itself until it is
+   open and Save choices joins it). They stand well clear of the underlined link above them,
+   so that its line doesn't look like a second one along their top. A label takes two lines
+   when a guest's own text size leaves it no room. The one with the focus comes to the front,
+   so that its outline shows whole. */
+.consent-actions { display: flex; margin-top: 14px; }
+.consent-actions .btn { min-width: min(9.5em, 25%); border-radius: 0; white-space: normal; }
+.consent-actions .btn + .btn { border-left: 0; }
+.consent-actions .btn:focus-visible { position: relative; z-index: 1; }
 @media (max-width: 760.98px) {
-  .consent-actions .btn { flex: 1 1 calc(50% - 4px); min-width: 0; }
+  .consent-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .consent-actions .btn { min-width: 0; padding-left: 6px; padding-right: 6px; }
+  .consent-actions .btn:nth-child(n+3) { border-top: 0; }
+  .consent-actions .btn:nth-child(3) { border-left: 1px solid var(--line-brand); }
+  .consent-actions [data-consent="settings"][aria-expanded="false"] { grid-column: 1 / -1; }
 }
 /* the footer's Cookie settings, a button that reads as a link */
 .linkish { border-bottom: 1px solid currentColor; line-height: inherit; font-size: inherit; color: inherit; }
@@ -377,26 +434,43 @@ html:not(.is-open) .when-open, html.is-open .when-pre { display: none !important
 /* the hiring round: "Build it with us" and the hiring line go when it closes */
 .round-closed .round-live { display: none !important; }
 
-/* ------------------------------------------------------------------ booking */
+/* ------------------------------------------------------------------ reservations
+   /booking/: the booking box (#book), other ways to reach us, groups and private dining
+   (#groups), delivery (#delivery), then Visit (#visit): the hours and the address side by
+   side, then the map, the photo of the building and Good to know, once we have them. Space
+   sets the sections apart, never a rule. */
 .page-booking .offer.booking { margin-top: 40px; }
-/* Pages in parts (.page-part). /booking/ is one page in three: the booking box (#book),
-   then Visit (#visit) and groups and private dining (#private-dining), each of those two
-   opening with what was its page title (.section-intro). /privacy/ is two notices: the
-   applicants', then the cookie notice (#cookies), which keeps its own title. Space sets
-   the parts apart, never a rule: the box above and the hours below bring their own. A
-   link to a part lands with its heading clear of the bar that stays at the top
-   (scroll-padding-top, on wide screens) and a little air above it. */
-.page-part { margin-top: 120px; }
-.page-part, .page-part .form-section, .page-booking .page-title { scroll-margin-top: 24px; }
-.page-part .section-intro p:last-child { max-width: 700px; }     /* as wide as the page lead it was */
-.page-part .visit-info { margin-top: 48px; }
+.offer.booking .offer-note { margin-top: 22px !important; }
+.reach { margin-top: 84px; }
+.groups, .delivery, .visit { margin-top: 110px; }
+.groups .gallery, .groups .gated { margin-top: 48px; }
+.delivery-ways { margin-top: 14px; text-align: center; }
+.visit .visit-info { margin-top: 48px; }
+.visit-links { display: grid; justify-items: center; }
+.visit-info .visit-links { margin-top: 0; }
+.visit-info .visit-links .link-sc + .link-sc { margin-top: 10px; }
+.visit .prose-section { margin-top: 72px; }
+/* the last thing on the page (the hours and the address, or the map once it's in, until there
+   is a photo or an answer under Good to know): the footer's rule is its lower one, as it is
+   for the menus' last box (printed-menu.css) */
+.visit > .wrap:last-child > :is(.visit-info, .map-panel) { margin-bottom: calc(-1 * var(--foot)); border-bottom: 0; }
+@media (min-width: 901px) {
+  .visit .visit-info { grid-template-columns: repeat(2, 1fr); }     /* two columns: the third was the ways to reach us */
+}
 @media (max-width: 760.98px) {
-  .page-part { margin-top: 80px; }
-  .page-part .visit-info { margin-top: 36px; }
+  .reach { margin-top: 56px; }
+  .groups, .delivery, .visit { margin-top: 72px; }
+  .visit .visit-info { margin-top: 36px; }
+  .visit .prose-section { margin-top: 56px; }
 }
 
-/* ------------------------------------------------------------------ legal pages
-   The cookie notice: long text with tables. */
+/* ------------------------------------------------------------------ privacy and cookies
+   /privacy/ holds two notices: the applicants', then the cookie notice (#cookies), long
+   text with tables, which keeps its own title. Space sets the two apart, not a rule. A
+   link to #cookies lands with that title clear of the bar that stays at the top
+   (scroll-padding-top, on wide screens) and a little air above it. */
+.page-part { margin-top: 120px; scroll-margin-top: 24px; }
+@media (max-width: 760.98px) { .page-part { margin-top: 80px; } }
 .prose-legal code, .prose code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .85em; overflow-wrap: anywhere; }
 .prose .btn { margin-top: 6px; }
 .page-title .updated { font-size: var(--fs-small); color: var(--ink-muted); }
@@ -441,9 +515,12 @@ html:not(.is-open) .when-open, html.is-open .when-pre { display: none !important
   .gallery > * { flex: 0 0 82%; scroll-snap-align: start; }
 }
 
-/* Cards: a picture, a title, a line and a link; ruled like the role cards, hard corners. */
-.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 48px; }
-.card { display: flex; flex-direction: column; border: 1px solid var(--line-brand); }
+/* Cards: a picture, a title, a line and a link; ruled like the role cards, hard corners,
+   the lines between them shared: each card lies 1px over the one before it and, being the
+   page's own colour, covers the line there (at 125% or 150% of a screen's size the two
+   would lie side by side). */
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 48px; }
+.card { display: flex; flex-direction: column; margin: 0 -1px -1px 0; border: 1px solid var(--line-brand); background: var(--surface); }
 .card img { display: block; width: 100%; height: auto; }
 .card-body { display: flex; flex-direction: column; flex: 1; padding: 26px 26px 28px; text-align: center; }
 .card h3 { font-family: var(--display); font-size: var(--fs-h3); line-height: 1.15; color: var(--sol-red); }
@@ -470,34 +547,25 @@ html:not(.is-open) .when-open, html.is-open .when-pre { display: none !important
 span.gated { display: inline; margin: 0; padding: 2px 4px; }      /* inside a line of text */
 span.gated .gated-label { margin: 0 6px 0 0; padding: 0 6px; }
 .gated-page { display: block; margin-top: 24px; }
-.prose .team-cards { list-style: none; padding: 0; }
-.prose .team-cards li + li { margin-top: 0; }
-.prose .team-cards h4 { text-transform: none; letter-spacing: 0; }
-.card h4 { font-family: var(--display); font-size: var(--fs-h3); line-height: 1.15; color: var(--sol-red); }
 .gated-label { display: inline-block; margin-bottom: 12px; padding: 4px 10px; background: var(--sun); color: var(--wood);
   font-family: var(--serif); font-size: var(--fs-label); line-height: 18px; letter-spacing: .06em; }
 .gated-label code { font-size: inherit; }
 .ph { display: grid; place-items: center; width: 100%; background: repeating-linear-gradient(135deg, var(--cream) 0 14px, #f3dfc4 14px 28px);
   border: 1px solid var(--line-brand); color: var(--ink-muted); font-size: var(--fs-small); text-align: center; padding: 12px; }
-.card > .ph { border: 0; }       /* in a card, the card's rule frames it: not a second one beside it */
+.card > .ph { border: 0; }       /* in a card, the card's own border frames it */
 
 /* Safe areas: with viewport-fit=cover, keep text clear of a phone's notch in landscape. */
 body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
 
-/* ------------------------------------------------------------------ forms
-   The enquiry forms (mailform() in gen.py, site.js): they write an email. Boxes like
-   the kitchen's: white, a 1px red rule, hard corners; labels in the small capitals. */
-.form-section { max-width: 760px; margin: 84px auto 0; }
-.form-section .section-head p { font-style: normal; max-width: 600px; margin: 10px auto 0; color: var(--ink); }
-.mailform { margin-top: 30px; }
-.mailform-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; }
+/* ------------------------------------------------------------------ the site password
+   /login/ (build_site_login() in gen.py): the password and the way to the careers
+   pages, on a page of its own with no header or footer. Its box is like the kitchen's:
+   white, a 1px red rule, hard corners; the label in the small capitals. */
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.field-wide { grid-column: 1 / -1; }
 .field label {         /* type: the labels rule in printed-menu.css */
   font-size: var(--fs-label); line-height: 18px; letter-spacing: .1em; text-transform: uppercase; color: var(--sol-red);
 }
-.field .opt { text-transform: none; letter-spacing: 0; color: var(--ink-muted); }
-.field input, .field textarea {
+.field input {
   width: 100%;
   min-height: 48px;
   padding: 10px 12px;
@@ -509,29 +577,8 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
   line-height: 1.4;
   color: var(--ink);
 }
-.field textarea { min-height: 96px; resize: vertical; }
-.field input:focus, .field textarea:focus { outline: 2px solid var(--focus); outline-offset: 2px; }
-.field input:user-invalid, .field textarea:user-invalid { box-shadow: inset 0 0 0 1px var(--sol-red); background: var(--surface); }
-.mailform .actions { justify-content: flex-start; margin-top: 24px; }
-.mailform-note { margin-top: 14px; font-size: var(--fs-small); line-height: 1.5; color: var(--ink-muted); }
-.mailform-note a, .mailform-done a, .book-fallback a, .offer-note a { color: var(--sol-red); border-bottom: 1px solid currentColor; }
-.mailform-done { margin-top: 18px; padding: 16px 18px; border: 1px solid var(--line-brand); }
-.mailform-done p { font-size: var(--fs-small); line-height: 1.5; }
-.mailform-done textarea { width: 100%; margin-top: 12px; padding: 10px 12px; font: inherit; font-size: var(--fs-small);
-  background: var(--surface-raised); border: 1px solid var(--line); color: var(--ink); }
-@media (max-width: 760.98px) {
-  .form-section { margin-top: 56px; }
-  .mailform-fields { grid-template-columns: minmax(0, 1fr); }
-  .mailform .actions { grid-template-columns: minmax(0, 1fr); }      /* the button as wide as the fields */
-  .mailform .actions .btn { width: 100%; }
-}
-/* Without JavaScript the form can't write the email: just the address (the note) */
-html:not(.js) .mailform-fields, html:not(.js) .mailform .actions { display: none; }
-.mailform-done p:focus { outline: none; }
-
-/* ------------------------------------------------------------------ the site password
-   /login/ (build_site_login() in gen.py): the password and the way to the careers
-   pages, on a page of its own with no header or footer. */
+.field input:focus { outline: 2px solid var(--focus); outline-offset: 2px; }
+.field input:user-invalid { box-shadow: inset 0 0 0 1px var(--sol-red); background: var(--surface); }
 .gate { display: flex; flex-direction: column; align-items: center; padding-top: 16px; padding-bottom: 64px; text-align: center; }
 .gate-logo { margin-top: 28px; line-height: 0; }
 .gate .page-title { margin-top: 32px; }
@@ -550,6 +597,7 @@ html:not(.js) .mailform-fields, html:not(.js) .mailform .actions { display: none
 .book-widget iframe { display: block; width: 100%; height: 760px; margin-top: 26px; border: 0; }
 @media (max-width: 760.98px) { .book-widget iframe { height: 860px; } }
 .book-fallback { margin-top: 14px; font-size: var(--fs-small); line-height: 1.5; color: var(--ink-muted); }
+.book-fallback a, .offer-note a, .delivery-ways a, .groups .section-intro a { color: var(--sol-red); border-bottom: 1px solid currentColor; }
 
 /* the newsletter, at the top of every footer */
 .footer-news { max-width: 560px; margin: 34px auto 0; }
@@ -565,8 +613,9 @@ html:not(.js) .mailform-fields, html:not(.js) .mailform .actions { display: none
    An edition is in Coming up until its last night ends, then in Past: the head script
    marks it (html.past-<slug>, EV_STYLE in gen.py), so it moves on time. */
 .ev-section { margin-top: 84px; }
-.ev-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; margin-top: 30px; }
-.ev { flex: 0 1 340px; padding: 26px 26px 28px; border: 1px solid var(--line-brand); text-align: center; }
+.ev-list { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 30px; }       /* ruled like .cards */
+.ev { flex: 0 1 340px; margin: 0 -1px -1px 0; padding: 26px 26px 28px; border: 1px solid var(--line-brand); background: var(--surface);
+  text-align: center; }
 .ev h3 { margin-top: 8px; font-family: var(--display); font-size: var(--fs-h3); line-height: 1.15; color: var(--sol-red); text-wrap: balance; }
 .ev p:not(.label) { margin-top: 10px; }
 .ev .link-sc { display: inline-block; margin-top: 16px; }
@@ -585,24 +634,56 @@ html:not(.js) .next-ev.is-next { display: block; }
 @media (max-width: 760.98px) { .ev-section { margin-top: 56px; } .ev { flex-basis: 100%; } }
 
 /* ------------------------------------------------------------------ the home page
-   The hero, the opening date or today's hours, three ways in, the story, the next
-   Eclipse (after dark), press quotes, the newsletter and the visit block. */
+   One long page (website review, November 2026): the hero with the opening date or
+   today's hours, then, one under another at full width, About Sol, press quotes (once
+   we have them), the next Eclipse (after dark, when one is coming up), the newsletter
+   and our team (once we have it). Each fades in as it comes into view (.reveal, below). */
 .today { margin-top: 26px; font-size: var(--fs-label); line-height: 18px; letter-spacing: .1em; text-transform: uppercase; color: var(--sol-red); }
-.home-paths { margin-top: 96px; }
-.card h2 { font-family: var(--display); font-size: var(--fs-h3); line-height: 1.15; color: var(--sol-red); }
-.home-story { margin-top: 96px; }
-.home-story .section-intro .sun { margin-bottom: 6px; }
-.home-story-link { margin-top: 18px; text-align: center; }
+/* About Sol: its heading, two paragraphs and the way to /about/ */
+.home-about { margin-top: 96px; }
+.home-about .section-intro .sun { margin-bottom: 6px; }
+.home-about .section-intro .h-lg { margin-bottom: 0; }
+.home-about-text > p { max-width: 640px; margin: 18px auto 0; text-align: center; }
+.home-about-text > p.home-about-link { margin-top: 22px; }
 .next-ev .measure { text-align: center; }
 .next-ev .h-lg { margin-top: 12px; text-wrap: balance; }
 .next-ev p:not(.eyebrow) { margin-top: 14px; }
 .home-news h2 { font-family: var(--display); font-size: var(--fs-h2); line-height: 1.05; color: var(--sol-red); }
 .home-news .btn { margin-top: 26px; }
-.home-visit { margin-top: 96px; }
-.home-visit .facts { margin-top: 30px; }
-.home-visit .actions { margin-top: 18px; }
+/* the last thing on the page (until there is a team): the footer's rule is its lower one, as
+   it is for the menus' last box (printed-menu.css) */
+main > .wrap:last-child > .home-news { margin-bottom: calc(-1 * var(--foot)); border-bottom: 0; }
+/* Our team: a card each (a portrait, the name, the role, a few lines) */
+.home-team { margin-top: 48px; }
+.home-team .cards { margin-top: 36px; }
+.card .label { margin-top: 6px; color: var(--ink-muted); }
+@media (max-width: 760.98px) { .home-about { margin-top: 64px; } }
+
+/* The map (the Reservations page's Visit section): a panel that keeps its size, with the address and a
+   button; pressing it puts Google's frame in the panel (site.js), so nothing on the
+   page moves, and nothing comes from Google until someone asks. Without JavaScript
+   there's no button to press: no panel (Open in Google Maps is beside the address). */
+.map-panel {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  border: 1px solid var(--line-brand);
+  text-align: center;
+}
+.map-ask { max-width: 520px; padding: 24px; }
+.map-ask p + p { margin-top: 6px; }
+.map-ask .btn { margin-top: 22px; }
+.map-ask .map-note { margin-top: 16px; font-size: var(--fs-small); line-height: 1.5; color: var(--ink-muted); }
+.map-panel iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+html:not(.js) .map-panel[data-map] { display: none; }
+/* (and when it was the last thing on the page, the box above it keeps its own lower line) */
+html:not(.js) main:has(> .visit > .wrap:last-child > .map-panel[data-map]) + .site-footer .footer-inner { border-top: 0; }
+/* straight under the hours and the address: their lower rule is its top */
+.map-panel[data-map] { border-top: 0; }
 @media (max-width: 760.98px) {
-  .home-paths, .home-story, .home-visit { margin-top: 64px; }
+  .map-panel { aspect-ratio: 4 / 5; }
 }
 
 /* ------------------------------------------------------------------ menu prices
@@ -610,7 +691,7 @@ html:not(.js) .next-ev.is-next { display: block; }
    under its details; the currency once, under the page title. */
 .item-name.has-price { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
 .item-name .price { flex: none; font-variant-numeric: tabular-nums; color: var(--wood); }
-.item-price { margin-top: 3px; font-size: var(--fs-small); line-height: 1.5; font-variant-numeric: tabular-nums; color: var(--wood); }
+.item-price { margin-top: 6px; font-size: var(--fs-small); line-height: 1.5; font-variant-numeric: tabular-nums; color: var(--wood); }
 .currency { margin-top: 14px; text-align: center; font-size: var(--fs-small); line-height: 1.5; color: var(--ink-muted); }
 .menu-updated { margin-top: 18px; text-align: center; font-size: var(--fs-small); line-height: 1.5; color: var(--ink-muted); }
 
@@ -619,7 +700,7 @@ html:not(.js) .next-ev.is-next { display: block; }
    bars, banners or buttons, nothing faded or dark. */
 @media print {
   .mbar, .sitebar, .sitebar-mark, .subnav-static, .navsheet, .actionbar, .consent, .ann, .skip,
-  .footer-news, .footer-cols nav, .legal-settings, .home-news, .actions, .btn, .gated { display: none !important; }
+  .footer-news, .footer-cols nav, .legal-settings, .home-news, .actions, .btn, .gated, .map-panel { display: none !important; }
   .masthead { display: flex !important; justify-content: center; }
   html, body { background: #fff !important; }
   body { padding: 0 !important; }
@@ -629,10 +710,33 @@ html:not(.js) .next-ev.is-next { display: block; }
   a { border-bottom: 0 !important; }
   .menu-section, .menu-grid li, .offer, .good-to-know, .card, .ev, .gtk-items > div { break-inside: avoid; }
   .menu-section, .prose-section { margin-top: 36px; }
-  .site-footer { margin-top: 36px; }
+  :root { --foot: 36px; }
+  /* The menus on paper keep the rhythm they had before the screen got more air
+     (November 2026, printed-menu.css): a menu still fits the pages it did. */
+  .menu-grid { row-gap: 24px; }
+  .item-name { line-height: 1.3; }
+  .item-desc { margin-top: 3px; line-height: 1.5; }
+  .item-price { margin-top: 3px; }
+}
+@media print and (max-width: 760.98px) {
+  .menu-grid { row-gap: 18px; }
+}
+/* On paper a sheet can end between the last box and the footer: there the box keeps its own
+   lower line, and the footer after it gives its up */
+@media print {
+  .section-menu .good-to-know, .page-press .wrap > .offer, .page-event .wrap > .offer {
+    margin-bottom: 0;
+    border-bottom: 1px solid var(--line-brand);
+  }
+  .section-menu .footer-inner, .page-press .footer-inner, .page-event .footer-inner { border-top: 0; }
+  .visit > .wrap:last-child > .visit-info { margin-bottom: 0; border-bottom: 1px solid var(--line-brand); }
+  main:has(> .visit > .wrap:last-child > :is(.visit-info, .map-panel)) + .site-footer .footer-inner { border-top: 0; }
 }
 
-/* ------------------------------------------------------------------ press, 404 */
+/* ------------------------------------------------------------------ press, 404
+   Who to ask, the last thing on /press/ (like the Book box on an Eclipse edition's page):
+   the footer's rule is its lower one, as it is for the menus' last box (printed-menu.css) */
+.page-press .offer, .page-event .offer { margin-bottom: calc(-1 * var(--foot)); border-bottom: 0; }
 .press-logo { margin-top: 30px; text-align: center; }
 .press-logo img { display: block; margin: 0 auto; width: 240px; height: auto; }
 .press-logo p { max-width: 520px; margin: 18px auto 0; }
@@ -650,11 +754,11 @@ picture img { display: block; width: 100%; height: auto; }
 @media (max-width: 760.98px) { .ph-photo { aspect-ratio: var(--ar-phone); } }
 .band-hero { margin-top: 56px; }
 .band.wrap-wide { margin-left: auto; margin-right: auto; padding: 0 var(--gutter); }
-.home-story.has-photo { display: grid; grid-template-columns: 440px minmax(0, 1fr); gap: 64px; align-items: center; }
-.home-story.has-photo .section-intro { text-align: left; }
-.home-story.has-photo .section-intro p:last-child { margin: 0; }
-.home-story.has-photo .home-story-link { text-align: left; }
-.home-story-photo { margin: 0; }
+/* the photo beside the home page's About section (its slot is still home-story) */
+.home-about.has-photo { display: grid; grid-template-columns: 440px minmax(0, 1fr); gap: 64px; align-items: center; }
+.home-about.has-photo .section-intro, .home-about.has-photo .home-about-text > p { text-align: left; }
+.home-about.has-photo .home-about-text > p { margin-left: 0; margin-right: 0; }
+.home-about-photo { margin: 0; }
 .card picture, .card .gated { margin: 0; }
 .menu-photos { margin-top: 36px; }
 .menu-photos .gallery { margin-top: 0; }
@@ -663,7 +767,8 @@ picture img { display: block; width: 100%; height: auto; }
 .press-photos figcaption { margin-top: 8px; font-size: var(--fs-small); line-height: 1.5; color: var(--ink-muted); }
 .press-photos figcaption a { color: var(--sol-red); border-bottom: 1px solid currentColor; }
 @media (max-width: 900px) {
-  .home-story.has-photo { grid-template-columns: minmax(0, 1fr); gap: 32px; }
-  .home-story.has-photo .section-intro, .home-story.has-photo .home-story-link { text-align: center; }
+  .home-about.has-photo { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .home-about.has-photo .section-intro, .home-about.has-photo .home-about-text > p { text-align: center; }
+  .home-about.has-photo .home-about-text > p { margin-left: auto; margin-right: auto; }
   .press-photos { grid-template-columns: minmax(0, 1fr); }
 }

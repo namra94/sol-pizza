@@ -2,22 +2,24 @@
    loaded with defer. The head script (build/gen.py, _head_script()) has already
    set <html> classes before first paint: consent-ask (no cookie choice yet),
    is-open (from opening day), ann-<id> (an announcement showing), js.
-   1. The header: on a wide screen (1024px and up), Food / Wine / Bar under Menu
-      and the bar's small logo once the big one has scrolled away; narrower, the
-      nav sheet behind the menu button.
-   2. EN · VI: links to the page in the other language; the choice is remembered
-      (localStorage sol-lang), and the home page opens in it next time.
+   1. The header: on a wide screen (1024px and up), Food / Wine / Bar under Menu,
+      and the bar's small logo and Book button once the big logo has scrolled away;
+      narrower, the nav sheet behind the menu button.
+   2. EN · VI: links to the page in the other language, at the same part of it
+      (/privacy/#cookies); the choice is remembered (localStorage sol-lang), and the
+      home page opens in it next time.
    3. Cookies: the banner, the choice (localStorage sol-consent), and the tools it
       allows. Nothing optional loads before a choice: Google Analytics (gtag.js,
       consent mode in its basic form) only after a yes to Analytics, the Meta Pixel
       (and pixel.js, the careers events) only after a yes to Advertising.
-   4. Events: what guests do (book, call, directions, menus, enquiries…), to GA4
-      and, with the Advertising yes, to Meta. ?debug_analytics=1 logs every one to
-      the console (and turns on GA4 DebugView); ?debug_analytics=0 stops it. And the
-      enquiry forms, which write an email (4b).
+   4. Events: what guests do (book, call, message, directions, menus…), to GA4 and,
+      with the Advertising yes, to Meta. ?debug_analytics=1 logs every one to the
+      console (and turns on GA4 DebugView); ?debug_analytics=0 stops it.
    5. Announcements: closing one keeps it closed (localStorage sol-ann-<id>). And
       today's hours on the home page (5b).
-   6. Slow fades for .reveal, never for anyone who asks for less motion. */
+   6. Slow fades for .reveal, never for anyone who asks for less motion.
+   7. The map in the Reservations page's Visit section: Google's frame, only once a
+      guest presses "Show the map". */
 (function () {
   'use strict';
   var root = document.documentElement;
@@ -57,12 +59,15 @@
         closeTabs();
       });
     }
-    // The small logo appears once the masthead has scrolled out of sight
+    // The small logo and the Book button appear once the masthead has scrolled out of
+    // sight (site.css: .is-stuck). A browser that can't tell shows them all the time.
     var mark = document.querySelector('.sitebar-mark');
     if (mark && 'IntersectionObserver' in window) {
       new IntersectionObserver(function (entries) {
         bar.classList.toggle('is-stuck', !entries[entries.length - 1].isIntersecting);
       }).observe(mark);
+    } else {
+      bar.classList.add('is-stuck');
     }
   }
 
@@ -113,6 +118,15 @@
   }
   document.addEventListener('click', langChoice);
   document.addEventListener('auxclick', langChoice);      // opened in a new tab
+
+  // The links go to the part being read (the cookie notice, groups, Visit), for
+  // as long as the address names it. (#en and #vi are languages, not parts: the head script.)
+  function langPart() {
+    var part = /^#(en|vi)$/.test(location.hash) ? '' : location.hash;
+    document.querySelectorAll('[data-lang-link]').forEach(function (a) { if (a.hash !== part) a.hash = part; });
+  }
+  langPart();
+  window.addEventListener('hashchange', langPart);
 
   /* 3. Cookies ---------------------------------------------------------- */
   var CONSENT_VERSION = Number('__CONSENT_VERSION__');   // build/gen.py CONSENT_VERSION fills it in
@@ -288,11 +302,12 @@
     call_click: ['track', 'Contact', {contact_method: 'call'}],
     zalo_click: ['track', 'Contact', {contact_method: 'zalo'}],
     whatsapp_click: ['track', 'Contact', {contact_method: 'whatsapp'}],
+    messenger_click: ['track', 'Contact', {contact_method: 'messenger'}],
+    instagram_click: ['track', 'Contact', {contact_method: 'instagram'}],
     email_click: ['track', 'Contact', {contact_method: 'email'}],
     directions_click: ['track', 'FindLocation'],
     menu_view: ['track', 'ViewContent', {content_type: 'menu'}],
-    newsletter_signup: ['track', 'Lead', {content_category: 'Newsletter'}],
-    enquiry_submit: ['track', 'Lead']             // content_category: the form's (Private dining, Opening week)
+    newsletter_signup: ['track', 'Lead', {content_category: 'Newsletter'}]
   };
 
   function send(name, params) {
@@ -339,8 +354,8 @@
       else if (/^https:\/\/zalo\.me\//.test(href)) name = 'zalo_click';
       else if (/^https:\/\/wa\.me\//.test(href)) name = 'whatsapp_click';
       else if (/^https:\/\/(www\.)?google\.[a-z.]+\/maps|^https:\/\/maps\.app\.goo\.gl\//.test(href)) name = 'directions_click';
-      // only the booking box: Visit and private dining are on the same page (#visit, #private-dining)
-      else if (/^(\/vi)?\/booking\/#book$/.test(href)) name = 'book_click';
+      // (to the page or its booking box; not to its other parts, such as #visit, nor EN · VI on it)
+      else if (/^(\/vi)?\/booking\/(#book)?$/.test(href) && !a.hasAttribute('data-lang-link')) name = 'book_click';
     }
     if (!name) return;
     var params = {link_location: where(a)};
@@ -351,53 +366,6 @@
 
   var section = document.body.getAttribute('data-menu');
   if (section) track('menu_view', {menu_section: section});
-
-  /* 4b. Enquiry forms --------------------------------------------------- */
-  // A form that writes an email (gen.py, mailform()): the guest's email app opens with
-  // the details in the page's language and the subject in English (the inbox is sorted
-  // by it). Nothing is stored or sent from here. The message also appears on the page,
-  // to copy, in case no email app opens.
-  document.addEventListener('submit', function (e) {
-    var form = e.target;
-    if (!form.matches || !form.matches('form[data-mailform]')) return;
-    e.preventDefault();
-    var lines = [];
-    form.querySelectorAll('input, textarea, select').forEach(function (el) {
-      var value = (el.value || '').trim();
-      if (!el.name || !value) return;
-      var label = form.querySelector('label[for="' + el.id + '"] .field-name');
-      lines.push((label ? label.textContent.trim() : el.name) + ': ' + value);
-    });
-    var who = form.querySelector('[name="name"]');
-    var to = form.getAttribute('data-to');
-    var subject = form.getAttribute('data-subject') + (who && who.value.trim() ? who.value.trim() : '');
-    var body = lines.join('\n');
-    // One enquiry per form per visit, however many times Send is pressed
-    if (!form.hasAttribute('data-sent')) {
-      form.setAttribute('data-sent', '');
-      track('enquiry_submit', {enquiry_type: form.getAttribute('data-mailform'),
-                               content_category: form.getAttribute('data-category')});
-    }
-    var done = form.querySelector('.mailform-done');
-    if (done) {
-      var vi = root.lang === 'vi';
-      var copy = done.querySelector('textarea');
-      copy.rows = Math.min(10, lines.length + 3);
-      copy.value = (vi ? 'Gửi tới: ' : 'To: ') + to + '\n' + (vi ? 'Tiêu đề: ' : 'Subject: ') + subject + '\n\n' + body;
-      done.hidden = false;
-      // The guest sees (and a screen reader reads) what happened, even if no email app opens
-      var note = done.querySelector('p');
-      note.focus({preventScroll: true});
-      done.scrollIntoView({block: 'nearest', behavior: 'smooth'});
-    }
-    window.location.href = 'mailto:' + to + '?subject=' + encodeURIComponent(subject) +
-      '&body=' + encodeURIComponent(body.replace(/\n/g, '\r\n'));
-  });
-  // A date to ask for can't be in the past (Hanoi's today)
-  var todayHanoi = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
-  document.querySelectorAll('form[data-mailform] input[type="date"]').forEach(function (el) {
-    el.min = todayHanoi;
-  });
 
   /* 5. Announcements ---------------------------------------------------- */
   document.addEventListener('click', function (e) {
@@ -433,4 +401,26 @@
   } else {
     fades.forEach(function (el) { el.classList.add('is-in'); });
   }
+
+  /* 7. The map ---------------------------------------------------------- */
+  // The Visit section's panel (gen.py, visit_map()) holds the address and a button.
+  // Nothing comes from Google until the button is pressed: then its frame fills the
+  // panel, which keeps its size, so nothing on the page moves. The frame's title is the
+  // panel's own words ("Map: Sol, No 7…"), in the page's language; the focus goes to the
+  // frame, where the button that had it was.
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-map-show]');
+    var panel = b && b.closest('[data-map]');
+    if (!panel) return;
+    var title = [];
+    panel.querySelectorAll('[data-map-title]').forEach(function (el) { title.push(el.textContent.trim()); });
+    var frame = document.createElement('iframe');
+    frame.title = title.join(': ');
+    frame.setAttribute('allowfullscreen', '');
+    frame.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
+    frame.src = panel.getAttribute('data-map');
+    panel.textContent = '';
+    panel.appendChild(frame);
+    frame.focus();
+  });
 })();

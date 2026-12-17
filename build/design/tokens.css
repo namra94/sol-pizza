@@ -34,7 +34,7 @@
 
   /* roles (names and values from Sol's design system) */
   --surface: var(--cream);
-  --surface-raised: #ffffff;  /* panels on the page; unused since 6 Oct 2026 (the /about/ boxes are on cream) */
+  --surface-raised: #ffffff;  /* the box on the sign-in page (site.css); nothing else since 6 Oct 2026 */
   --ink: var(--wood);
   --ink-muted: #6b4448;   /* 6.9:1 on cream */
   --ink-brand: var(--sol-red);
@@ -63,6 +63,7 @@
   /* layout */
   --wrap: 1040px;
   --gutter: 24px;
+  --foot: 120px;          /* the space between a page and its footer's rule */
 }
 
 /* brand faces, per licence (English pages only) */
@@ -79,6 +80,7 @@ html:not(:lang(vi)) {
 @media (max-width: 760.98px) {
   :root {
     --gutter: 20px;
+    --foot: 80px;
     --fs-label: 12px;
     --fs-small: 15px;
     --fs-body: 17px;

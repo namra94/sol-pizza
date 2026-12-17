@@ -16,20 +16,32 @@ sol.pizza → Delete).
 - [ ] Scroll the home page: nothing jumps as it loads; the bar at the foot stays.
 - [ ] **VI** (top left): the page in Vietnamese at `sol.pizza/vi/`. In the same tab, type
       `sol.pizza` again: it opens in Vietnamese. **EN**: back to English.
-- [ ] The menu button (top right): the menu opens over the page; **Menu**, **Events**…
-      each opens its page; **Visit** opens the booking page at "Find us", its heading at
-      the top of the screen; the × closes it.
-- [ ] An old link, `sol.pizza/visit-us/`, lands on "Find us" too, and
-      `sol.pizza/private-dining/` on "Groups and private dining", both on the booking
-      page.
-- [ ] **Book** in the phone bar: the booking page: the booking form loads, and a test
-      booking goes through (cancel it after).
+- [ ] The menu button (top right): the menu opens over the page; **Menu**, **About** and
+      **Reservations** each open their page; the × closes it. **Careers** is in the footer.
+- [ ] Scroll the home page to its end: About Sol and the newsletter each fade in as they
+      arrive, and the newsletter is the last thing before the footer.
+- [ ] Reservations, under "Other ways to reach us": each row opens its app at Sol: the phone
+      number, Zalo and WhatsApp (a chat with the hotline, 0866 161 600, under Sol's name),
+      Messenger ("Sol Hanoi"), the email and Instagram (@solhanoi). The same links, but for
+      the email, are under Delivery.
+- [ ] Reservations, at its foot, under Visit: **Open in Google Maps** and **Directions** open
+      Maps. Once the map's address is in (`MAPS_EMBED`): **Show the map** puts the map in
+      its box, and nothing else on the page moves.
+- [ ] Old links: `sol.pizza/visit-us/` opens Reservations at Visit;
+      `sol.pizza/private-dining/` opens Reservations at Groups and private dining;
+      `sol.pizza/privacy/cookies/` opens the privacy page at "Cookies on sol.pizza", below
+      the applicants' notice.
+- [ ] Lines: look down a menu page and `/jobs/` on the phone. No two lines sit together: the
+      cookie banner has one along its top and its three buttons share theirs, the bar at
+      the foot has one above Book · Call · Directions, the last box of the menu ends on the
+      footer's line, and the job cards share the line between them.
+- [ ] **Book** in the phone bar: the booking page, and the booking form loads (a booking
+      made and cancelled: section 8).
 - [ ] **Directions**: Google Maps (the app, or the website) opens with the way to Sol.
       Check the pin is on the new building.
-- [ ] `/booking/#enquire` (the footer's **Private dining**, then down to "Tell us about
-      it"): fill the form, **Send by email**: Mail opens with the message
-      ready, to hello@sol.pizza. The message is also on the page below the form. (Don't
-      send it, or send it to yourself.)
+- [ ] `/booking/`, under the widget: "Eight or more? Call us on…" calls the hotline, and so
+      does the number under Groups and private dining. There is no form on the page but
+      the booking form.
 - [ ] The footer's **Sign up by email**: Mail opens with "Please add this email address…".
 - [ ] Turn the phone sideways: nothing hides behind the notch.
 - [ ] Larger text: in Safari, the page menu (**aA** in the address bar) → the larger **A**
@@ -37,8 +49,8 @@ sol.pizza → Delete).
 
 ## 2. Android, Chrome
 
-- [ ] The same as the iPhone: the banner, VI and EN, the menu, Book, Directions, a form,
-      the newsletter.
+- [ ] The same as the iPhone: the banner, VI and EN, the menu, Book, Directions, the ways
+      to reach us, the newsletter.
 - [ ] The phone's back button after opening the menu: you go back a page (that's
       expected); the menu isn't stuck open when you return.
 - [ ] Once open: the home page says "Open today, 5pm–11pm" (or "Closed today" on a
@@ -52,8 +64,9 @@ app (a Zalo chat, a Facebook message, an Instagram message), and open it there.
 - [ ] The preview in the chat shows the share card (the right language for `/vi/`).
 - [ ] The page opens inside the app; the cookie banner works; **Book** and **Directions**
       work.
-- [ ] A form's **Send by email**: these apps often don't open Mail. The message then
-      appears on the page to copy, with hello@sol.pizza: check that it does.
+- [ ] On `/booking/`, the links to Zalo, WhatsApp and Messenger open those apps from inside
+      each one. (The footer's **Sign up by email** needs an email app, and these apps
+      often can't open Mail: a known gap, README.md, "The newsletter".)
 - [ ] Instagram: the link in the profile's bio opens the right page.
 
 ## 4. Keyboard only (a laptop)
@@ -64,16 +77,15 @@ Put the mouse away; Tab moves forward, Shift+Tab back, Enter or Space presses.
       cookie banner's links and buttons, then the header. **Reject all** with Enter.
 - [ ] Every link and button shows a clear outline when it has the focus, and nothing
       with the focus hides behind the cookie banner or the bar at the top.
+- [ ] At the top of a page (1,024 px or wider), the bar has the tabs and EN · VI and no
+      **Book** button, and Tab goes from the last tab straight to EN. Scroll down: the
+      small logo and **Book** fade in, nothing else in the bar moves, and Tab now stops
+      on **Book** before EN.
 - [ ] Narrow the window below 1,024 px: the menu button opens the menu with Enter, and
       Esc closes it, the focus back on the button.
-- [ ] **Visit** in the bar at the top: the booking page at "Find us", the heading below
-      the bar, not under it. The same for **Book**, and for "Tell us about your group"
-      in the booking box, which goes down to the enquiry form.
-- [ ] `/booking/#enquire`: fill the form and send it with the keyboard alone.
-- [ ] The footer's **Cookie settings** opens the choices again.
-- [ ] The banner's **Cookie notice** link, and the old address `sol.pizza/privacy/cookies/`:
-      the privacy page at "Cookies on sol.pizza", below the applicant notice, the title
-      clear of the bar at the top.
+- [ ] The footer's **Cookie settings** opens the choices again, and the banner's **Cookie
+      notice** link goes to "Cookies on sol.pizza" on the privacy page, the title clear of
+      the bar at the top.
 
 ## 5. VoiceOver, a spot check (iPhone)
 
@@ -84,15 +96,14 @@ move, double-tap to press.
       banner reads as one region with its three buttons.
 - [ ] `/vi/`: VoiceOver reads in its Vietnamese voice.
 - [ ] `/menu/` (once priced): each dish reads its name, then its price.
-- [ ] A form: each field reads its label (and "optional" where it is); after **Send by
-      email**, VoiceOver reads the message about your email app.
 - [ ] Photos (once they're in): each reads its description, in the page's language.
 
 ## 6. The menu on paper
 
 - [ ] `/menu/`, `/menu/wine/`, `/menu/bar/`: Print (or Save as PDF). The logo at the top;
       no bars, banners or buttons; sections not split across pages where it can be
-      helped; the prices (once set) line up.
+      helped; the prices (once set) line up. The dishes sit closer together than on
+      screen: on A4, five pages for Food, five for Wine, four for Bar.
 
 ## 7. The back office, on a phone (iPhone and Android)
 
@@ -127,16 +138,35 @@ the note **TEST — ignore**, and react ❌ to it in Supply afterwards.
 - [ ] **Recent requests**: both, with their items, "Sent to Google Chat".
 - [ ] **Sign out**: the sign-in page. `sol.pizza/dough/` still asks for the kitchen password.
 
-## Once ResDiary is live
+## 8. The booking form, start to end (ResDiary)
 
-- [ ] `/booking/` and `/vi/booking/`: the widget loads in both (in Vietnamese on `/vi/` if
-      ResDiary has a Vietnamese widget, `RESDIARY_URL_VI`).
-- [ ] A test booking through to its confirmation (cancel it after), on a phone and on a
-      tablet: no scrollbar inside the frame at any step. Step 3 hasn't been measured, nor
-      step 2 on a tablet: if a scrollbar shows, note the step and the width, for the
-      frame's height in `build/design/site.css`.
-- [ ] With deposits: a test booking reaches the payment step, and it works inside the
-      page.
-- [ ] Under the widget, "Trouble with the booking form?" with the phone, Zalo and email.
-- [ ] The phone bar: **Call** on English pages, **Zalo** on Vietnamese ones (once
-      `ZALO` is set), and both open the right app.
+**This makes a real booking, then cancels it**, so it's for a person, never for a check or
+a script. Once on a phone, at `/booking/`, and once on a computer, at `/vi/booking/`.
+Reaching "Contact Details" holds a real table for five minutes: go straight through.
+
+- [ ] The form loads on both pages (in Vietnamese on `/vi/` if ResDiary has a Vietnamese
+      widget, `RESDIARY_URL_VI`; until then in English on both).
+- [ ] The party list stops at 7 (LAUNCH-CHECKLIST.md, section 9; on 16 December 2026 it
+      still went up to 15). Pick 2, a day at least three weeks away and a time, then
+      **Next**.
+- [ ] Fill in your details, with a mistake in the email address: a comma for the dot
+      (`name@gmail,com`). "A Valid Email is Required" shows under the box, in small red
+      letters. Press **Next**: the form stays where it is, and the button turns grey as if
+      it were off (it isn't). The message and **Next** are both in view, with no scrolling
+      inside the form.
+- [ ] Put the dot back, with a space after the address: still refused. Take the space out:
+      the message goes, and **Next** moves on to "Confirm Your Details Below".
+- [ ] Check the day, the time, the party and your details, accept the terms, and press the
+      last button. Note the time: the booking is made.
+- [ ] The confirmation email: how many minutes it took, whether it landed in spam, and that
+      the name, day, time, party, address and phone number in it are right.
+- [ ] Cancel the booking, from the email if it has a link for it, else in ResDiary. It's
+      gone from the diary, and the email about it comes.
+- [ ] No step hides a button or a message below the edge of the form, on the phone, on the
+      computer and on a tablet if there's one at hand. If one does, note the step and the
+      width, for the frame's height in `build/design/site.css`.
+- [ ] With deposits: the booking reaches the payment step, and it works inside the page.
+- [ ] Under the form: "Trouble with the booking form?" with the phone, Zalo, WhatsApp and
+      Messenger, then "Eight or more? Call us on…".
+- [ ] The phone bar, on any other page: **Call** on English pages, **Zalo** on Vietnamese
+      ones, and both open the right app.

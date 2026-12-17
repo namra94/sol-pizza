@@ -690,12 +690,12 @@
     "rules": [
       "A 5% service charge and VAT are added to every bill.",
       "Photos are welcome — just turn off the flash.",
-      "Children are very welcome. Please keep them at the table — there’s a live fire in the room."
+      "Delivery within 3 km of the restaurant{from_opening}: to order, call us or send us a message."
     ],
     "rules_vi": [
       "Giá chưa bao gồm 5% phí dịch vụ và VAT.",
       "Cứ thoải mái chụp ảnh — chỉ cần tắt đèn flash.",
-      "Trẻ em luôn được chào đón. Vui lòng để các bé ngồi tại bàn — lò củi trong phòng luôn đỏ lửa."
+      "Giao hàng trong bán kính 3 km quanh nhà hàng{from_opening}: để đặt món, bạn cứ gọi điện hoặc nhắn tin cho chúng tôi."
     ],
     "drinks": "We don’t serve alcohol to anyone under 18. If you’ve been drinking, please don’t drive.",
     "drinks_vi": "Không bán rượu, bia cho người dưới 18 tuổi. Đã uống rượu, bia thì không lái xe."

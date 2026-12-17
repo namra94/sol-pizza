@@ -55,6 +55,9 @@ function pages() {
         if (!(await page.$('.book-widget iframe'))) throw e;
         console.log('(%s: the booking frame has not finished loading)', p);
       });
+      // Sections below the first screen fade in as they come into view (.reveal). Here they
+      // show from the start, so every part of a page is checked, at the contrast a guest sees
+      await page.addStyleTag({content: '.reveal { opacity: 1 !important; transform: none !important; transition: none !important; }'});
       const states = [['', null]];
       if (!choice && viewport.width < 1024 && (await page.$('[data-sheet-open]'))) states.push(['nav sheet open', '[data-sheet-open]']);
       for (const [state, click] of states) {

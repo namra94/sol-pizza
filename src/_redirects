@@ -1,30 +1,38 @@
 # sol.pizza redirects. build/gen.py copies this file to dist/_redirects and
-# Cloudflare applies it (the Worker is assets-only). Keep the splat rule last.
+# Cloudflare applies it. Keep the splat rule last.
 
-# Story and Visit became the About and Booking tabs (24 Sep 2026)
+# Story became About (24 Sep 2026)
 /story/ /about/   301
 /story  /about/   301
-/visit/ /booking/ 301
-/visit  /booking/ 301
 /story/index.html /about/   301
-/visit/index.html /booking/ 301
 
-# Visit and Private dining became parts of the Booking page (13 Nov 2026), in both
-# languages. (/visit, above, is older: it has gone to the top of /booking/ since 24 Sep.)
-/visit-us/           /booking/#visit              301
-/visit-us            /booking/#visit              301
-/vi/visit-us/        /vi/booking/#visit           301
-/vi/visit-us         /vi/booking/#visit           301
-/private-dining/     /booking/#private-dining     301
-/private-dining      /booking/#private-dining     301
-/vi/private-dining/  /vi/booking/#private-dining  301
-/vi/private-dining   /vi/booking/#private-dining  301
+# Visit and private dining are parts of the Reservations page since the website review
+# of November 2026 and its summary in December: Visit is its last section
+# (/booking/#visit), and groups and private dining are above it (/booking/#groups). 302
+# for now, not 301: this structure has changed before, and browsers hold on to a 301.
+# (Browsers that remember /visit going to /booking/ with a 301, as it did from 24 Sep
+# 2026, land on the same page.) LAUNCH-CHECKLIST.md, "When the site is ready", says when
+# to make these 301.
+/visit-us            /booking/#visit      302
+/visit-us/           /booking/#visit      302
+/vi/visit-us         /vi/booking/#visit   302
+/vi/visit-us/        /vi/booking/#visit   302
+/visit               /booking/#visit      302
+/visit/              /booking/#visit      302
+/visit/index.html    /booking/#visit      302
+/vi/visit            /vi/booking/#visit   302
+/vi/visit/           /vi/booking/#visit   302
+/private-dining      /booking/#groups     302
+/private-dining/     /booking/#groups     302
+/vi/private-dining   /vi/booking/#groups  302
+/vi/private-dining/  /vi/booking/#groups  302
 
-# The cookie notice joined the applicant privacy notice on /privacy/ (13 Nov 2026)
-/privacy/cookies/     /privacy/#cookies     301
-/privacy/cookies      /privacy/#cookies     301
-/vi/privacy/cookies/  /vi/privacy/#cookies  301
-/vi/privacy/cookies   /vi/privacy/#cookies  301
+# The cookie notice is on the privacy page, under the applicants' notice, at #cookies
+# (December 2026; it was a page of its own). 302 for now, for the same reason.
+/privacy/cookies      /privacy/#cookies     302
+/privacy/cookies/     /privacy/#cookies     302
+/vi/privacy/cookies   /vi/privacy/#cookies  302
+/vi/privacy/cookies/  /vi/privacy/#cookies  302
 
 # Wine moved under Menu (Printed menu build)
 /wine /menu/wine/ 301

@@ -64,8 +64,8 @@ Zalo keep the old picture until they look again. Once this is on sol.pizza:
 
 1. https://developers.facebook.com/tools/debug/ → paste each address → **Scrape Again**:
    `https://sol.pizza/`, `/vi/`, `/menu/`, `/menu/wine/`, `/about/`, `/booking/`,
-   `/events/`, `/press/`, `/jobs/`. (Visit and private dining are parts of `/booking/`
-   since 13 Nov 2026, which keeps its card, "Find us, and book a table.")
+   `/press/`, `/jobs/`, and `/events/` while it's public (only while an Eclipse edition
+   is coming up).
 2. Zalo has no such tool: its previews update by themselves within a few days.
 
 ### 4. Adobe Fonts: show the hand-written line straight away
@@ -94,7 +94,9 @@ understand:
  and not starts_with(http.request.uri.path, "/api/")
  and not starts_with(http.request.uri.path, "/careers")
  and not http.request.uri.path in {"/story" "/story/" "/visit" "/visit/" "/wine" "/wine/"
-   "/wines" "/wine-list" "/winelist" "/drinks" "/book" "/book/" "/reservations" "/reservations/"})
+   "/wines" "/wine-list" "/winelist" "/drinks" "/book" "/book/" "/reservations" "/reservations/"
+   "/visit-us" "/visit-us/" "/private-dining" "/private-dining/"
+   "/privacy/cookies" "/privacy/cookies/"})
 ```
 
 Then: **Dynamic**, `concat("https://sol.pizza/vi", http.request.uri.path)`, **301**,
@@ -104,11 +106,9 @@ reaches `/vi/about/`. Left out: the kitchen (`/dough/`) and the back office
 (`/backoffice/`), which have no Vietnamese address (if the rule is already in place,
 add the `/backoffice` line to it), files
 (addresses with a dot), and the old addresses in `src/_redirects`: those go to their new
-page first, which then opens in Vietnamese. If `src/_redirects` gains an address that has
-no `/vi/` twin there, add it to the list in braces. (The ones added on 13 Nov 2026,
-`/visit-us` and `/private-dining`, have their `/vi/` twins in `src/_redirects`, so they
-work with this rule as it is: `/visit-us/?lang=vi` reaches `/vi/booking/#visit` either
-way.)
+page first, which then opens in Vietnamese. If `src/_redirects` gains an address, add it
+to the list in braces: `/visit-us`, `/private-dining` and `/privacy/cookies` joined it in
+December 2026, so if the rule is already in place, add those six entries to it.
 
 ### 6. Cloudflare's bot script (decide)
 
@@ -116,8 +116,9 @@ On sol.pizza (not on previews) Cloudflare adds a bot-detection script to the fir
 of every visit. Measured on a phone (Lighthouse, 13 October): it blocks the page for
 170–260 ms, against a budget of 200 ms and 0–20 ms without it, and a deprecated browser
 feature in it takes Best Practices from 100 to 81 (the budget is 95). It also sets the
-`cf_clearance` cookie (listed in the cookie notice). The site has no guest forms or
-logins for bots to attack (the kitchen's sign-in limits tries itself). To switch it off:
+`cf_clearance` cookie (listed in the cookie notice). The site has no form of its own for
+bots to attack: the booking form is ResDiary's, in its own frame, and the sign-ins limit
+tries themselves. To switch the script off:
 **Security** → **Bots** → **JavaScript Detections** off (and **Bot Fight Mode** off, if
 it's on). Keep it if you'd rather have the protection: `npm run check -- https://sol.pizza`
 then reports those two budgets as missed on every page, naming this section, while a
@@ -155,13 +156,32 @@ The listing is "Sol Hanoi" and still carries Sol Pizza's reviews.
 - [x] Widget: ResDiary → **Promote** → **Widget configurator** → **Embed Code**: the
       widget's address, without `?includeJquery=false`, is in `RESDIARY_URL` in
       `build/gen.py` (README.md, "Booking"). The widget is on `/booking/` and
-      `/vi/booking/`, and the phone number and Call are tappable across the site (Zalo
-      too, once `ZALO` is set).
-- [ ] The diary against the site. Seen in the widget on 4 Nov 2026: it offers tables on
-      Mondays, when the site says closed; from tonight, with no opening date set; up to
-      10:30pm with the table back by midnight, when the site says 11pm; and for up to 12
-      online, when the site sends seven or more to the group enquiry. Decide each, and
-      set it in ResDiary (or change the site).
+      `/vi/booking/`, and the phone number, Call and Zalo are tappable across the site.
+- [ ] **Stop online bookings at seven guests.** Decided in the summary of the website
+      review, December 2026: a group is eight or more, and calls the hotline; seven or
+      fewer book online, and the site says so. Seen on 16 Dec 2026: the widget's list goes
+      from 1 to 15 (ResDiary's own setting), with tables for up to 12. Set the largest
+      party that can book online to 7 in ResDiary.
+- [ ] The rest of the diary against the site. Seen in the widget on 4 Nov 2026, and again
+      on 16 Dec: it offers tables on Mondays, when the site says closed; from the next
+      evening, with no opening date set; the first at 5:30pm, when the site says 5pm; and
+      the last at 10:30pm with the table back by midnight, when the site says 11pm.
+      Decide each, and set it in ResDiary (or change the site).
+- [ ] **A mistyped email address is easy to miss in the widget**: it is why Linh couldn't
+      press Next. Tried on 16 Dec 2026: the widget says "A Valid Email is Required",
+      in small red letters under the box, but every box has a red border already, so the
+      one with the mistake looks like the rest; and **Next** turns grey once it's pressed
+      (ResDiary's own colour for that), which reads as switched off. It also refuses an
+      address with a space after it, which phones add by themselves. None of that is ours to
+      change on the page. In the **Widget configurator**, try a quieter colour for the boxes'
+      borders, and one for a pressed button if it has the setting; or ask ResDiary.
+- [ ] The widget's last step asks guests to accept the "Booking Terms And Conditions", and
+      all they say is "Thank you for your booking. We look forward to welcoming you." Put
+      the real terms there (CONTENT-NEEDED.md, "Booking terms"), or take them out so nobody
+      is asked.
+- [ ] The small Sol logo under the widget's Next button (Quoc Anh asked, November 2026):
+      it comes from the widget's theme, not from this site. To change or remove it:
+      ResDiary → **Promote** → **Widget configurator** → **Custom Logo**.
 - [ ] Deposits: if guests pay a deposit inside the widget, set `RESDIARY_PAYMENTS = True`
       in `build/gen.py`: the site then allows payment in the widget's frame. Ask ResDiary
       whether the payment step comes from another address, which needs allowing too.
@@ -188,18 +208,20 @@ The listing is "Sol Hanoi" and still carries Sol Pizza's reviews.
       Analytics hit, `/g/collect`, showed in either. On a PC with a blocker, this list can't
       be checked from the browser alone.)
 
-### 10. Enquiries and the newsletter
+### 10. The phone, the messages and the newsletter
 
-The site's forms send email to hello@sol.pizza (`ENQUIRIES` in `build/gen.py`), with
-subjects that start the same way every time (`Private dining — Lan`, `Newsletter`):
+Groups of eight or more and private dinners book by phone, and the site gives Zalo,
+WhatsApp, Messenger and Instagram beside the number. The newsletter button writes an email
+to hello@sol.pizza (`ENQUIRIES` in `build/gen.py`), its subject always `Newsletter`.
 
-- [ ] In Gmail, a filter for each, so nothing waits: **Subject** `"Private dining —"`
-      (label "Private dining", and star it), `Newsletter` (label "Newsletter").
+- [ ] Decide who answers the hotline and the messages, and when. The site promises no
+      reply time.
+- [ ] In Gmail, a filter for the newsletter, so nothing waits: **Subject** `Newsletter`
+      (label "Newsletter"). The filter this list used to ask for, **Subject**
+      `"Private dining —"`, no longer applies: delete it if it was made.
 - [ ] Newsletter: keep the addresses in one place (a Google Contacts label, or a sheet),
       with the date each asked. When you choose a newsletter tool, import them, and
       honour every "please take me off".
-- [ ] Decide who answers private dining enquiries, and how soon (the page promises
-      "we'll come back to you").
 
 ### 11. Search
 
@@ -219,8 +241,8 @@ subjects that start the same way every time (`Private dining — Lan`, `Newslett
 ### 12. Analytics
 
 - [ ] GA4 (`G-SLBWDVH550`): **Admin** → **Events**: mark `book_click`, `call_click`,
-      `zalo_click`, `directions_click`, `enquiry_submit` and `newsletter_signup` as key
-      events (they appear after the first visitor who says yes).
+      `zalo_click`, `whatsapp_click`, `messenger_click`, `directions_click` and
+      `newsletter_signup` as key events (they appear after the first visitor who says yes).
 - [ ] GA4: **Admin** → **Data retention**: 14 months, unless the lawyer says shorter.
 - [ ] Meta Events Manager (pixel `856214124247013`): the site sends `BookClick`
       (custom), `Contact`, `FindLocation`, `ViewContent` and `Lead`, only after a yes to
@@ -279,22 +301,59 @@ Drafts waiting in the full preview, each marked "Draft": `/privacy/guests/` and
 `/accessibility/`. (The booking terms on `/booking/` wait for their content first.)
 
 - [ ] The guest privacy notice: the retention periods, the list of companies that handle
-      guests' data, and the wording. Once approved, it joins `/privacy/` as a section
-      beside the applicant and cookie notices, not as a page (CONTENT-NEEDED.md,
-      `legal-guest-privacy`, says how); the footer keeps its one "Privacy & cookies" link.
+      guests' data, and the wording. Once approved, it joins `/privacy/` as a third
+      notice, beside the applicants' and the cookie notice, not as a page of its own
+      (CONTENT-NEEDED.md, `legal-guest-privacy`, says how). The footer keeps its one
+      "Privacy & cookies" link.
+- [ ] **Ask the lawyer about messages.** Since December 2026 the site asks guests to write
+      to us on Zalo, WhatsApp, Messenger and Instagram as well as by email and phone. The
+      draft's row "You write to us" covers what they write, but "Who handles it for us"
+      names none of those companies.
 - [ ] The accessibility statement: the building's facts (step-free access, the lift, the
-      toilets), then the same.
-- [ ] Once the guest notice is live, link it from the enquiry forms and the newsletter
-      sign-up.
+      toilets). Once approved, delete its line in `WAITING` (`build/gen.py`) and merge: it
+      goes live, and into the footer.
+- [ ] When the guest notice joins `/privacy/`: link it from the newsletter sign-up.
+- [ ] **Ask the lawyer about the "Cookies" part of the applicant privacy notice.** It was
+      written before the cookie banner: it says the Meta Pixel and Google Analytics "set
+      cookies in your browser" on the careers pages, and that you can block them in your
+      browser's settings. Below it, on the same page since December 2026, the cookie notice
+      says neither loads until you say yes, which is how the site works. Neither text was
+      changed. The cookie notice is as the lawyer cleared it in October 2026; nothing here
+      records that they have seen the applicants' notice as it stands since 4 December
+      2026 (the hotline and Zalo, and who sees an application), so send it along.
 
 Already signed off by the lawyer (13 October 2026): the cookie banner and the cookie
-notice (moved word for word to `/privacy/#cookies` on 13 Nov 2026), the line on alcohol on the wine and bar pages, Happy hour and Wine night, and no
-age check. The site isn't an e-commerce platform: booking a table needs no notification.
+notice (on `/privacy/` since December 2026, word for word), the line on alcohol on the
+wine and bar pages, Happy hour and Wine night, and no age check. The site isn't an
+e-commerce platform: booking a table needs no notification.
 
 - [ ] **Before selling anything on the site** (gift cards bought online, Eclipse tickets
       paid on sol.pizza): the notification to the Ministry of Industry and Trade
       (online.gov.vn) first, and the lawyer's view. If guests will pay deposits inside
       ResDiary's widget, ask the lawyer whether that changes anything.
+
+### 16. From the website review of November 2026: content and a decision
+
+What the site still waits for after Linh's and Quoc Anh's review. Each is a row in
+`CONTENT-NEEDED.md`, which says where it goes and in what form:
+
+- [ ] The team, for "Our team" on the home page: each person's name and role, two or
+      three lines on them in English and Vietnamese, and a portrait. No one is named on
+      the site until this arrives.
+- [x] The Zalo number, the WhatsApp number and the Facebook page's address, for the ways
+      to reach us on the Reservations page (`ZALO`, `WHATSAPP`, `FACEBOOK` in
+      `build/gen.py`): in since 16 December 2026. The hotline's number is the one for both
+      Zalo and WhatsApp. Try each from a phone (`MANUAL-TESTS.md`, section 1): what opens
+      must be Sol.
+- [ ] The address to embed Google's map of Sol, for the Visit section (`MAPS_EMBED`):
+      Google Maps → Sol's listing → **Share** → **Embed a map** → the `src="…"` address.
+      The map loads only when a guest presses "Show the map".
+- [x] Delivery: decided in December 2026, after Linh asked "how about delivery?". We
+      deliver within 3 km, ordered by phone or message, and the site says so on the
+      Reservations page and under Good to know on the menus.
+- [ ] What delivery still needs, before the site can say more: a fee, the hours, a minimum
+      order, any delivery apps, and whether guests can order to take away (the "Takeaway
+      and delivery" row).
 
 ---
 
@@ -304,18 +363,25 @@ If the site password is on, turn it off (`README-DEPLOY.md`, "The site password"
 `npx wrangler secret delete SITE_PASSWORD`. Until then guests can't see the menu, the
 hours or the booking page, and search engines are told to leave those pages out.
 
+- [ ] Make the merged pages' redirects permanent. In `src/_redirects`, `/visit-us`
+      and the older `/visit` (to `/booking/#visit`), `/private-dining` (to
+      `/booking/#groups`) and `/privacy/cookies` (to `/privacy/#cookies`) go to their new
+      places with a **302**, because this structure has changed before and browsers hold on
+      to a 301. Once the one Reservations page and the one privacy page have settled, change
+      those rules to 301, so search engines move the old addresses' standing to the new ones.
+
 ## Opening day
 
 1. [ ] In `build/gen.py`, set `SITE_STATE = 'open'` (and `OPENING_DATE`, if it isn't set
-       already). Merge it: the home page, the booking page (its booking box and Visit),
-       the descriptions and the
-       structured data all switch, and every "opening soon" line goes. (With an
-       `OPENING_DATE` set, the pages already switch in the browser at the opening time;
-       this makes it permanent and tells search engines.)
+       already). Merge it: the home page, Reservations (its Delivery and Visit sections), the
+       menus' line on delivery, the descriptions and the structured data all switch, and
+       every "opening soon" line goes.
+       (With an `OPENING_DATE` set, the pages already switch in the browser at the opening
+       time; this makes it permanent and tells search engines.)
 2. [ ] ResDiary live, and `RESDIARY_URL` set.
 3. [ ] Google Business Profile: open.
 4. [ ] `npm run check -- https://sol.pizza` after the deploy, and Google's own measurement:
        https://pagespeed.web.dev/ on `https://sol.pizza/`, `/menu/` and `/booking/` (Mobile).
        `/booking/` misses its budgets because of the widget (README.md, "Booking").
 5. [ ] On a phone: the home page says it's open, **Book** reaches the booking form, and a
-       test booking goes through (`MANUAL-TESTS.md`, "Once ResDiary is live").
+       test booking goes through (`MANUAL-TESTS.md`, section 8).
