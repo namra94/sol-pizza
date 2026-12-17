@@ -5,13 +5,12 @@
 //   2. the back office's message: the purchase request as the Worker writes it for
 //      Google Chat, that nothing a person types makes a mention or a link in it, and
 //      that a failed post never shows the webhook's address (backoffice.js; no browser)
-//   3. the guests' enquiry: the endpoint the Reservations page's form posts to, as the
-//      Worker runs it: the message, every field checked again, where it goes (never
-//      Supply) and where it doesn't, and the limit per address (enquiry.js; no browser)
-//   4. behaviour: languages, cookies, header, phone bar, events, the booking frame, the
-//      enquiry form, and that no two lines sit together on any page (behaviour.js)
-//   5. accessibility: axe on every page in both languages, and on the enquiry form's
-//      two endings, not sent and sent (axe.js)
+//   3. behaviour: languages, cookies, header, phone bar, events, the Reservations page
+//      and its booking frame, and that no two lines sit together on any page (behaviour.js)
+//   4. events: the site built twice more, in a copy, with a test Eclipse edition: the home
+//      page's block and the links to Events come with one that is coming up, and go with
+//      its last night, in the browser at once and from the next build (events.js)
+//   5. accessibility: axe on every page in both languages (axe.js)
 //   with a URL (npm run check -- https://…): behaviour and axe there too,
 //   Lighthouse against the budgets (lighthouse.js), and every photo in
 //   build/media.json loading from R2 and through Cloudflare (media.js)
@@ -29,8 +28,8 @@ const steps = [
   ['full build', 'python3', ['build/gen.py', '--full'], ROOT],
   ['public build', 'python3', ['build/gen.py', '--public'], ROOT],
   ['the back office’s message', 'node', ['backoffice.js'], __dirname],
-  ['the guests’ enquiry', 'node', ['enquiry.js'], __dirname],
   ['behaviour', 'node', ['behaviour.js'], __dirname],
+  ['events, with a test edition', 'node', ['events.js'], __dirname],
   ['accessibility', 'node', ['axe.js'], __dirname],
 ];
 if (url) {

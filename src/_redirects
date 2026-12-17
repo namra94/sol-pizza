@@ -1,25 +1,27 @@
 # sol.pizza redirects. build/gen.py copies this file to dist/_redirects and
-# Cloudflare applies it (the Worker is assets-only). Keep the splat rule last.
+# Cloudflare applies it. Keep the splat rule last.
 
 # Story became About (24 Sep 2026)
 /story/ /about/   301
 /story  /about/   301
 /story/index.html /about/   301
 
-# Visit and private dining are parts of other pages since the website review of
-# November 2026: Visit is the last section of the home page (/#visit), and private
-# dining is on the Reservations page (/booking/#groups). 302 for now, not 301: this
-# structure has changed before, and browsers hold on to a 301. (That is why Visit's
-# page was /visit-us/: /visit had gone to /booking/ with a 301 since 24 Sep 2026, and
-# browsers that remember it still go there.) LAUNCH-CHECKLIST.md, "When the site is
-# ready", says when to make these 301.
-/visit-us            /#visit              302
-/visit-us/           /#visit              302
-/vi/visit-us         /vi/#visit           302
-/vi/visit-us/        /vi/#visit           302
-/visit               /#visit              302
-/visit/              /#visit              302
-/visit/index.html    /#visit              302
+# Visit and private dining are parts of the Reservations page since the website review
+# of November 2026 and its summary in December: Visit is its last section
+# (/booking/#visit), and groups and private dining are above it (/booking/#groups). 302
+# for now, not 301: this structure has changed before, and browsers hold on to a 301.
+# (Browsers that remember /visit going to /booking/ with a 301, as it did from 24 Sep
+# 2026, land on the same page.) LAUNCH-CHECKLIST.md, "When the site is ready", says when
+# to make these 301.
+/visit-us            /booking/#visit      302
+/visit-us/           /booking/#visit      302
+/vi/visit-us         /vi/booking/#visit   302
+/vi/visit-us/        /vi/booking/#visit   302
+/visit               /booking/#visit      302
+/visit/              /booking/#visit      302
+/visit/index.html    /booking/#visit      302
+/vi/visit            /vi/booking/#visit   302
+/vi/visit/           /vi/booking/#visit   302
 /private-dining      /booking/#groups     302
 /private-dining/     /booking/#groups     302
 /vi/private-dining   /vi/booking/#groups  302

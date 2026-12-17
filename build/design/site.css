@@ -34,10 +34,10 @@ html[data-brand-fonts~="display"]:not(:lang(vi)) :is(h1, h2, h3, .h-lg) [lang="v
 }
 
 /* ------------------------------------------------------------------ tabs
-   Menu · Reservations · Careers in the header and the nav sheet. The current tab
-   (aria-current: "page", or "true" for Menu on Wine and Bar and for Careers on a role
-   page) is underlined in the sheet; in the bar, the bar's own lower rule is thicker under
-   it, rather than a second line above that rule. */
+   Menu · About · Reservations in the header and the nav sheet. The current tab
+   (aria-current: "page", or "true" for Menu on Wine and Bar) is underlined in the sheet;
+   in the bar, the bar's own lower rule is thicker under it, rather than a second line
+   above that rule. */
 .nav-links a[aria-current] { position: relative; }
 .nav-links a[aria-current]::after {
   content: "";
@@ -111,21 +111,20 @@ html[data-brand-fonts~="display"]:not(:lang(vi)) :is(h1, h2, h3, .h-lg) [lang="v
 /* ------------------------------------------------------------------ ways to reach us
    Phone, Zalo, WhatsApp, Facebook (Messenger), email and Instagram, a row for each we
    have (reach_rows() in gen.py): under "Other ways to reach us" on the Reservations
-   page, and in the last column of the home page's Visit section. Label and link, the
-   labels' right edges and the links' left edges in line down the list. */
+   page. Label and link, the labels' right edges and the links' left edges in line down
+   the list. */
 .book-contact { margin-top: 26px; }
-.book-contact > div { display: flex; justify-content: center; align-items: baseline; gap: 12px; }
+/* (widths in px, not em: with a guest's own larger text the row still fits a phone, or the
+   link goes under its label, and neither goes off the edge) */
+.book-contact > div { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 12px; }
 .book-contact > div + div { margin-top: 6px; }
 .book-contact dt {     /* type: the labels rule in printed-menu.css */
-  min-width: 7.5em;
+  min-width: 98px;
   text-align: right;
   color: var(--sol-red);
 }
-.book-contact dd { min-width: 9.5em; text-align: left; font-size: var(--fs-lead); }
+.book-contact dd { min-width: 168px; text-align: left; font-size: var(--fs-lead); }
 .book-contact a:hover { color: var(--sol-red); }
-.visit-info .book-contact { margin-top: 10px; }
-.visit-info .book-contact dt { min-width: 7em; }
-.visit-info .book-contact dd { min-width: 9em; font-size: inherit; }
 
 /* ------------------------------------------------------------------ long text */
 .prose h2 {
@@ -331,10 +330,10 @@ html.js .no-email-copy { display: inline-block; }
 }
 
 /* ------------------------------------------------------------------ phone bar
-   Book, Call (once online booking is live) and Directions, at the foot of the window
-   on narrow screens; not on the booking page, nor on a role page while its hiring round
-   is open (it has the Apply bar). The page keeps room
-   for it, and nothing it covers can hold the focus (scroll-padding). */
+   Book, Call (Zalo on Vietnamese pages; either once online booking is live) and
+   Directions, at the foot of the window on narrow screens; not on the booking page, nor
+   on a role page while its hiring round is open (it has the Apply bar). The page keeps
+   room for it, and nothing it covers can hold the focus (scroll-padding). */
 .actionbar { display: none; }
 @media (max-width: 1023.98px) {
   .actionbar {
@@ -437,19 +436,32 @@ html:not(.is-open) .when-open, html.is-open .when-pre { display: none !important
 
 /* ------------------------------------------------------------------ reservations
    /booking/: the booking box (#book), other ways to reach us, groups and private dining
-   (#groups, with the enquiry form at #enquire), then the hours and the address. */
-.booking-visit { margin-top: 64px; text-align: center; font-size: var(--fs-small); line-height: 1.6; color: var(--ink-muted); }
-.booking-visit .link-sc { margin-top: 10px; font-size: var(--fs-label); }
+   (#groups), delivery (#delivery), then Visit (#visit): the hours and the address side by
+   side, then the map, the photo of the building and Good to know, once we have them. Space
+   sets the sections apart, never a rule. */
 .page-booking .offer.booking { margin-top: 40px; }
 .offer.booking .offer-note { margin-top: 22px !important; }
 .reach { margin-top: 84px; }
-.groups { margin-top: 110px; }
+.groups, .delivery, .visit { margin-top: 110px; }
 .groups .gallery, .groups .gated { margin-top: 48px; }
-.groups .form-section { margin-top: 64px; }
+.delivery-ways { margin-top: 14px; text-align: center; }
+.visit .visit-info { margin-top: 48px; }
+.visit-links { display: grid; justify-items: center; }
+.visit-info .visit-links { margin-top: 0; }
+.visit-info .visit-links .link-sc + .link-sc { margin-top: 10px; }
+.visit .prose-section { margin-top: 72px; }
+/* the last thing on the page (the hours and the address, or the map once it's in, until there
+   is a photo or an answer under Good to know): the footer's rule is its lower one, as it is
+   for the menus' last box (printed-menu.css) */
+.visit > .wrap:last-child > :is(.visit-info, .map-panel) { margin-bottom: calc(-1 * var(--foot)); border-bottom: 0; }
+@media (min-width: 901px) {
+  .visit .visit-info { grid-template-columns: repeat(2, 1fr); }     /* two columns: the third was the ways to reach us */
+}
 @media (max-width: 760.98px) {
   .reach { margin-top: 56px; }
-  .groups { margin-top: 72px; }
-  .groups .form-section { margin-top: 48px; }
+  .groups, .delivery, .visit { margin-top: 72px; }
+  .visit .visit-info { margin-top: 36px; }
+  .visit .prose-section { margin-top: 56px; }
 }
 
 /* ------------------------------------------------------------------ privacy and cookies
@@ -545,21 +557,15 @@ span.gated .gated-label { margin: 0 6px 0 0; padding: 0 6px; }
 /* Safe areas: with viewport-fit=cover, keep text clear of a phone's notch in landscape. */
 body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
 
-/* ------------------------------------------------------------------ forms
-   The enquiry forms (enquiry_form() in gen.py, site.js): they post to the Worker, which
-   passes the enquiry on to the team. Boxes like the kitchen's: white, a 1px red rule,
-   hard corners; labels in the small capitals. */
-.form-section { max-width: 760px; margin: 84px auto 0; }
-.form-section .section-head p { font-style: normal; max-width: 600px; margin: 10px auto 0; color: var(--ink); }
-.enquiry { margin-top: 30px; }
-.enquiry-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; }
+/* ------------------------------------------------------------------ the site password
+   /login/ (build_site_login() in gen.py): the password and the way to the careers
+   pages, on a page of its own with no header or footer. Its box is like the kitchen's:
+   white, a 1px red rule, hard corners; the label in the small capitals. */
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.field-wide { grid-column: 1 / -1; }
 .field label {         /* type: the labels rule in printed-menu.css */
   font-size: var(--fs-label); line-height: 18px; letter-spacing: .1em; text-transform: uppercase; color: var(--sol-red);
 }
-.field .opt { text-transform: none; letter-spacing: 0; color: var(--ink-muted); }
-.field input, .field textarea {
+.field input {
   width: 100%;
   min-height: 48px;
   padding: 10px 12px;
@@ -571,53 +577,8 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
   line-height: 1.4;
   color: var(--ink);
 }
-.field textarea { min-height: 96px; resize: vertical; }
-.field input:focus, .field textarea:focus { outline: 2px solid var(--focus); outline-offset: 2px; }
-.field input:user-invalid, .field textarea:user-invalid { box-shadow: inset 0 0 0 1px var(--sol-red); background: var(--surface); }
-/* a line under a field that says more about it (the guests' box: nine or fewer book online) */
-.field-hint { font-size: var(--fs-small); line-height: 1.5; color: var(--ink-muted); }
-.field-hint a { color: var(--sol-red); border-bottom: 1px solid currentColor; }
-/* The trap: a box for programs that fill in whatever they find. No guest sees it or
-   reaches it (aria-hidden, no tab stop), and the Worker turns away whoever fills it in. */
-.enquiry-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-.enquiry .actions { justify-content: flex-start; margin-top: 24px; }
-.enquiry .btn[aria-disabled="true"] { opacity: .85; cursor: progress; }     /* while it goes: "Sending…" stays easy to read */
-.enquiry-note, .enquiry-nojs { margin-top: 14px; font-size: var(--fs-small); line-height: 1.5; color: var(--ink-muted); }
-.enquiry-note a, .enquiry-nojs a, .enquiry-fail a, .book-fallback a, .offer-note a { color: var(--sol-red); border-bottom: 1px solid currentColor; }
-/* It didn't go: said plainly under the button, with other ways to reach us and the
-   message to copy. What was typed stays where it is. */
-.enquiry-fail { margin-top: 18px; padding: 16px 18px; border: 1px solid var(--sol-red); }
-.enquiry-fail p, .enquiry-fail label { font-size: var(--fs-small); line-height: 1.5; }
-.enquiry-fail strong { display: block; font-weight: normal; font-size: var(--fs-body); color: var(--sol-red); }
-.enquiry-fail .enquiry-ways { margin-top: 8px; font-size: var(--fs-body); }
-.enquiry-fail label { display: block; margin-top: 14px; color: var(--ink-muted); }
-.enquiry-fail textarea { width: 100%; margin-top: 6px; padding: 10px 12px; font: inherit; font-size: var(--fs-small);
-  background: var(--surface-raised); border: 1px solid var(--line); color: var(--ink); }
-/* It went: the form gives way to this, in the form's place. */
-.enquiry-done { margin-top: 30px; padding: 36px 24px; border: 1px solid var(--line-brand); text-align: center; }
-.enquiry-done strong { display: block; margin-bottom: 10px; font-family: var(--display); font-weight: normal;
-  font-size: var(--fs-h3); line-height: 1.2; color: var(--sol-red); text-wrap: balance; }
-.enquiry-done-message { margin: 18px auto 0; max-width: 560px; padding: 14px 16px; text-align: left; white-space: pre-wrap;
-  overflow-wrap: anywhere; font-family: var(--serif); font-size: var(--fs-small); line-height: 1.5;
-  background: var(--surface-raised); border: 1px solid var(--line); }
-.enquiry-fail p:focus, .enquiry-done p:focus { outline: none; }      /* they take the focus to be read, not to be used */
-/* Brought into view when it appears (site.js), each keeps clear of the window's edge
-   (and of the bar at its top, which html's scroll-padding already allows for) */
-.enquiry-fail, .enquiry-done { scroll-margin: 24px 0; }
-@media (max-width: 760.98px) {
-  .form-section { margin-top: 56px; }
-  .enquiry-fields { grid-template-columns: minmax(0, 1fr); }
-  .enquiry .actions { grid-template-columns: minmax(0, 1fr); }      /* the button as wide as the fields */
-  .enquiry .actions .btn { width: 100%; }
-  .enquiry-done { padding: 28px 18px; }
-}
-/* Without JavaScript the form can't send: only the line with the number and the address */
-html:not(.js) .enquiry-fields, html:not(.js) .enquiry .actions, html:not(.js) .enquiry-note { display: none; }
-.js .enquiry-nojs { display: none; }
-
-/* ------------------------------------------------------------------ the site password
-   /login/ (build_site_login() in gen.py): the password and the way to the careers
-   pages, on a page of its own with no header or footer. */
+.field input:focus { outline: 2px solid var(--focus); outline-offset: 2px; }
+.field input:user-invalid { box-shadow: inset 0 0 0 1px var(--sol-red); background: var(--surface); }
 .gate { display: flex; flex-direction: column; align-items: center; padding-top: 16px; padding-bottom: 64px; text-align: center; }
 .gate-logo { margin-top: 28px; line-height: 0; }
 .gate .page-title { margin-top: 32px; }
@@ -636,6 +597,7 @@ html:not(.js) .enquiry-fields, html:not(.js) .enquiry .actions, html:not(.js) .e
 .book-widget iframe { display: block; width: 100%; height: 760px; margin-top: 26px; border: 0; }
 @media (max-width: 760.98px) { .book-widget iframe { height: 860px; } }
 .book-fallback { margin-top: 14px; font-size: var(--fs-small); line-height: 1.5; color: var(--ink-muted); }
+.book-fallback a, .offer-note a, .delivery-ways a, .groups .section-intro a { color: var(--sol-red); border-bottom: 1px solid currentColor; }
 
 /* the newsletter, at the top of every footer */
 .footer-news { max-width: 560px; margin: 34px auto 0; }
@@ -674,9 +636,8 @@ html:not(.js) .next-ev.is-next { display: block; }
 /* ------------------------------------------------------------------ the home page
    One long page (website review, November 2026): the hero with the opening date or
    today's hours, then, one under another at full width, About Sol, press quotes (once
-   we have them), the next Eclipse (after dark, when one is coming up), the newsletter,
-   our team (once we have it) and Visit, at #visit. Each fades in as it comes into
-   view (.reveal, below). */
+   we have them), the next Eclipse (after dark, when one is coming up), the newsletter
+   and our team (once we have it). Each fades in as it comes into view (.reveal, below). */
 .today { margin-top: 26px; font-size: var(--fs-label); line-height: 18px; letter-spacing: .1em; text-transform: uppercase; color: var(--sol-red); }
 /* About Sol: its heading, two paragraphs and the way to /about/ */
 .home-about { margin-top: 96px; }
@@ -689,26 +650,16 @@ html:not(.js) .next-ev.is-next { display: block; }
 .next-ev p:not(.eyebrow) { margin-top: 14px; }
 .home-news h2 { font-family: var(--display); font-size: var(--fs-h2); line-height: 1.05; color: var(--sol-red); }
 .home-news .btn { margin-top: 26px; }
+/* the last thing on the page (until there is a team): the footer's rule is its lower one, as
+   it is for the menus' last box (printed-menu.css) */
+main > .wrap:last-child > .home-news { margin-bottom: calc(-1 * var(--foot)); border-bottom: 0; }
 /* Our team: a card each (a portrait, the name, the role, a few lines) */
 .home-team { margin-top: 48px; }
 .home-team .cards { margin-top: 36px; }
 .card .label { margin-top: 6px; color: var(--ink-muted); }
-/* Visit: hours, address and the ways to reach us in three columns, then the map, the
-   photo of the building and Good to know */
-.home-visit { margin-top: 110px; }
-.home-visit .visit-info { margin-top: 48px; }
-.visit-links { display: grid; justify-items: center; }
-.visit-info .visit-links { margin-top: 0; }
-.visit-info .visit-links .link-sc + .link-sc { margin-top: 10px; }
-.home-visit .prose-section { margin-top: 72px; }
-@media (max-width: 760.98px) {
-  .home-about { margin-top: 64px; }
-  .home-visit { margin-top: 72px; }
-  .home-visit .visit-info { margin-top: 36px; }
-  .home-visit .prose-section { margin-top: 56px; }
-}
+@media (max-width: 760.98px) { .home-about { margin-top: 64px; } }
 
-/* The map (the Visit section): a panel that keeps its size, with the address and a
+/* The map (the Reservations page's Visit section): a panel that keeps its size, with the address and a
    button; pressing it puts Google's frame in the panel (site.js), so nothing on the
    page moves, and nothing comes from Google until someone asks. Without JavaScript
    there's no button to press: no panel (Open in Google Maps is beside the address). */
@@ -727,7 +678,9 @@ html:not(.js) .next-ev.is-next { display: block; }
 .map-ask .map-note { margin-top: 16px; font-size: var(--fs-small); line-height: 1.5; color: var(--ink-muted); }
 .map-panel iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 html:not(.js) .map-panel[data-map] { display: none; }
-/* straight under the hours, the address and the ways to reach us: their lower rule is its top */
+/* (and when it was the last thing on the page, the box above it keeps its own lower line) */
+html:not(.js) main:has(> .visit > .wrap:last-child > .map-panel[data-map]) + .site-footer .footer-inner { border-top: 0; }
+/* straight under the hours and the address: their lower rule is its top */
 .map-panel[data-map] { border-top: 0; }
 @media (max-width: 760.98px) {
   .map-panel { aspect-ratio: 4 / 5; }
@@ -776,6 +729,8 @@ html:not(.js) .map-panel[data-map] { display: none; }
     border-bottom: 1px solid var(--line-brand);
   }
   .section-menu .footer-inner, .page-press .footer-inner, .page-event .footer-inner { border-top: 0; }
+  .visit > .wrap:last-child > .visit-info { margin-bottom: 0; border-bottom: 1px solid var(--line-brand); }
+  main:has(> .visit > .wrap:last-child > :is(.visit-info, .map-panel)) + .site-footer .footer-inner { border-top: 0; }
 }
 
 /* ------------------------------------------------------------------ press, 404
