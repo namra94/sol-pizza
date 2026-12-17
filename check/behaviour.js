@@ -1,7 +1,8 @@
 // What the guest pages do, in a real browser: the language addresses and the EN · VI
 // choice, the cookie banner (and that nothing optional loads before a yes), the
-// header, the phone bar, the events, the booking frame, and that the kitchen and the
-// back office have none of it.
+// header, the phone bar, the events, the Reservations page and its booking frame, that
+// no two lines sit together on any page, the menus' room on a phone, and that the kitchen
+// and the back office have none of it.
 //   node behaviour.js                 the local build (../dist), served by serve.js
 //   node behaviour.js <base URL>      a Preview URL or sol.pizza
 const {chromium} = require('playwright');
@@ -14,6 +15,20 @@ let failures = 0;
 function ok(cond, what) {
   console.log((cond ? '  ok   ' : '  FAIL ') + what);
   if (!cond) failures++;
+}
+
+// What gen.py is set to, for the facts the pages are built from: {ZALO: '…', RESDIARY_URL: '…', …}
+function setting() {
+  const gen = fs.readFileSync(path.resolve(__dirname, '..', 'build', 'gen.py'), 'utf8');
+  return Object.fromEntries([...gen.matchAll(/^([A-Z][A-Z_]+) *= '([^'\r\n]*)'/gm)].map(m => [m[1], m[2]]));
+}
+
+// The Worker's own code (worker/index.js), to ask it something here with no server. Its files
+// are modules and this folder's scripts aren't, so they are loaded from their text.
+async function theWorker() {
+  const text = name => fs.readFileSync(path.resolve(__dirname, '..', 'worker', name), 'utf8');
+  const data = source => 'data:text/javascript;base64,' + Buffer.from(source).toString('base64');
+  return (await import(data(text('index.js').replace("from './backoffice.js'", 'from ' + JSON.stringify(data(text('backoffice.js'))))))).default;
 }
 
 async function main() {
@@ -39,6 +54,10 @@ async function main() {
   }
   const html = p => p.evaluate(() => ({lang: document.documentElement.lang, cls: document.documentElement.className,
                                          path: location.pathname + location.search + location.hash}));
+  // Every public page, in both languages: the sitemap's, and those kept out of search
+  const everyPage = async () => [...(await (await fetch(base + '/sitemap.xml')).text()).matchAll(/<loc>([^<]+)<\/loc>/g)]
+    .map(m => new URL(m[1]).pathname)
+    .concat(...['', '/vi'].map(l => ['/privacy/', '/jobs/restaurant-accountant', '/login/', '/no-such-page/'].map(p => l + p)));
 
   console.log('Languages');
   {
@@ -106,6 +125,14 @@ async function main() {
     const sizes = await page.$$eval('#consent [data-consent="all"], #consent [data-consent="none"], #consent [data-consent="settings"]',
       bs => bs.map(b => [b.className, Math.round(b.getBoundingClientRect().height)].join(' ')));
     ok(new Set(sizes).size === 1, 'Accept all, Reject all and Settings look alike (' + sizes.join(' | ') + ')');
+    ok((await page.getAttribute('#consent .consent-text a', 'href')) === '/privacy/#cookies',
+       'its Cookie notice link goes to the notice’s part of the privacy page');
+    ok(await page.$eval('#consent', b => getComputedStyle(b).borderTopWidth === '1px' && getComputedStyle(b, '::before').content === 'none'),
+       'one line along its top, not two');
+    ok(await page.evaluate(() => {
+      const [all, none, settings] = ['all', 'none', 'settings'].map(w => document.querySelector('#consent [data-consent="' + w + '"]').getBoundingClientRect());
+      return all.right === none.left && Math.abs(all.bottom - settings.top) < 0.5 && Math.abs(settings.right - none.right) < 0.5;
+    }), 'its three buttons share the lines between them');
     await page.click('[data-consent="none"]');
     ok(!(await page.isVisible('#consent')), 'Reject all closes the banner');
     ok(await page.isVisible('.actionbar'), 'the phone bar appears');
@@ -208,12 +235,41 @@ async function main() {
     const {ctx, page} = await visitor();
     await ctx.addInitScript(consent.store, consent.choice({}, V));
     await page.goto(base + '/about/');
+    // Where the bar's parts sit across it, and what Tab reaches in it
+    const across = () => page.$$eval('.sitebar .nav-links, .sitebar .lang, .sitebar .btn-red',
+      els => els.map(e => Math.round(e.getBoundingClientRect().left) + ' ' + Math.round(e.getBoundingClientRect().width)).join(' | '));
+    const tabStops = async () => {
+      const seen = [];
+      await page.focus('.sitebar .nav-links a');
+      for (let i = 0; i < 12; i++) {
+        seen.push(await page.evaluate(() => {
+          const a = document.activeElement;
+          return !a.closest('.sitebar') ? 'out' : a.matches('.btn-red') ? 'book' : a.matches('[data-lang-link]') ? 'lang' : 'tab';
+        }));
+        if (seen[seen.length - 1] === 'out') break;
+        await page.keyboard.press('Tab');
+      }
+      return seen;
+    };
     ok(!(await page.isVisible('.sitebar-logo img')), 'the bar has no small logo at the top of the page');
+    ok((await page.$('.sitebar .btn-red')) !== null && !(await page.isVisible('.sitebar .btn-red')),
+       'at the top of the page: Book isn’t in the bar yet');
+    const atTop = await across();
+    let stops = await tabStops();
+    ok(stops.includes('lang') && !stops.includes('book'), 'at the top of the page: Tab goes from the tabs to EN · VI, never to the hidden Book');
+    ok(await page.$eval('.sitebar', b => b.querySelector('.lang').getBoundingClientRect().right >
+                                         b.querySelector('.nav-links').getBoundingClientRect().right + 100 &&
+                                         b.querySelector('.wrap').getBoundingClientRect().right - b.querySelector('.lang').getBoundingClientRect().right < 40),
+       'at the top of the page: the tabs in the middle, EN · VI at the right edge');
     await page.mouse.wheel(0, 900);
     await page.waitForTimeout(600);
     ok(await page.isVisible('.sitebar-logo img') && (await page.$eval('.sitebar', b => b.getBoundingClientRect().top)) === 0,
        'scrolled: the bar stays at the top with the small logo');
-    ok(await page.isVisible('.sitebar .btn-red'), 'scrolled: Book is still there');
+    ok(await page.isVisible('.sitebar .btn-red') && (await page.$eval('.sitebar .btn-red', b => getComputedStyle(b).opacity)) === '1',
+       'scrolled: Book has faded in');
+    ok((await across()) === atTop, 'scrolled: nothing else in the bar has moved (' + atTop + ')');
+    stops = await tabStops();
+    ok(stops.indexOf('book') > 0 && stops.indexOf('book') < stops.indexOf('lang'), 'scrolled: Tab reaches Book, between the tabs and EN · VI');
     await page.hover('.sitebar [data-menu-link]');
     ok(await page.isVisible('.sitebar .subnav-drop'), 'Food / Wine / Bar open under Menu');
     await ctx.close();
@@ -225,6 +281,17 @@ async function main() {
     ok(await page.isVisible('.actionbar') && (await page.textContent('.actionbar .btn-red')).trim() === 'Đặt bàn',
        'phones: the Vietnamese phone bar with Đặt bàn');
     ok((await page.getAttribute('.actionbar .btn-red', 'href')) === '/vi/booking/#book', '…which books in Vietnamese');
+    // Beside it: Zalo on Vietnamese pages (Call there too without a Zalo number), Call on English
+    // ones; neither until online booking is live, when Directions is next (README, "Booking")
+    const second = async () => page.$eval('.actionbar .btn-red + a', a => [a.textContent.trim(), a.getAttribute('href'), a.getAttribute('data-track')].join(' '));
+    const {ZALO, RESDIARY_URL} = setting(), zalo = await second();
+    await page.goto(base + '/menu/');
+    const call = await second();
+    ok(RESDIARY_URL ? zalo === (ZALO ? 'Zalo https://zalo.me/' + ZALO + ' zalo_click' : 'Gọi tel:+84866161600 call_click') &&
+                      call === 'Call tel:+84866161600 call_click' : /^Chỉ đường .* directions_click$/.test(zalo) && /^Directions .* directions_click$/.test(call),
+       '…then ' + (RESDIARY_URL ? (ZALO ? 'Zalo' : 'Gọi') + ' on Vietnamese pages and Call on English ones' : 'Directions, until online booking is live') +
+       ' (' + zalo + ' | ' + call + ')');
+    await page.goto(base + '/vi/menu/');
     await page.click('[data-sheet-open]');
     ok(await page.isVisible('#navsheet'), 'the menu button opens the nav sheet');
     await page.keyboard.press('Escape');
@@ -253,6 +320,155 @@ async function main() {
     }
   }
 
+  console.log('Tabs, the footer and old addresses');
+  // Is Events public in this build? Only while an Eclipse edition is coming up: with none,
+  // its address goes to the home page (build/gen.py, HIDE).
+  const eventsPublic = (await fetch(base + '/events/', {redirect: 'manual'})).status === 200;
+  {
+    // Three tabs (the summary of the website review, December 2026), the same in the bar and in
+    // the phone's nav sheet, in each language, with the red Book button beside them. The footer
+    // lists them first, in the same order, then Events (while public), Careers and Press
+    const want = {en: [['Menu', '/menu/'], ['About', '/about/'], ['Reservations', '/booking/']],
+                  vi: [['Thực đơn', '/vi/menu/'], ['Giới thiệu', '/vi/about/'], ['Đặt chỗ', '/vi/booking/']]};
+    const more = {en: ['/menu/', '/about/', '/booking/'].concat(eventsPublic ? ['/events/'] : [], ['/jobs/', '/press/']),
+                  vi: ['/vi/menu/', '/vi/about/', '/vi/booking/'].concat(eventsPublic ? ['/vi/events/'] : [], ['/vi/jobs/', '/vi/press/'])};
+    for (const [lang, home] of [['en', '/'], ['vi', '/vi/']]) {
+      const {ctx, page} = await visitor();
+      await ctx.addInitScript(consent.store, consent.choice({}, V));
+      await page.goto(base + home);
+      const links = sel => page.$$eval(sel, as => as.map(a => [a.textContent.trim(), a.getAttribute('href')]));
+      const bar = await links('.sitebar .nav-links a'), sheet = await links('#navsheet .navsheet-pages a');
+      ok(JSON.stringify(bar) === JSON.stringify(want[lang]), lang + ': the bar’s tabs are ' + want[lang].map(t => t[0]).join(' · ') +
+         ' (' + bar.map(t => t.join(' ')).join(', ') + ')');
+      ok(JSON.stringify(sheet) === JSON.stringify(want[lang]), lang + ': the nav sheet lists the same three');
+      const book = await links('.sitebar .btn-red');
+      ok(book.length === 1 && book[0][1] === want[lang][2][1] + '#book' && book[0][0] === (lang === 'vi' ? 'Đặt bàn' : 'Book'),
+         lang + ': and the red Book button stays, to the same page (' + book.map(t => t.join(' ')).join(', ') + ')');
+      const footer = (await links('.footer-cols nav a')).map(t => t[1]);
+      ok(JSON.stringify(footer.slice(0, more[lang].length)) === JSON.stringify(more[lang]),
+         lang + ': the footer lists Menu, About, Reservations, ' + (eventsPublic ? 'Events, ' : '') + 'Careers, Press, then the legal pages (' +
+         footer.join(' ') + ')');
+      const notices = (await links('.site-footer a')).filter(t => /\/privacy\//.test(t[1]));
+      ok(JSON.stringify(notices) === JSON.stringify([lang === 'vi' ? ['Bảo mật & cookie', '/vi/privacy/'] : ['Privacy & cookies', '/privacy/']]) &&
+         (await page.$('.site-footer [data-consent-open]')) !== null,
+         lang + ': with one link for the notices, beside Cookie settings (' + notices.map(t => t.join(' ')).join(', ') + ')');
+      await ctx.close();
+    }
+    // Which tab is the current one
+    const {ctx, page} = await visitor();
+    await ctx.addInitScript(consent.store, consent.choice({}, V));
+    const current = async p => {
+      await page.goto(base + p, {waitUntil: 'domcontentloaded'});
+      return page.$$eval('.sitebar .nav-links a[aria-current]', as => as.map(a => a.textContent.trim() + '=' + a.getAttribute('aria-current')).join(' '));
+    };
+    const marks = [await current('/booking/'), await current('/about/'), await current('/menu/wine/'), await current('/jobs/'), await current('/jobs/waiter/')];
+    ok(marks.join(' | ') === 'Reservations=page | About=page | Menu=true |  | ',
+       'the current tab: Reservations on /booking/, About on /about/, Menu on the menus, none on the careers pages, which the footer leads to (' +
+       marks.join(' | ') + ')');
+    await page.goto(base + '/booking/', {waitUntil: 'domcontentloaded'});
+    const mark = await page.evaluate(() => {
+      const tab = document.querySelector('.sitebar .nav-links a[aria-current]'), line = getComputedStyle(tab, '::after');
+      return {foot: tab.getBoundingClientRect().bottom - parseFloat(line.bottom) - document.querySelector('.sitebar').getBoundingClientRect().bottom,
+              thick: line.borderBottomWidth, underline: getComputedStyle(tab).textDecorationLine};
+    });
+    ok(Math.abs(mark.foot) < 0.5 && mark.thick === '3px' && mark.underline === 'none',
+       'it is marked on the bar’s own rule, thicker there, with no second line above it (' + JSON.stringify(mark) + ')');
+    await page.hover('.sitebar [data-menu-link]');
+    ok(await page.isVisible('.sitebar .subnav-drop') &&
+       (await page.$eval('.sitebar .nav-links a[aria-current]', a => getComputedStyle(a, '::after').content)) === 'none',
+       'and with Food / Wine / Bar open over that rule, no mark is left without it');
+    await ctx.close();
+  }
+  {
+    // Visit, private dining and the cookie notice are parts of other pages now. Their old
+    // addresses lead to those parts, in the same language, with a 302 for now (src/_redirects).
+    const moved = [['/visit-us/', '/booking/#visit'], ['/visit-us', '/booking/#visit'], ['/vi/visit-us/', '/vi/booking/#visit'],
+                   ['/vi/visit-us', '/vi/booking/#visit'], ['/visit/', '/booking/#visit'], ['/visit', '/booking/#visit'],
+                   ['/vi/visit/', '/vi/booking/#visit'], ['/vi/visit', '/vi/booking/#visit'],
+                   ['/private-dining/', '/booking/#groups'], ['/private-dining', '/booking/#groups'],
+                   ['/vi/private-dining/', '/vi/booking/#groups'],
+                   ['/privacy/cookies/', '/privacy/#cookies'], ['/privacy/cookies', '/privacy/#cookies'],
+                   ['/vi/privacy/cookies/', '/vi/privacy/#cookies'], ['/vi/privacy/cookies', '/vi/privacy/#cookies']];
+    const wrong = [];
+    for (const [from, to] of moved) {
+      const r = await fetch(base + from, {redirect: 'manual'});
+      const where = new URL(r.headers.get('location') || '/nowhere', base);
+      if (r.status !== 302 || where.pathname + where.hash !== to) wrong.push(from + ' → ' + r.status + ' ' + where.pathname + where.hash);
+    }
+    ok(!wrong.length, 'old addresses: /visit-us/ and /visit/ go to the Visit part of /booking/, /private-dining/ to its groups part, ' +
+       '/privacy/cookies/ to the cookie part of /privacy/, each with a 302' + (wrong.length ? ' (' + wrong.join('; ') + ')' : ''));
+    const stray = [];
+    for (const p of await everyPage()) if (/\/privacy\/cookies/.test(await (await fetch(base + p)).text())) stray.push(p);
+    ok(!stray.length, 'and no page mentions the cookie notice’s old address any more' + (stray.length ? ' (' + stray.join(' ') + ')' : ''));
+    if (!eventsPublic) {
+      const r = await fetch(base + '/vi/events/', {redirect: 'manual'});
+      ok(r.status === 302 && new URL(r.headers.get('location'), base).pathname === '/vi/',
+         'no edition coming up: /events/ goes to the home page in the same language, with a 302 (' + r.status + ')');
+    }
+    // Where the browser ends up, and that the part it asked for is in view, clear of the bar
+    const {ctx, page} = await visitor();
+    await ctx.addInitScript(consent.store, consent.choice({}, V));
+    const lands = async (from, path, id) => {
+      await page.goto(base + from, {waitUntil: 'domcontentloaded'});
+      await page.waitForTimeout(700);
+      const at = new URL(page.url());
+      const top = await page.evaluate(i => {
+        const el = document.getElementById(i), bar = document.querySelector('.sitebar');
+        return el ? [Math.round(el.getBoundingClientRect().top), Math.round(bar.getBoundingClientRect().bottom), innerHeight] : null;
+      }, id);
+      return {ok: at.pathname + at.hash === path + '#' + id && !!top && top[0] >= top[1] && top[0] < top[2] / 2,
+              text: from + ' → ' + at.pathname + at.search + at.hash + (top ? ', #' + id + ' ' + top[0] + 'px down, the bar ends at ' + top[1] : ', no #' + id)};
+    };
+    const landings = [await lands('/visit-us/', '/booking/', 'visit'), await lands('/visit/?lang=vi', '/vi/booking/', 'visit'),
+                      await lands('/booking/#delivery', '/booking/', 'delivery'),
+                      await lands('/vi/private-dining/', '/vi/booking/', 'groups'),
+                      await lands('/privacy/cookies/', '/privacy/', 'cookies'), await lands('/privacy/cookies/?lang=vi', '/vi/privacy/', 'cookies')];
+    ok(landings.every(l => l.ok), 'and the browser lands on the part itself, below the bar, in the right language (' +
+       landings.map(l => l.text).join('; ') + ')');
+    // The privacy page: its title and its description (what a shared link shows) are for both notices,
+    // and each notice is there under its own title, in each language
+    for (const [p, name, both, want] of [
+      ['/privacy/', 'Privacy and cookies — Sol', /job applicants.*your browser/, 'Applicant privacy notice | Cookies on sol.pizza'],
+      ['/vi/privacy/', 'Bảo mật và cookie — Sol', /ứng viên.*trình duyệt/, 'Thông báo bảo mật dành cho ứng viên | Cookie trên sol.pizza']]) {
+      await page.goto(base + p, {waitUntil: 'domcontentloaded'});
+      const tab = await page.title();
+      const shared = await page.$$eval('meta[name="description"], meta[property="og:description"]', ms => ms.map(m => m.content));
+      const titles = await page.$$eval('main h1', hs => hs.map(h => h.textContent.trim()).join(' | '));
+      const tables = await page.$$eval('#cookies table', ts => ts.length);
+      await page.click('#cookies [data-consent-open]');
+      ok(tab === name && shared.length === 2 && shared.every(d => both.test(d)),
+         p + ': its title and description are for both notices (' + tab + ': ' + shared[0] + ')');
+      ok(titles === want && tables === 3 && await page.isVisible('#consent-settings'),
+         p + ': the applicants’ notice, then the cookie notice with its tables and its own Cookie settings button, which opens the choices (' +
+         titles + ')');
+      await page.reload({waitUntil: 'domcontentloaded'});
+    }
+    await page.goto(base + '/privacy/#cookies', {waitUntil: 'domcontentloaded'});
+    await page.click('.sitebar [data-lang-link="vi"]');
+    await page.waitForURL(u => new URL(u).pathname === '/vi/privacy/');
+    ok(new URL(page.url()).hash === '#cookies', 'VI, pressed while reading the cookie notice, opens the same notice in Vietnamese (' +
+       new URL(page.url()).pathname + new URL(page.url()).hash + ')');
+    // ... and only while it is being read: the links follow the address, there and back
+    const goes = async hash => {
+      await page.waitForFunction(h => location.hash === h, hash);
+      await page.waitForTimeout(100);                                  // (the links change just after the address does)
+      return page.$$eval('[data-lang-link="vi"]', as => [...new Set(as.map(a => new URL(a.href).pathname + new URL(a.href).hash))].join(' and '));
+    };
+    const vi = [];
+    await page.goto(base + '/booking/', {waitUntil: 'domcontentloaded'});
+    vi.push(await goes(''));
+    await page.evaluate(() => { location.hash = '#groups'; });         // as a link to that part would
+    vi.push(await goes('#groups'));
+    await page.goBack({waitUntil: 'commit'});
+    vi.push(await goes(''));
+    await page.goto(base + '/privacy/#cookies', {waitUntil: 'domcontentloaded'});
+    await page.click('#cookies a[href="/privacy/#en"]');
+    vi.push(await goes('#en'));
+    ok(vi.join(', ') === '/vi/booking/, /vi/booking/#groups, /vi/booking/, /vi/privacy/',
+       'EN · VI go to the part being read, and to the top again once it has been left (' + vi.join(', ') + ')');
+    await ctx.close();
+  }
+
   console.log('Events');
   {
     const {ctx, page} = await visitor();
@@ -262,6 +478,8 @@ async function main() {
     const events = () => page.evaluate(() => (window.dataLayer || []).filter(e => e[0] === 'event').map(e => e[1]));
     ok((await events()).includes('menu_view'), 'menu_view on a menu page');
     await page.evaluate(() => document.addEventListener('click', e => e.preventDefault()));
+    await page.mouse.wheel(0, 900);                 // the bar's Book button is there once the page has scrolled
+    await page.waitForTimeout(600);
     await page.click('.sitebar .btn-red');
     ok((await events()).includes('book_click'), 'book_click from the Book button');
     await page.click('.site-footer a[href^="tel:"]');
@@ -270,51 +488,209 @@ async function main() {
     ok((await events()).includes('email_click'), 'email_click from an email address');
     await page.click('.site-footer a[href*="google.com/maps"]');
     ok((await events()).includes('directions_click'), 'directions_click from a map link');
+    // A link to another part of the Reservations page isn't a booking (the 404 page has both; the
+    // footer's link names no event of its own, so it is site.js that tells them apart)
+    await page.goto(base + '/no-such-page/', {waitUntil: 'load'});
+    await page.evaluate(() => document.addEventListener('click', e => e.preventDefault()));
+    const booked = async sel => { const n = (await events()).filter(e => e === 'book_click').length; await page.click(sel);
+                                  return (await events()).filter(e => e === 'book_click').length - n; };
+    const counts = [await booked('.paths-404 a[href="/booking/#visit"]'), await booked('.footer-cols a[href="/booking/"]')];
+    await page.goto(base + '/booking/', {waitUntil: 'domcontentloaded'});
+    await page.evaluate(() => document.addEventListener('click', e => e.preventDefault()));
+    counts.push(await booked('.sitebar [data-lang-link="vi"]'));
+    ok(counts.join() === '0,1,0', 'book_click from a link to the booking page, not from one to its Visit section, nor from VI on the page itself (' +
+       counts.join(', ') + ')');
+    // The ways to reach us, on the Reservations page: each row is a link with its event.
+    // Zalo's, WhatsApp's and Messenger's addresses are made from ZALO, WHATSAPP and FACEBOOK
+    // (build/gen.py); an empty one has no row. Until online booking is live they are text to
+    // copy, and none is a link (README, "Booking").
+    const set = setting();
+    const WAYS = [['tel:+84866161600', 'call_click']].concat(
+      set.ZALO ? [['https://zalo.me/' + set.ZALO, 'zalo_click']] : [], set.WHATSAPP ? [['https://wa.me/' + set.WHATSAPP, 'whatsapp_click']] : [],
+      set.FACEBOOK ? [['https://m.me/' + set.FACEBOOK.replace(/\/$/, '').split(/[/=]/).pop(), 'messenger_click']] : [],
+      [['mailto:hello@sol.pizza', 'email_click'], ['https://www.instagram.com/solhanoi/', 'instagram_click']]);
+    await page.goto(base + '/booking/', {waitUntil: 'domcontentloaded'});
+    const tap = !!(await page.$('.book-widget'));
+    for (const [p, list] of [['/booking/', '.reach .book-contact'], ['/vi/booking/', '.reach .book-contact']]) {
+      await page.goto(base + p, {waitUntil: 'domcontentloaded'});
+      await page.evaluate(() => document.addEventListener('click', e => e.preventDefault()));
+      const rows = await page.$$eval(list + ' > div', ds => ds.map(d => {
+        const a = d.querySelector('dd a');
+        return a ? [d.querySelector('dt').textContent.trim(), a.getAttribute('href'), a.getAttribute('data-track')] : [d.querySelector('dt').textContent.trim()];
+      }));
+      if (!tap) {
+        ok(rows.length === 3 && rows.every(r => !r[1]), p + ': before online booking, the phone, the email and Instagram are text to ' +
+           'copy, not links (' + rows.map(r => r[0] + (r[1] ? ' a link' : '')).join(', ') + ')');
+        continue;
+      }
+      ok(JSON.stringify(rows.map(r => r.slice(1))) === JSON.stringify(WAYS), p + ': ' + rows.length + ' ways to reach us, each a link to its ' +
+         'own place with its own event (' + rows.map(r => r[0] + ' ' + (r[1] || 'no link') + ' ' + (r[2] || '')).join(', ') + ')');
+      for (const [, , name] of rows) await page.click(list + ' a[data-track="' + name + '"]');
+      const sent = await events();
+      ok(rows.every(r => sent.includes(r[2])), p + ': and pressing each sends it (' + rows.map(r => r[2]).filter(n => sent.includes(n)).join(', ') + ')');
+    }
     await ctx.close();
   }
 
-  console.log('Enquiry forms and the newsletter');
+  console.log('Reservations and the newsletter');
   {
     const {ctx, page} = await visitor({width: 390, height: 844});
     await ctx.addInitScript(consent.store, consent.choice({analytics: true}, V));
-    const events = () => page.evaluate(() => (window.dataLayer || []).filter(e => e[0] === 'event').map(e => [e[1], e[2] || {}]));
-    await page.goto(base + '/vi/private-dining/', {waitUntil: 'load'});
-    if (!(await page.$('#enquire form'))) {
-      console.log('  (no /private-dining/ in this build: its form is not checked)');
-    } else {
-      await page.click('#enquire [type="submit"]');
-      ok(!(await page.isVisible('#enquire .mailform-done')), 'a form with empty required fields stays put');
-      const soon = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);
-      await page.fill('#f-private-dining-name', 'Lan');
-      await page.fill('#f-private-dining-phone', '0900000000');
-      await page.fill('#f-private-dining-date', soon);
-      await page.fill('#f-private-dining-guests', '12');
-      await page.fill('#f-private-dining-notes', 'Sinh nhật');
-      await page.click('#enquire [type="submit"]');
-      await page.waitForTimeout(300);
-      const text = await page.inputValue('#enquire .mailform-done textarea');
-      ok(/^Gửi tới: hello@sol\.pizza\nTiêu đề: Private dining — Lan\n/.test(text),
-         'the email: to the enquiries inbox, the subject in English with the name (the labels in Vietnamese)');
-      ok(/Họ tên: Lan/.test(text) && /Số khách: 12/.test(text) && /Thông tin thêm: Sinh nhật/.test(text) && !/Email:/.test(text),
-         'the details in Vietnamese, the empty ones left out');
-      ok(await page.evaluate(() => document.querySelector('#enquire .mailform-done').contains(document.activeElement)),
-         'after Send the focus moves to what happened, and the copy');
-      await page.click('#enquire [type="submit"]');
-      const sent = (await events()).filter(e => e[0] === 'enquiry_submit');
-      ok(sent.length === 1 && sent[0][1].content_category === 'Private dining',
-         'enquiry_submit once per form, as Private dining (' + sent.length + ')');
-      await page.evaluate(() => document.addEventListener('click', e => e.preventDefault()));
-      await page.click('.footer-news .btn');
-      ok((await events()).some(e => e[0] === 'newsletter_signup'), 'newsletter_signup from the footer');
-      ok(/^mailto:hello@sol\.pizza\?subject=Newsletter&body=Vui/.test(await page.getAttribute('.footer-news .btn', 'href')),
-         'the newsletter email asks, in Vietnamese, to be added');
+    const events = () => page.evaluate(() => (window.dataLayer || []).filter(e => e[0] === 'event').map(e => e[1]));
+    const set = setting(), phone = '+84 866 161 600';
+    // The ways to message us, as the lines of text give them (reach_link(), message_links()):
+    // each link's event and where it leads
+    const call = 'call_click tel:+84866161600', instagram = 'instagram_click https://www.instagram.com/solhanoi/';
+    const messages = [].concat(set.ZALO ? ['zalo_click https://zalo.me/' + set.ZALO] : [], set.WHATSAPP ? ['whatsapp_click https://wa.me/' + set.WHATSAPP] : [],
+                               set.FACEBOOK ? ['messenger_click https://m.me/' + set.FACEBOOK.replace(/\/$/, '').split(/[/=]/).pop()] : []);
+    // A group is eight or more, and books by phone (the summary of the website review, December
+    // 2026); seven or fewer book online. There is no form on the page, and no line sends by email.
+    // Delivery is the restaurant's own, within 3 km, ordered by phone or message: no fee, hours,
+    // minimum order or delivery app is decided, so none is named. Visit is the page's last section.
+    const soon = set.SITE_STATE === 'preopening';
+    const SAYS = {
+      en: {title: 'Book a table', group: 'Eight or more? Call us on ' + phone + '.', trouble: /^Trouble with the booking form\? /,
+           groups: 'For groups of eight or more and private dining, please call our hotline, ' + phone + '.', eight: /eight or more/,
+           other: /\b((six|seven|nine|ten) or more|(six|eight|nine|ten) or fewer)\b/i,
+           delivery: ['We deliver within 3 km of the restaurant', ', from the day we open', '. To order, call us or send us a message.'],
+           hours: /^Monday ?Closed \/ Tuesday to Sunday ?[\d.]+[ap]m–[\d.]+[ap]m$/, menu: ['Delivery within 3 km of the restaurant', ', from the day we open', ': to order, call us or send us a message.']},
+      vi: {title: 'Đặt bàn', group: 'Nhóm từ tám khách trở lên? Hãy gọi cho chúng tôi qua số ' + phone + '.', trouble: /^Không đặt được qua biểu mẫu\? /,
+           groups: 'Với nhóm từ tám khách trở lên hoặc tiệc riêng, vui lòng gọi hotline ' + phone + '.', eight: /tám khách/,
+           other: /(sáu|bảy|chín|mười) (khách|người) trở lên|(sáu|tám|chín|mười) (khách|người) trở xuống/i,
+           delivery: ['Chúng tôi giao hàng trong bán kính 3 km quanh nhà hàng', ', kể từ ngày khai trương',
+                      '. Để đặt món, bạn cứ gọi điện hoặc nhắn tin cho chúng tôi.'],
+           hours: /^Thứ Hai ?Đóng cửa \/ Thứ Ba đến Chủ Nhật ?\d\d:\d\d – \d\d:\d\d$/,
+           menu: ['Giao hàng trong bán kính 3 km quanh nhà hàng', ', kể từ ngày khai trương',
+                  ': để đặt món, bạn cứ gọi điện hoặc nhắn tin cho chúng tôi.']},
+    };
+    for (const [lang, p] of [['en', '/booking/'], ['vi', '/vi/booking/']]) {
+      const r = await page.goto(base + p, {waitUntil: 'domcontentloaded'});      // (not 'load': that waits for ResDiary)
+      if (r.status() !== 200 || !(await page.$('.page-booking'))) {
+        console.log('  (no ' + p + ' in this build: not checked)');
+        continue;
+      }
+      const say = SAYS[lang];
+      const at = await page.evaluate(() => {
+        const main = document.querySelector('main'), text = e => e ? e.textContent.replace(/\s+/g, ' ').trim() : '';
+        const links = sel => [...document.querySelectorAll(sel + ' a')].map(a => a.getAttribute('data-track') + ' ' + a.getAttribute('href'));
+        return {
+          live: !!document.querySelector('.book-widget'), open: document.documentElement.classList.contains('is-open'),
+          title: [...document.querySelectorAll('#book > *')].map(e => e.tagName).join(' '), h1: text(document.querySelector('#book h1')),
+          over: (w => !!w && w.parentElement.firstElementChild === w && document.querySelector('#book').closest('.wrap').nextElementSibling.contains(w))(
+            document.querySelector('.book-widget')),
+          trouble: text(document.querySelector('.book-fallback')), troubleLinks: links('.book-fallback'),
+          group: text(document.querySelector('.offer-note')), groupLinks: links('.offer-note'),
+          groups: text(document.querySelector('#groups .section-intro p:last-child')), groupsLinks: links('#groups .section-intro'),
+          fields: main.querySelectorAll('form, input, textarea, select, #enquire').length,
+          mail: [...main.querySelectorAll('a[href^="mailto:"]')].map(a => (a.closest('.reach') ? 'reach ' : '') + a.getAttribute('href')),
+          said: text(main) + ' ' + [...document.querySelectorAll('meta[name="description"], meta[property="og:description"]')].map(m => m.content).join(' '),
+          described: document.querySelector('meta[name="description"]').content,
+          order: [...document.querySelectorAll('#book, .offer.booking, .reach, [aria-labelledby="s-terms"], #groups, #delivery, #visit')]
+            .map(e => e.id ? '#' + e.id : e.className === 'prose-section' ? 'terms' : '.' + e.className.split(' ').pop()).join(' '),
+          last: main.lastElementChild.id,
+          // (what shows: before opening and once open can both be in the page)
+          delivery: document.querySelector('#delivery .section-intro p:last-child').innerText.replace(/\s+/g, ' ').trim(),
+          deliveryLinks: links('#delivery .delivery-ways'), deliverySays: text(document.querySelector('#delivery')),
+          hours: [...document.querySelectorAll('#visit .hours > div')].map(text).join(' / '),
+          maps: ['search', 'dir'].map(k => document.querySelectorAll('#visit a[href*="google.com/maps/' + k + '"]').length).join(' '),
+          directions: (document.querySelector('#visit a[href*="google.com/maps/dir"]') || document.body).getAttribute('data-track'),
+          reach: document.querySelectorAll('#visit .book-contact, #visit a[href^="tel:"], #visit a[href^="mailto:"]').length,
+          know: document.querySelectorAll('#visit .gtk-items > div').length, knowTitle: !!document.querySelector('#visit #s-gtk'),
+        };
+      });
+      ok(at.h1 === say.title && (at.live ? at.title === 'P H1' && at.over : /^P H1 P$/.test(at.title)), p + ': over the booking box, its title and no ' +
+         'line about how to book' + (at.live ? ', then the widget' : ' but the one until the widget is in') + ' (' + at.title + ': ' + at.h1 + ')');
+      if (at.live) {
+        ok(say.trouble.test(at.trouble) && !/@/.test(at.trouble) && JSON.stringify(at.troubleLinks) === JSON.stringify([call].concat(messages)),
+           p + ': trouble with the booking form: the phone and the messages, no email (' + at.trouble + ')');
+      }
+      ok(at.group === say.group && (at.live ? at.groupLinks.join() === call : !at.groupLinks.length), p + ': eight or more call (' + at.group + ')');
+      ok(at.groups === say.groups && at.groupsLinks.join() === (at.live ? call : ''), p + ': groups and private dining, by phone (' + at.groups + ')');
+      const other = at.said.match(say.other);
+      ok(say.eight.test(at.described) && !other, p + ': a group starts at eight, in the page and its description, and at no other ' +
+         'number (' + (other ? other[0] : at.described) + ')');
+      ok(at.fields === 0 && JSON.stringify(at.mail) === (at.live ? '["reach mailto:hello@sol.pizza"]' : '[]'),
+         p + ': no form on the page, and no line that sends by email: the one address is under the other ways to reach us (' + at.mail.join(', ') + ')');
+      ok(at.order.replace(' terms', '') === '#book .booking .reach #groups #delivery #visit' && at.last === 'visit',
+         p + ': the page runs: the booking box, other ways to reach us, groups and private dining, delivery, then Visit, last (' + at.order + ')');
+      ok(at.delivery === say.delivery.filter((x, i) => i !== 1 || (soon && !at.open)).join('') &&
+         JSON.stringify(at.deliveryLinks) === JSON.stringify(at.live ? [call].concat(messages, instagram) : []) &&
+         !/\d/.test(at.deliverySays.replace(/3 km/g, '').split(phone).join('')) && !/grab|shopee|\bfee\b|phí|minimum|tối thiểu/i.test(at.deliverySays),
+         p + ': delivery, how far and how to order, with the phone and the messages, and no fee, hours, minimum order or app (' + at.delivery + ' ' +
+         at.deliveryLinks.join(', ') + ')');
+      ok(say.hours.test(at.hours) && at.maps === '1 1' && at.directions === 'directions_click' && at.reach === 0 && at.knowTitle === at.know > 0,
+         p + ': Visit has the hours with the closed day and the address with Open in Google Maps and Directions, not the ways to reach us again, and ' +
+         'Good to know only with something in it (' + at.hours + '; ' + at.know + ' answers)');
+      if (at.live) {
+        // Pressing each of those links sends its own event
+        await page.evaluate(() => document.addEventListener('click', e => e.preventDefault()));
+        const before = await events(), name = link => link.split(' ')[0];
+        for (const l of at.troubleLinks) await page.click('.book-fallback a[data-track="' + name(l) + '"]');
+        await page.click('.offer-note a');
+        await page.click('#groups .section-intro a');
+        for (const l of at.deliveryLinks) await page.click('.delivery-ways a[data-track="' + name(l) + '"]');
+        const sent = (await events()).slice(before.length);
+        ok(JSON.stringify(sent) === JSON.stringify(at.troubleLinks.concat(call, call, at.deliveryLinks).map(name)), p + ': each of those links ' +
+           'sends its event (' + sent.join(', ') + ')');
+        // ...and looks like a link: red and underlined, in whichever line it stands
+        const plain = await page.$$eval('.book-fallback a, .offer-note a, #groups .section-intro a, .delivery-ways a', as => as.filter(a => {
+          const s = getComputedStyle(a); return s.color === getComputedStyle(a.parentElement).color || !(parseFloat(s.borderBottomWidth) > 0);
+        }).map(a => a.parentElement.className + ' ' + a.textContent));
+        ok(!plain.length, p + ': and each looks like a link (' + (plain.join('; ') || 'red and underlined') + ')');
+      }
+      // The menus say it too, in one line under Good to know
+      const menus = [];
+      for (const m of ['/menu/', '/menu/wine/', '/menu/bar/']) {
+        await page.goto(base + (lang === 'vi' ? '/vi' : '') + m, {waitUntil: 'domcontentloaded'});
+        menus.push(await page.$$eval('.good-to-know li', (ls, line) => ls.filter(l => l.innerText.replace(/\s+/g, ' ').trim() === line).length,
+                                     say.menu.filter((x, i) => i !== 1 || (soon && !at.open)).join('')));
+      }
+      ok(menus.join() === '1,1,1', lang + ': each menu’s Good to know says how far we deliver, ' + (soon && !at.open ? 'from the day we open, ' : '') +
+         'and how to order (' + menus.join(', ') + ')');
     }
+    // The map, in Visit: Google's frame, only once a guest asks for it
+    await page.setViewportSize({width: 1280, height: 900});
     await page.goto(base + '/booking/', {waitUntil: 'domcontentloaded'});
-    const live = await page.evaluate(() => !!document.querySelector('.book-widget') || document.documentElement.classList.contains('is-open'));
-    if (live) console.log('  (online booking or opening day: no opening-week form to check)');
-    else ok(await page.isVisible('#f-opening-week-name'), 'before online booking: the opening-week form on /booking/');
-    const group = await page.$('.offer-note a');
-    ok(!group || (await group.getAttribute('href')) === '/private-dining/#enquire', 'seven or more: the group enquiry');
+    if (!(await page.$('.map-panel[data-map]'))) {
+      console.log('  (no map address yet, MAPS_EMBED in build/gen.py: the map panel is not checked)');
+    } else {
+      const google = [];
+      await ctx.route(/google\.com\/maps\/embed/, x => { google.push(x.request().url()); x.fulfill({status: 200, contentType: 'text/html', body: '<p>map</p>'}); });
+      await page.reload({waitUntil: 'domcontentloaded'});
+      await page.locator('.map-panel').scrollIntoViewIfNeeded();
+      await page.waitForTimeout(800);
+      const box = () => page.$eval('.map-panel', e => { const r = e.getBoundingClientRect(); return Math.round(r.width) + 'x' + Math.round(r.height) + '@' + Math.round(r.top + scrollY); });
+      const before = await box();
+      ok(google.length === 0 && (await page.$('.map-panel iframe')) === null, 'the map: nothing comes from Google until a guest asks');
+      await page.click('[data-map-show]');
+      await page.waitForTimeout(500);
+      const frame = await page.$eval('.map-panel iframe', f => ({src: f.getAttribute('src'), title: f.title, focus: document.activeElement === f}));
+      ok(google.length === 1 && frame.src === await page.getAttribute('.map-panel', 'data-map') && /^Map: Sol, No 7/.test(frame.title) && frame.focus,
+         'the map: “Show the map” loads Google’s frame, titled in the page’s language, with the focus on it (' + frame.title + ')');
+      ok((await box()) === before, 'the map: the panel keeps its size and place, so nothing moves (' + before + ')');
+    }
+    // ResDiary's is the only form that asks a guest for anything: no page has a field of its own,
+    // but the cookie choices and the site password's sign-in page. (So no two forms can ask for
+    // an email address under different rules.)
+    const asking = [];
+    for (const p of (await everyPage()).filter(x => !/\/login\/$/.test(x))) {
+      await page.goto(base + p, {waitUntil: 'domcontentloaded'});
+      const n = await page.evaluate(() => [...document.querySelectorAll('form, input, textarea, select')].filter(e => !e.closest('#consent')).length);
+      if (n) asking.push(p + ' ' + n);
+    }
+    ok(!asking.length, 'no page for guests has a form or a field of its own: the booking form is ResDiary’s' + (asking.length ? ' (' + asking.join('; ') + ')' : ''));
+    // The address the old enquiry form posted to: the Worker answers 404, as for any address it
+    // doesn't know. Here its own code says so; on a Preview or sol.pizza, the Worker itself does.
+    const post = {method: 'POST', headers: {'Content-Type': 'application/json', Origin: server ? 'https://sol.pizza' : base}, body: '{"kind":"private-dining"}'};
+    const gone = server ? await (await theWorker()).fetch(new Request('https://sol.pizza/api/enquiry', post), {}) : await fetch(base + '/api/enquiry', post);
+    ok(gone.status === 404, 'nothing takes an enquiry any more: POST /api/enquiry answers 404 (' + gone.status + ')');
+    // The newsletter, in every footer but the home page's: an email, as it was
+    await page.goto(base + '/vi/jobs/', {waitUntil: 'domcontentloaded'});
+    await page.evaluate(() => document.addEventListener('click', e => e.preventDefault()));
+    await page.click('.footer-news .btn');
+    ok((await events()).includes('newsletter_signup'), 'newsletter_signup from the footer');
+    ok(/^mailto:hello@sol\.pizza\?subject=Newsletter&body=Vui/.test(await page.getAttribute('.footer-news .btn', 'href')),
+       'the newsletter email asks, in Vietnamese, to be added');
     await ctx.close();
   }
 
@@ -327,9 +703,7 @@ async function main() {
     // loads the first step and presses nothing: Next would hold a real table. A frame that
     // answers and stays blank fails (that's what ?includeJquery=false does); a ResDiary this
     // machine can't reach is only logged.
-    const gen = fs.readFileSync(path.resolve(__dirname, '..', 'build', 'gen.py'), 'utf8');
-    const address = name => (new RegExp('^' + name + " = '(.*)'", 'm').exec(gen) || [])[1] || '';
-    const en = address('RESDIARY_URL'), vi = address('RESDIARY_URL_VI') || en;
+    const en = setting().RESDIARY_URL, vi = setting().RESDIARY_URL_VI || en;
     if (!en) console.log('  (RESDIARY_URL is empty: no booking frame to check)');
     for (const [p, url] of en ? [['/booking/', en], ['/vi/booking/', vi]] : []) {
       const {ctx, page} = await visitor({width: 390, height: 844});
@@ -367,7 +741,7 @@ async function main() {
 
   console.log('Keyboard');
   {
-    // The cookie choices, the menu and the enquiry forms work from the keyboard alone
+    // The cookie choices and the menu work from the keyboard alone
     const {ctx, page} = await visitor({width: 390, height: 844});
     await page.goto(base + '/about/', {waitUntil: 'load'});
     let reached = false;
@@ -389,20 +763,142 @@ async function main() {
     ok(!(await page.isVisible('#navsheet')) &&
        await page.evaluate(() => document.activeElement.matches('[data-sheet-open]')),
        'Escape closes it, and the focus goes back to the button');
-    if (await page.goto(base + '/private-dining/').then(() => page.$('#enquire form'))) {
-      const soon = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);
-      await page.focus('#f-private-dining-name');
-      await page.keyboard.type('Lan');
-      await page.keyboard.press('Tab'); await page.keyboard.type('0900000000');
-      await page.keyboard.press('Tab');                              // email (optional)
-      await page.keyboard.press('Tab'); await page.fill('#f-private-dining-date', soon);
-      await page.focus('#f-private-dining-guests');                   // (Tab steps through the date's parts)
-      await page.keyboard.type('8');
-      await page.keyboard.press('Enter');
-      await page.waitForTimeout(300);
-      ok(await page.isVisible('#enquire .mailform-done'), 'an enquiry form fills and sends from the keyboard');
-    }
     await ctx.close();
+  }
+
+  console.log('Single lines');
+  {
+    // Arman wants no double lines (December 2026): where two would meet with nothing but paper
+    // between them, there is one. This measures the lines on every public page, those across it
+    // and the upright ones, on a phone and a laptop:
+    //   a rule: an edge drawn across a part of the page that isn't a closed box
+    //   a box's edge, unless the box is filled (a red button, a form's white field)
+    //   an underline: a link's own
+    // Two rules with nothing between them, however far apart (up to 130px: the space before the
+    // footer is 120), two boxes one right under the other or side by side, a box right under a
+    // rule (or over one), and an underline right above either are double lines. Only borders can
+    // be measured, so a line drawn any other way (a ::before or ::after, an outline, a shadow) is
+    // reported as it is: the one there should be is the current tab's mark, on the bar's own rule.
+    const doubled = () => {
+      const clear = c => /rgba\(.*, 0\)|transparent/.test(c), paper = getComputedStyle(document.body).backgroundColor;
+      const drawn = (s, side) => parseFloat(s['border' + side + 'Width']) > 0 && s['border' + side + 'Style'] !== 'none' &&
+                                 !clear(s['border' + side + 'Color']);
+      const name = e => e.tagName.toLowerCase() + (e.id ? '#' + e.id : e.classList.length ? '.' + [...e.classList].join('.') : '');
+      const across = [], upright = [], things = [], out = [];            // a line: p0 to p1 thick, q0 to q1 long
+      const layer = e => { for (; e; e = e.parentElement) if (getComputedStyle(e).position === 'fixed') return e; return null; };
+      for (const e of document.body.querySelectorAll('*')) {
+        const s = getComputedStyle(e), r = e.getBoundingClientRect();
+        if (s.visibility === 'hidden' || !r.width || !r.height) continue;
+        for (const p of ['::before', '::after']) {
+          const q = getComputedStyle(e, p);
+          if (q.content === 'none' || q.content === 'normal' || e.matches('.sitebar .nav-links a[aria-current]')) continue;
+          if (drawn(q, 'Top') || drawn(q, 'Bottom') || (parseFloat(q.height) <= 3 && parseFloat(q.width) >= 30 && !clear(q.backgroundColor))) {
+            out.push(name(e) + p + ' draws a line');
+          }
+        }
+        if (s.boxShadow !== 'none' || (s.outlineStyle !== 'none' && !e.matches('.gated'))) out.push(name(e) + ' has an outline or a shadow');
+        const own = layer(e), filled = s.backgroundImage !== 'none' || !(clear(s.backgroundColor) || s.backgroundColor === paper);
+        const sides = drawn(s, 'Left') || drawn(s, 'Right');
+        if (/^(img|svg|iframe|input|textarea)$/i.test(e.tagName) || (sides && filled)) { things.push({own, r}); continue; }
+        const kind = sides ? 'box' : e.tagName === 'A' || /^inline/.test(s.display) ? 'underline' : 'rule';
+        const wide = {own, e, kind, q0: r.left, q1: r.right}, tall = {own, e, kind, q0: r.top, q1: r.bottom};
+        if (drawn(s, 'Top')) across.push({...wide, p0: r.top, p1: r.top + parseFloat(s.borderTopWidth)});
+        if (drawn(s, 'Bottom')) across.push({...wide, p0: r.bottom - parseFloat(s.borderBottomWidth), p1: r.bottom});
+        if (drawn(s, 'Left')) upright.push({...tall, p0: r.left, p1: r.left + parseFloat(s.borderLeftWidth)});
+        if (drawn(s, 'Right')) upright.push({...tall, p0: r.right - parseFloat(s.borderRightWidth), p1: r.right});
+      }
+      for (let n, w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); (n = w.nextNode());) {
+        if (!n.data.trim() || !n.parentElement.offsetParent || n.parentElement.closest('.visually-hidden')) continue;
+        const range = document.createRange(), own = layer(n.parentElement);
+        range.selectNodeContents(n);
+        for (const r of range.getClientRects()) things.push({own, r});
+      }
+      const far = {'rule rule': 130, 'box box': 45, 'rule box': 45, 'box rule': 45, 'underline rule': 20, 'underline box': 20};
+      for (const [lines, p0, p1, q0, q1] of [[across, 'top', 'bottom', 'left', 'right'], [upright, 'left', 'right', 'top', 'bottom']]) {
+        for (const a of lines) for (const b of lines) {
+          const gap = b.p0 - a.p1, from = Math.max(a.q0, b.q0), to = Math.min(a.q1, b.q1);
+          if (a.e === b.e || a.own !== b.own || gap < 0 || !(gap <= far[a.kind + ' ' + b.kind]) || to - from < 30) continue;
+          if (things.some(t => t.own === a.own && t.r[p1] > a.p1 + 1 && t.r[p0] < b.p0 - 1 && t.r[q1] > from && t.r[q0] < to)) continue;
+          out.push(name(a.e) + ' and ' + name(b.e) + ', ' + Math.round(gap) + 'px' + (lines === upright ? ' side by side' : ''));
+        }
+      }
+      return [...new Set(out)];
+    };
+    const found = [], pages = await everyPage();
+    for (const width of [390, 1280]) {
+      for (const [list, first] of [[pages, false], [['/', '/vi/'], true]]) {                   // then a first visit, the cookie banner up
+        const {ctx, page} = await visitor({width, height: 900});
+        if (!first) await ctx.addInitScript(consent.store, consent.choice({}, V));
+        for (const p of list) {
+          await page.goto(base + p, {waitUntil: 'domcontentloaded'});      // (not 'load': that waits for ResDiary)
+          // the sections that fade in, where they end up
+          await page.addStyleTag({content: '.reveal { transform: none !important; transition: none !important; }'});
+          for (const d of await page.evaluate(doubled)) found.push(p + ' at ' + width + (first ? ', first visit' : '') + ': ' + d);
+        }
+        await ctx.close();
+      }
+    }
+    ok(pages.length > 20 && !found.length, 'no two lines with nothing between them, on ' + pages.length + ' pages at a phone’s width and ' +
+       'a laptop’s, nor in the cookie banner' + (found.length ? ' (' + found.join('; ') + ')' : ''));
+  }
+
+  console.log('The menus');
+  {
+    // Nothing about children, on any page for guests (the summary of the website review). The
+    // careers pages are about something else, and so is the line on alcohol and under-18s
+    const about = [];
+    for (const p of (await everyPage()).filter(x => !/\/(jobs|privacy)\//.test(x))) {
+      const said = /\bchild(ren)?\b|\bkids?\b|high chair|trẻ em|trẻ nhỏ|các bé|ghế ăn/i.exec((await (await fetch(base + p)).text()).replace(/<script[\s\S]*?<\/script>/g, ''));
+      if (said) about.push(p + ': ' + said[0]);
+    }
+    ok(!about.length, 'no page for guests says anything about children' + (about.length ? ' (' + about.join('; ') + ')' : ''));
+    // Easy to read on a phone (website review: "too little leading, items too close together"):
+    // the space between two dishes plainly more than the space inside one, descriptions of 15px
+    // or more with room for Vietnamese accents, clear space over each section, long names and
+    // details that wrap inside the page, and tabs a thumb can hit. On screen: paper is tighter
+    // on purpose (site.css, print).
+    const tight = [], said = [];
+    for (const width of [360, 390, 430, 1280]) {
+      const {ctx, page} = await visitor({width, height: 900});
+      await ctx.addInitScript(consent.store, consent.choice({}, V));
+      for (const p of ['/menu/', '/menu/wine/', '/menu/bar/', '/vi/menu/', '/vi/menu/wine/', '/vi/menu/bar/']) {
+        await page.goto(base + p, {waitUntil: 'load'});
+        await page.evaluate(() => document.fonts.ready);
+        const m = await page.evaluate(() => {
+          const all = (s, r) => [...(r || document).querySelectorAll(s)], box = e => e.getBoundingClientRect(), least = a => Math.min(...a);
+          const between = [], inside = [], past = [];
+          for (const ul of all('.menu-grid')) {
+            const lis = all('li', ul);
+            for (const [i, li] of lis.entries()) {
+              const under = all('.item-desc, .item-price', li)[0];
+              if (under) inside.push(box(under).top - box(all('.item-name', li)[0]).bottom);
+              // (the next in its column by order, not by place: one printed over another is less than no space)
+              const next = lis.slice(i + 1).find(x => Math.abs(box(x).left - box(li).left) < 2);
+              if (next) between.push(box(next).top - box(li).bottom);
+              const text = document.createRange();
+              text.selectNodeContents(li);
+              if ([...text.getClientRects()].some(r => r.right > box(ul).right + 1)) past.push(all('.item-name', li)[0].textContent.trim());
+            }
+          }
+          const desc = all('.item-desc').map(e => getComputedStyle(e));
+          return {
+            between: least(between), inside: Math.max(...inside), closest: least(inside), size: least(desc.map(s => parseFloat(s.fontSize))),
+            names: least(all('.item-name').map(e => parseFloat(getComputedStyle(e).lineHeight) / parseFloat(getComputedStyle(e).fontSize))),
+            leading: least(desc.map(s => parseFloat(s.lineHeight) / parseFloat(s.fontSize))),
+            over: least(all('.menu-section').map(s => box(s).top - box(s.previousElementSibling).bottom)),
+            tabs: least(all('.subnav-static a').map(a => box(a).height)), past, sideways: document.documentElement.scrollWidth > innerWidth,
+          };
+        });
+        const good = m.between >= 5 * m.inside && m.closest >= 4 && m.names >= 1.3 && m.size >= 15 && m.leading >= 1.55 && m.over >= 2 * m.between &&
+                     m.tabs >= 44 && !m.past.length && !m.sideways;
+        if (!good) tight.push(p + ' at ' + width + ' ' + JSON.stringify(m));
+        if (p === '/menu/') said.push(width + ': ' + m.between + 'px between dishes, ' + m.inside + ' inside one, ' + m.over + ' over a section, text ' +
+                                      m.size + 'px, tabs ' + m.tabs + 'px');
+      }
+      await ctx.close();
+    }
+    ok(!tight.length, 'Food, Wine and Bar in both languages, on three phones and a laptop: room between dishes and over sections, nothing past the ' +
+       'edge, tabs at least 44px tall (' + (tight.length ? tight.join('; ') : said.join('; ')) + ')');
   }
 
   console.log('Pages: events, the home page, 404');
@@ -410,13 +906,26 @@ async function main() {
     const {ctx, page} = await visitor({width: 1280, height: 900});
     await ctx.addInitScript(consent.store, consent.choice({}, V));
     const r = await page.goto(base + '/events/', {waitUntil: 'load'});
-    if (r.status() !== 200) {
-      console.log('  (no /events/ in this build: not checked)');
+    const sitemap = await (await fetch(base + '/sitemap.xml')).text();
+    if (!eventsPublic) {
+      // No Eclipse edition coming up: nothing about events is shown, anywhere
+      ok(r.status() === 200 && new URL(page.url()).pathname === '/', 'no edition coming up: /events/ opens the home page');
+      const shown = await page.evaluate(() => [...document.querySelectorAll('.next-ev, a[href*="/events/"]')].length);
+      ok(shown === 0 && !/\/events\//.test(sitemap), 'no edition coming up: the home page has no events block or link, and the sitemap ' +
+         'no /events/ (' + shown + ' on the page)');
     } else {
       // Each edition in the list carries its last night; the check moves the clock past it
       const eds = await page.$$eval('.ev-up[data-ev]', els => els.map(e => e.getAttribute('data-ev')));
       const upNow = await page.$$eval('.ev-up[data-ev]', els => els.filter(e => e.offsetParent).length);
-      ok(eds.length === 0 || upNow === eds.length, 'events: what is coming up shows under Coming up (' + upNow + ')');
+      ok(eds.length > 0 && upNow === eds.length, 'events: what is coming up shows under Coming up (' + upNow + ')');
+      ok(/\/events\/<\/loc>/.test(sitemap), 'events: /events/ is in the sitemap while an edition is coming up');
+      {
+        const home = await ctx.newPage();
+        await home.goto(base + '/', {waitUntil: 'load'});
+        const next = await home.$$eval('.next-ev', els => els.filter(e => e.offsetParent).map(e => e.getAttribute('data-ev')));
+        ok(next.length === 1 && next[0] === eds[0], 'events: the home page shows the next Eclipse, and only that one (' + next.join(' ') + ')');
+        await home.close();
+      }
       if (eds.length) {
         const ctx2 = await browser.newContext({viewport: {width: 1280, height: 900}});
         await ctx2.route(/googletagmanager|google-analytics|facebook|typekit/, x => x.fulfill({status: 204, body: ''}));
@@ -434,23 +943,53 @@ async function main() {
         await ctx2.close();
       }
     }
+    // The home page: one long page, its sections one under another, the newsletter last
     await page.goto(base + '/', {waitUntil: 'load'});
-    const cards = await page.$$eval('.home-paths .card a', as => as.map(a => a.getAttribute('href')));
-    ok(cards.length === 3, 'home: three ways in (' + cards.join(' ') + ')');
     ok(await page.isVisible('.today'), 'home: the opening date or today\'s hours under the buttons');
+    const home = await page.evaluate(() => {
+      // what the page shows, top to bottom (an edition that isn't the next one is in the page, not shown)
+      const kids = [...document.querySelector('main').children].filter(e => getComputedStyle(e).display !== 'none');
+      const below = kids.filter(e => !e.matches('.hero, .band-hero'));          // the hero's photo is part of the first screen
+      const name = e => e.id ? '#' + e.id : '.' + (e.querySelector('.home-news') ? 'home-news' : e.className.split(' ')[0]);
+      const box = e => e.getBoundingClientRect();
+      return {
+        order: [kids[0]].concat(below).map(name).join(' '),
+        fade: below.every(e => e.classList.contains('reveal')) && !kids[0].classList.contains('reveal'),
+        old: document.querySelectorAll('.home-paths, [role="tablist"], [role="tab"]').length,
+        stacked: kids.every((e, i) => i === 0 || box(e).top >= box(kids[i - 1]).bottom - 1),
+        about: (document.querySelector('.home-about a.link-sc') || {getAttribute: () => ''}).getAttribute('href'),
+      };
+    });
+    // (press quotes and the team join them, each in its place, once their content is in)
+    const names = home.order.split(' '), at = n => names.indexOf(n);
+    ok(at('.hero') === 0 && at('.home-about') === 1 && at('.home-news') > 1 && names.slice(at('.home-news') + 1).every(n => n === '.wrap') &&
+       (eventsPublic ? at('.after-dark') > 1 && at('.after-dark') < at('.home-news') : at('.after-dark') < 0),
+       'home: the hero, About Sol, ' + (eventsPublic ? 'the next Eclipse, ' : '') + 'then the newsletter, last; Visit is on the Reservations page (' +
+       home.order + ')');
+    ok(home.old === 0 && home.stacked, 'home: no row of section cards, tabs or carousel: the sections sit one under another');
+    ok(home.fade, 'home: every section below the hero fades in as it comes into view, the hero never');
+    ok(home.about === '/about/', 'home: About Sol leads to the About page');
     // what search engines read: the restaurant in the page's language
     await page.goto(base + '/vi/', {waitUntil: 'load'});
     const ld = await page.$$eval('script[type="application/ld+json"]', ss => ss.map(x => JSON.parse(x.textContent)));
     const rest = ld.find(x => x['@type'] === 'Restaurant');
     ok(rest && rest.address.addressRegion === 'Hà Nội' && rest.url.endsWith('/vi/') && ld.some(x => x['@type'] === 'WebSite'),
        'structured data: the restaurant in Vietnamese on /vi/, and the site\'s name');
+    const {FACEBOOK} = setting();
+    if (FACEBOOK) {
+      ok(rest.sameAs.includes(FACEBOOK) && (await page.$$eval('.site-footer a', as => as.map(a => a.getAttribute('href')))).includes(FACEBOOK),
+         'the Facebook page is in the structured data and in the footer (' + FACEBOOK + ')');
+    }
     await page.goto(base + '/menu/wine/', {waitUntil: 'load'});
     const crumbs = await page.$$eval('script[type="application/ld+json"]', ss => ss.map(x => JSON.parse(x.textContent))
       .filter(x => x['@type'] === 'BreadcrumbList').map(x => x.itemListElement.map(i => i.name).join(' › ')));
     ok(crumbs[0] === 'Sol › Menu › Wine list', 'structured data: the breadcrumb (' + crumbs[0] + ')');
     await page.goto(base + '/no-such-page/');
     const paths = await page.$$eval('.paths-404 a', as => as.map(a => a.getAttribute('href')));
-    ok(paths.length >= 3 && paths.includes('/'), '404: the main pages to go to (' + paths.join(' ') + ')');
+    const buttons = await page.$$eval('.page-404 main .actions a', as => as.map(a => a.getAttribute('href')));
+    ok(buttons.join(' ') === '/menu/ /booking/' && paths.join(' ') === ['/', '/about/'].concat(eventsPublic ? ['/events/'] : [], ['/booking/#visit', '/jobs/']).join(' '),
+       '404: Menu and Reservations as buttons, then the home page, About, ' + (eventsPublic ? 'Events, ' : '') + 'Visit (on the Reservations ' +
+       'page) and Careers (' + buttons.concat(paths).join(' ') + ')');
     await ctx.close();
   }
 
