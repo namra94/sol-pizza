@@ -158,10 +158,11 @@ The listing is "Sol Hanoi" and still carries Sol Pizza's reviews.
       `build/gen.py` (README.md, "Booking"). The widget is on `/booking/` and
       `/vi/booking/`, and the phone number, Call and Zalo are tappable across the site.
 - [ ] **Stop online bookings at seven guests.** Decided in the summary of the website
-      review, December 2026: a group is eight or more, and calls the hotline; seven or
-      fewer book online, and the site says so. Seen on 16 Dec 2026: the widget's list goes
-      from 1 to 15 (ResDiary's own setting), with tables for up to 12. Set the largest
-      party that can book online to 7 in ResDiary.
+      review, December 2026: a group is eight or more, and gets in touch with us (the
+      site's "Eight or more? Contact us."); seven or fewer book online, and the site says
+      so. Seen on 16 Dec 2026: the widget's list goes from 1 to 15 (ResDiary's own
+      setting), with tables for up to 12. Set the largest party that can book online to 7
+      in ResDiary.
 - [ ] The rest of the diary against the site. Seen in the widget on 4 Nov 2026, and again
       on 16 Dec: it offers tables on Mondays, when the site says closed; from the next
       evening, with no opening date set; the first at 5:30pm, when the site says 5pm; and
@@ -210,8 +211,9 @@ The listing is "Sol Hanoi" and still carries Sol Pizza's reviews.
 
 ### 10. The phone, the messages and the newsletter
 
-Groups of eight or more and private dinners book by phone, and the site gives Zalo,
-WhatsApp, Messenger and Instagram beside the number. The newsletter button writes an email
+Groups of eight or more and private dinners book with us, not online: the Reservations
+page sends them to Contact us (`/booking/#contact`), which gives Zalo, WhatsApp, Messenger,
+the email address and Instagram beside the number. The newsletter button writes an email
 to hello@sol.pizza (`ENQUIRIES` in `build/gen.py`), its subject always `Newsletter`.
 
 - [ ] Decide who answers the hotline and the messages, and when. The site promises no
@@ -340,8 +342,8 @@ What the site still waits for after Linh's and Quoc Anh's review. Each is a row 
 - [ ] The team, for "Our team" on the home page: each person's name and role, two or
       three lines on them in English and Vietnamese, and a portrait. No one is named on
       the site until this arrives.
-- [x] The Zalo number, the WhatsApp number and the Facebook page's address, for the ways
-      to reach us on the Reservations page (`ZALO`, `WHATSAPP`, `FACEBOOK` in
+- [x] The Zalo number, the WhatsApp number and the Facebook page's address, for Contact
+      us on the Reservations page (`ZALO`, `WHATSAPP`, `FACEBOOK` in
       `build/gen.py`): in since 16 December 2026. The hotline's number is the one for both
       Zalo and WhatsApp. Try each from a phone (`MANUAL-TESTS.md`, section 1): what opens
       must be Sol.

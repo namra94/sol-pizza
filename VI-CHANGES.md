@@ -7,6 +7,32 @@ For Linh. Every Vietnamese line this build adds or changes, page by page: page �
 - To change a line, edit it in `build/gen.py` (or `build/menu-data.json` for the menu), in the `t('English', 'Tiếng Việt')` pair, and rebuild.
 - Not listed: typographic-only changes (straight to curly quotes, dash spacing), and the applicant privacy notice, whose text is unchanged.
 
+## Reservations: the ways to reach us in one place (18 Dec 2026)
+
+On the booking page (`/vi/booking/`) the phone number, Zalo, WhatsApp, Messenger, the email address and Instagram are now in one place: a new section, **Liên hệ** (the word the footer already uses), between Giao hàng and Ghé thăm, at `/vi/booking/#contact`. Its rows are the ones that were under “Các cách liên hệ khác”, word for word. The lines further up that gave the number or a list of apps now say “liên hệ với chúng tôi”, a link to that section. Giao hàng keeps its sentence, without the row of links under it.
+
+### New and changed
+
+| Page | English | Old VI | New VI |
+| --- | --- | --- | --- |
+| /booking/ | a new section, after Delivery and before Visit, its heading: Contact us. Under it, the rows that were under “Other ways to reach us”, unchanged | — | Liên hệ |
+| /booking/ | under the booking form: Trouble with the booking form? Contact us. (was: Trouble with the booking form? +84 866 161 600 · Zalo · WhatsApp · Messenger.) “Contact us” is a link to the new section, here and in the two lines below | Không đặt được qua biểu mẫu? +84 866 161 600 · Zalo · WhatsApp · Messenger. | Không đặt được qua biểu mẫu? Hãy liên hệ với chúng tôi. |
+| /booking/ | under the booking form: Eight or more? Contact us. (was: Eight or more? Call us on +84 866 161 600.) | Nhóm từ tám khách trở lên? Hãy gọi cho chúng tôi qua số +84 866 161 600. | Nhóm từ tám khách trở lên? Hãy liên hệ với chúng tôi. |
+| /booking/ | Groups and private dining, the line under the heading: For groups of eight or more and private dining, please contact us. (was: … please call our hotline, +84 866 161 600.) | Với nhóm từ tám khách trở lên hoặc tiệc riêng, vui lòng gọi hotline +84 866 161 600. | Với nhóm từ tám khách trở lên hoặc tiệc riêng, vui lòng liên hệ với chúng tôi. |
+
+### No longer on the site
+
+| Page | English | Old VI |
+| --- | --- | --- |
+| /booking/ | the heading under the booking box: Other ways to reach us (its rows are under Contact us now) | Các cách liên hệ khác |
+| /booking/ | Delivery, the row of links under its sentence: +84 866 161 600 · Zalo · WhatsApp · Messenger · Instagram | the same |
+
+### Questions for Linh
+
+1. **“liên hệ với chúng tôi”** is the link in all three lines: after “Hãy” in the two under the booking form, after “vui lòng” in yours under Nhóm đông và tiệc riêng. All three are mine. Change any freely.
+2. **“Liên hệ”** for the new section’s heading, as in the footer, where the English is “Talk to us”; here it is “Contact us”. Say if the section should have a longer heading of its own.
+3. Question 2 of 16 December, on “Hãy gọi cho chúng tôi qua số…”, no longer applies: that line is gone.
+
 ## Website review: Linh’s and Quoc Anh’s summary (16 Dec 2026)
 
 The second pass on the website review, from Linh’s and Quoc Anh’s summary of it. The header has three tabs: Thực đơn, **Giới thiệu** (back, with the word it always had) and Đặt chỗ. Tuyển dụng leaves the header and stays in the footer, whose list now starts with the same three, in the same order. Zalo, WhatsApp and Facebook are in: their names are the same in both languages, so the only Vietnamese that changes with them is the phone bar's button.
