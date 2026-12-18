@@ -23,7 +23,7 @@ come" and `README-DEPLOY.md`).
 | `/menu/bar/` | Menu: Bar | Public |
 | `/events/` | Events: Eclipse, Sol's popup series, coming up and past (from `build/events-data.json`) | Public only while an edition is coming up ("Events", below). None is now: the address goes to the home page |
 | `/events/<slug>/` | An Eclipse edition: what it is, when, the chefs, the menu, the price, how to book | Waits for its details (`summary_en`, `summary_vi`) |
-| `/booking/` | Reservations (the tab's name; the address is the one every Book button, old link and the Google listing use): the booking box at `/booking/#book`; other ways to reach us; the booking terms (waiting); groups of eight or more and private dining, by phone, at `/booking/#groups` (the spaces, set menus and minimum spend wait for their figures); delivery, at `/booking/#delivery`; and Visit, last, at `/booking/#visit`: the hours and the address, then the map, the photo and Good to know, which wait for their content. There is no form on it but ResDiary's. The old `/book` and `/reservations` redirect here | Public |
+| `/booking/` | Reservations (the tab's name; the address is the one every Book button, old link and the Google listing use): the booking box at `/booking/#book`; the booking terms (waiting); groups of eight or more and private dining, at `/booking/#groups` (the spaces, set menus and minimum spend wait for their figures); delivery, at `/booking/#delivery`; Contact us, the one place on the page with the phone number, the apps and the email address, at `/booking/#contact`; and Visit, last, at `/booking/#visit`: the hours and the address, then the map, the photo and Good to know, which wait for their content. There is no form on it but ResDiary's. The old `/book` and `/reservations` redirect here | Public |
 | `/visit-us/`, `/private-dining/`, `/privacy/cookies/` | No longer pages (website review, November 2026, and its follow-ups): Visit and private dining are on the Reservations page, the cookie notice is on the privacy page | Redirect to `/booking/#visit`, `/booking/#groups` and `/privacy/#cookies`, in the same language |
 | `/press/` | Press: the facts, the logo to download, photographs (waiting) and who to ask | Public |
 | `/gift-cards/` | Gift cards: values, how long a card lasts, how to buy | Waits for its facts (`WAITING`) |
@@ -300,9 +300,18 @@ tells you what to update.
 ### Booking
 
 The page at `/booking/` is the tab **Reservations**. Top to bottom: the booking box
-(`#book`), other ways to reach us, the booking terms once they're written, groups and
-private dining (`#groups`), delivery (`#delivery`), and Visit (`#visit`): the hours, the
+(`#book`), the booking terms once they're written, groups and private dining (`#groups`),
+delivery (`#delivery`), Contact us (`#contact`), and Visit (`#visit`): the hours, the
 address, the map, the photo of the building and Good to know.
+
+**The ways to reach us are in one place, Contact us** (December 2026): the phone number,
+Zalo, WhatsApp, Facebook (Messenger), the email address and Instagram, a row each
+(`reach_rows()` in `build/gen.py`). No other line between the header and the footer gives
+the phone number, an app or the email address: under the booking form, "Eight or more?"
+and Groups and private dining each say "contact us", a link to `#contact` that looks like
+the page's other links in a line, names no event of its own, and lands with the heading
+clear of the bar at the top, as `#groups` and `#visit` do. Delivery's "call us or send us
+a message" has no link: Contact us comes next. The footer's "Talk to us" keeps its own.
 
 Online booking is on. `RESDIARY_URL` near the top of `build/gen.py` holds the ResDiary
 widget's address (ResDiary → Promote → Widget configurator → Embed Code), and the booking
@@ -310,13 +319,13 @@ box shows the widget in a frame, straight under the title "Book a table". There'
 widget, in English, so `/vi/booking/` shows it too. If ResDiary gives a separate Vietnamese
 address, put it in `RESDIARY_URL_VI` (the Vietnamese page uses it).
 
-**A group is eight or more, and books by phone** (the summary of the website review,
-December 2026): seven or fewer book in the widget, the line under it says "Eight or more?
-Call us", and Groups and private dining gives the hotline. The copy spells the number out
+**A group is eight or more, and books with us, not online** (the summary of the website
+review, December 2026): seven or fewer book in the widget, the line under it says "Eight or
+more? Contact us", and so does Groups and private dining. The copy spells the number out
 from `GROUP_MIN` in `build/gen.py`, in both languages. The widget itself must not offer
 more than seven: that is set in ResDiary (LAUNCH-CHECKLIST.md, section 9). There is **no
 form on the page but ResDiary's**, and no line on it that sends by email: the one email
-address, above the footer, is the row under "Other ways to reach us".
+address, above the footer, is the row in Contact us.
 
 Only the address goes in, not the embed code, and without its `?includeJquery=false`:
 
@@ -329,17 +338,17 @@ Only the address goes in, not the embed code, and without its `?includeJquery=fa
   jQuery" and leaves the frame blank. Without it, ResDiary serves `widget-jquery.js` and the
   form works. The build stops if either address contains it.
 
-With `RESDIARY_URL` set, contact is a tap away (`CONTACT_LIVE`). Under "Other ways to reach
-us", the phone number, email and Instagram are links, with a row each for Zalo, WhatsApp
-and Facebook (which opens Messenger), from `ZALO`, `WHATSAPP` and `FACEBOOK`; the phone bar
-has Call, or Zalo on Vietnamese pages. If `RESDIARY_URL` is ever emptied, the phone, the
-email and Instagram go back to text to copy (the team's call, 23 Sep), the other rows and
-the phone bar's Call and Zalo go, and `/booking/` gets back its line on how to book (call
-or email, and we hold a table for opening week). If guests pay a deposit inside the widget, set
+With `RESDIARY_URL` set, contact is a tap away (`CONTACT_LIVE`). In Contact us, the phone
+number, email and Instagram are links, with a row each for Zalo, WhatsApp and Facebook
+(which opens Messenger), from `ZALO`, `WHATSAPP` and `FACEBOOK`, each sending its own event
+for the analytics; the phone bar has Call, or Zalo on Vietnamese pages. If `RESDIARY_URL` is
+ever emptied, the phone, the email and Instagram go back to text to copy (the team's call,
+23 Sep), the other rows and the phone bar's Call and Zalo go, and `/booking/` gets back its
+line on how to book (call or email, and we hold a table for opening week). If guests pay a deposit inside the widget, set
 `RESDIARY_PAYMENTS = True`: the pages then let the widget's frame use the browser's payment
 feature (if its payment step comes from another address, add that origin too: ask ResDiary).
-Under the widget there's always a way round it (call, Zalo, WhatsApp, Messenger), and the
-booking terms ("Before you book") wait for their content (CONTENT-NEEDED.md).
+Under the widget there's always a way round it ("Trouble with the booking form? Contact
+us."), and the booking terms ("Before you book") wait for their content (CONTENT-NEEDED.md).
 
 The frame is 760px tall, 860px on phones (`build/design/site.css`), so each of the widget's
 steps shows whole. Measured on 4 Nov 2026, by the frame's width: step 1 needs 706px at 304px
@@ -373,7 +382,8 @@ changed.
 
 **Delivery** is the restaurant's own (December 2026): within 3 km, ordered by phone or by
 message (Zalo, WhatsApp, Messenger, Instagram). Its section, `/booking/#delivery`, says
-only that, and "from the day we open" until then. One line under Good to know on each menu
+only that, and "from the day we open" until then; the number and the apps are in Contact
+us, the next section. One line under Good to know on each menu
 page says the same (`rules` and `rules_vi` in `build/menu-data.json`, where
 `{from_opening}` stands for "from the day we open", and for nothing once we are). A fee,
 hours, a minimum order and delivery apps aren't decided, so none is mentioned
