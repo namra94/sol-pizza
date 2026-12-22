@@ -16,7 +16,7 @@ section still waiting for content, with `noindex`; see "Build modes" below. Eith
    PNG was rendered, or the PNG isn't the one packed after (`og/cards.json`; "Share
    cards" below).
 3. **Pages.** Home (About Sol, the next event, "Want to work with us?" while a role is
-   open, the newsletter, and the team once we have it), About, the three menu pages (from
+   open, the newsletter's form, and the team once we have it), About, the three menu pages (from
    `menu-data.json`), Events and each Eclipse edition (from `events-data.json`),
    Reservations (`/booking/`: the booking box, groups and private dining, delivery, Contact
    us, Visit),
@@ -35,7 +35,11 @@ section still waiting for content, with `noindex`; see "Build modes" below. Eith
    behind the kitchen password, which `worker/index.js` checks; `noindex`) are written
    once each, bilingual, in their own frozen shell (`kitchen_page()`), and so are the
    back office's (`/backoffice/` and the three under it, behind the staff password;
-   `office_page()`).
+   `office_page()`) and the email list's (`/newsletter-list/` and its sign-in page,
+   behind a password of its own; `build_news_list()`). The newsletter's form
+   (`newsletter()`) is in every guest page's footer, and in the page on the home page,
+   with every line it can say in both languages; `design/site.js` shows the one that
+   applies.
    A guest page carries, inline, only the suns it draws from `assets/suns-sprite.svg`
    (`sun_sprite()`): the eight together are 16 KB, about half a page's HTML once
    compressed, while most pages draw a few and the role pages, where the ads lead, none.
@@ -57,13 +61,13 @@ section still waiting for content, with `noindex`; see "Build modes" below. Eith
    languages, each with the right `<html lang>`, a self-canonical and reciprocal
    `hreflang`, nothing of the other language left in it, and links that stay in its
    language (EN · VI and other links with an `hreflang` go where they say); nothing is
-   written under `/vi/dough` or `/vi/backoffice`; and every section `gate()` keeps back is listed in
-   `CONTENT-NEEDED.md`.
+   written under `/vi/dough`, `/vi/backoffice` or `/vi/newsletter-list`; and every section
+   `gate()` keeps back is listed in `CONTENT-NEEDED.md`.
 7. **Link check** (public build). Every `href`, `src`, canonical and alternate
    link, `og:url`, `og:image`, JSON-LD address, CSS `url()`, sitemap and
    `robots.txt` address, font preload and redirect destination must be a file in
-   `dist/`, a redirect or an address the Worker answers (`WORKER_PATHS`: the
-   kitchen's and the back office's `/api/`), and none may lead to a page that isn't
+   `dist/`, a redirect or an address the Worker answers (`WORKER_PATHS`: everything
+   under `/api/`), and none may lead to a page that isn't
    public (nor may such a page be in `dist/`). A link or a redirect to a part of a page
    (`/booking/#visit`, `/privacy/#cookies`) must find a part with that id on
    it, and no link may go to an old address, one that only redirects: it gives the new
@@ -76,9 +80,13 @@ announcements' dates (`announcements.json`), and the settings (`SITE_STATE`,
 
 `npm run check` (in `check/`, its own package) runs both builds, then the back office's
 message for Google Chat as the Worker writes and posts it (`backoffice.js`, which needs
-no browser), then what a browser
+no browser), then the forms that save what people send, as the Worker takes them, against
+a real SQLite database (`forms.js`, no browser either: what is refused, that signing up
+twice gets one answer, that no password opens another section, the nightly deletion, and
+that nothing typed reaches a log), then what a browser
 can check: the behaviour (languages, cookie banner, header, phone bar, each role closing at
-its own time, analytics events, the Reservations page, Eclipse's dates, the keyboard, structured
+its own time, analytics events, the Reservations page, the newsletter's form, Eclipse's dates,
+the keyboard, structured
 data, and that no two lines sit together on any public page: `behaviour.js`), events (the
 public site built twice more, in a copy, with a test edition coming up and then over:
 `events.js`), accessibility
@@ -158,7 +166,15 @@ and `site.css` list them.
 `design/site.js` is the guest pages' script: the delivered header script (menu tabs,
 nav sheet), grown into the bar that stays at the top (and shows its small logo and
 Book button once the page has scrolled), EN · VI, the cookie banner and
-the analytics it allows, the events, the announcements.
+the analytics it allows, the events, the announcements, and the newsletter's form, which
+it posts to the Worker (`/api/newsletter`). A form's lines are never in the script: they
+are in the page, in the page's language, hidden until one applies.
+
+`design/backoffice.css`, `design/purchase.js` and `design/purchase-list.js` are the back
+office's, on top of the kitchen's shell; `design/newsletter-list.js` is the email list's
+page, in the same shell. Each staff script is public (`/assets/` is), so none holds a
+name, an address or a secret: what a page shows comes from the Worker once someone has
+signed in, and goes on the page as text.
 
 `design/kitchen/` is the kitchen pages' own shell, frozen as every page had it on
 12 Oct 2026: `kitchen.css` is tokens.css, printed-menu.css and site.css of that day,

@@ -43,8 +43,13 @@ sol.pizza → Delete).
 - [ ] `/booking/`, under the widget: "Contact us", in "Trouble with the booking form?" and
       in "Eight or more?", scrolls down to Contact us, its heading in full view; so does the
       one under Groups and private dining. There is no form on the page but the booking
-      form.
-- [ ] The footer's **Sign up by email**: Mail opens with "Please add this email address…".
+      form, and the newsletter's in the footer.
+- [ ] The footer's **News from Sol**, with an address of your own: the keyboard is the one
+      for email addresses, with no capital first letter; **Sign up** says "Sending…", then
+      "Thank you. You're on the list." Type `nguyễn@example.com` on another page: "That
+      doesn't look like an email address", under the box, and what you typed stays. Then
+      take your address off again on `sol.pizza/newsletter-list/` (README-DEPLOY.md, "What
+      people send us").
 - [ ] Turn the phone sideways: nothing hides behind the notch.
 - [ ] Larger text: in Safari, the page menu (**aA** in the address bar) → the larger **A**
       three times (to 150%): the pages still read well, nothing overlaps.
@@ -67,8 +72,11 @@ app (a Zalo chat, a Facebook message, an Instagram message), and open it there.
 - [ ] The page opens inside the app; the cookie banner works; **Book** and **Directions**
       work.
 - [ ] On `/booking/`, the links to Zalo, WhatsApp and Messenger in Contact us open those
-      apps from inside each one. (The footer's **Sign up by email** needs an email app, and these apps
-      often can't open Mail: a known gap, README.md, "The newsletter".)
+      apps from inside each one.
+- [ ] The footer's **News from Sol** inside each app: type an address of your own and
+      press **Sign up**: "Thank you. You're on the list." (It used to need an email app,
+      which these apps often can't open.) Take the address off again afterwards, as in
+      section 1.
 - [ ] Instagram: the link in the profile's bio opens the right page.
 
 ## 4. Keyboard only (a laptop)

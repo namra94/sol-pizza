@@ -13,9 +13,10 @@ When something arrives, send it over (or put it where the table says), and the s
 goes live with the next build. Every key in `backticks` below is a gated section: the
 build stops if `gen.py` gates a section that isn't listed here.
 
-Last updated 16 December 2026. Ticked off that day, and live with the next build: the Zalo
-number and the WhatsApp number (the hotline is on both) and the Facebook page, in `ZALO`,
-`WHATSAPP` and `FACEBOOK` near the top of `build/gen.py`.
+Last updated 23 December 2026: the newsletter's rows, now that it is a form. Ticked off on
+16 December, and live since: the Zalo number and the WhatsApp number (the hotline is on
+both) and the Facebook page, in `ZALO`, `WHATSAPP` and `FACEBOOK` near the top of
+`build/gen.py`.
 
 ## Needed soon: before opening
 
@@ -27,7 +28,8 @@ number and the WhatsApp number (the hotline is on both) and the Facebook page, i
 | Deposits in the widget | Whether `/booking/` must allow payments in the widget's frame (`Permissions-Policy`) | Yes or no, and which payment screen it shows | Supervisor (ResDiary) |
 | Booking terms | The booking policy on `/booking/`: cancellations, deposits, how long a table is held, booking online (seven at most: eight or more contact us) | A few lines, English and Vietnamese | Supervisor |
 | Google Maps embed address | `MAPS_EMBED` in `build/gen.py`: the map in the Reservations page's Visit section, which loads when a guest presses "Show the map" (nothing comes from Google before that). Blank in the November 2026 review: no map until it arrives | Google Maps → Sol's listing → Share → Embed a map: the `src="…"` address in the code it shows (`https://www.google.com/maps/embed?pb=…`) | Arman |
-| Inbox for the newsletter | `ENQUIRIES` in `build/gen.py`: where the newsletter sign-up sends its email, and where a guest books an Eclipse edition that has no booking address of its own | An address (hello@sol.pizza unless you say otherwise) | Arman |
+| Inbox for the newsletter | `ENQUIRIES` in `build/gen.py`: where the newsletter's form tells a guest to write (to stop the emails, or when it didn't save), and where a guest books an Eclipse edition that has no booking address of its own. The sign-ups themselves are saved by the form since December 2026, to the email list (README.md, "The newsletter") | An address (hello@sol.pizza unless you say otherwise) | Arman |
+| The newsletter itself | Nothing on the site: the form only collects addresses. What sends the emails, who writes them and how often aren't decided, and each email has rules to keep (README.md, "The newsletter"; LAUNCH-CHECKLIST.md, sections 10 and 15) | The tool, a name, and the lawyer's answer | Arman, Linh, the lawyer |
 | The map pin | `GEO` in `build/gen.py`: the structured data (and the Directions button follows the Google listing). The Google listing "Sol Hanoi" carries Sol Pizza's reviews: say whether its pin is on the new building | Latitude and longitude, or the Google Maps link to the right place | Arman |
 | Holiday and Tết hours | `build/announcements.json`: the bar at the top of every page, leading to the Reservations page's Visit section | Dates, and a line in English and Vietnamese | Arman, Supervisor |
 
@@ -85,7 +87,7 @@ below).
 
 | What | Where it goes | Format | Who has it |
 | --- | --- | --- | --- |
-| The guest privacy notice's facts | `/privacy/guests/` while it's a draft (a part of `/privacy/` once approved): how long booking details, emails and messages are kept, and who processes them (ResDiary, Google Workspace, Cloudflare, Adobe Fonts; Google Analytics and Meta with a yes to cookies). Guests can message us on Zalo, WhatsApp and Messenger since December 2026, which the draft doesn't name (LAUNCH-CHECKLIST.md, section 15) | Retention periods; any processor missing from the list | Arman, the lawyer |
+| The guest privacy notice's facts | `/privacy/guests/` while it's a draft (a part of `/privacy/` once approved): how long booking details, emails and messages are kept, and who processes them (ResDiary, Google Workspace, Cloudflare, Adobe Fonts; Google Analytics and Meta with a yes to cookies). Guests can message us on Zalo, WhatsApp and Messenger since December 2026, which the draft doesn't name (LAUNCH-CHECKLIST.md, section 15). The email list's part is in since 23 December 2026: what it keeps, a year's record of signing up and leaving, Cloudflare, and a connection's address for a day | Retention periods; any processor missing from the list | Arman, the lawyer |
 | Allergies (health data) | `/privacy/guests/` says the team asks a guest's consent before recording an allergy or dietary need: is that how it will work, and is that consent enough under Law 91/2025? | Yes or what to change | Arman, the lawyer |
 
 ## Gated sections

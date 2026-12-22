@@ -13,7 +13,8 @@ build/menu-data.json.
 
   build/design/        tokens.css + printed-menu.css (the design), site.css (what
                        this repo adds), site.js (header, EN · VI, cookie banner,
-                       analytics, events); kitchen/ the kitchen pages' frozen shell
+                       analytics, events, the newsletter's form); kitchen/ the kitchen
+                       pages' frozen shell
   build/assets/        logo, illustrations and the sun pattern (SVG)
   build/menu-data.json food, wine and bar: names as the kitchen and bar write them
   src/                 role pages and privacy notice (re-wrapped here, copy
@@ -199,8 +200,9 @@ assert not any('includejquery=false' in u.lower() for u in (RESDIARY_URL, RESDIA
     "the widget brings jQuery, and our frame has none: ResDiary then serves widget.js, which stops with " \
     "\"Bootstrap's JavaScript requires jQuery\" and leaves the frame blank (README.md, \"Booking\")."
 
-# The inbox the team reads every day: where the newsletter sign-up sends its email, and a
-# guest books an Eclipse edition that has no booking address of its own.
+# The inbox the team reads every day: where the newsletter's form tells a guest to write
+# (to stop the emails, or when the form didn't save), and where a guest books an Eclipse
+# edition that has no booking address of its own.
 ENQUIRIES = EMAIL
 # Sol elsewhere, after Instagram, in the footer and the structured data: (name, address).
 # Facebook comes from FACEBOOK above; add the others here as we get them
@@ -1276,17 +1278,69 @@ def mailto(to, subject, body):
 
 def newsletter(cls='footer-news', btn='btn btn-outline btn-sm'):
     """The newsletter sign-up, in every guest page's footer (on the home page, in the page
-    instead): an email from the guest's own address, which is also their consent; the
-    team keeps the list (README.md)."""
-    def button(body, text):
-        return ('<a class="%s" href="%s" data-track="newsletter_signup">%s</a>'
-                % (btn, mailto(ENQUIRIES, 'Newsletter', body), text))
+    instead): a form with one box, the guest's email address, and the button beside it
+    (under it on a phone). site.js posts it to the Worker (POST /api/newsletter;
+    worker/newsletter.js), which keeps the address, the page's language and the page, and
+    the form says plainly whether it was saved (README.md, "The newsletter"). Every line
+    it can say is here, in both languages, for site.js to show (data-say). The button has
+    no data-track: newsletter_signup fires once the address is saved, not on the press.
+    The line under the box is the consent: what they agree to, who sends it and how to
+    stop (with the lawyer: LAUNCH-CHECKLIST.md).
+    After the box comes a trap, a box named "topic" that no guest sees or can reach: the
+    Worker turns away whoever fills it in. Without JavaScript there is no form, only the
+    address to write to, which opens the email the button used to; onsubmit stops the
+    form ever sending itself to the page, should site.js fail to load."""
+    mail = '<a href="mailto:%s">%s</a>' % (ENQUIRIES, ENQUIRIES)
+
+    def say(key, text):
+        return '<span data-say="%s">%s</span>' % (key, text)
+
+    def write_to(body):
+        return '<a href="%s">%s</a>' % (mailto(ENQUIRIES, 'Newsletter', body), ENQUIRIES)
+
+    form = (
+        '<form class="news-form" data-newsletter novalidate onsubmit="return false">'
+        '<div class="field"><label for="news-email">%s</label>'
+        '<div class="news-row"><input id="news-email" name="email" type="email" autocomplete="email" inputmode="email" '
+        'autocapitalize="none" spellcheck="false" maxlength="254" required aria-describedby="news-line news-note">'
+        '<button class="%s" type="submit"><span data-news-go>%s</span><span data-news-going hidden>%s</span></button>'
+        '</div></div>'
+        '<div class="form-trap" aria-hidden="true"><label for="news-topic">%s</label>'
+        '<input id="news-topic" name="topic" type="text" tabindex="-1" autocomplete="off"></div>'
+        '<p class="news-line" id="news-line" role="alert"></p>'
+        '<p class="news-note" id="news-note">%s</p>'
+        '<div data-news-words hidden>%s%s%s</div>'
+        '</form>'
+        '<p class="news-done" data-news-done="saved" tabindex="-1" hidden>%s</p>'
+        '<p class="news-done" data-news-done="preview" tabindex="-1" hidden>%s</p>'
+        '<p class="news-nojs">%s</p>'
+        % (t('Your email address', 'Địa chỉ email của bạn'), btn,
+           t('Sign up', 'Đăng ký'), t('Sending…', 'Đang gửi…'),
+           t('Leave this box empty', 'Vui lòng để trống ô này'),
+           t('By signing up, you agree that Sol (%s) may email you this news. To stop, write to %s.'
+             % (COMPANY_EN, mail),
+             'Khi đăng ký, bạn đồng ý để Sol (%s) gửi cho bạn những tin này qua email. Muốn ngừng nhận tin, hãy '
+             'viết cho chúng tôi qua %s.' % (COMPANY_VI, mail)),
+           say('invalid', t('That doesn’t look like an email address. Please check it.',
+                            'Địa chỉ email này có vẻ chưa đúng. Bạn vui lòng kiểm tra lại.')),
+           say('failed', t('Sorry, that didn’t go through, so you’re not on the list yet. Please try again, or '
+                           'write to %s.' % mail,
+                           'Rất tiếc, đăng ký của bạn chưa được gửi đi, nên bạn chưa có tên trong danh sách. Bạn vui '
+                           'lòng thử lại, hoặc viết cho chúng tôi qua %s.' % mail)),
+           say('limit', t('Sorry, too many sign-ups have come from this connection. Please try again tomorrow, or '
+                          'write to %s.' % mail,
+                          'Rất tiếc, đã có quá nhiều lượt đăng ký từ kết nối này. Bạn vui lòng thử lại vào ngày mai, '
+                          'hoặc viết cho chúng tôi qua %s.' % mail)),
+           t('Thank you. You’re on the list.', 'Cảm ơn bạn. Bạn đã có tên trong danh sách nhận tin của Sol.'),
+           t('This is a preview of the site: your address wasn’t saved.',
+             'Đây là bản xem trước của trang web: địa chỉ của bạn chưa được lưu.'),
+           t('To sign up, write to %s.' % write_to('Please add this email address to Sol’s newsletter.'),
+             'Để đăng ký, hãy viết cho chúng tôi qua %s.'
+             % write_to('Vui lòng thêm địa chỉ email này vào danh sách nhận tin của Sol.'))))
     return ('<section class="%s" aria-labelledby="news-h"><h2 id="news-h">%s</h2><p>%s</p>%s</section>'
             % (cls, t('News from Sol', 'Tin từ Sol'),
                t('Events, new dishes and the next Eclipse, by email, now and then.',
-                 'Sự kiện, món mới và Eclipse kế tiếp, thỉnh thoảng gửi qua email.'),
-               t(button('Please add this email address to Sol’s newsletter.', 'Sign up by email'),
-                 button('Vui lòng thêm địa chỉ email này vào danh sách nhận tin của Sol.', 'Đăng ký qua email'))))
+                 'Sự kiện, món mới và Eclipse kế tiếp, thỉnh thoảng gửi qua email.'), form))
 
 
 def zalo_url():
@@ -1500,7 +1554,8 @@ def write_pages():
 #   build/design/kitchen/kitchen.css. No consent banner, phone bar, announcement bar
 #   or analytics, and no /vi/ copy: a /vi/dough/ page would sit outside the Worker's
 #   password check (run_worker_first), and the build stops if one is ever written.
-#   The back office's pages (office_page()) use the same shell.
+#   The back office's pages (office_page()) use the same shell, and so does the email
+#   list's (build_news_list()).
 # --------------------------------------------------------------------------
 # Applies the language before first paint: a ?lang=vi link (remembered), a
 # #vi / #en link (this page only), else the saved choice.
@@ -3804,10 +3859,18 @@ def build_guest_privacy():
                 row(t('You write to us', 'Bạn viết cho chúng tôi'),
                     t('What you write, and your contact details', 'Nội dung bạn viết và thông tin liên hệ'),
                     t('To answer you, and to plan your event', 'Để trả lời bạn, và lên kế hoạch cho buổi tiệc')),
+                # What the newsletter's form saves (worker/newsletter.js): keep the two in step
                 row(t('You sign up for news', 'Bạn đăng ký nhận tin'),
-                    t('Your email address, and the day you asked', 'Địa chỉ email, và ngày bạn đăng ký'),
-                    t('To send you news from Sol now and then, until you ask us to stop',
-                      'Để thỉnh thoảng gửi tin từ Sol, cho đến khi bạn yêu cầu dừng')),
+                    t('Your email address, the language of the page you signed up on, that page, and the day and '
+                      'time you signed up',
+                      'Địa chỉ email, ngôn ngữ của trang nơi bạn đăng ký, trang đó, và ngày giờ bạn đăng ký'),
+                    t('To send you news from Sol now and then, in your language, until you ask us to stop',
+                      'Để thỉnh thoảng gửi tin từ Sol bằng ngôn ngữ của bạn, cho đến khi bạn yêu cầu dừng')),
+                row(t('You send the sign-up form', 'Bạn gửi biểu mẫu đăng ký'),
+                    t('The internet address of the connection it came from, and the time',
+                      'Địa chỉ internet của kết nối đã gửi biểu mẫu, và thời điểm gửi'),
+                    t('To limit how many sign-ups one connection can send, so that the form isn’t misused',
+                      'Để giới hạn số lượt đăng ký từ một kết nối, tránh việc biểu mẫu bị lạm dụng')),
             ])),
         '<p>%s</p>' % t('What the website keeps in your browser is in the <a href="/privacy/#cookies">cookie '
                         'notice</a>.',
@@ -3830,7 +3893,8 @@ def build_guest_privacy():
             ''.join('<li>%s</li>' % x for x in [
                 t('ResDiary: our booking system', 'ResDiary: hệ thống đặt bàn của chúng tôi'),
                 t('Google Workspace: our email', 'Google Workspace: hộp thư của chúng tôi'),
-                t('Cloudflare: serves this website', 'Cloudflare: vận hành máy chủ cho trang web này'),
+                t('Cloudflare: serves this website, and stores our email list',
+                  'Cloudflare: vận hành máy chủ cho trang web này, và lưu trữ danh sách nhận tin của chúng tôi'),
                 t('Adobe Fonts: the website’s typefaces (when they load, it sees your browser’s internet address '
                   'and counts the page view)',
                   'Adobe Fonts: phông chữ của trang web (khi tải phông chữ, dịch vụ này thấy địa chỉ internet của '
@@ -3846,7 +3910,12 @@ def build_guest_privacy():
             ''.join('<li>%s</li>' % x for x in [
                 t('Bookings: %s' % TO_COME, 'Đặt bàn: %s' % TO_COME),
                 t('Emails and messages: %s' % TO_COME, 'Email và tin nhắn: %s' % TO_COME),
-                t('News by email: until you ask us to stop', 'Tin qua email: cho đến khi bạn yêu cầu dừng'),
+                t('News by email: until you ask us to stop. We then keep, for one year, a record that you signed '
+                  'up and of the day you left, and delete it after that',
+                  'Tin qua email: cho đến khi bạn yêu cầu dừng. Sau đó, trong một năm, chúng tôi giữ lại ghi nhận '
+                  'rằng bạn đã đăng ký cùng ngày bạn ngừng nhận tin, rồi xoá'),
+                t('The internet address a sign-up came from: one day',
+                  'Địa chỉ internet của kết nối đã gửi lượt đăng ký: một ngày'),
             ])),
         '<h2>%s</h2><p>%s</p><p>%s</p>' % (
             t('Your rights', 'Quyền của bạn'),
@@ -3873,7 +3942,7 @@ def build_guest_privacy():
                       ('Guest privacy — Sol', 'Quyền riêng tư của khách — Sol'),
                       ('What Sol keeps when you book, write to us or sign up for news, and your rights.',
                        'Những gì Sol lưu khi bạn đặt bàn, viết cho chúng tôi hoặc đăng ký nhận tin, và quyền của bạn.'),
-                      updated=date(2026, 12, 16))
+                      updated=date(2026, 12, 23))
 
 
 def build_accessibility():
@@ -4617,8 +4686,8 @@ def office_warn(attr, key, text, cls='dough-warn'):
 
 
 def build_office_home():
-    """/backoffice/: a tile for each tool, and one for the kitchen's, which keeps its own
-    password."""
+    """/backoffice/: a tile for each tool, and one for each place that keeps its own
+    password: the kitchen's, and the email list (build_news_list())."""
     def tile(href, name, text):
         return ('<li><a class="office-tile" href="%s"><span class="office-tile-name">%s</span>'
                 '<span class="office-tile-text">%s</span></a></li>' % (href, name, text))
@@ -4639,6 +4708,9 @@ def build_office_home():
             tile('/dough/', t('Dough (kitchen)', 'Bột (bếp)'),
                  t('The dough calculator and the dough log. They have their own password.',
                    'Công cụ tính bột và nhật ký bột. Có mật khẩu riêng.')),
+            tile('/newsletter-list/', t('Email list', 'Danh sách nhận tin'),
+                 t('Everyone who signed up for News from Sol. It has its own password.',
+                   'Những người đã đăng ký nhận Tin từ Sol. Có mật khẩu riêng.')),
         ]),
         '<p class="office-foot">%s</p>' % t('You stay signed in on this phone for 30 days.',
                                            'Bạn sẽ được giữ đăng nhập trên điện thoại này trong 30 ngày.'),
@@ -4927,6 +4999,180 @@ def build_purchase_list():
 
 
 # ==========================================================================
+# WHAT PEOPLE SEND US: THE EMAIL LIST (/newsletter-list/)
+# Where the team reads what the newsletter's form saved (newsletter(); the Worker,
+# worker/newsletter.js): how many are on the list, the latest, a CSV for whatever sends
+# the emails, and a box to take addresses off or add them. Behind a password of its
+# own (the secret NEWSLETTER_PASSWORD, the cookie sol_news), not the staff password,
+# which everyone who orders supplies has: a tile on /backoffice/ leads here and says so.
+# The pages are the back office's shell (office_page(): one bilingual page each,
+# noindex, no analytics, no /vi/ copy); the script is build/design/newsletter-list.js.
+# No address is ever in this repo: the list is in D1 (PEOPLE_DB), and what a page
+# shows comes from there at run time, put on the page as text.
+# ==========================================================================
+def people_nav(home, name, api):
+    """Back office · this place · Sign out, under the page title of a place that keeps
+    what people send us (home: its one page; api: where its Sign out posts). The back
+    office keeps its own password, so its link may ask for that."""
+    return ('<nav class="dough-nav office-nav" %s><ul><li><a href="/backoffice/">%s</a></li>'
+            '<li><a href="%s" aria-current="page">%s</a></li><li><form method="post" action="%slogout">'
+            '<button type="submit">%s</button></form></li></ul></nav>'
+            % (label('Back office', 'Nội bộ'), t('Back office', 'Nội bộ'), home, name, api,
+               t('Sign out', 'Đăng xuất')))
+
+
+def people_login(path, data_page, api, home, title, desc, lead, password):
+    """A sign-in page like the back office's (build_office_login()), for a place with a
+    password of its own. The Worker shows the line for a wrong password, too many tries
+    or no password set (data-if), and fills in where to go next."""
+    def warn(key, text):
+        return '<p class="dough-warn" data-if="%s" hidden>%s</p>' % (key, text)
+
+    fid = data_page + '-password'
+    main = ('<main id="main" class="wrap">\n%s\n'
+            '<form class="dough-login" method="post" action="%slogin">'
+            '<input type="hidden" name="next" value="%s">%s%s%s%s'
+            '<div class="actions"><button class="btn btn-red" type="submit">%s</button></div>'
+            '<p class="dough-hint">%s</p></form>\n</main>\n') % (
+        page_title(OFFICE_EYEBROW, t('Sign in', 'Đăng nhập'), lead), api, home,
+        dough_box(fid, '<input id="%s" name="password" type="password" autocomplete="current-password" required>' % fid,
+                  password),
+        warn('wrong', t('That isn’t the password. Try again.', 'Mật khẩu chưa đúng. Hãy thử lại.')),
+        warn('wait', t('Too many tries. Wait 15 minutes, then try again.',
+                       'Bạn đã thử quá nhiều lần. Hãy đợi 15 phút rồi thử lại.')),
+        warn('off', t('Signing in isn’t set up on this copy of the site.',
+                      'Chức năng đăng nhập chưa được thiết lập trên bản này của trang.')),
+        t('Sign in', 'Đăng nhập'),
+        t('You stay signed in on this device for 30 days.', 'Bạn sẽ được giữ đăng nhập trên thiết bị này trong 30 ngày.'))
+    return office_page(path, data_page, title, desc, main)
+
+
+def build_news_list():
+    """/newsletter-list/: newsletter-list.js fetches the list (GET /api/newsletter-list/list)
+    and fills the numbers and a copy of #signup for each of the latest 50; the CSV is a
+    link the Worker answers; the box posts what is pasted, to take off or to add
+    (POST /api/newsletter-list/change), and the page then says what happened to each
+    address. Every line is here in both languages; what the Worker sends is put in as
+    text (data-slot, data-list), never as HTML."""
+    def slot(key):
+        return '<span data-slot="%s"></span>' % key
+
+    def state(key, text, cls='dough-status'):
+        return '<p class="%s" data-state="%s" hidden>%s</p>' % (cls, key, text)
+
+    def result(key, heading):
+        return ('<div class="news-result" data-result="%s" hidden><p class="label">%s</p>'
+                '<ul class="office-items" data-list="%s"></ul></div>' % (key, heading, key))
+
+    def language(value, name, checked=False):
+        return ('<label><input type="radio" name="lang" value="%s"%s><span>%s</span></label>'
+                % (value, ' checked' if checked else '', name))
+
+    entry = ('<template id="signup"><article class="log-entry news-entry"><header class="log-head">'
+             '<p class="log-batch">%s</p><p class="log-meta">%s</p></header></article></template>'
+             % (slot('email'),
+                ''.join(['<span data-if="en">%s</span>' % t('English', 'Tiếng Anh'),
+                         '<span data-if="vi" hidden>%s</span>' % t('Vietnamese', 'Tiếng Việt'),
+                         ' · ', slot('time'),
+                         '<span data-if="page"> · %s</span>' % slot('page'),
+                         '<span data-if="staff" hidden> · %s</span>' % t('added by the team', 'do nhân viên thêm')])))
+    main = '\n'.join([
+        '<main id="main" class="wrap">',
+        page_title(OFFICE_EYEBROW, t('Email list', 'Danh sách nhận tin'),
+                   t('Everyone who signed up for News from Sol.', 'Những người đã đăng ký nhận Tin từ Sol.')),
+        people_nav('/newsletter-list/', t('Email list', 'Danh sách nhận tin'), '/api/newsletter-list/'),
+        '<noscript><aside class="note-box"><p>%s</p></aside></noscript>'
+        % t('The list needs JavaScript. Turn it on in the browser’s settings.',
+            'Danh sách cần JavaScript. Hãy bật JavaScript trong cài đặt trình duyệt.'),
+        '<div class="log-states" role="status">%s</div>' % ''.join([
+            state('loading', t('Loading…', 'Đang tải…')),
+            state('failed', t('Couldn’t load the list. Check the connection and reload the page.',
+                              'Không tải được danh sách. Hãy kiểm tra kết nối và tải lại trang.'), 'dough-warn'),
+            state('signed-out', t('You’ve been signed out. <a href="/newsletter-list/login/">Sign in again</a>.',
+                                  'Bạn đã bị đăng xuất. <a href="/newsletter-list/login/">Đăng nhập lại</a>.'),
+                  'dough-warn'),
+            state('off', t('The email list isn’t set up on this copy of the site.',
+                           'Danh sách nhận tin chưa được thiết lập trên bản này của trang.'), 'dough-warn'),
+        ]),
+        '<section class="news-count" id="news-count" hidden><p class="news-total">%s</p>'
+        '<p class="log-tools"><a class="link-sc" href="/api/newsletter-list/list.csv">%s</a></p>'
+        '<p class="dough-hint">%s</p></section>'
+        % (t('%s on the list: %s to write to in English, %s in Vietnamese.' % (slot('all'), slot('en'), slot('vi')),
+             '%s địa chỉ trong danh sách: %s nhận tin bằng tiếng Anh, %s bằng tiếng Việt.'
+             % (slot('all'), slot('en'), slot('vi'))),
+           t('Download the list as a spreadsheet (CSV)', 'Tải danh sách về dạng bảng tính (CSV)'),
+           t('The file has each address, its language, when it signed up (Hanoi time) and the page it signed up on.',
+             'Tệp gồm từng địa chỉ, ngôn ngữ, thời điểm đăng ký (giờ Hà Nội) và trang đã đăng ký.')),
+        '<form class="office-form news-change" id="news-change" autocomplete="off" novalidate hidden>',
+        '<fieldset class="dough-set"><legend>%s</legend>' % t('Take addresses off, or add them', 'Xóa hoặc thêm địa chỉ'),
+        '<p class="dough-hint">%s</p>'
+        % t('When someone asks to stop, take them off here. The list keeps the day they left for a year, then '
+            'deletes it. Add only people who asked to be on the list.',
+            'Khi có người muốn ngừng nhận tin, hãy xóa địa chỉ của họ ở đây. Danh sách giữ lại ngày họ rời đi trong '
+            'một năm rồi xóa hẳn. Chỉ thêm những người đã yêu cầu nhận tin.'),
+        '<div class="dough-field dough-notes"><label class="label" for="news-addresses">%s</label>'
+        '<textarea id="news-addresses" name="addresses" rows="5" spellcheck="false" autocapitalize="none" '
+        'aria-describedby="news-addresses-hint"></textarea></div>'
+        % t('Email addresses', 'Địa chỉ email'),
+        '<p class="dough-hint" id="news-addresses-hint">%s</p>'
+        % t('Paste them one to a line, or with commas or spaces between them: 500 at most in one go.',
+            'Dán mỗi dòng một địa chỉ, hoặc cách nhau bằng dấu phẩy hay khoảng trắng: tối đa 500 địa chỉ mỗi lần.'),
+        '<div class="dough-actions"><button class="btn btn-red" type="button" data-change="remove" '
+        'data-confirm-en="Take these addresses off the list?" data-confirm-vi="Xóa các địa chỉ này khỏi danh sách?">%s'
+        '</button></div>' % t('Take off the list', 'Xóa khỏi danh sách'),
+        '<fieldset class="p-field news-lang"><legend class="label">%s</legend><div class="dough-seg">%s%s</div></fieldset>'
+        % (t('To add them: the language to write to them in', 'Khi thêm: ngôn ngữ dùng để gửi tin cho họ'),
+           language('vi', t('Vietnamese', 'Tiếng Việt'), True), language('en', t('English', 'Tiếng Anh'))),
+        '<div class="dough-actions"><button class="btn btn-outline" type="button" data-change="add">%s</button></div>'
+        % t('Add to the list', 'Thêm vào danh sách'),
+        '<div role="status">%s</div>' % ''.join([
+            office_warn('data-change-line', 'empty', t('Paste at least one address.', 'Hãy dán ít nhất một địa chỉ.')),
+            office_warn('data-change-line', 'sending', t('Sending…', 'Đang gửi…'), 'dough-status'),
+            office_warn('data-change-line', 'too-many',
+                        t('That is more than 500 addresses. Paste fewer at a time.',
+                          'Nhiều hơn 500 địa chỉ. Hãy dán ít hơn mỗi lần.')),
+            office_warn('data-change-line', 'failed',
+                        t('Couldn’t change the list: nothing was changed. Check the connection and try again.',
+                          'Chưa thay đổi được danh sách: chưa có gì thay đổi. Hãy kiểm tra kết nối và thử lại.')),
+            office_warn('data-change-line', 'signed-out',
+                        t('You’ve been signed out. <a href="/newsletter-list/login/" target="_blank">Sign in</a> in a '
+                          'new tab, then try again here.',
+                          'Bạn đã bị đăng xuất. Hãy <a href="/newsletter-list/login/" target="_blank">đăng nhập</a> ở '
+                          'một thẻ mới, rồi thử lại ở đây.')),
+        ]),
+        '<div class="news-results" id="news-results" tabindex="-1" hidden>%s</div>' % ''.join([
+            result('removed', t('Taken off the list', 'Đã xóa khỏi danh sách')),
+            result('added', t('Added to the list', 'Đã thêm vào danh sách')),
+            result('not-on', t('Weren’t on the list', 'Vốn không có trong danh sách')),
+            result('on', t('On the list already', 'Đã có sẵn trong danh sách')),
+            result('invalid', t('Not email addresses we can take', 'Không phải địa chỉ email hợp lệ')),
+        ]),
+        '</fieldset></form>',
+        '<section class="news-latest" id="news-latest" aria-labelledby="news-latest-h" hidden>'
+        '<h2 class="log-day-h" id="news-latest-h">%s</h2>'
+        '<p class="dough-status" data-if="none" hidden>%s</p>'
+        '<div class="log-list" id="signup-list"></div></section>'
+        % (t('The latest 50', '50 địa chỉ mới nhất'), t('Nobody has signed up yet.', 'Chưa có ai đăng ký.')),
+        entry,
+        '</main>', ''])
+    return office_page('/newsletter-list/', 'news-list', ('Email list — Sol', 'Danh sách nhận tin — Sol'),
+                       ('Everyone who signed up for News from Sol.', 'Những người đã đăng ký nhận Tin từ Sol.'),
+                       main, script='newsletter-list.js')
+
+
+def build_news_login():
+    """/newsletter-list/login/"""
+    return people_login('/newsletter-list/login/', 'news-login', '/api/newsletter-list/', '/newsletter-list/',
+                        ('Sign in — Sol email list', 'Đăng nhập — Danh sách nhận tin của Sol'),
+                        ('Sign in to Sol’s email list.', 'Đăng nhập vào danh sách nhận tin của Sol.'),
+                        t('The email list is for the people who send Sol’s news. It has its own password: ask a '
+                          'manager.',
+                          'Danh sách nhận tin dành cho những người gửi tin của Sol. Trang có mật khẩu riêng: hãy hỏi '
+                          'quản lý.'),
+                        t('Email list password', 'Mật khẩu danh sách nhận tin'))
+
+
+# ==========================================================================
 # 404 and support files
 # ==========================================================================
 def build_404():
@@ -5123,7 +5369,7 @@ def copy_existing():
     assets = os.path.join(DIST, 'assets')
     os.makedirs(assets, exist_ok=True)
     for f in ('tokens.css', 'printed-menu.css', 'site.css', 'dough.js', 'dough-log.js', 'backoffice.css', 'purchase.js',
-              'purchase-list.js'):
+              'purchase-list.js', 'newsletter-list.js'):
         shutil.copy2(os.path.join(DESIGN, f), os.path.join(assets, f))
     # the guest pages' script, with the analytics IDs from the top of this file and the
     # consent version the head script checks too
@@ -5325,7 +5571,8 @@ def _site_path(url, base):
 
 
 # Addresses the Worker's own code answers (worker/index.js), not files in dist/: the
-# kitchen's API (the dough log and its CSV, signing in and out) and the back office's.
+# kitchen's API (the dough log and its CSV, signing in and out), the back office's, and
+# the email list's (its CSV; the newsletter's form posts to /api/newsletter).
 WORKER_PATHS = ('/api/',)
 
 
@@ -5429,8 +5676,8 @@ def check_links():
 # Every guest page is in dist/ in both languages, each file one language: its <html
 # lang>, a self-canonical and reciprocal hreflang, nothing of the other language left
 # (data-l, data-aria-*), links that stay in its language (except those that say
-# otherwise with hreflang, like EN · VI), and nothing under /vi/dough or /vi/backoffice. Every section
-# gate() keeps back is listed in CONTENT-NEEDED.md.
+# otherwise with hreflang, like EN · VI), and nothing under /vi/dough, /vi/backoffice or
+# /vi/newsletter-list. Every section gate() keeps back is listed in CONTENT-NEEDED.md.
 # ==========================================================================
 def check_languages():
     problems = []
@@ -5473,6 +5720,8 @@ def check_languages():
         problems.append('dist/vi/dough/: the kitchen has no Vietnamese copy (it would skip the password)')
     if os.path.exists(os.path.join(DIST, 'vi', 'backoffice')):
         problems.append('dist/vi/backoffice/: the back office has no Vietnamese copy (it would skip the password)')
+    if os.path.exists(os.path.join(DIST, 'vi', 'newsletter-list')):
+        problems.append('dist/vi/newsletter-list/: the email list has no Vietnamese copy (it would skip the password)')
     listed = read(os.path.join(ROOT, 'CONTENT-NEEDED.md'))
     problems += ['gate %r ("%s") is not in CONTENT-NEEDED.md' % (k, w) for k, w in sorted(GATES.items())
                  if '`%s`' % k not in listed and not (k.startswith('event-') and '`event-<slug>`' in listed)]
@@ -5615,15 +5864,16 @@ if __name__ == '__main__':
     for fn in (build_home, build_about, build_food, build_wine, build_bar, build_events, build_booking,
                build_gift_cards, build_press, build_guest_privacy, build_accessibility, build_jobs, build_site_login, build_privacy, build_styleguide, build_dough, build_dough_log,
                build_dough_login, build_office_home, build_office_login, build_purchase, build_purchase_list,
-               build_404):
+               build_news_list, build_news_login, build_404):
         fn()
     written = write_pages()
-    print('wrote %d pages: %d in English, %d in Vietnamese, %d for the kitchen, %d for the back office' % (
-        len(written),
-        sum(1 for f in written if not os.path.relpath(f, DIST).startswith(('vi' + os.sep, 'dough', 'backoffice'))),
-        sum(1 for f in written if os.path.relpath(f, DIST).startswith('vi' + os.sep)),
-        sum(1 for f in written if os.path.relpath(f, DIST).startswith('dough')),
-        sum(1 for f in written if os.path.relpath(f, DIST).startswith('backoffice'))))
+    staff = ('dough', 'backoffice', 'newsletter-list')
+    print('wrote %d pages: %d in English, %d in Vietnamese, %d for the kitchen, %d for the back office, '
+          '%d for the email list' % (
+              len(written),
+              sum(1 for f in written if not os.path.relpath(f, DIST).startswith(('vi' + os.sep,) + staff)),
+              sum(1 for f in written if os.path.relpath(f, DIST).startswith('vi' + os.sep)),
+              *(sum(1 for f in written if os.path.relpath(f, DIST).startswith(place)) for place in staff)))
     if HIDE:
         print('built but not written, not public now:', ', '.join(p for p in SITEMAP_PAGES if hidden_section(p)))
     if not FULL and WAITING:

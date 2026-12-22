@@ -3,9 +3,10 @@
    pages use the kitchen's shell and its form parts (.dough-box, .dough-field,
    .dough-seg, .dough-warn, .dough-nav, .log-entry…); this adds what the kitchen
    doesn't have: the home page's tiles, the purchase request's suggestions, item
-   rows and message, and the recent requests. The kitchen's rules hold: white
-   boxes with a 1px red rule and hard corners, lining figures, one column on phones.
-   Guest pages and the kitchen's pages never load this file. */
+   rows and message, the recent requests, and the email list's page (/newsletter-list/,
+   which has the same shell behind a password of its own). The kitchen's rules hold:
+   white boxes with a 1px red rule and hard corners, lining figures, one column on
+   phones. Guest pages and the kitchen's pages never load this file. */
 
 /* the home page: a tile per tool */
 .office-tiles { display: grid; gap: 16px; max-width: 900px; margin: 40px auto 0; }
@@ -134,6 +135,24 @@
 .office-entry > .dough-warn { margin-top: 10px; }
 .office-items { overflow-wrap: anywhere; }
 .office-items li + li { margin-top: 4px; }
+
+/* the email list (build_news_list() in gen.py; newsletter-list.js): how many are on it
+   and the CSV, the box to take addresses off or add them with what happened to each,
+   then the latest, a card each. One column, like the purchase request. An address is
+   as long as its owner made it: it breaks where it must, and never widens a phone. */
+.news-count { max-width: 640px; margin: 28px auto 0; text-align: center; }
+.news-total { font-size: var(--fs-lead); line-height: 1.35; font-variant-numeric: lining-nums; }
+.news-count .log-tools { margin-top: 14px; }
+.news-change .dough-notes { margin-top: 16px; }
+.news-change .news-lang { margin-top: 30px; }
+.news-change .news-lang + .dough-actions { margin-top: 16px; }
+.news-results { margin-top: 30px; }
+.news-results:focus { outline: none; }
+.news-result + .news-result { margin-top: 16px; }
+.news-result .office-items { margin-top: 4px; }
+.news-latest { max-width: 760px; margin: 56px auto 0; }
+.news-latest .log-list { margin-top: 4px; }
+.news-entry .log-batch { overflow-wrap: anywhere; }
 
 @media (max-width: 760.98px) {
   /* four links don't fit a phone's line: they wrap, spaced rather than dotted */

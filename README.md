@@ -23,7 +23,7 @@ come" and `README-DEPLOY.md`).
 | `/menu/bar/` | Menu: Bar | Public |
 | `/events/` | Events: Eclipse, Sol's popup series, coming up and past (from `build/events-data.json`) | Public only while an edition is coming up ("Events", below). None is now: the address goes to the home page |
 | `/events/<slug>/` | An Eclipse edition: what it is, when, the chefs, the menu, the price, how to book | Waits for its details (`summary_en`, `summary_vi`) |
-| `/booking/` | Reservations (the tab's name; the address is the one every Book button, old link and the Google listing use): the booking box at `/booking/#book`; the booking terms (waiting); groups of eight or more and private dining, at `/booking/#groups` (the spaces, set menus and minimum spend wait for their figures); delivery, at `/booking/#delivery`; Contact us, the one place on the page with the phone number, the apps and the email address, at `/booking/#contact`; and Visit, last, at `/booking/#visit`: the hours and the address, then the map, the photo and Good to know, which wait for their content. There is no form on it but ResDiary's. The old `/book` and `/reservations` redirect here | Public |
+| `/booking/` | Reservations (the tab's name; the address is the one every Book button, old link and the Google listing use): the booking box at `/booking/#book`; the booking terms (waiting); groups of eight or more and private dining, at `/booking/#groups` (the spaces, set menus and minimum spend wait for their figures); delivery, at `/booking/#delivery`; Contact us, the one place on the page with the phone number, the apps and the email address, at `/booking/#contact`; and Visit, last, at `/booking/#visit`: the hours and the address, then the map, the photo and Good to know, which wait for their content. There is no form on it but ResDiary's (the footer has the newsletter's, as on every page). The old `/book` and `/reservations` redirect here | Public |
 | `/visit-us/`, `/private-dining/`, `/privacy/cookies/` | No longer pages (website review, November 2026, and its follow-ups): Visit and private dining are on the Reservations page, the cookie notice is on the privacy page | Redirect to `/booking/#visit`, `/booking/#groups` and `/privacy/#cookies`, in the same language |
 | `/press/` | Press: the facts, the logo to download, photographs (waiting) and who to ask | Public |
 | `/gift-cards/` | Gift cards: values, how long a card lasts, how to buy | Waits for its facts (`WAITING`) |
@@ -37,6 +37,7 @@ come" and `README-DEPLOY.md`).
 | `/styleguide/` | The parts pages are built from (after-dark sections, image bands, galleries, cards, quotes) | Full build only, never on sol.pizza |
 | `/dough/`, `/dough/log/` | The kitchen's dough calculator and dough log (below) | Behind the kitchen password (`/dough/login/`): no tab or footer link, `noindex`, not in the sitemap, no analytics, no `/vi/` copy |
 | `/backoffice/`, `/backoffice/purchase/`, `/backoffice/purchases/` | The back office: its tools, the purchase request (to Google Chat's Supply space) and the recent requests (below) | Behind the staff password (`/backoffice/login/`), the same way as the kitchen |
+| `/newsletter-list/` | The email list: how many signed up for News from Sol, the latest, a CSV of them all, and a box to take addresses off or add them ("The newsletter", below) | Behind a password of its own (`/newsletter-list/login/`), the same way as the kitchen |
 
 Also public: the 404 pages (English, and Vietnamese for any missing `/vi/…` address),
 `sitemap.xml` (both languages), `robots.txt`, and the assets and share cards those pages
@@ -92,8 +93,11 @@ password on every page but the careers pages. Everyone else lands on `/login/` o
 What stays open is the list with a `!` in `run_worker_first` in `wrangler.jsonc`:
 `/jobs/…`, the old `/careers` address and the privacy and cookie notices (`/privacy/…`),
 in both languages, and the files those pages load. Those addresses never run the Worker,
-so nothing in it can get in their way. `/dough/` and `/backoffice/` keep their own
-passwords. A new page that careers links to or loads goes on that list too.
+so nothing in it can get in their way. `/dough/`, `/backoffice/` and `/newsletter-list/`
+keep their own passwords. A new page that careers links to or loads goes on that list too.
+The newsletter's form is in the careers pages' footers as well: it posts to
+`/api/newsletter`, which runs the Worker but asks for no password, so signing up works
+while the site password is on.
 
 The secret is the switch: no build and no pull request to turn it on or off
 (`README-DEPLOY.md`, "The site password"). Previews and `full-site` don't have the
@@ -114,10 +118,11 @@ npm run deploy         # builds the public site, then deploys it; see README-DEP
 
 npm --prefix check ci  # once, for the two below: Playwright, axe and Lighthouse, in check/
 npm run og             # re-render the share cards (then npm run pack-assets)
-npm run check          # both builds, the back office's message, behaviour, events with a
-                       # test edition, accessibility, screenshots; add -- <URL> to check
-                       # that address too (Lighthouse against the budgets, the photos
-                       # online), and to take the screenshots there instead of from dist/
+npm run check          # both builds, the back office's message, the forms that save what
+                       # people send, behaviour, events with a test edition, accessibility,
+                       # screenshots; add -- <URL> to check that address too (Lighthouse
+                       # against the budgets, the photos online), and to take the
+                       # screenshots there instead of from dist/
 ```
 
 `npm run check -- <Preview URL>` before merging a pull request, and `npm run check --
@@ -325,8 +330,9 @@ review, December 2026): seven or fewer book in the widget, the line under it say
 more? Contact us", and so does Groups and private dining. The copy spells the number out
 from `GROUP_MIN` in `build/gen.py`, in both languages. The widget itself must not offer
 more than seven: that is set in ResDiary (LAUNCH-CHECKLIST.md, section 9). There is **no
-form on the page but ResDiary's**, and no line on it that sends by email: the one email
-address, above the footer, is the row in Contact us.
+form on the page but ResDiary's** (the newsletter's is in the footer, as on every page),
+and no line on it that sends by email: the one email address, above the footer, is the row
+in Contact us.
 
 Only the address goes in, not the embed code, and without its `?includeJquery=false`:
 
@@ -392,12 +398,68 @@ hours, a minimum order and delivery apps aren't decided, so none is mentioned
 
 ### The newsletter
 
-The **Sign up by email** button in every footer (on the home page, in the page) is an
-email: it opens the guest's email app with "Please add this email address to Sol's
-newsletter", to `ENQUIRIES` (hello@sol.pizza); the email from the guest's own address is
-their consent. A guest with no email app set up gets nothing: a known gap. Keep the list
-somewhere the team can find it (LAUNCH-CHECKLIST.md, "The phone, the messages and the
-newsletter"), and take people off it when they ask.
+**News from Sol**, in every footer (on the home page, in the page), is a form: one box for
+an email address, and **Sign up** beside it (under it on a phone). Until December 2026 it
+was a button that opened the guest's email app, and a guest with none set up, or reading
+inside Facebook, Instagram or Zalo, got nothing. `newsletter()` in `build/gen.py` writes
+the form, `build/design/site.js` sends it, and the Worker keeps it
+(`worker/newsletter.js`).
+
+- **What is kept**: the address in lower case, the language of the page, the page, and
+  when. Nothing else is asked for. The line under the box is the consent: who may email
+  them, and how to stop (the lawyer is to read it: LAUNCH-CHECKLIST.md, section 15).
+- **What the form says**: "You're on the list" once the address is saved, and only then.
+  Otherwise, in words under the box: that it doesn't look like an email address, that it
+  didn't go through, or that too many sign-ups have come from this connection (30 an hour
+  and 100 a day, as everyone on Sol's Wi-Fi shares one). What was typed stays. On a
+  Preview, which has no database, it says the address wasn't saved. Without JavaScript
+  there is no form: a line gives the address to write to.
+- **Signing up twice changes nothing** and gets the same answer as once, so nobody can
+  use the form to find out who is on the list.
+- **An address with an accent is refused**, and so is one that doesn't start with a
+  letter, a digit or `_`. A Vietnamese keyboard can turn `nguyeen@` into `nguyễn@`, which
+  no mail server delivers to, and a spreadsheet reads a cell that starts with `=`, `+` or
+  `-` as a formula.
+- **Where it is kept**: in a Cloudflare D1 database of its own, `sol-people`, not the
+  kitchen's `sol-dough`: restoring the dough log must never put back someone who asked to
+  be taken off (`README-DEPLOY.md`, "What people send us").
+- **The list** is at `/newsletter-list/`, behind a password of its own, not the staff
+  password, which everyone who orders supplies has. It shows how many people are on the
+  list, in each language, and the latest 50; a CSV to download (email, language, date in
+  Hanoi time, page); and a box to paste addresses into, with **Take off the list** and
+  **Add to the list** (and which language to write to them in). It then says which
+  changed, which were already so, and which aren't addresses. A tile on `/backoffice/`
+  leads there and says it has its own password.
+- **Leaving** fills in the day on the person's row, and the row is deleted a year later,
+  in the night, by itself. Signing up again starts a new row.
+
+What every form of this kind shares is in `worker/guard.js`: a request must come from our
+own pages and be JSON of a sensible length, a hidden trap box must be empty, each
+connection has its limit (only its address and the time are kept for that, for a day), a
+form never says "saved" when it wasn't, and nothing a person typed goes in a log, in
+analytics or in Google Chat. `npm run check` proves it against a real SQLite database
+(`check/forms.js`), and tries the form itself in a browser (`check/behaviour.js`).
+
+**The site only collects the addresses.** Nothing here sends an email: that is done from
+whatever tool the team picks, with the CSV. Before the first one goes out, each email
+needs, under Vietnam's Decree 91/2020 on spam:
+
+- `[QC]` first in the subject line;
+- who we are, right above the way to stop: Sol, Aurelian Company Limited (Công ty TNHH
+  Aurelian), the phone number, the email address, the street address and sol.pizza;
+- how to stop, at the end of every email: that they can refuse everything from us, by
+  email, by phone, and on a web page or a social network (all three, as we read the
+  decree: decide the third with the lawyer);
+- one confirmation when someone does stop, sent at once and with no advertising in it:
+  that we got the request, when, and from when the emails stop. A person sends it:
+  **Take off the list** only changes the list. Nothing more goes to that address;
+- records kept for a year at least: who signed up and when, who asked to stop and when
+  (the list keeps both, and deletes a row only once its year is over), and the
+  confirmation itself (keep it in the mailbox it was sent from);
+- no more than three emails to one address in a day.
+
+A new decree is drafted to replace Decree 91 from 1 January 2027, so ask the lawyer before
+the first one (LAUNCH-CHECKLIST.md, section 15).
 
 ### Jobs
 
@@ -585,7 +647,8 @@ requests".
   per supplier) and reacts 🛒 on the request.
 - **Recent requests** (`/backoffice/purchases/`): the last 30, their items, and whether
   each reached Google Chat. Where one is after that is in Google Chat: ask management.
-- A tile leads to the kitchen's `/dough/`, which keeps its own password.
+- A tile leads to the kitchen's `/dough/`, which keeps its own password, and one to the
+  email list (`/newsletter-list/`, "The newsletter" above), which keeps its own too.
 
 The Worker never trusts the browser: it checks every field again, keeps the request in
 D1, and posts it once (a second tap or a retry gets the first answer). The message's
@@ -677,8 +740,9 @@ says yes, on the guest pages only (never the kitchen's), from `build/design/site
 - Events, with a yes: `book_click`, `call_click`, `zalo_click`, `whatsapp_click`,
   `messenger_click`, `instagram_click` (the last two from the Reservations page, not from
   the footer), `email_click`, `directions_click`, `menu_view` (with the section) and
-  `newsletter_signup`; with a yes to Advertising, the matching Meta events (`BookClick`,
-  `Contact`, `FindLocation`, `ViewContent`, `Lead`). A finished booking
+  `newsletter_signup`, which is sent once, when the address is saved, not when the button
+  is pressed, and never carries the address; with a yes to Advertising, the matching Meta
+  events (`BookClick`, `Contact`, `FindLocation`, `ViewContent`, `Lead`). A finished booking
   (`booking_complete`, Meta's `Schedule`) is mapped but not sent: it happens inside
   ResDiary's widget, which the page can't see. Add `?debug_analytics=1`
   to any address to see each one in the browser's console (and in GA4's DebugView);
@@ -729,13 +793,20 @@ build/jobs/             the nine job descriptions, English and Vietnamese (Markd
 build/announcements.json  the line across the top of every page, with its dates
 build/design/           tokens.css, printed-menu.css (the design), site.css (repo
                         additions), site.js (header, EN · VI, cookie banner, analytics,
-                        events), dough.js and dough-log.js (the kitchen's calculator and log),
-                        backoffice.css, purchase.js and purchase-list.js (the back office)
+                        events, the newsletter's form), dough.js and dough-log.js (the
+                        kitchen's calculator and log), backoffice.css, purchase.js and
+                        purchase-list.js (the back office), newsletter-list.js (the email
+                        list's page)
 build/design/kitchen/   kitchen.css and kitchen.js: the kitchen pages' frozen shell
-worker/index.js         the Worker's own code: the passwords of the kitchen, the back office
-                        and the main site, the dough log's API (D1)
+worker/index.js         the Worker's own code: the passwords of the kitchen, the back office,
+                        the email list and the main site, the dough log's API (D1), and the
+                        nightly deletion
 worker/backoffice.js    the purchase requests: the checks, the message for Google Chat, what
                         the form suggests
+worker/guard.js         what the forms that save what people send share: our own pages only,
+                        JSON, the trap, the limit per connection, nothing typed in a log
+worker/newsletter.js    the email list: signing up, the list's page, its CSV, taking off and
+                        adding (D1, a database of its own)
 build/assets/           logo, illustrations, sun pattern (SVG)
 build/og/               share cards: card.html (the template), cards.json (what each PNG
                         was rendered from); the words are OG_CARDS in gen.py
@@ -744,8 +815,11 @@ check/                  the checks and tools that need a browser (own package.js
                         og.js, behaviour.js, events.js (the site built with a test Eclipse
                         edition), axe.js, lighthouse.js, media.js, screens.js, check.js;
                         consent.js (the cookie choice they store, in the build's
-                        CONSENT_VERSION); and one that needs none: backoffice.js (the
-                        purchase request's message, as the Worker writes and posts it)
+                        CONSENT_VERSION); and two that need none: backoffice.js (the
+                        purchase request's message, as the Worker writes and posts it) and
+                        forms.js (the forms that save what people send, against a real
+                        SQLite database), with worker.js, which loads the Worker's code
+                        for them
 src/jobs/ src/privacy/  role pages and the privacy notice, re-wrapped at build time
 src/_redirects          copied to dist/ as it is, or rewritten while HIDDEN lists a
                         page (public build, see build/README.md); Cloudflare applies it

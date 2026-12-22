@@ -7,6 +7,73 @@ For Linh. Every Vietnamese line this build adds or changes, page by page: page �
 - To change a line, edit it in `build/gen.py` (or `build/menu-data.json` for the menu), in the `t('English', 'Tiếng Việt')` pair, and rebuild.
 - Not listed: typographic-only changes (straight to curly quotes, dash spacing), and the applicant privacy notice, whose text is unchanged.
 
+## The newsletter is a form, and the list has a page of its own, 23 Dec 2026
+
+“Sign up by email” used to open the guest’s email app, and many guests have none set up. It is a form now, in every footer and on the home page: one box for the email address, and the site says plainly whether the address was saved. The team reads the list on a new page behind its own password, `/newsletter-list/`.
+
+**The form’s lines are Arman’s, word for word from his brief of 23 December.** **Everything else here is new and waits for Linh’s check**: the label of a box no guest sees or hears, the list’s page with its sign-in page and its tile (staff only), and five lines of the guest privacy notice, which is still a draft. Lines the new pages share with the back office’s (“Đăng nhập”, “Đăng xuất”, “Đang tải…”, the three lines about a wrong password) are word for word the ones already there, and aren’t listed.
+
+### The form: every footer, and the home page
+
+| Page | English | Old VI | New VI |
+| --- | --- | --- | --- |
+| every page (the footer); / (in the page) | the heading and the sentence under it are unchanged: News from Sol · Events, new dishes and the next Eclipse, by email, now and then. | Tin từ Sol · Sự kiện, món mới và Eclipse kế tiếp, thỉnh thoảng gửi qua email. | unchanged |
+| every page; / | the box’s label: Your email address | — | Địa chỉ email của bạn |
+| every page; / | the button: Sign up (was a link that opened an email: Sign up by email) | Đăng ký qua email | Đăng ký |
+| every page; / | the button while the address is on its way: Sending… | — | Đang gửi… |
+| every page; / | under the box, always: By signing up, you agree that Sol (Aurelian Company Limited) may email you this news. To stop, write to hello@sol.pizza. | — | Khi đăng ký, bạn đồng ý để Sol (Công ty TNHH Aurelian) gửi cho bạn những tin này qua email. Muốn ngừng nhận tin, hãy viết cho chúng tôi qua hello@sol.pizza. |
+| every page; / | in place of the form, once the address is saved: Thank you. You’re on the list. | — | Cảm ơn bạn. Bạn đã có tên trong danh sách nhận tin của Sol. |
+| every page; / | under the box, when what was typed isn’t an address (an accent in it, say): That doesn’t look like an email address. Please check it. | — | Địa chỉ email này có vẻ chưa đúng. Bạn vui lòng kiểm tra lại. |
+| every page; / | under the box, when it wasn’t saved: Sorry, that didn’t go through, so you’re not on the list yet. Please try again, or write to hello@sol.pizza. | — | Rất tiếc, đăng ký của bạn chưa được gửi đi, nên bạn chưa có tên trong danh sách. Bạn vui lòng thử lại, hoặc viết cho chúng tôi qua hello@sol.pizza. |
+| every page; / | under the box, after too many sign-ups from one connection: Sorry, too many sign-ups have come from this connection. Please try again tomorrow, or write to hello@sol.pizza. | — | Rất tiếc, đã có quá nhiều lượt đăng ký từ kết nối này. Bạn vui lòng thử lại vào ngày mai, hoặc viết cho chúng tôi qua hello@sol.pizza. |
+| every page; / | on a preview of the site only, never on sol.pizza: This is a preview of the site: your address wasn’t saved. | — | Đây là bản xem trước của trang web: địa chỉ của bạn chưa được lưu. |
+| every page; / | without JavaScript, in place of the form: To sign up, write to hello@sol.pizza. (The address opens the email the button used to, its words unchanged: “Vui lòng thêm địa chỉ email này vào danh sách nhận tin của Sol.”) | — | Để đăng ký, hãy viết cho chúng tôi qua hello@sol.pizza. |
+| every page; / | **new, not Arman’s:** the label of a box that is off the page, which no guest sees or hears and only a program fills in: Leave this box empty | — | Vui lòng để trống ô này |
+
+### The email list’s page: /newsletter-list/ (staff only)
+
+A page for the people who send Sol’s emails, like the back office’s pages: both languages in one page, with the EN / VI switch at the top. The staff pages write “xóa”, as the back office’s do; the notices write “xoá”, as they did.
+
+| Page | English | Old VI | New VI |
+| --- | --- | --- | --- |
+| /backoffice/ | a new tile: Email list · Everyone who signed up for News from Sol. It has its own password. | — | Danh sách nhận tin · Những người đã đăng ký nhận Tin từ Sol. Có mật khẩu riêng. |
+| /newsletter-list/login/ | the browser tab and the description: Sign in — Sol email list · Sign in to Sol’s email list. | — | Đăng nhập — Danh sách nhận tin của Sol · Đăng nhập vào danh sách nhận tin của Sol. |
+| /newsletter-list/login/ | under the title: The email list is for the people who send Sol’s news. It has its own password: ask a manager. | — | Danh sách nhận tin dành cho những người gửi tin của Sol. Trang có mật khẩu riêng: hãy hỏi quản lý. |
+| /newsletter-list/login/ | the box’s label: Email list password | — | Mật khẩu danh sách nhận tin |
+| /newsletter-list/login/ | under the button (as on the site’s own sign-in page): You stay signed in on this device for 30 days. | — | Bạn sẽ được giữ đăng nhập trên thiết bị này trong 30 ngày. |
+| /newsletter-list/ | the title and the line under it (also the browser tab and the description): Email list · Everyone who signed up for News from Sol. | — | Danh sách nhận tin · Những người đã đăng ký nhận Tin từ Sol. |
+| /newsletter-list/ | the count, with the three numbers filled in: 1,284 on the list: 402 to write to in English, 882 in Vietnamese. | — | 1.284 địa chỉ trong danh sách: 402 nhận tin bằng tiếng Anh, 882 bằng tiếng Việt. |
+| /newsletter-list/ | the link to the file: Download the list as a spreadsheet (CSV) | — | Tải danh sách về dạng bảng tính (CSV) |
+| /newsletter-list/ | under it: The file has each address, its language, when it signed up (Hanoi time) and the page it signed up on. | — | Tệp gồm từng địa chỉ, ngôn ngữ, thời điểm đăng ký (giờ Hà Nội) và trang đã đăng ký. |
+| /newsletter-list/ | the heading of the box: Take addresses off, or add them | — | Xóa hoặc thêm địa chỉ |
+| /newsletter-list/ | under it: When someone asks to stop, take them off here. The list keeps the day they left for a year, then deletes it. Add only people who asked to be on the list. | — | Khi có người muốn ngừng nhận tin, hãy xóa địa chỉ của họ ở đây. Danh sách giữ lại ngày họ rời đi trong một năm rồi xóa hẳn. Chỉ thêm những người đã yêu cầu nhận tin. |
+| /newsletter-list/ | the box’s label, and the line under the box: Email addresses · Paste them one to a line, or with commas or spaces between them: 500 at most in one go. | — | Địa chỉ email · Dán mỗi dòng một địa chỉ, hoặc cách nhau bằng dấu phẩy hay khoảng trắng: tối đa 500 địa chỉ mỗi lần. |
+| /newsletter-list/ | the first button, and what it asks before it does anything: Take off the list · Take these addresses off the list? | — | Xóa khỏi danh sách · Xóa các địa chỉ này khỏi danh sách? |
+| /newsletter-list/ | the choice over the second button: To add them: the language to write to them in · Vietnamese · English | — | Khi thêm: ngôn ngữ dùng để gửi tin cho họ · Tiếng Việt · Tiếng Anh |
+| /newsletter-list/ | the second button: Add to the list | — | Thêm vào danh sách |
+| /newsletter-list/ | under the buttons, when the box is empty: Paste at least one address. | — | Hãy dán ít nhất một địa chỉ. |
+| /newsletter-list/ | when there are too many: That is more than 500 addresses. Paste fewer at a time. | — | Nhiều hơn 500 địa chỉ. Hãy dán ít hơn mỗi lần. |
+| /newsletter-list/ | when it didn’t work: Couldn’t change the list: nothing was changed. Check the connection and try again. | — | Chưa thay đổi được danh sách: chưa có gì thay đổi. Hãy kiểm tra kết nối và thử lại. |
+| /newsletter-list/ | when the sign-in has run out: You’ve been signed out. Sign in in a new tab, then try again here. (as on the purchase request, but for its last words) | — | Bạn đã bị đăng xuất. Hãy đăng nhập ở một thẻ mới, rồi thử lại ở đây. |
+| /newsletter-list/ | what happened to each address, a heading over each group: Taken off the list · Added to the list · Weren’t on the list · On the list already · Not email addresses we can take | — | Đã xóa khỏi danh sách · Đã thêm vào danh sách · Vốn không có trong danh sách · Đã có sẵn trong danh sách · Không phải địa chỉ email hợp lệ |
+| /newsletter-list/ | the heading over the latest sign-ups, and the line when there are none: The latest 50 · Nobody has signed up yet. | — | 50 địa chỉ mới nhất · Chưa có ai đăng ký. |
+| /newsletter-list/ | on each sign-up, after its language (English · Vietnamese): added by the team, for an address the team added itself | — | Tiếng Anh · Tiếng Việt · do nhân viên thêm |
+| /newsletter-list/ | when the list isn’t set up (a preview): The email list isn’t set up on this copy of the site. | — | Danh sách nhận tin chưa được thiết lập trên bản này của trang. |
+
+**For Linh:** “Take off the list” is “Xóa khỏi danh sách” here. The address leaves the list, but its row stays for a year with the day it left, so nothing is deleted at that moment. If “xóa” says too much, “Gỡ khỏi danh sách” would be the other way to put it: which reads right?
+
+### The guest privacy notice: /privacy/guests/ (a draft for the lawyer, not on sol.pizza)
+
+| Page | English | Old VI | New VI |
+| --- | --- | --- | --- |
+| /privacy/guests/ | “What we keep, and why”, the row “You sign up for news”, what: Your email address, the language of the page you signed up on, that page, and the day and time you signed up (was: Your email address, and the day you asked) | Địa chỉ email, và ngày bạn đăng ký | Địa chỉ email, ngôn ngữ của trang nơi bạn đăng ký, trang đó, và ngày giờ bạn đăng ký |
+| /privacy/guests/ | the same row, why: To send you news from Sol now and then, in your language, until you ask us to stop (“in your language” is new) | Để thỉnh thoảng gửi tin từ Sol, cho đến khi bạn yêu cầu dừng | Để thỉnh thoảng gửi tin từ Sol bằng ngôn ngữ của bạn, cho đến khi bạn yêu cầu dừng |
+| /privacy/guests/ | a new row under it: You send the sign-up form · The internet address of the connection it came from, and the time · To limit how many sign-ups one connection can send, so that the form isn’t misused | — | Bạn gửi biểu mẫu đăng ký · Địa chỉ internet của kết nối đã gửi biểu mẫu, và thời điểm gửi · Để giới hạn số lượt đăng ký từ một kết nối, tránh việc biểu mẫu bị lạm dụng |
+| /privacy/guests/ | “Who handles it for us”: Cloudflare: serves this website, and stores our email list (was: Cloudflare: serves this website) | Cloudflare: vận hành máy chủ cho trang web này | Cloudflare: vận hành máy chủ cho trang web này, và lưu trữ danh sách nhận tin của chúng tôi |
+| /privacy/guests/ | “How long we keep it”: News by email: until you ask us to stop. We then keep, for one year, a record that you signed up and of the day you left, and delete it after that (was: News by email: until you ask us to stop) | Tin qua email: cho đến khi bạn yêu cầu dừng | Tin qua email: cho đến khi bạn yêu cầu dừng. Sau đó, trong một năm, chúng tôi giữ lại ghi nhận rằng bạn đã đăng ký cùng ngày bạn ngừng nhận tin, rồi xoá |
+| /privacy/guests/ | a new line under it: The internet address a sign-up came from: one day | — | Địa chỉ internet của kết nối đã gửi lượt đăng ký: một ngày |
+| /privacy/guests/ | the date under the title: Last updated 23 December 2026 (was 16 December 2026) | Cập nhật lần cuối: 16/12/2026 | Cập nhật lần cuối: 23/12/2026 |
+
 ## Hiring round 5: the jobs pages match the ads, 22 Dec 2026
 
 The hiring ads that went live on 22 December offer four roles, all in the kitchen, and the jobs pages now say what they say: the Sous Chef, open until it’s filled; the Pizza Chef and the Commis, whose dates move to Tuesday 29 December; and the Line Cook, whose November page is back, now for the hot line. The Steward and the Waiter / Waitress sit this round out. There is one bonus, not two: the 13-month bonus is the Tết bonus, in every role. The home page has a new section, “Bạn muốn làm việc cùng Sol?”.

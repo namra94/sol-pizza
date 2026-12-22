@@ -1,8 +1,10 @@
 // What the guest pages do, in a real browser: the language addresses and the EN · VI
 // choice, the cookie banner (and that nothing optional loads before a yes), the
 // header, the phone bar, each role closing at its own time, the events, the Reservations
-// page and its booking frame, that no two lines sit together on any page, the menus' room
-// on a phone, and that the kitchen and the back office have none of it.
+// page and its booking frame, the newsletter's form (this check answers POST /api/newsletter
+// itself: serve.js has no Worker, and nothing is ever saved on a real site), that no two
+// lines sit together on any page, the menus' room on a phone, and that the kitchen and the
+// back office have none of it.
 //   node behaviour.js                 the local build (../dist), served by serve.js
 //   node behaviour.js <base URL>      a Preview URL or sol.pizza
 const {chromium} = require('playwright');
@@ -41,13 +43,9 @@ const ROLES = JOBS.roles.filter(r => r.listed !== false).map(r => ({slug: r.slug
   closes: 'closes' in r ? r.closes && Date.parse(r.closes) : Date.parse(JOBS.round.closes)}));
 const openAt = (role, time) => role.closes === null || time <= role.closes;
 
-// The Worker's own code (worker/index.js), to ask it something here with no server. Its files
-// are modules and this folder's scripts aren't, so they are loaded from their text.
-async function theWorker() {
-  const text = name => fs.readFileSync(path.resolve(__dirname, '..', 'worker', name), 'utf8');
-  const data = source => 'data:text/javascript;base64,' + Buffer.from(source).toString('base64');
-  return (await import(data(text('index.js').replace("from './backoffice.js'", 'from ' + JSON.stringify(data(text('backoffice.js'))))))).default;
-}
+// The Worker's own code (worker/index.js and everything it imports, its JSON included), to ask it
+// something here with no server: check/worker.js loads it.
+const {load: theWorker} = require('./worker.js');
 
 async function main() {
   let base = process.argv[2];
@@ -246,6 +244,41 @@ async function main() {
     ok(!supplier.length, 'the back office: the purchase request asks for items only, with no supplier field or Order Sheet guide, ' +
        'in English or Vietnamese' +
        (supplier.length ? ' (' + supplier.join(' ') + ')' : ''));
+  }
+  {
+    // What people send us is read on pages of the same shell, each place behind a password of its
+    // own: the email list at /newsletter-list/. The same holds: no banner, phone bar, new header
+    // or analytics, noindex, nothing wider than a small phone, no /vi/ copy. And a tile on
+    // /backoffice/ leads there and says it has its own password (here, where the pages are files;
+    // on a Preview or sol.pizza the back office shows its sign-in page first).
+    const pages = ['/newsletter-list/', '/newsletter-list/login/'];
+    const found = [], bare = [], indexed = [], wide = [], analytics = [], copies = [];
+    for (const lang of ['en', 'vi']) {
+      const {ctx, page, tools} = await visitor({width: 360, height: 740});
+      await ctx.addInitScript(l => localStorage.setItem('sol-lang', l), lang);
+      for (const p of pages) {
+        const r = await page.goto(base + p, {waitUntil: 'load'});
+        await page.waitForTimeout(300);
+        const where = p + ' (' + lang + ')';
+        if (r.status() === 200 && new URL(page.url()).pathname.startsWith(pages[0]) &&
+            await page.evaluate(() => document.documentElement.lang) === lang) found.push(where);
+        if ((await page.$('#consent')) || (await page.$('.actionbar')) || (await page.$('.sitebar'))) bare.push(where);
+        if (!/noindex/.test((await page.getAttribute('meta[name="robots"]', 'content')) || '')) indexed.push(where);
+        if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) wide.push(where);
+      }
+      analytics.push(...tools);
+      if (lang === 'vi') for (const p of pages) if ((await page.goto(base + '/vi' + p)).status() !== 404) copies.push('/vi' + p);
+      if (server) {
+        await page.goto(base + '/backoffice/', {waitUntil: 'load'});
+        const tile = await page.evaluate(() => { const a = document.querySelector('.office-tile[href="/newsletter-list/"]'); return a ? a.innerText.replace(/\s+/g, ' ').trim() : ''; });
+        ok(/(its own password|mật khẩu riêng)\.$/.test(tile), 'the back office (' + lang + '): a tile leads to the email list and says it has its own password (' + tile + ')');
+      }
+      await ctx.close();
+    }
+    ok(found.length === pages.length * 2 && !copies.length, 'the email list: its page and its sign-in page are in the build, in both languages, with no /vi/ copy (' +
+       found.length + ' of 4' + (copies.length ? '; ' + copies.join(' ') : '') + ')');
+    ok(!bare.length && !indexed.length && !analytics.length && !wide.length, 'the email list: no banner, phone bar, new header or analytics, noindex, and it fits a ' +
+       '360px phone in English and Vietnamese' + (bare.concat(indexed, wide).length ? ' (' + bare.concat(indexed, wide).join(' ') + ')' : ''));
   }
 
   console.log('Header and phone bar');
@@ -740,28 +773,162 @@ async function main() {
          'the map: “Show the map” loads Google’s frame, titled in the page’s language, with the focus on it (' + frame.title + ')');
       ok((await box()) === before, 'the map: the panel keeps its size and place, so nothing moves (' + before + ')');
     }
-    // ResDiary's is the only form that asks a guest for anything: no page has a field of its own,
-    // but the cookie choices and the site password's sign-in page. (So no two forms can ask for
-    // an email address under different rules.)
+    // The booking form is ResDiary's, in its frame. A page for guests has one form of its own, the
+    // newsletter's (in its footer; on the home page, in the page): an email box, its button and the
+    // trap. Nothing else on a page asks for anything, but the cookie choices and the site password's
+    // sign-in page. (So no two forms can ask for an email address under different rules.)
     const asking = [];
     for (const p of (await everyPage()).filter(x => !/\/login\/$/.test(x))) {
       await page.goto(base + p, {waitUntil: 'domcontentloaded'});
-      const n = await page.evaluate(() => [...document.querySelectorAll('form, input, textarea, select')].filter(e => !e.closest('#consent')).length);
-      if (n) asking.push(p + ' ' + n);
+      const found = await page.evaluate(() => {
+        const ours = e => !e.closest('#consent');
+        const forms = [...document.querySelectorAll('form')].filter(ours), news = forms.filter(f => f.matches('form[data-newsletter]'));
+        return {
+          forms: forms.length, news: news.length,
+          stray: [...document.querySelectorAll('input, textarea, select')].filter(e => ours(e) && !e.closest('form[data-newsletter]')).length,
+          boxes: news.length === 1 ? [...news[0].querySelectorAll('input, textarea, select, button')].map(e => e.tagName.toLowerCase() + ' ' + e.type + ' ' + e.name).join(', ') : '',
+          where: news.length === 1 ? (news[0].closest('.site-footer') ? 'footer' : news[0].closest('main') ? 'main' : 'elsewhere') : '',
+        };
+      });
+      const home = /^\/(vi\/)?$/.test(p);
+      if (found.forms !== 1 || found.news !== 1 || found.stray || found.boxes !== 'input email email, button submit , input text topic' ||
+          found.where !== (home ? 'main' : 'footer')) asking.push(p + ' ' + JSON.stringify(found));
     }
-    ok(!asking.length, 'no page for guests has a form or a field of its own: the booking form is ResDiary’s' + (asking.length ? ' (' + asking.join('; ') + ')' : ''));
+    ok(!asking.length, 'each page for guests has one form of its own and no more: the newsletter’s, with an email box, its button and the trap, in ' +
+       'the footer (on the home page, in the page); the booking form is ResDiary’s' + (asking.length ? ' (' + asking.join('; ') + ')' : ''));
     // The address the old enquiry form posted to: the Worker answers 404, as for any address it
     // doesn't know. Here its own code says so; on a Preview or sol.pizza, the Worker itself does.
     const post = {method: 'POST', headers: {'Content-Type': 'application/json', Origin: server ? 'https://sol.pizza' : base}, body: '{"kind":"private-dining"}'};
     const gone = server ? await (await theWorker()).fetch(new Request('https://sol.pizza/api/enquiry', post), {}) : await fetch(base + '/api/enquiry', post);
     ok(gone.status === 404, 'nothing takes an enquiry any more: POST /api/enquiry answers 404 (' + gone.status + ')');
-    // The newsletter, in every footer but the home page's: an email, as it was
-    await page.goto(base + '/vi/jobs/', {waitUntil: 'domcontentloaded'});
-    await page.evaluate(() => document.addEventListener('click', e => e.preventDefault()));
-    await page.click('.footer-news .btn');
-    ok((await events()).includes('newsletter_signup'), 'newsletter_signup from the footer');
-    ok(/^mailto:hello@sol\.pizza\?subject=Newsletter&body=Vui/.test(await page.getAttribute('.footer-news .btn', 'href')),
-       'the newsletter email asks, in Vietnamese, to be added');
+    // The newsletter's form, in every footer but the home page's (which has it in the page): one
+    // email address, posted to the Worker, and the form says plainly whether it was saved. Here the
+    // check answers POST /api/newsletter itself, as the Worker would in each case (check/forms.js
+    // proves the Worker's side), so nothing is ever saved, even on sol.pizza.
+    const posts = [];
+    let answer = null, hold = 0;
+    await page.route('**/api/newsletter', async route => {
+      posts.push(route.request().postDataJSON());
+      if (hold) await new Promise(done => setTimeout(done, hold));
+      if (answer) await route.fulfill(answer); else await route.abort();
+    });
+    const says = (status, body) => ({status, contentType: 'application/json; charset=utf-8', body: JSON.stringify(body)});
+    const news = () => page.evaluate(() => {
+      const form = document.querySelector('form[data-newsletter]'), box = form.querySelector('input[type="email"]'), at = document.activeElement;
+      return {
+        line: form.querySelector('.news-line').textContent.trim(), marked: box.getAttribute('aria-invalid') === 'true', typed: box.value,
+        shown: !form.hidden && !!form.offsetParent, button: [...form.querySelectorAll('button span')].filter(s => !s.hidden).map(s => s.textContent).join(''),
+        done: [...form.parentNode.querySelectorAll('[data-news-done]')].filter(e => !e.hidden).map(e => e.getAttribute('data-news-done') + ': ' + e.textContent.trim()).join(' | '),
+        focus: at === box ? 'the box' : at.getAttribute('data-news-done') || at.tagName,
+      };
+    });
+    const sent = async () => (await events()).filter(e => e === 'newsletter_signup').length;
+    const send = async address => { await page.fill('#news-email', address); await page.click('.news-form button'); await page.waitForTimeout(250); return news(); };
+    const VI = {
+      invalid: 'Địa chỉ email này có vẻ chưa đúng. Bạn vui lòng kiểm tra lại.',
+      failed: 'Rất tiếc, đăng ký của bạn chưa được gửi đi, nên bạn chưa có tên trong danh sách. Bạn vui lòng thử lại, hoặc viết cho chúng tôi qua hello@sol.pizza.',
+      limit: 'Rất tiếc, đã có quá nhiều lượt đăng ký từ kết nối này. Bạn vui lòng thử lại vào ngày mai, hoặc viết cho chúng tôi qua hello@sol.pizza.',
+      saved: 'saved: Cảm ơn bạn. Bạn đã có tên trong danh sách nhận tin của Sol.',
+      preview: 'preview: Đây là bản xem trước của trang web: địa chỉ của bạn chưa được lưu.',
+    };
+    await page.setViewportSize({width: 390, height: 844});
+    await page.goto(base + '/vi/jobs/', {waitUntil: 'load'});
+    const start = await page.evaluate(() => {
+      const form = document.querySelector('.footer-news form[data-newsletter]'), box = form.querySelector('input[type="email"]'), button = form.querySelector('button');
+      return {
+        label: form.querySelector('label[for="' + box.id + '"]').textContent.trim(), outlined: button.className,
+        button: [...button.querySelectorAll('span')].filter(s => !s.hidden).map(s => s.textContent).join(''),
+        under: Math.round(button.getBoundingClientRect().top - box.getBoundingClientRect().bottom), track: button.hasAttribute('data-track'),
+        note: form.querySelector('.news-note').textContent.trim(), nojs: getComputedStyle(form.parentNode.querySelector('.news-nojs')).display,
+        trap: (t => t.getBoundingClientRect().right < 0 && t.tabIndex === -1 && !!t.closest('[aria-hidden="true"]'))(form.querySelector('[name="topic"]')),
+      };
+    });
+    ok(start.label === 'Địa chỉ email của bạn' && start.button === 'Đăng ký' && start.outlined === 'btn btn-outline btn-sm' && start.under >= 0 && !start.track &&
+       start.note === 'Khi đăng ký, bạn đồng ý để Sol (Công ty TNHH Aurelian) gửi cho bạn những tin này qua email. Muốn ngừng nhận tin, hãy viết cho chúng tôi qua hello@sol.pizza.' &&
+       start.nojs === 'none' && start.trap,
+       'the newsletter, in a footer: one email box, labelled, its outlined button under it on a phone, the consent under them, and a trap no guest sees (' +
+       start.label + ' · ' + start.button + ')');
+    let n = await send('nguyễn@example.com');
+    const plus = await send('+84912345678@example.com');
+    ok(n.line === VI.invalid && n.marked && n.focus === 'the box' && plus.line === VI.invalid && posts.length === 0 && n.shown,
+       'not an address (an accent from a Vietnamese keyboard; a + first): the line under the box says so in words, the box keeps the focus, and nothing is sent (' +
+       n.line + ')');
+    await page.fill('#news-email', 'lan');
+    ok((await news()).line === '', 'typing in the box again takes that line away');
+    answer = says(400, {error: 'invalid', field: 'email'});
+    n = await send('lan@example.com');
+    answer = says(429, {error: 'limit'});
+    const limit = await send('lan@example.com');
+    answer = says(503, {error: 'not set up'});
+    const off = await send('lan@example.com');
+    answer = null;                                    // the connection drops
+    const dropped = await send('lan@example.com');
+    ok(n.line === VI.invalid && limit.line === VI.limit && off.line === VI.failed && dropped.line === VI.failed && dropped.typed === 'lan@example.com' &&
+       dropped.shown && dropped.button === 'Đăng ký' && !dropped.done && posts.length === 4 && (await sent()) === 0,
+       'refused by the Worker, too many from this connection, not set up, or no connection: the line says which, what was typed stays, and no event is ' +
+       'sent (' + [n.line, limit.line, off.line].map(l => l.slice(0, 24) + '…').join(' / ') + ')');
+    answer = says(200, {ok: true, dry_run: true});
+    n = await send('lan@example.com');
+    ok(n.done === VI.preview && !n.shown && n.focus === 'preview' && (await sent()) === 0,
+       'on a Preview, which keeps nothing: the form gives way to a line that says so, and no event is sent (' + n.done + ')');
+    // Saved: two quick taps send one request, and the event goes once, when it is saved
+    await page.goto(base + '/vi/jobs/', {waitUntil: 'load'});
+    posts.length = 0;
+    answer = says(200, {ok: true});
+    hold = 600;
+    await page.fill('#news-email', '  Lan.Nguyen@Example.com ');
+    const tap = () => page.evaluate(() => document.querySelector('.news-form button').click());
+    await page.evaluate(() => { const b = document.querySelector('.news-form button'); b.click(); b.click(); });
+    await page.waitForTimeout(150);
+    const going = await news();
+    await tap();
+    const early = await sent();
+    await page.waitForTimeout(900);
+    n = await news();
+    hold = 0;
+    ok(going.button === 'Đang gửi…' && early === 0 && posts.length === 1 &&
+       JSON.stringify(posts[0]) === JSON.stringify({email: 'lan.nguyen@example.com', lang: 'vi', page: '/vi/jobs/', topic: ''}),
+       'while it goes the button says so, three taps send one request, and it carries the address in lower case, the page’s language and the page (' +
+       JSON.stringify(posts[0]) + ')');
+    const told = await page.evaluate(() => JSON.stringify(window.dataLayer || []) + ' ' + location.href);
+    ok(n.done === VI.saved && !n.shown && n.focus === 'saved' && (await sent()) === 1 && !/lan\.nguyen|example\.com/i.test(told),
+       'saved: the form gives way to “you’re on the list”, which takes the focus; newsletter_signup is sent once, then and not on the press, and ' +
+       'the address goes into no event and not into the address bar (' + n.done + ')');
+    // The home page has it in the page, with the red button beside the box on a laptop
+    await page.setViewportSize({width: 1280, height: 900});
+    await page.goto(base + '/', {waitUntil: 'load'});
+    const home = await page.evaluate(() => {
+      const form = document.querySelector('main .home-news form[data-newsletter]'), box = form.querySelector('input[type="email"]').getBoundingClientRect(),
+            button = form.querySelector('button'), b = button.getBoundingClientRect();
+      return {beside: b.left >= box.right && Math.abs(b.top - box.top) < 2 && Math.abs(b.height - box.height) < 2, cls: button.className,
+              footer: document.querySelectorAll('.site-footer form').length};
+    });
+    posts.length = 0;
+    n = await send('guest@example.com');
+    ok(home.beside && home.cls === 'btn btn-red' && home.footer === 0 && n.done === 'saved: Thank you. You’re on the list.' && posts[0].lang === 'en' && posts[0].page === '/',
+       'the home page: the same form in the page, not in the footer, its red button beside the box and as tall, and it says so in English (' + n.done + ')');
+    // Without JavaScript there is no form: a line gives the address to write to
+    {
+      const plain = await browser.newContext({javaScriptEnabled: false, viewport: {width: 390, height: 844}});
+      const still = await plain.newPage();
+      await still.goto(base + '/vi/menu/', {waitUntil: 'domcontentloaded'});
+      const got = await still.evaluate(() => { const s = document.querySelector('.footer-news'), a = s.querySelector('.news-nojs a'); return {
+        form: getComputedStyle(s.querySelector('form')).display, line: s.querySelector('.news-nojs').textContent.trim(), href: a.getAttribute('href')}; }).catch(() => null);
+      // (a page without scripts can't be asked anything by one: read it instead)
+      const html = got ? '' : await still.content();
+      ok(got ? got.form === 'none' && got.line === 'Để đăng ký, hãy viết cho chúng tôi qua hello@sol.pizza.' && /^mailto:hello@sol\.pizza\?subject=Newsletter&body=Vui/.test(got.href)
+             : /class="news-nojs">Để đăng ký, hãy viết cho chúng tôi qua <a href="mailto:hello@sol\.pizza\?subject=Newsletter&amp;body=Vui/.test(html),
+         'without JavaScript: no form, and a line with the address to write to, which opens the email the button used to');
+      await plain.close();
+    }
+    // The Worker's side of it, asked once in a way that can save nothing: an address that isn't one.
+    // Here its own code answers; on a Preview or sol.pizza, the Worker itself does.
+    const junk = {method: 'POST', headers: {'Content-Type': 'application/json', Origin: server ? 'https://sol.pizza' : base},
+                  body: JSON.stringify({email: 'not an address', lang: 'en', page: '/', topic: ''})};
+    const refused = server ? await (await theWorker()).fetch(new Request('https://sol.pizza/api/newsletter', junk), {}) : await fetch(base + '/api/newsletter', junk);
+    const why = await refused.json().catch(() => ({}));
+    ok(refused.status === 400 && why.error === 'invalid' && why.field === 'email', 'POST /api/newsletter is answered by the Worker, which refuses what isn’t an ' +
+       'address (' + refused.status + ' ' + JSON.stringify(why) + ')');
     await ctx.close();
   }
 

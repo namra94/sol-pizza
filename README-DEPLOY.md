@@ -136,8 +136,10 @@ npx wrangler secret delete SITE_PASSWORD
 
 That also takes effect at once. The sign-in page then goes to the home page. Every page
 but careers keeps running the Worker until `run_worker_first` in `wrangler.jsonc` is put
-back to `["/dough", "/dough/*", "/backoffice", "/backoffice/*", "/api/*"]`, which is
-harmless but worth doing once we're done.
+back to `["/dough", "/dough/*", "/backoffice", "/backoffice/*", "/newsletter-list",
+"/newsletter-list/*", "/api/*"]`, which is harmless but worth doing once we're done. Every
+place with a password of its own must be on that list: one left off would be served
+without its password.
 
 Previews have no such secret, so they stay open. To try it on one, give that Preview its
 own password: `npx wrangler preview secret put SITE_PASSWORD --name <branch>`. On your own
@@ -405,3 +407,141 @@ Once the branch is merged (Workers Builds deploys it):
   npx wrangler d1 execute sol-dough --remote --command "DROP TABLE IF EXISTS backoffice_guide"
   npx wrangler d1 execute sol-dough --remote --command "DROP TABLE IF EXISTS backoffice_purchases"
   ```
+
+## What people send us
+
+The newsletter's form saves the email addresses guests type (`README.md`, "The
+newsletter"), and the team reads them at `/newsletter-list/`. What it needs lives in the
+Cloudflare account, not the repo: a D1 database of its own, `sol-people` (the binding
+`PEOPLE_DB` in `wrangler.jsonc`), and the secret `NEWSLETTER_PASSWORD`. The Worker's side
+is `worker/guard.js` and `worker/newsletter.js`. Until the database is bound, sol.pizza
+answers the form with "that didn't go through" (503), never with "you're on the list".
+
+### The database
+
+`sol-people` is not the kitchen's `sol-dough`, on purpose. D1's Time Travel puts a whole
+database back to an earlier minute, and restoring the dough log must never put back
+someone who asked to be taken off the list. From this folder, so the pinned `account_id`
+is used:
+
+```
+npx wrangler d1 create sol-people --location apac     # then its id goes into wrangler.jsonc, by hand
+```
+
+If wrangler offers to add the binding to `wrangler.jsonc` itself, say no: it would name
+it `sol_people`, and the Worker looks for `PEOPLE_DB`. Add the binding only once the
+database exists, and with its `database_id`: a binding to something missing stops every
+deploy. The id isn't a secret.
+
+The Worker makes its tables the first time they're used:
+
+- `newsletter`: each address in lower case, the language to write in (`en` or `vi`), the
+  page it signed up on (`staff` for one added on `/newsletter-list/`), when it signed up,
+  and when it left (empty while it's on the list). One live row for an address: the
+  database itself refuses a second.
+- `newsletter_sends`: for the limit per connection (30 sign-ups an hour, 100 a day), the
+  connection's address and the time, and nothing of what was typed. An IPv6 address is
+  kept as its first four groups, as one phone or router hands out many. Rows go once
+  they're a day old.
+- `newsletter_login_failures`: wrong passwords at `/newsletter-list/login/`, for the
+  15-minute wait.
+
+### The password
+
+```
+npx wrangler secret put NEWSLETTER_PASSWORD     # type the password when asked
+```
+
+A password of its own, not the staff password, which everyone who orders supplies has.
+Give it only to the people who send Sol's emails. It goes straight into Cloudflare: never
+into the repo, a chat or a ticket. Without it, `/newsletter-list/` says signing in isn't
+set up and lets no one in; the form in the footers works all the same. After 10 wrong
+tries from one address, signing in from it waits 15 minutes. Running the command again
+changes the password and signs everyone out of the list (and of nothing else).
+
+### Every night
+
+`triggers` in `wrangler.jsonc` runs the Worker at 20:00 UTC, which is 03:00 in Hanoi
+(`scheduled()` in `worker/index.js`). It deletes what the database has promised to
+delete: each row of the list a year after its person left (366 days: Decree 91/2020 asks
+for a year at least), and what the limits kept over a day ago. The Worker's log gets one
+line, how many rows went and never whose, and Workers → sol-pizza → **Settings** →
+**Trigger Events** shows each night's run. A night that is missed loses nothing: the next
+one takes everything that is due. Previews are never sent one.
+
+### Nothing typed in a log
+
+The Worker writes no address to a log, and an error on these addresses is logged by its
+kind alone (`brief()` in `worker/guard.js`): an error's own sentence can quote what it was
+given. Cloudflare's own Workers Logs keep each request's address and headers for up to
+seven days, the visitor's connection among them, and never what was sent in it. So what a
+person types travels only in the request's body: never in an address, a header or an
+event. `npm run check` proves the Worker's part (`check/forms.js`).
+
+The limit per connection reads Cloudflare's `CF-Connecting-IP` header. If the zone ever
+removes it (the Managed Transform "Remove visitor IP headers", under **Rules**), every
+guest counts as one connection, and the 31st sign-up of the hour is refused for everyone.
+Leave that transform off.
+
+### Previews and full-site
+
+A Preview gets no database and no passwords (`"previews": {}` in `wrangler.jsonc`). Its
+form checks what is typed as sol.pizza would, saves nothing, and says so: "This is a
+preview of the site: your address wasn't saved." Its `/newsletter-list/` says signing in
+isn't set up. Never give Previews the database, in `previews` or in the dashboard's
+settings for Previews: every Preview is a public address.
+
+"A Preview" here is a `workers.dev` address with no database. If the Worker's own
+`sol-pizza.polarized-jar.workers.dev` address is on, it is sol.pizza under another name,
+with the real database: a sign-up there is saved.
+
+### On your own machine
+
+`.dev.vars` (copied from `.dev.vars.example`) has the test password `local-news-test`.
+Run `npm run build`, then `npx wrangler dev`: the form in any footer saves to a database
+of this machine's own, under `.wrangler/`, and `http://localhost:8787/newsletter-list/`
+shows it. Nothing reaches the real list.
+
+- The list as the local database has it:
+  `npx wrangler d1 execute sol-people --local --command "SELECT email, lang, page, joined_at, left_at FROM newsletter ORDER BY id DESC LIMIT 20"`.
+- To clear a local lockout, or the limit after many tries:
+  `npx wrangler d1 execute sol-people --local --command "DELETE FROM newsletter_login_failures"`
+  (or `newsletter_sends`).
+- To run the nightly deletion now:
+  `curl "http://localhost:8787/cdn-cgi/local/scheduled?cron=0+20+*+*+*"`.
+- The Worker's side is checked without a browser or `wrangler dev`, against a real SQLite
+  database: `node check/forms.js`, which `npm run check` runs too.
+
+### The list's data, and restoring it
+
+To look at it outside the site:
+`npx wrangler d1 execute sol-people --remote --command "SELECT COUNT(*) FROM newsletter WHERE left_at IS NULL"`.
+Whatever such a command prints is people's addresses: keep it out of the repo folder (the
+repo is public), out of chats, and delete it when done.
+
+**After restoring `sol-people`, take off again whoever had left.** Time Travel
+(`npx wrangler d1 time-travel restore sol-people --timestamp=<when>`) puts the whole
+database back to that minute: everyone who left since is on the list again, and emailing
+them would be emailing after a refusal. So, before restoring:
+
+1. Save who has left, in a file outside the repo folder:
+   `npx wrangler d1 execute sol-people --remote --command "SELECT email FROM newsletter WHERE left_at IS NOT NULL"`.
+2. Restore.
+3. On `/newsletter-list/`, paste those addresses and press **Take off the list**. It says
+   which it took off and which were already off.
+4. Delete the file.
+
+Sign-ups since that minute are gone with the restore: say so to whoever sends the emails.
+
+### The production test
+
+Once the pull request is merged, the database is bound and the password is set:
+
+1. On a phone, open sol.pizza and sign up in the footer with an address of your own: "Thank
+   you. You're on the list."
+2. Open sol.pizza/newsletter-list/, sign in: the address is there, with the page and the
+   time. Download the CSV and open it.
+3. Paste the address into the box and press **Take off the list**: it says it was taken
+   off, and the count goes down by one.
+4. To delete the test row rather than keep it for its year:
+   `npx wrangler d1 execute sol-people --remote --command "DELETE FROM newsletter WHERE email = '<your address>'"`.

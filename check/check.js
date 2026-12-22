@@ -5,16 +5,21 @@
 //   2. the back office's message: the purchase request as the Worker writes it for
 //      Google Chat, that nothing a person types makes a mention or a link in it, and
 //      that a failed post never shows the webhook's address (backoffice.js; no browser)
-//   3. behaviour: languages, cookies, header, phone bar, events, the Reservations page
-//      and its booking frame, and that no two lines sit together on any page (behaviour.js)
-//   4. events: the site built twice more, in a copy, with a test Eclipse edition: the home
+//   3. the forms that save what people send: the Worker's own code against a real SQLite
+//      database: what it refuses, that signing up twice gets one answer, that no password
+//      opens another section, the nightly deletion, and that nothing typed reaches a log
+//      (forms.js; no browser)
+//   4. behaviour: languages, cookies, header, phone bar, events, the Reservations page
+//      and its booking frame, the newsletter's form, and that no two lines sit together
+//      on any page (behaviour.js)
+//   5. events: the site built twice more, in a copy, with a test Eclipse edition: the home
 //      page's block and the links to Events come with one that is coming up, and go with
 //      its last night, in the browser at once and from the next build (events.js)
-//   5. accessibility: axe on every page in both languages (axe.js)
+//   6. accessibility: axe on every page in both languages (axe.js)
 //   with a URL (npm run check -- https://…): behaviour and axe there too,
 //   Lighthouse against the budgets (lighthouse.js), and every photo in
 //   build/media.json loading from R2 and through Cloudflare (media.js)
-//   6. screenshots at 360, 390, 768, 1,024 and 1,440 px in both languages, of the URL
+//   7. screenshots at 360, 390, 768, 1,024 and 1,440 px in both languages, of the URL
 //      or of dist/ (screens.js; out/screens/index.html)
 // The public build is left in dist/ at the end. Nothing here is committed: reports go
 // to check/out/. First time: npm --prefix check ci (and, outside Claude's cloud,
@@ -28,6 +33,7 @@ const steps = [
   ['full build', 'python3', ['build/gen.py', '--full'], ROOT],
   ['public build', 'python3', ['build/gen.py', '--public'], ROOT],
   ['the back office’s message', 'node', ['backoffice.js'], __dirname],
+  ['the forms that save what people send', 'node', ['forms.js'], __dirname],
   ['behaviour', 'node', ['behaviour.js'], __dirname],
   ['events, with a test edition', 'node', ['events.js'], __dirname],
   ['accessibility', 'node', ['axe.js'], __dirname],

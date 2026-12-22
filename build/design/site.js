@@ -19,7 +19,9 @@
       today's hours on the home page (5b).
    6. Slow fades for .reveal, never for anyone who asks for less motion.
    7. The map in the Reservations page's Visit section: Google's frame, only once a
-      guest presses "Show the map". */
+      guest presses "Show the map".
+   8. The newsletter's form, in every footer and on the home page: it posts the email
+      address to the Worker and says plainly whether it was saved. */
 (function () {
   'use strict';
   var root = document.documentElement;
@@ -422,5 +424,89 @@
     panel.textContent = '';
     panel.appendChild(frame);
     frame.focus();
+  });
+
+  /* 8. The newsletter --------------------------------------------------- */
+  // "News from Sol" (gen.py, newsletter()): one email address, posted as JSON to the
+  // Worker (POST /api/newsletter; worker/newsletter.js checks it again and keeps it, with
+  // the page's language and the page). While it goes the button says so, and pressing
+  // it again sends nothing more.
+  //   Saved: the form gives way to "You're on the list", which takes the focus, so nobody
+  //   misses it (a screen reader reads it), and newsletter_signup fires, once.
+  //   A Preview keeps nothing: it says that instead, and no event fires.
+  //   Not an address, not saved, or too many from this connection: the line under the box
+  //   says which, in words, and what was typed stays. The address is checked here as the
+  //   Worker checks it (ADDRESS and address() in worker/guard.js: plain letters only, as a
+  //   Vietnamese keyboard can turn nguyeen@ into an address no server delivers to).
+  // Nothing typed goes anywhere else: not into the address bar, an event or the console.
+  var ADDRESS = /^[a-z0-9_][a-z0-9._%+-]{0,63}@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,22}[a-z0-9]$/;
+  function address(value) {
+    var typed = value.trim();
+    if (typed.length > 254 || !/^[\x21-\x7e]+$/.test(typed)) return '';
+    var s = typed.toLowerCase();
+    return ADDRESS.test(s) && s.indexOf('..') < 0 && s.indexOf('.@') < 0 ? s : '';
+  }
+  document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (!form.matches || !form.matches('form[data-newsletter]')) return;
+    e.preventDefault();
+    if (form.hasAttribute('data-sending')) return;       // one at a time, however often the button is pressed
+    var box = form.querySelector('input[type="email"]');
+    var button = form.querySelector('[type="submit"]');
+    var line = form.querySelector('.news-line');
+    var timer = 0;
+
+    // The line under the box: a copy of one of the form's own (data-say), or nothing
+    function say(key) {
+      var words = key && form.querySelector('[data-news-words] [data-say="' + key + '"]');
+      line.textContent = '';
+      if (words) line.appendChild(words.cloneNode(true));
+      if (key === 'invalid') box.setAttribute('aria-invalid', 'true'); else box.removeAttribute('aria-invalid');
+    }
+    function going(on) {
+      if (on) form.setAttribute('data-sending', ''); else form.removeAttribute('data-sending');
+      button.setAttribute('aria-disabled', on ? 'true' : 'false');
+      button.querySelector('[data-news-go]').hidden = on;
+      button.querySelector('[data-news-going]').hidden = !on;
+    }
+    function settle(code, out) {
+      clearTimeout(timer);
+      going(false);
+      if (code === 200 && out.ok === true) {
+        var preview = out.dry_run === true;
+        if (!preview) track('newsletter_signup', {link_location: where(form)});
+        var done = form.parentNode.querySelector('[data-news-done="' + (preview ? 'preview' : 'saved') + '"]');
+        form.hidden = true;
+        done.hidden = false;
+        done.focus({preventScroll: true});
+        return;
+      }
+      say(code === 400 && out.error === 'invalid' && out.field === 'email' ? 'invalid' : code === 429 ? 'limit' : 'failed');
+      box.focus();
+    }
+
+    var email = address(box.value);
+    if (!email) { say('invalid'); box.focus(); return; }
+    say('');
+    going(true);
+    if (!window.fetch) { settle(0, {}); return; }
+    var stop = window.AbortController ? new AbortController() : null;
+    timer = setTimeout(function () { if (stop) stop.abort(); }, 20000);
+    window.fetch('/api/newsletter', {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, credentials: 'same-origin',
+      body: JSON.stringify({email: email, lang: root.lang === 'vi' ? 'vi' : 'en', page: location.pathname,
+                            topic: form.querySelector('[name="topic"]').value}),
+      signal: stop ? stop.signal : undefined
+    }).then(function (res) {
+      return res.json().then(function (out) { return [res.status, out && typeof out === 'object' ? out : {}]; },
+                             function () { return [res.status, {}]; });
+    }).then(function (r) { settle(r[0], r[1]); }, function () { settle(0, {}); });
+  });
+  // Typing in the box again takes the line about the last try away
+  document.addEventListener('input', function (e) {
+    var form = e.target.closest && e.target.closest('form[data-newsletter]');
+    if (!form || e.target.type !== 'email') return;
+    form.querySelector('.news-line').textContent = '';
+    e.target.removeAttribute('aria-invalid');
   });
 })();

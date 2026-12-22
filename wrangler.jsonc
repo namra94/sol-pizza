@@ -9,12 +9,14 @@
   "account_id": "8c4ec4948dc4732b29398c10fcb2020b",
   "compatibility_date": "2026-09-22",
   // The Worker's own code runs first (run_worker_first below) for the passwords on
-  // /dough/ and /backoffice/, the dough log's API and the purchase requests', and the
-  // site password on the main site while the secret SITE_PASSWORD is set
-  // (README-DEPLOY.md, "The site password"). The addresses with a ! skip the Worker:
-  // the careers pages, the old /careers address and the applicant privacy notice, in
-  // both languages, and the files those pages load. They stay open with or without the
-  // password, served as they are, with _headers and _redirects.
+  // /dough/, /backoffice/ and /newsletter-list/, the dough log's API, the purchase
+  // requests' and the email list's, and the site password on the main site while the
+  // secret SITE_PASSWORD is set (README-DEPLOY.md, "The site password"). The addresses
+  // with a ! skip the Worker: the careers pages, the old /careers address and the
+  // applicant privacy notice, in both languages, and the files those pages load. They
+  // stay open with or without the password, served as they are, with _headers and
+  // _redirects. The newsletter's form on them posts to /api/newsletter, which does run
+  // the Worker and asks for no password ("What people send us").
   "main": "worker/index.js",
   "assets": {
     "directory": "./dist",
@@ -34,8 +36,9 @@
   // approver for Kitchen requests, the Bar & FOH approver for Bar and FOH ones. Google
   // user ids, not secrets, and in quotes: they're too long to be numbers. The secrets
   // are never in this file: the kitchen's DOUGH_PASSWORD (README-DEPLOY.md, "The
-  // kitchen"), and the back office's two, BACKOFFICE_PASSWORD and CHAT_WEBHOOK_URL
-  // ("The back office: purchase requests").
+  // kitchen"), the back office's two, BACKOFFICE_PASSWORD and CHAT_WEBHOOK_URL
+  // ("The back office: purchase requests"), and the email list's NEWSLETTER_PASSWORD
+  // ("What people send us").
   "vars": {
     "CHAT_APPROVER_KITCHEN": "108036895296289454007",
     "CHAT_APPROVER_BAR_FOH": "109880442911617688985"
@@ -49,12 +52,21 @@
       "database_id": "08e24c9b-74eb-4664-a2c5-f7ef3627ce45"
     }
   ],
+  // Every night at 20:00 UTC, which is 03:00 in Hanoi, the Worker deletes what the
+  // database for what people send us has promised to delete: the email list's rows a
+  // year after their person left, and what the forms' limits kept over a day ago
+  // (scheduled() in worker/index.js; README-DEPLOY.md, "The email list and the
+  // applications"). A Preview is never sent one.
+  "triggers": {
+    "crons": ["0 20 * * *"]
+  },
   "observability": { "enabled": true },
   // Worker Previews: Workers Builds runs `npx wrangler preview` for every branch
   // that isn't main, and that command needs this block. Empty on purpose: a
-  // Preview gets no database, no passwords and no vars, so its /dough/ and
-  // /backoffice/ stay locked (they say so) and can't reach the real dough log or
-  // Google Chat. Production deploys (`wrangler deploy`, on main) use only the settings
+  // Preview gets no database, no passwords and no vars, so its /dough/, /backoffice/
+  // and /newsletter-list/ stay locked (they say so) and can't reach the real dough
+  // log, the email list or Google Chat, and the newsletter's form there saves nothing
+  // and says so. Production deploys (`wrangler deploy`, on main) use only the settings
   // above.
   "previews": {}
 }

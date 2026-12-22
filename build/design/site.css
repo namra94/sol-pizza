@@ -587,7 +587,9 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
   color: var(--ink);
 }
 .field input:focus { outline: 2px solid var(--focus); outline-offset: 2px; }
-.field input:user-invalid { box-shadow: inset 0 0 0 1px var(--sol-red); background: var(--surface); }
+/* a box that is wrong: a heavier rule and the paper showing through, not colour alone
+   (a form's own script marks it with aria-invalid, and says why in words under it) */
+.field input:user-invalid, .field input[aria-invalid="true"] { box-shadow: inset 0 0 0 1px var(--sol-red); background: var(--surface); }
 .gate { display: flex; flex-direction: column; align-items: center; padding-top: 16px; padding-bottom: 64px; text-align: center; }
 .gate-logo { margin-top: 28px; line-height: 0; }
 .gate .page-title { margin-top: 32px; }
@@ -615,7 +617,31 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
   font-weight: 600; color: var(--sol-red);
 }
 .footer-news p { margin-top: 8px; font-size: var(--fs-small); line-height: 1.5; }
-.footer-news .btn { margin-top: 14px; }
+
+/* Its form (newsletter() in gen.py; site.js), here and on the home page: one box for the
+   email address, the sign-in page's white box, with the button beside it and as tall, and
+   under it on a phone. Then the line that says what went wrong, there only when something
+   did, and the consent. Once the address is saved the form gives way to one line. Without
+   JavaScript there is no form: a line gives the address to write to. */
+.news-form { max-width: 460px; margin: 16px auto 0; }
+.news-row { display: flex; gap: 10px; }
+.news-row input { flex: 1 1 auto; min-width: 0; text-align: left; }
+.news-row .btn { flex: none; min-height: 48px; }
+.news-form p, p.news-done, p.news-nojs { font-size: var(--fs-small); line-height: 1.5; }
+.news-form .news-line { margin-top: 10px; color: var(--sol-red); }
+.news-form .news-line:empty { display: none; }
+.news-form .news-note { margin-top: 10px; color: var(--ink-muted); }
+.news-form a, .news-nojs a { color: var(--sol-red); border-bottom: 1px solid currentColor; }
+p.news-done { margin-top: 16px; color: var(--sol-red); }
+p.news-done:focus { outline: none; }      /* it takes the focus to be read out, not to be acted on */
+html:not(.js) .news-form, html.js .news-nojs { display: none; }
+@media (max-width: 760.98px) {
+  .news-row { flex-direction: column; }
+}
+/* A form's trap: a box no guest sees or reaches, which only a program fills in (the Worker
+   turns those away: worker/guard.js). Off the page rather than display: none, which such
+   programs skip. */
+.form-trap { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
 
 /* ------------------------------------------------------------------ events
    /events/, an edition's page and the home page's next edition (events-data.json).
@@ -663,7 +689,7 @@ html:not(.js) .next-ev.is-next { display: block; }
 .home-jobs { margin-top: 96px; }
 .home-jobs .btn { margin-top: 22px; }
 .home-news h2 { font-family: var(--display); font-size: var(--fs-h2); line-height: 1.05; color: var(--sol-red); }
-.home-news .btn { margin-top: 26px; }
+.home-news .news-form { margin-top: 26px; }
 /* the last thing on the page (until there is a team): the footer's rule is its lower one, as
    it is for the menus' last box (printed-menu.css) */
 main > .wrap:last-child > .home-news { margin-bottom: calc(-1 * var(--foot)); border-bottom: 0; }
