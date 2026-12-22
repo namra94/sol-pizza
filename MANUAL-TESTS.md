@@ -20,10 +20,11 @@ sol.pizza → Delete).
       **Reservations** each open their page; the × closes it. **Careers** is in the footer.
 - [ ] Scroll the home page to its end: About Sol and the newsletter each fade in as they
       arrive, and the newsletter is the last thing before the footer.
-- [ ] Reservations, under "Other ways to reach us": each row opens its app at Sol: the phone
-      number, Zalo and WhatsApp (a chat with the hotline, 0866 161 600, under Sol's name),
-      Messenger ("Sol Hanoi"), the email and Instagram (@solhanoi). The same links, but for
-      the email, are under Delivery.
+- [ ] Reservations, under Contact us (after Delivery): each row opens its app at Sol: the
+      phone number, Zalo and WhatsApp (a chat with the hotline, 0866 161 600, under Sol's
+      name), Messenger ("Sol Hanoi"), the email and Instagram (@solhanoi). Nowhere else on
+      the page above the footer shows the phone number or the email address, or opens a
+      phone, chat or mail app.
 - [ ] Reservations, at its foot, under Visit: **Open in Google Maps** and **Directions** open
       Maps. Once the map's address is in (`MAPS_EMBED`): **Show the map** puts the map in
       its box, and nothing else on the page moves.
@@ -39,9 +40,10 @@ sol.pizza → Delete).
       made and cancelled: section 8).
 - [ ] **Directions**: Google Maps (the app, or the website) opens with the way to Sol.
       Check the pin is on the new building.
-- [ ] `/booking/`, under the widget: "Eight or more? Call us on…" calls the hotline, and so
-      does the number under Groups and private dining. There is no form on the page but
-      the booking form.
+- [ ] `/booking/`, under the widget: "Contact us", in "Trouble with the booking form?" and
+      in "Eight or more?", scrolls down to Contact us, its heading in full view; so does the
+      one under Groups and private dining. There is no form on the page but the booking
+      form.
 - [ ] The footer's **Sign up by email**: Mail opens with "Please add this email address…".
 - [ ] Turn the phone sideways: nothing hides behind the notch.
 - [ ] Larger text: in Safari, the page menu (**aA** in the address bar) → the larger **A**
@@ -49,8 +51,8 @@ sol.pizza → Delete).
 
 ## 2. Android, Chrome
 
-- [ ] The same as the iPhone: the banner, VI and EN, the menu, Book, Directions, the ways
-      to reach us, the newsletter.
+- [ ] The same as the iPhone: the banner, VI and EN, the menu, Book, Directions, Contact us
+      on Reservations, the newsletter.
 - [ ] The phone's back button after opening the menu: you go back a page (that's
       expected); the menu isn't stuck open when you return.
 - [ ] Once open: the home page says "Open today, 5pm–11pm" (or "Closed today" on a
@@ -64,8 +66,8 @@ app (a Zalo chat, a Facebook message, an Instagram message), and open it there.
 - [ ] The preview in the chat shows the share card (the right language for `/vi/`).
 - [ ] The page opens inside the app; the cookie banner works; **Book** and **Directions**
       work.
-- [ ] On `/booking/`, the links to Zalo, WhatsApp and Messenger open those apps from inside
-      each one. (The footer's **Sign up by email** needs an email app, and these apps
+- [ ] On `/booking/`, the links to Zalo, WhatsApp and Messenger in Contact us open those
+      apps from inside each one. (The footer's **Sign up by email** needs an email app, and these apps
       often can't open Mail: a known gap, README.md, "The newsletter".)
 - [ ] Instagram: the link in the profile's bio opens the right page.
 
@@ -166,7 +168,7 @@ Reaching "Contact Details" holds a real table for five minutes: go straight thro
       computer and on a tablet if there's one at hand. If one does, note the step and the
       width, for the frame's height in `build/design/site.css`.
 - [ ] With deposits: the booking reaches the payment step, and it works inside the page.
-- [ ] Under the form: "Trouble with the booking form?" with the phone, Zalo, WhatsApp and
-      Messenger, then "Eight or more? Call us on…".
+- [ ] Under the form: "Trouble with the booking form? Contact us.", then "Eight or more?
+      Contact us.", each leading to Contact us, lower on the page.
 - [ ] The phone bar, on any other page: **Call** on English pages, **Zalo** on Vietnamese
       ones, and both open the right app.

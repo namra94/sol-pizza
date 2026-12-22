@@ -18,7 +18,8 @@ section still waiting for content, with `noindex`; see "Build modes" below. Eith
 3. **Pages.** Home (About Sol, the next event, the newsletter, and the team once we have
    it), About, the three menu pages (from
    `menu-data.json`), Events and each Eclipse edition (from `events-data.json`),
-   Reservations (`/booking/`: the booking box, groups and private dining, delivery, Visit),
+   Reservations (`/booking/`: the booking box, groups and private dining, delivery, Contact
+   us, Visit),
    Press, Gift cards, Jobs and the opening-team role pages (from `jobs-data.json` and
    `jobs/*.md`), the filled role pages (re-wrapped from `src/`), Privacy (the applicant
    privacy notice, re-wrapped from `src/`, then the cookie notice, at `#cookies`), the

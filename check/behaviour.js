@@ -23,6 +23,17 @@ function setting() {
   return Object.fromEntries([...gen.matchAll(/^([A-Z][A-Z_]+) *= '([^'\r\n]*)'/gm)].map(m => [m[1], m[2]]));
 }
 
+// The ways to reach us, as Contact us on the Reservations page gives them once online booking is
+// live (reach_rows() in gen.py): where each row's link leads, and its event. Zalo's, WhatsApp's and
+// Messenger's addresses are made from ZALO, WHATSAPP and FACEBOOK; an empty one has no row.
+function ways() {
+  const set = setting();
+  return [['tel:+84866161600', 'call_click']].concat(
+    set.ZALO ? [['https://zalo.me/' + set.ZALO, 'zalo_click']] : [], set.WHATSAPP ? [['https://wa.me/' + set.WHATSAPP, 'whatsapp_click']] : [],
+    set.FACEBOOK ? [['https://m.me/' + set.FACEBOOK.replace(/\/$/, '').split(/[/=]/).pop(), 'messenger_click']] : [],
+    [['mailto:hello@sol.pizza', 'email_click'], ['https://www.instagram.com/solhanoi/', 'instagram_click']]);
+}
+
 // The Worker's own code (worker/index.js), to ask it something here with no server. Its files
 // are modules and this folder's scripts aren't, so they are loaded from their text.
 async function theWorker() {
@@ -421,10 +432,32 @@ async function main() {
     };
     const landings = [await lands('/visit-us/', '/booking/', 'visit'), await lands('/visit/?lang=vi', '/vi/booking/', 'visit'),
                       await lands('/booking/#delivery', '/booking/', 'delivery'),
+                      await lands('/booking/#contact', '/booking/', 'contact'), await lands('/vi/booking/#contact', '/vi/booking/', 'contact'),
                       await lands('/vi/private-dining/', '/vi/booking/', 'groups'),
                       await lands('/privacy/cookies/', '/privacy/', 'cookies'), await lands('/privacy/cookies/?lang=vi', '/vi/privacy/', 'cookies')];
     ok(landings.every(l => l.ok), 'and the browser lands on the part itself, below the bar, in the right language (' +
        landings.map(l => l.text).join('; ') + ')');
+    // On the Reservations page, the "contact us" in a line of text (under the booking form, which is
+    // there with the widget; "Eight or more?"; Groups and private dining) leads to Contact us, which
+    // lands the same way: its heading below the bar, in the upper half of the window
+    const pressed = [];
+    for (const p of ['/booking/', '/vi/booking/']) {
+      await page.goto(base + p, {waitUntil: 'domcontentloaded'});
+      for (const sel of ['.book-fallback a', '.offer-note a', '#groups .section-intro a']) {
+        if (!(await page.$(sel))) continue;
+        await page.evaluate(() => { history.replaceState(null, '', location.pathname); scrollTo(0, 0); });
+        await page.click(sel);
+        await page.waitForTimeout(300);
+        pressed.push(await page.evaluate(where => {
+          const h = document.getElementById('s-contact'), bar = document.querySelector('.sitebar');
+          const top = h ? Math.round(h.getBoundingClientRect().top) : null, under = Math.round(bar.getBoundingClientRect().bottom);
+          return {ok: location.hash === '#contact' && top !== null && top >= under && top < innerHeight / 2,
+                  text: where + ' → ' + location.hash + (top === null ? ', no Contact us' : ', its heading ' + top + 'px down, the bar ends at ' + under)};
+        }, p + ' ' + sel));
+      }
+    }
+    ok(pressed.length >= 4 && pressed.every(x => x.ok), 'each “contact us” on the Reservations page leads to Contact us, its heading clear of the bar (' +
+       pressed.map(x => x.text).join('; ') + ')');
     // The privacy page: its title and its description (what a shared link shows) are for both notices,
     // and each notice is there under its own title, in each language
     for (const [p, name, both, want] of [
@@ -500,18 +533,13 @@ async function main() {
     counts.push(await booked('.sitebar [data-lang-link="vi"]'));
     ok(counts.join() === '0,1,0', 'book_click from a link to the booking page, not from one to its Visit section, nor from VI on the page itself (' +
        counts.join(', ') + ')');
-    // The ways to reach us, on the Reservations page: each row is a link with its event.
-    // Zalo's, WhatsApp's and Messenger's addresses are made from ZALO, WHATSAPP and FACEBOOK
-    // (build/gen.py); an empty one has no row. Until online booking is live they are text to
-    // copy, and none is a link (README, "Booking").
-    const set = setting();
-    const WAYS = [['tel:+84866161600', 'call_click']].concat(
-      set.ZALO ? [['https://zalo.me/' + set.ZALO, 'zalo_click']] : [], set.WHATSAPP ? [['https://wa.me/' + set.WHATSAPP, 'whatsapp_click']] : [],
-      set.FACEBOOK ? [['https://m.me/' + set.FACEBOOK.replace(/\/$/, '').split(/[/=]/).pop(), 'messenger_click']] : [],
-      [['mailto:hello@sol.pizza', 'email_click'], ['https://www.instagram.com/solhanoi/', 'instagram_click']]);
+    // The ways to reach us, in Contact us on the Reservations page (#contact): each row is a link
+    // with its event (ways(), above). Until online booking is live they are text to copy, and none
+    // is a link (README, "Booking").
+    const WAYS = ways();
     await page.goto(base + '/booking/', {waitUntil: 'domcontentloaded'});
     const tap = !!(await page.$('.book-widget'));
-    for (const [p, list] of [['/booking/', '.reach .book-contact'], ['/vi/booking/', '.reach .book-contact']]) {
+    for (const [p, list] of [['/booking/', '#contact .book-contact'], ['/vi/booking/', '#contact .book-contact']]) {
       await page.goto(base + p, {waitUntil: 'domcontentloaded'});
       await page.evaluate(() => document.addEventListener('click', e => e.preventDefault()));
       const rows = await page.$$eval(list + ' > div', ds => ds.map(d => {
@@ -537,25 +565,25 @@ async function main() {
     const {ctx, page} = await visitor({width: 390, height: 844});
     await ctx.addInitScript(consent.store, consent.choice({analytics: true}, V));
     const events = () => page.evaluate(() => (window.dataLayer || []).filter(e => e[0] === 'event').map(e => e[1]));
-    const set = setting(), phone = '+84 866 161 600';
-    // The ways to message us, as the lines of text give them (reach_link(), message_links()):
-    // each link's event and where it leads
-    const call = 'call_click tel:+84866161600', instagram = 'instagram_click https://www.instagram.com/solhanoi/';
-    const messages = [].concat(set.ZALO ? ['zalo_click https://zalo.me/' + set.ZALO] : [], set.WHATSAPP ? ['whatsapp_click https://wa.me/' + set.WHATSAPP] : [],
-                               set.FACEBOOK ? ['messenger_click https://m.me/' + set.FACEBOOK.replace(/\/$/, '').split(/[/=]/).pop()] : []);
-    // A group is eight or more, and books by phone (the summary of the website review, December
-    // 2026); seven or fewer book online. There is no form on the page, and no line sends by email.
-    // Delivery is the restaurant's own, within 3 km, ordered by phone or message: no fee, hours,
-    // minimum order or delivery app is decided, so none is named. Visit is the page's last section.
+    const set = setting(), WAYS = ways();
+    // A group is eight or more, and books with us, not online (the summary of the website review,
+    // December 2026); seven or fewer book online. There is no form on the page, and no line sends by
+    // email. The ways to reach us are in one place, Contact us (#contact), after Delivery and before
+    // Visit: the lines that gave them before (under the booking form, and in Groups and private
+    // dining) say "contact us" and lead there, and nothing else between the header and the footer
+    // names or opens one. Delivery is the restaurant's own, within 3 km, ordered by phone or message
+    // ("call us or send us a message", with no link: Contact us is next): no fee, hours, minimum
+    // order or delivery app is decided, so none is named. Visit is the page's last section.
     const soon = set.SITE_STATE === 'preopening';
     const SAYS = {
-      en: {title: 'Book a table', group: 'Eight or more? Call us on ' + phone + '.', trouble: /^Trouble with the booking form\? /,
-           groups: 'For groups of eight or more and private dining, please call our hotline, ' + phone + '.', eight: /eight or more/,
+      en: {title: 'Book a table', contact: 'Contact us', group: 'Eight or more? Contact us.', trouble: 'Trouble with the booking form? Contact us.',
+           groups: 'For groups of eight or more and private dining, please contact us.', eight: /eight or more/,
            other: /\b((six|seven|nine|ten) or more|(six|eight|nine|ten) or fewer)\b/i,
            delivery: ['We deliver within 3 km of the restaurant', ', from the day we open', '. To order, call us or send us a message.'],
            hours: /^Monday ?Closed \/ Tuesday to Sunday ?[\d.]+[ap]m–[\d.]+[ap]m$/, menu: ['Delivery within 3 km of the restaurant', ', from the day we open', ': to order, call us or send us a message.']},
-      vi: {title: 'Đặt bàn', group: 'Nhóm từ tám khách trở lên? Hãy gọi cho chúng tôi qua số ' + phone + '.', trouble: /^Không đặt được qua biểu mẫu\? /,
-           groups: 'Với nhóm từ tám khách trở lên hoặc tiệc riêng, vui lòng gọi hotline ' + phone + '.', eight: /tám khách/,
+      vi: {title: 'Đặt bàn', contact: 'Liên hệ', group: 'Nhóm từ tám khách trở lên? Hãy liên hệ với chúng tôi.',
+           trouble: 'Không đặt được qua biểu mẫu? Hãy liên hệ với chúng tôi.',
+           groups: 'Với nhóm từ tám khách trở lên hoặc tiệc riêng, vui lòng liên hệ với chúng tôi.', eight: /tám khách/,
            other: /(sáu|bảy|chín|mười) (khách|người) trở lên|(sáu|tám|chín|mười) (khách|người) trở xuống/i,
            delivery: ['Chúng tôi giao hàng trong bán kính 3 km quanh nhà hàng', ', kể từ ngày khai trương',
                       '. Để đặt món, bạn cứ gọi điện hoặc nhắn tin cho chúng tôi.'],
@@ -572,7 +600,15 @@ async function main() {
       const say = SAYS[lang];
       const at = await page.evaluate(() => {
         const main = document.querySelector('main'), text = e => e ? e.textContent.replace(/\s+/g, ' ').trim() : '';
-        const links = sel => [...document.querySelectorAll(sel + ' a')].map(a => a.getAttribute('data-track') + ' ' + a.getAttribute('href'));
+        // each link in a part: where it leads, and its event if it names one
+        const links = sel => [...document.querySelectorAll(sel + ' a')].map(a => a.getAttribute('href') + (a.hasAttribute('data-track') ? ' ' + a.getAttribute('data-track') : ''));
+        // Between the header and the footer (main: this page has no phone bar), what opens a phone,
+        // a chat or a mail app, and, outside Contact us, what names a number, an app or the address
+        const contact = document.getElementById('contact'), shown = main.cloneNode(true);
+        shown.querySelectorAll('script, style, template').forEach(e => e.remove());
+        const rest = shown.cloneNode(true);
+        rest.querySelectorAll('#contact').forEach(e => e.remove());
+        const opens = /^(tel|sms|mailto):|^https:\/\/((www|api)\.)?(zalo\.me|wa\.me|m\.me|whatsapp\.com|messenger\.com|facebook\.com|instagram\.com)\//i;
         return {
           live: !!document.querySelector('.book-widget'), open: document.documentElement.classList.contains('is-open'),
           title: [...document.querySelectorAll('#book > *')].map(e => e.tagName).join(' '), h1: text(document.querySelector('#book h1')),
@@ -582,15 +618,20 @@ async function main() {
           group: text(document.querySelector('.offer-note')), groupLinks: links('.offer-note'),
           groups: text(document.querySelector('#groups .section-intro p:last-child')), groupsLinks: links('#groups .section-intro'),
           fields: main.querySelectorAll('form, input, textarea, select, #enquire').length,
-          mail: [...main.querySelectorAll('a[href^="mailto:"]')].map(a => (a.closest('.reach') ? 'reach ' : '') + a.getAttribute('href')),
+          mail: [...main.querySelectorAll('a[href^="mailto:"]')].map(a => (a.closest('#contact') ? 'contact ' : '') + a.getAttribute('href')),
           said: text(main) + ' ' + [...document.querySelectorAll('meta[name="description"], meta[property="og:description"]')].map(m => m.content).join(' '),
           described: document.querySelector('meta[name="description"]').content,
-          order: [...document.querySelectorAll('#book, .offer.booking, .reach, [aria-labelledby="s-terms"], #groups, #delivery, #visit')]
+          order: [...document.querySelectorAll('#book, .offer.booking, [aria-labelledby="s-terms"], #groups, #delivery, #contact, #visit')]
             .map(e => e.id ? '#' + e.id : e.className === 'prose-section' ? 'terms' : '.' + e.className.split(' ').pop()).join(' '),
           last: main.lastElementChild.id,
+          contactH: text(document.querySelector('#contact h2')), rows: contact ? [...contact.querySelectorAll('.book-contact dt')].map(text) : [],
+          apps: [...main.querySelectorAll('a[href]')].filter(a => opens.test(a.getAttribute('href')))
+            .map(a => (contact && contact.contains(a) ? '' : 'outside Contact us: ') + a.getAttribute('href')),
+          named: text(rest).match(/866\s?161\s?600|@sol\.pizza|@solhanoi|\b(zalo|whatsapp|messenger|facebook|instagram)\b/gi) || [],
+          once: ['hello@sol.pizza', '@solhanoi'].map(w => text(shown).split(w).length - 1).join(),
           // (what shows: before opening and once open can both be in the page)
           delivery: document.querySelector('#delivery .section-intro p:last-child').innerText.replace(/\s+/g, ' ').trim(),
-          deliveryLinks: links('#delivery .delivery-ways'), deliverySays: text(document.querySelector('#delivery')),
+          deliveryLinks: links('#delivery'), deliverySays: text(document.querySelector('#delivery')),
           hours: [...document.querySelectorAll('#visit .hours > div')].map(text).join(' / '),
           maps: ['search', 'dir'].map(k => document.querySelectorAll('#visit a[href*="google.com/maps/' + k + '"]').length).join(' '),
           directions: (document.querySelector('#visit a[href*="google.com/maps/dir"]') || document.body).getAttribute('data-track'),
@@ -601,43 +642,48 @@ async function main() {
       ok(at.h1 === say.title && (at.live ? at.title === 'P H1' && at.over : /^P H1 P$/.test(at.title)), p + ': over the booking box, its title and no ' +
          'line about how to book' + (at.live ? ', then the widget' : ' but the one until the widget is in') + ' (' + at.title + ': ' + at.h1 + ')');
       if (at.live) {
-        ok(say.trouble.test(at.trouble) && !/@/.test(at.trouble) && JSON.stringify(at.troubleLinks) === JSON.stringify([call].concat(messages)),
-           p + ': trouble with the booking form: the phone and the messages, no email (' + at.trouble + ')');
+        ok(at.trouble === say.trouble && at.troubleLinks.join() === '#contact',
+           p + ': trouble with the booking form: contact us, a link to Contact us (' + at.trouble + ' ' + at.troubleLinks.join(', ') + ')');
       }
-      ok(at.group === say.group && (at.live ? at.groupLinks.join() === call : !at.groupLinks.length), p + ': eight or more call (' + at.group + ')');
-      ok(at.groups === say.groups && at.groupsLinks.join() === (at.live ? call : ''), p + ': groups and private dining, by phone (' + at.groups + ')');
+      ok(at.group === say.group && at.groupLinks.join() === '#contact', p + ': eight or more: contact us, a link to Contact us (' + at.group + ' ' +
+         at.groupLinks.join(', ') + ')');
+      ok(at.groups === say.groups && at.groupsLinks.join() === '#contact', p + ': groups and private dining: contact us, a link to Contact us (' +
+         at.groups + ' ' + at.groupsLinks.join(', ') + ')');
       const other = at.said.match(say.other);
       ok(say.eight.test(at.described) && !other, p + ': a group starts at eight, in the page and its description, and at no other ' +
          'number (' + (other ? other[0] : at.described) + ')');
-      ok(at.fields === 0 && JSON.stringify(at.mail) === (at.live ? '["reach mailto:hello@sol.pizza"]' : '[]'),
-         p + ': no form on the page, and no line that sends by email: the one address is under the other ways to reach us (' + at.mail.join(', ') + ')');
-      ok(at.order.replace(' terms', '') === '#book .booking .reach #groups #delivery #visit' && at.last === 'visit',
-         p + ': the page runs: the booking box, other ways to reach us, groups and private dining, delivery, then Visit, last (' + at.order + ')');
-      ok(at.delivery === say.delivery.filter((x, i) => i !== 1 || (soon && !at.open)).join('') &&
-         JSON.stringify(at.deliveryLinks) === JSON.stringify(at.live ? [call].concat(messages, instagram) : []) &&
-         !/\d/.test(at.deliverySays.replace(/3 km/g, '').split(phone).join('')) && !/grab|shopee|\bfee\b|phí|minimum|tối thiểu/i.test(at.deliverySays),
-         p + ': delivery, how far and how to order, with the phone and the messages, and no fee, hours, minimum order or app (' + at.delivery + ' ' +
-         at.deliveryLinks.join(', ') + ')');
+      ok(at.fields === 0 && JSON.stringify(at.mail) === (at.live ? '["contact mailto:hello@sol.pizza"]' : '[]'),
+         p + ': no form on the page, and no line that sends by email: the one address is in Contact us (' + at.mail.join(', ') + ')');
+      ok(at.order.replace(' terms', '') === '#book .booking #groups #delivery #contact #visit' && at.last === 'visit',
+         p + ': the page runs: the booking box, groups and private dining, delivery, Contact us, then Visit, last (' + at.order + ')');
+      // The phone, each app and the email address: a row each in Contact us, and nowhere else between the
+      // header and the footer (the number shows again in Zalo's and WhatsApp's rows: the hotline is on both)
+      const rows = at.live ? WAYS.length : 3;
+      ok(at.contactH === say.contact && at.rows.length === rows && new Set(at.rows).size === rows &&
+         at.apps.join(' ') === (at.live ? WAYS.map(w => w[0]).join(' ') : '') && !at.named.length && at.once === '1,1',
+         p + ': Contact us has ' + (at.live ? 'the phone, each app and the email address, a row each' : 'the phone, the email address and Instagram, ' +
+         'a row each, as text to copy') + ', and nothing else on the page names one or opens a phone, chat or mail app (' + at.contactH + ': ' +
+         at.rows.join(', ') + (at.named.length ? '; also ' + at.named.join(', ') : '') +
+         (at.apps.some(a => a.startsWith('outside')) ? '; ' + at.apps.filter(a => a.startsWith('outside')).join(', ') : '') + ')');
+      ok(at.delivery === say.delivery.filter((x, i) => i !== 1 || (soon && !at.open)).join('') && !at.deliveryLinks.length &&
+         !/\d/.test(at.deliverySays.replace(/3 km/g, '')) && !/grab|shopee|\bfee\b|phí|minimum|tối thiểu/i.test(at.deliverySays),
+         p + ': delivery, how far and how to order, with no link of its own (Contact us is next), and no fee, hours, minimum order or app (' +
+         at.delivery + ')');
       ok(say.hours.test(at.hours) && at.maps === '1 1' && at.directions === 'directions_click' && at.reach === 0 && at.knowTitle === at.know > 0,
          p + ': Visit has the hours with the closed day and the address with Open in Google Maps and Directions, not the ways to reach us again, and ' +
          'Good to know only with something in it (' + at.hours + '; ' + at.know + ' answers)');
-      if (at.live) {
-        // Pressing each of those links sends its own event
-        await page.evaluate(() => document.addEventListener('click', e => e.preventDefault()));
-        const before = await events(), name = link => link.split(' ')[0];
-        for (const l of at.troubleLinks) await page.click('.book-fallback a[data-track="' + name(l) + '"]');
-        await page.click('.offer-note a');
-        await page.click('#groups .section-intro a');
-        for (const l of at.deliveryLinks) await page.click('.delivery-ways a[data-track="' + name(l) + '"]');
-        const sent = (await events()).slice(before.length);
-        ok(JSON.stringify(sent) === JSON.stringify(at.troubleLinks.concat(call, call, at.deliveryLinks).map(name)), p + ': each of those links ' +
-           'sends its event (' + sent.join(', ') + ')');
-        // ...and looks like a link: red and underlined, in whichever line it stands
-        const plain = await page.$$eval('.book-fallback a, .offer-note a, #groups .section-intro a, .delivery-ways a', as => as.filter(a => {
-          const s = getComputedStyle(a); return s.color === getComputedStyle(a.parentElement).color || !(parseFloat(s.borderBottomWidth) > 0);
-        }).map(a => a.parentElement.className + ' ' + a.textContent));
-        ok(!plain.length, p + ': and each looks like a link (' + (plain.join('; ') || 'red and underlined') + ')');
-      }
+      // Each "contact us" looks like the page's other links in a line, red and underlined, and pressing
+      // it sends no event (the rows in Contact us send theirs: Events, above)
+      const lines = (at.live ? ['.book-fallback a'] : []).concat('.offer-note a', '#groups .section-intro a');
+      await page.evaluate(() => document.addEventListener('click', e => e.preventDefault()));
+      const before = await events();
+      for (const sel of lines) await page.click(sel);
+      const sent = (await events()).slice(before.length);
+      const plain = await page.$$eval(lines.join(', '), as => as.filter(a => {
+        const s = getComputedStyle(a); return s.color === getComputedStyle(a.parentElement).color || !(parseFloat(s.borderBottomWidth) > 0);
+      }).map(a => a.parentElement.className + ' ' + a.textContent));
+      ok(!sent.length && !plain.length, p + ': each “contact us” looks like a link and sends no event of its own (' +
+         (sent.concat(plain).join('; ') || lines.length + ' links, red and underlined, nothing sent') + ')');
       // The menus say it too, in one line under Good to know
       const menus = [];
       for (const m of ['/menu/', '/menu/wine/', '/menu/bar/']) {

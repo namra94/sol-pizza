@@ -173,8 +173,7 @@ RESDIARY_PAYMENTS = False
 # Zalo, WhatsApp and Facebook (from Arman, 16 Dec 2026; the hotline is on both Zalo and
 # WhatsApp): Zalo's number as Zalo shows it, WhatsApp's in international form without the
 # +, and the Facebook page's address. With online booking live they join the phone, email
-# and Instagram under "Other ways to reach us" on the Reservations page (reach_rows()), and
-# the phone under the booking box and in Delivery (message_links()): Facebook as a link
+# and Instagram in Contact us on the Reservations page (reach_rows()): Facebook as a link
 # that opens Messenger. Zalo is also the phone bar's button on Vietnamese pages (Call on
 # English ones), and Facebook goes in the footer and the structured data (SOCIAL). Emptied
 # ('') one has no link anywhere.
@@ -592,7 +591,7 @@ SECTIONS = {
     'menu': '/menu/',                       # Food, with Wine and Bar under it
     'about': '/about/',
     'events': '/events/',                   # public only while an edition is coming up (below)
-    'booking': '/booking/',                 # Reservations: the booking box, groups, delivery, Visit
+    'booking': '/booking/',                 # Reservations: the booking box, groups, delivery, Contact us, Visit
 }
 # The sections this build has pages for. A tab whose page doesn't exist yet stays
 # out of the header, the nav sheet and the footer.
@@ -2321,17 +2320,22 @@ def build_about():
 # every Book button, old link and the Google listing still lead to it
 #   #book     the booking box, where every Book button leads: the widget, and under it
 #             a way round it
-#   then      other ways to reach us (reach_rows()), and the booking terms (waiting)
-#   #groups   groups of eight or more and private dining, by phone: what /private-dining/
-#             held until the website review of November 2026 (its photos, the spaces, set
-#             menus and minimum spend, all waiting for their content)
+#   then      the booking terms (waiting)
+#   #groups   groups of eight or more and private dining, who contact us: what
+#             /private-dining/ held until the website review of November 2026 (its photos,
+#             the spaces, set menus and minimum spend, all waiting for their content)
 #   #delivery how far we deliver, and how to order (delivery_section())
+#   #contact  Contact us: the phone, the apps and the email address, the one place between
+#             the header and the footer that gives them (contact_section()). The lines that
+#             gave them before (under the booking form, and in Groups and private dining)
+#             say "contact us" and lead here (to_contact()); Delivery's "call us or send us
+#             a message" has no link, as this section comes next
 #   #visit    last: the hours, the address, the map, the photo and good to know
 #             (visit_section())
 # ==========================================================================
-# A group is eight or more, and books by phone; seven or fewer book online, in the widget
-# (ResDiary must not offer more than seven: LAUNCH-CHECKLIST.md, section 9). The copy
-# spells the number out in each language, from here.
+# A group is eight or more, and books with us, not online; seven or fewer book online, in
+# the widget (ResDiary must not offer more than seven: LAUNCH-CHECKLIST.md, section 9). The
+# copy spells the number out in each language, from here.
 GROUP_MIN = 8
 GROUP_EN, GROUP_VI = {6: ('six', 'sáu'), 7: ('seven', 'bảy'), 8: ('eight', 'tám'), 9: ('nine', 'chín'),
                       10: ('ten', 'mười')}[GROUP_MIN]
@@ -2349,37 +2353,23 @@ def messenger_url():
     return 'https://m.me/%s' % (page.rsplit('=', 1)[-1] if page.startswith('profile.php') else page)
 
 
-def reach_link(href, event, text, cls=''):
+def reach_link(href, event, text):
     """A way to reach us, as a link with its event for the analytics (data-track; site.js)."""
-    return '<a%s href="%s" data-track="%s">%s</a>' % (' class="%s"' % cls if cls else '', href, event, text)
+    return '<a href="%s" data-track="%s">%s</a>' % (href, event, text)
 
 
-def hotline():
-    """The phone number in a line of text, never split across two: a link once contact is a
-    tap away (CONTACT_LIVE), text to copy until then."""
-    return (reach_link(PHONE_TEL, 'call_click', PHONE, 'nowrap') if CONTACT_LIVE
-            else '<span class="nowrap">%s</span>' % PHONE)
-
-
-def message_links():
-    """The apps a guest can write to us in, as links to the chat: Zalo, WhatsApp and
-    Messenger, each only if we have it (ZALO, WHATSAPP, FACEBOOK). None until contact is a
-    tap away (CONTACT_LIVE)."""
-    if not CONTACT_LIVE:
-        return []
-    return ([reach_link(zalo_url(), 'zalo_click', 'Zalo')] if ZALO else []) \
-        + ([reach_link(whatsapp_url(), 'whatsapp_click', 'WhatsApp')] if WHATSAPP else []) \
-        + ([reach_link(messenger_url(), 'messenger_click', 'Messenger')] if FACEBOOK else [])
-
-
-def in_a_line(links):
-    """Links one after another in a line of text; where it breaks, the dot stays behind."""
-    return '&nbsp;· '.join(links)
+def to_contact(words):
+    """words ("Contact us", "liên hệ với chúng tôi") as a link to Contact us (#contact),
+    lower on the Reservations page: a line of text there asks a guest to get in touch and
+    leaves the numbers, the apps and the address to that section. It looks like the page's
+    other links in a line (site.css) and names no event of its own, and site.js infers none
+    for a bare #fragment link."""
+    return '<a href="#contact">%s</a>' % words
 
 
 def reach_rows():
-    """The ways to reach Sol, as (label, link) rows, on the Reservations page ("Other
-    ways to reach us"): phone, Zalo, WhatsApp,
+    """The ways to reach Sol, as (label, link) rows, in Contact us on the Reservations page
+    (contact_section()): phone, Zalo, WhatsApp,
     Facebook (a link that opens Messenger), email and Instagram, each a link with its
     event for the analytics (data-track; site.js), and a row only for what we have (none
     for ZALO, WHATSAPP or FACEBOOK if it's emptied). The numbers are spaced as the phone's
@@ -2403,27 +2393,41 @@ def reach_rows():
 
 
 def groups_line():
-    """Eight or more: by phone, as online booking stops at seven."""
-    return t('%s or more? Call us on %s.' % (GROUP_EN.capitalize(), hotline()),
-             'Nhóm từ %s khách trở lên? Hãy gọi cho chúng tôi qua số %s.' % (GROUP_VI, hotline()))
+    """Eight or more: get in touch (Contact us), as online booking stops at seven."""
+    return t('%s or more? %s.' % (GROUP_EN.capitalize(), to_contact('Contact us')),
+             'Nhóm từ %s khách trở lên? Hãy %s.' % (GROUP_VI, to_contact('liên hệ với chúng tôi')))
 
 
 def delivery_section():
     """Delivery, at /booking/#delivery: how far, and how to order (the summary of the website
     review, December 2026). No fee, hours, minimum order or delivery apps: none is decided
-    (CONTENT-NEEDED.md, "Takeaway and delivery"). The menus say it too, in a line under Good
-    to know (build/menu-data.json)."""
-    ways = in_a_line([hotline()] + message_links()
-                     + [reach_link(INSTAGRAM, 'instagram_click', 'Instagram') if CONTACT_LIVE else INSTA_HANDLE])
+    (CONTENT-NEEDED.md, "Takeaway and delivery"). The number and the apps to order on are in
+    Contact us, the next section (contact_section()). The menus say it too, in a line under
+    Good to know (build/menu-data.json)."""
     return """<section class="delivery" id="delivery" aria-labelledby="s-delivery">
-<div class="wrap"><header class="section-intro">{sun}<h2 class="h-lg" id="s-delivery">{h}</h2><p>{line}</p></header>
-<p class="delivery-ways">{ways}</p></div>
+<div class="wrap"><header class="section-intro">{sun}<h2 class="h-lg" id="s-delivery">{h}</h2><p>{line}</p></header></div>
 </section>""".format(
-        sun=sun(3), h=t('Delivery', 'Giao hàng'), ways=ways,
+        sun=sun(3), h=t('Delivery', 'Giao hàng'),
         line=t('We deliver within 3&nbsp;km of the restaurant%s. To order, call us or send us a message.'
                % by_state(', from the day we open', ''),
                'Chúng tôi giao hàng trong bán kính 3&nbsp;km quanh nhà hàng%s. Để đặt món, bạn cứ gọi điện hoặc nhắn '
                'tin cho chúng tôi.' % by_state(', kể từ ngày khai trương', '')))
+
+
+def contact_section():
+    """Contact us, at /booking/#contact, after Delivery and before Visit: the phone, Zalo,
+    WhatsApp, Facebook (Messenger), the email address and Instagram, a row each
+    (reach_rows()), the one place between the header and the footer that gives them (the
+    footer keeps its own, under Talk to us). The lines above that gave them before, under
+    the booking form and in Groups and private dining, say "contact us" and lead here
+    (to_contact()); Delivery's sentence, just above, has no link. Until contact is a tap
+    away (CONTACT_LIVE): the phone, the email and Instagram, as text to copy."""
+    return """<section class="contact" id="contact" aria-labelledby="s-contact">
+<div class="wrap"><header class="section-intro">{sun}<h2 class="h-lg" id="s-contact">{h}</h2></header>
+<dl class="book-contact">{rows}</dl></div>
+</section>""".format(
+        sun=sun(2), h=t('Contact us', 'Liên hệ'),
+        rows=''.join('<div><dt>%s</dt><dd>%s</dd></div>' % r for r in reach_rows()))
 
 
 # Good to know, in the Visit section: the questions guests ask before they come, each
@@ -2496,7 +2500,7 @@ def visit_section():
     The hours with the closed day and, until we open, "from the day we open"; the address
     with Open in Google Maps and Directions; the map (visit_map()); the photo of the
     building; and Good to know (visit_faq(), with its gates), once it has an answer. The
-    ways to reach us are further up the page."""
+    ways to reach us are just above it, in Contact us (contact_section())."""
     hours_rows = ''.join('<div><dt>%s</dt><dd>%s</dd></div>' % row for row in (
         [(t(en_list([EN_DAYS[d] for d in CLOSED_DAYS]), ' và '.join(VI_DAYS_CAP[d] for d in CLOSED_DAYS)),
           t('Closed', 'Đóng cửa'))] if CLOSED_DAYS else []) + [(HOURS_DAYS, HOURS_SPAN)])
@@ -2531,15 +2535,15 @@ def build_booking():
         # Online: the title says it all ("Book a table"), and the widget is right under it
         booking_p = ''
         # The widget, one frame per language (its title in that language), and always
-        # under it a way round it, by phone or message: whether a frame loaded can't be told
+        # under it a way round it, Contact us: whether a frame loaded can't be told
         widget = ''.join('<div class="book-widget" data-l="%s" lang="%s"><iframe src="%s" title="%s" loading="lazy"%s>'
                          '</iframe></div>' % (lang, lang, esc_attr(url), title,
                                               ' allow="payment"' if RESDIARY_PAYMENTS else '')
                          for lang, url, title in (('en', RESDIARY_URL, 'Book a table at Sol'),
                                                   ('vi', RESDIARY_URL_VI or RESDIARY_URL, 'Đặt bàn tại Sol')))
-        ways = in_a_line([hotline()] + message_links())
-        widget += '\n  <p class="book-fallback">%s</p>\n  ' % t('Trouble with the booking form? %s.' % ways,
-                                                             'Không đặt được qua biểu mẫu? %s.' % ways)
+        widget += '\n  <p class="book-fallback">%s</p>\n  ' % t(
+            'Trouble with the booking form? %s.' % to_contact('Contact us'),
+            'Không đặt được qua biểu mẫu? Hãy %s.' % to_contact('liên hệ với chúng tôi'))
     else:
         # Before opening, and from opening day (by_state(): in the browser on the day)
         booking_p = by_state(
@@ -2562,9 +2566,10 @@ def build_booking():
         '<section class="groups" id="groups" aria-labelledby="s-groups">',
         '<div class="wrap"><header class="section-intro">%s<h2 class="h-lg" id="s-groups">%s</h2><p>%s</p></header></div>' % (
             sun(5), t('Groups and private dining', 'Nhóm đông và tiệc riêng'),
-            # Linh's wording (November 2026), by phone alone since December
-            t('For groups of %s or more and private dining, please call our hotline, %s.' % (GROUP_EN, hotline()),
-              'Với nhóm từ %s khách trở lên hoặc tiệc riêng, vui lòng gọi hotline %s.' % (GROUP_VI, hotline()))),
+            # Linh's wording (November 2026), its way in Contact us since December
+            t('For groups of %s or more and private dining, please %s.' % (GROUP_EN, to_contact('contact us')),
+              'Với nhóm từ %s khách trở lên hoặc tiệc riêng, vui lòng %s.'
+              % (GROUP_VI, to_contact('liên hệ với chúng tôi')))),
         '<div class="wrap">%s</div>' % gallery('private-dining'),
         '<div class="wrap">%s%s%s</div>' % (
             gate('private-dining-spaces', 'the spaces on each floor and how many each seats',
@@ -2593,21 +2598,17 @@ def build_booking():
 <div class="wrap"><div class="offer booking">
   {widget}<p class="offer-note">{groups_line}</p>
 </div></div>
-<div class="wrap"><section class="reach" aria-labelledby="s-reach"><header class="section-head"><h2 id="s-reach">{reach_h}</h2></header>
-  <dl class="book-contact">{rows}</dl>
-</section></div>
 {terms}{groups}
 {delivery}
+{contact}
 {visit}
 </main>
 """.format(
         title=page_title(RESERVATIONS, BOOK, booking_p).replace(
             '<header class="page-title">', '<header class="page-title" id="book">', 1),
         widget=widget, groups_line=groups_line(),
-        reach_h=t('Other ways to reach us', 'Các cách liên hệ khác'),
-        rows=''.join('<div><dt>%s</dt><dd>%s</dd></div>' % r for r in reach_rows()),
         terms='<div class="wrap">%s</div>\n' % terms if terms else '',
-        groups=groups, delivery=delivery_section(), visit=visit_section(),
+        groups=groups, delivery=delivery_section(), contact=contact_section(), visit=visit_section(),
     )
     group = ('For a group of %s or more or a private dinner, call us.' % GROUP_EN,
              'Nhóm từ %s khách hoặc tiệc riêng, vui lòng gọi điện.' % GROUP_VI)
@@ -2620,7 +2621,7 @@ def build_booking():
                 ('%s %s %s%s.' % (how[0], group[0], HOURS_PLAIN[0], frm[0]),
                  '%s %s %s%s.' % (how[1], group[1], HOURS_PLAIN[1], frm[1])),
                 main, cur='booking', og='visit', bar=False,
-                # iOS would turn the booking box's phone number back into a link
+                # iOS would turn the phone number in Contact us back into a link
                 extra=['' if CONTACT_LIVE else '<meta name="format-detection" content="telephone=no">\n', schema])
 
 
