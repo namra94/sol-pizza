@@ -174,6 +174,10 @@ html[data-brand-fonts~="display"]:not(:lang(vi)) :is(h1, h2, h3, .h-lg) [lang="v
    its own line just below */
 .filled a { color: var(--sol-red); }
 .filled a:hover { color: var(--wood); }
+/* a name too long for its row on a phone (Phục vụ nhà hàng (Waiter / Waitress), under "Not
+   open right now") wraps from the left edge, and what's opposite stays on one line */
+.filled li > span { text-align: left; }
+.filled li > span + span { flex: none; }
 
 /* ------------------------------------------------------------------ opening team
    /jobs/: a card per role, grouped Leading the floor / Kitchen / Front of house, three
@@ -181,9 +185,11 @@ html[data-brand-fonts~="display"]:not(:lang(vi)) :is(h1, h2, h3, .h-lg) [lang="v
    cells of a table, the cards of a group share the lines between them.
    /jobs/<slug>/: the role pages, with an Apply button under the title, another
    at the end, and on phones a slim Apply bar while neither is on screen.
-   After the round closes, <html class="round-closed"> (a head script, or the build
-   itself once it's past the closing instant, which also leaves the Apply buttons out)
-   shows the closed notes and hides every Apply button. */
+   Each role closes at its own instant (role_closes() in gen.py). After it, the class
+   round-closed, on the role's card and on its page's <html>, shows the closed note and
+   hides the Apply buttons; a script adds it, or the build itself once it's past that
+   instant, which also leaves the Apply buttons out. On the <html> of /jobs/, /about/ and
+   the home page, it means that the last role has closed. */
 .role-group { margin-top: 48px; }
 .role-group > .label { text-align: center; }
 .role-group .role-list { margin-top: 20px; }
@@ -191,6 +197,8 @@ html[data-brand-fonts~="display"]:not(:lang(vi)) :is(h1, h2, h3, .h-lg) [lang="v
 .role h4 { margin-top: 8px; font-family: var(--display); font-size: var(--fs-h3); line-height: 1.15; color: var(--sol-red); }
 .role p.role-vi { margin-top: 2px; color: var(--ink-muted); }
 .role .role-dates { font-size: var(--fs-small); line-height: 1.5; color: var(--ink-muted); }
+/* the closing date and the start each keep to one line, unless one is longer than the card */
+.role-dates .nowrap { display: inline-block; white-space: normal; }
 .role-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 20px; margin-top: 22px; }
 .role .role-links .link-sc { margin-top: 0; }
 @media (min-width: 901px) {
@@ -217,11 +225,11 @@ html[data-brand-fonts~="display"]:not(:lang(vi)) :is(h1, h2, h3, .h-lg) [lang="v
 .round-closed .round-note { display: block; }
 .role p.round-note { color: var(--sol-red); }
 .round-closed .apply-btn, .round-closed .apply-bar, .round-closed .no-email { display: none !important; }
-/* A role page: the Apply bar while the round is open, the phone bar (Book) after it closes
+/* A role page: the Apply bar while the role is open, the phone bar (Book) after it closes
    (and without JS, which the Apply bar needs) */
 html.js:not(.round-closed) body[data-page="role"] .actionbar { display: none; }
 
-/* The note a filled role opens with, and every role once its round has closed: between
+/* The note a filled role opens with, and every role once it has closed: between
    the header's rule and one of its own, not in a box right under that rule */
 .page-role .note-box { margin-top: 0; padding: 26px 0 28px; border-width: 0 0 1px; }
 
@@ -431,7 +439,8 @@ html:not(.is-open) .when-open, html.is-open .when-pre { display: none !important
   .facts { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 }
 
-/* the hiring round: "Build it with us" and the hiring line go when it closes */
+/* hiring: "Want to work with us?" on the home page, "Build it with us" on /about/ and the
+   hiring line on /jobs/ go when the last role closes */
 .round-closed .round-live { display: none !important; }
 
 /* ------------------------------------------------------------------ reservations
@@ -636,8 +645,9 @@ html:not(.js) .next-ev.is-next { display: block; }
 /* ------------------------------------------------------------------ the home page
    One long page (website review, November 2026): the hero with the opening date or
    today's hours, then, one under another at full width, About Sol, press quotes (once
-   we have them), the next Eclipse (after dark, when one is coming up), the newsletter
-   and our team (once we have it). Each fades in as it comes into view (.reveal, below). */
+   we have them), the next Eclipse (after dark, when one is coming up), "Want to work with
+   us?" (while a role is open), the newsletter and our team (once we have it). Each fades
+   in as it comes into view (.reveal, below). */
 .today { margin-top: 26px; font-size: var(--fs-label); line-height: 18px; letter-spacing: .1em; text-transform: uppercase; color: var(--sol-red); }
 /* About Sol: its heading, two paragraphs and the way to /about/ */
 .home-about { margin-top: 96px; }
@@ -648,6 +658,10 @@ html:not(.js) .next-ev.is-next { display: block; }
 .next-ev .measure { text-align: center; }
 .next-ev .h-lg { margin-top: 12px; text-wrap: balance; }
 .next-ev p:not(.eyebrow) { margin-top: 14px; }
+/* Want to work with us?: small and centred, with no rules of its own (.closing in
+   printed-menu.css), as far from what's above it as the sections around it are */
+.home-jobs { margin-top: 96px; }
+.home-jobs .btn { margin-top: 22px; }
 .home-news h2 { font-family: var(--display); font-size: var(--fs-h2); line-height: 1.05; color: var(--sol-red); }
 .home-news .btn { margin-top: 26px; }
 /* the last thing on the page (until there is a team): the footer's rule is its lower one, as
@@ -657,7 +671,7 @@ main > .wrap:last-child > .home-news { margin-bottom: calc(-1 * var(--foot)); bo
 .home-team { margin-top: 48px; }
 .home-team .cards { margin-top: 36px; }
 .card .label { margin-top: 6px; color: var(--ink-muted); }
-@media (max-width: 760.98px) { .home-about { margin-top: 64px; } }
+@media (max-width: 760.98px) { .home-about, .home-jobs { margin-top: 64px; } }
 
 /* The map (the Reservations page's Visit section): a panel that keeps its size, with the address and a
    button; pressing it puts Google's frame in the panel (site.js), so nothing on the
@@ -700,7 +714,7 @@ html:not(.js) main:has(> .visit > .wrap:last-child > .map-panel[data-map]) + .si
    bars, banners or buttons, nothing faded or dark. */
 @media print {
   .mbar, .sitebar, .sitebar-mark, .subnav-static, .navsheet, .actionbar, .consent, .ann, .skip,
-  .footer-news, .footer-cols nav, .legal-settings, .home-news, .actions, .btn, .gated, .map-panel { display: none !important; }
+  .footer-news, .footer-cols nav, .legal-settings, .home-jobs, .home-news, .actions, .btn, .gated, .map-panel { display: none !important; }
   .masthead { display: flex !important; justify-content: center; }
   html, body { background: #fff !important; }
   body { padding: 0 !important; }

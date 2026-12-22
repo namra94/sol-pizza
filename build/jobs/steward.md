@@ -92,8 +92,7 @@ The kitchen stops without you. You run the dish station through service, keep th
 - **Pay:** 6,500,000 – 7,500,000 VND gross per month, set on experience.
 - **Service charge & tips:** 2,000,000 – 4,000,000 VND per month from the venue’s 5% service charge and BOH tip pool, paid quarterly, starting once we open.
 - **Typical monthly total:** 8,500,000 – 11,500,000 VND once the estimated service charge share is included.
-- 13-month bonus according to company KPIs.
-- Tết bonus according to company policy.
+- 13-month (Tết) bonus according to company policy.
 - Annual salary review based on performance.
 - **Probation:** 60 days at 100% of pay.
 
@@ -220,8 +219,7 @@ Bếp sẽ dừng lại nếu thiếu bạn. Bạn phụ trách khu rửa bát t
 - **Thu nhập:** 6.500.000 – 7.500.000 VNĐ gross/tháng, tùy kinh nghiệm.
 - **Phí phục vụ & tip:** 2.000.000 – 4.000.000 VNĐ/tháng (từ 5% phí phục vụ của nhà hàng và quỹ tip của bộ phận bếp), chi trả theo quý, bắt đầu khi nhà hàng mở cửa.
 - **Tổng thu nhập hằng tháng (ước tính):** 8.500.000 – 11.500.000 VNĐ (đã bao gồm phần phí phục vụ dự kiến).
-- Thưởng tháng 13 dựa theo chỉ số KPI của công ty.
-- Thưởng Tết theo chính sách công ty.
+- Thưởng tháng 13 (thưởng Tết) theo chính sách công ty.
 - Xét tăng lương hằng năm dựa trên hiệu suất làm việc.
 - **Thử việc:** 60 ngày, hưởng 100% thu nhập.
 

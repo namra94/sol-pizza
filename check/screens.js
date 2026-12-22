@@ -13,7 +13,7 @@ const consent = require('./consent.js');
 
 const WIDTHS = [360, 390, 768, 1024, 1440];
 // (/events/ joins them while it is public: only while an Eclipse edition is coming up)
-const PAGES = ['/', '/menu/', '/menu/wine/', '/menu/bar/', '/about/', '/booking/', '/press/', '/jobs/', '/jobs/waiter/',
+const PAGES = ['/', '/menu/', '/menu/wine/', '/menu/bar/', '/about/', '/booking/', '/press/', '/jobs/', '/jobs/pizza-chef/',
                '/privacy/', '/no-such-page/'];
 
 (async () => {

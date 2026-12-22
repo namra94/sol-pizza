@@ -1,8 +1,8 @@
 // What the guest pages do, in a real browser: the language addresses and the EN · VI
 // choice, the cookie banner (and that nothing optional loads before a yes), the
-// header, the phone bar, the events, the Reservations page and its booking frame, that
-// no two lines sit together on any page, the menus' room on a phone, and that the kitchen
-// and the back office have none of it.
+// header, the phone bar, each role closing at its own time, the events, the Reservations
+// page and its booking frame, that no two lines sit together on any page, the menus' room
+// on a phone, and that the kitchen and the back office have none of it.
 //   node behaviour.js                 the local build (../dist), served by serve.js
 //   node behaviour.js <base URL>      a Preview URL or sol.pizza
 const {chromium} = require('playwright');
@@ -33,6 +33,13 @@ function ways() {
     set.FACEBOOK ? [['https://m.me/' + set.FACEBOOK.replace(/\/$/, '').split(/[/=]/).pop(), 'messenger_click']] : [],
     [['mailto:hello@sol.pizza', 'email_click'], ['https://www.instagram.com/solhanoi/', 'instagram_click']]);
 }
+
+// The roles on /jobs/ and when each closes, from build/jobs-data.json: its own "closes", or the
+// round's. null is open until filled.
+const JOBS = require('../build/jobs-data.json');
+const ROLES = JOBS.roles.filter(r => r.listed !== false).map(r => ({slug: r.slug,
+  closes: 'closes' in r ? r.closes && Date.parse(r.closes) : Date.parse(JOBS.round.closes)}));
+const openAt = (role, time) => role.closes === null || time <= role.closes;
 
 // The Worker's own code (worker/index.js), to ask it something here with no server. Its files
 // are modules and this folder's scripts aren't, so they are loaded from their text.
@@ -312,21 +319,39 @@ async function main() {
     await ctx.close();
   }
   {
-    // A role page: the Apply buttons while its round is open, the phone bar (Book) once it
-    // has closed. Built after the closing instant, the page is closed as it comes; built
-    // before, the head script closes it at that instant (tested on the clock both sides).
-    const closes = new Date(require('../build/jobs-data.json').round.closes);
-    const html = await (await fetch(base + '/jobs/waiter/')).text();
-    const builtClosed = /<html[^>]*class="[^"]*round-closed/.test(html);
-    for (const [when, closedNow] of builtClosed ? [[null, true]] : [[closes.getTime() - 3600e3, false], [closes.getTime() + 3600e3, true]]) {
+    // Each role closes at its own instant (ROLES, above). A role's page has its Apply buttons
+    // while it is open, and the closed note and the phone bar (Book) after; its card on /jobs/
+    // closes with it, and only that card. Built after the instant, they are closed as they come;
+    // built before, a script closes them then (tested on the clock both sides). A role open until
+    // it is filled never closes, and while any role is open, so are the lead on /jobs/, "Build it
+    // with us" on /about/ and "Want to work with us?" on the home page.
+    const sample = ROLES.find(r => r.slug === 'pizza-chef'), pages = [sample].concat(ROLES.filter(r => r.closes === null));
+    const builtClosed = /<html[^>]*class="[^"]*round-closed/.test(await (await fetch(base + '/jobs/pizza-chef/')).text());
+    for (const when of builtClosed ? [Date.now()] : [sample.closes - 3600e3, sample.closes + 3600e3]) {
+      const time = builtClosed ? 'built after the Pizza Chef closed: ' : 'an hour ' + (when < sample.closes ? 'before' : 'after') + ' the Pizza Chef closes: ';
       const {ctx, page} = await visitor({width: 390, height: 844});
       await ctx.addInitScript(consent.store, consent.choice({}, V));
-      if (when) await page.clock.setFixedTime(new Date(when));
-      await page.goto(base + '/jobs/waiter/');
-      const bar = await page.isVisible('.actionbar'), apply = await page.locator('.apply-btn:visible').count();
-      ok(closedNow ? bar && apply === 0 : !bar && apply > 0,
-         'a role page, ' + (builtClosed ? 'built after its round closed' : closedNow ? 'after its round closes' :
-         'while its round is open') + ': ' + (closedNow ? 'the phone bar, no Apply button' : 'Apply, no phone bar'));
+      await page.clock.setFixedTime(new Date(when));
+      for (const role of pages) {
+        await page.goto(base + '/jobs/' + role.slug + '/');
+        const bar = await page.isVisible('.actionbar'), apply = await page.locator('.apply-btn:visible').count(),
+              note = await page.locator('.round-note:visible').count();
+        ok(openAt(role, when) ? !bar && apply > 0 && note === 0 : bar && apply === 0 && note === 1,
+           time + '/jobs/' + role.slug + '/ has ' + (openAt(role, when) ? 'Apply, and no phone bar or closed note' :
+           'the closed note and the phone bar, and no Apply button') + ' (' + apply + ' Apply)');
+      }
+      await page.goto(base + '/jobs/');
+      const cards = await page.$$eval('.role', els => els.map(e => e.id.replace('role-', '') + ': ' +
+        ['.apply-btn', '.round-note'].map(s => [...e.querySelectorAll(s)].some(x => x.offsetParent) ? s : '').join('')).sort().join(', '));
+      ok(cards === ROLES.map(r => r.slug + ': ' + (openAt(r, when) ? '.apply-btn' : '.round-note')).sort().join(', '),
+         time + 'on /jobs/, each role still open has its Apply button, and each closed one says so instead (' + cards + ')');
+      const hiring = ROLES.some(r => openAt(r, when)), calls = [await page.isVisible('.page-lead .round-live')];
+      for (const [p, call] of [['/about/', '[aria-labelledby="s-join"]'], ['/', '.home-jobs']]) {
+        await page.goto(base + p);
+        calls.push(await page.isVisible(call));
+      }
+      ok(calls.every(c => c === hiring), time + (hiring ? 'a role is open, so /jobs/, /about/ and the home page say we’re hiring' :
+         'no role is open, so /jobs/, /about/ and the home page don’t say we’re hiring') + ' (' + calls.join(' ') + ')');
       await ctx.close();
     }
   }
@@ -372,7 +397,7 @@ async function main() {
       await page.goto(base + p, {waitUntil: 'domcontentloaded'});
       return page.$$eval('.sitebar .nav-links a[aria-current]', as => as.map(a => a.textContent.trim() + '=' + a.getAttribute('aria-current')).join(' '));
     };
-    const marks = [await current('/booking/'), await current('/about/'), await current('/menu/wine/'), await current('/jobs/'), await current('/jobs/waiter/')];
+    const marks = [await current('/booking/'), await current('/about/'), await current('/menu/wine/'), await current('/jobs/'), await current('/jobs/pizza-chef/')];
     ok(marks.join(' | ') === 'Reservations=page | About=page | Menu=true |  | ',
        'the current tab: Reservations on /booking/, About on /about/, Menu on the menus, none on the careers pages, which the footer leads to (' +
        marks.join(' | ') + ')');
@@ -1004,6 +1029,7 @@ async function main() {
         old: document.querySelectorAll('.home-paths, [role="tablist"], [role="tab"]').length,
         stacked: kids.every((e, i) => i === 0 || box(e).top >= box(kids[i - 1]).bottom - 1),
         about: (document.querySelector('.home-about a.link-sc') || {getAttribute: () => ''}).getAttribute('href'),
+        jobs: [...document.querySelectorAll('.home-jobs a')].map(a => a.getAttribute('href') + ' ' + a.className).join(', '),
       };
     });
     // (press quotes and the team join them, each in its place, once their content is in)
@@ -1012,11 +1038,17 @@ async function main() {
        (eventsPublic ? at('.after-dark') > 1 && at('.after-dark') < at('.home-news') : at('.after-dark') < 0),
        'home: the hero, About Sol, ' + (eventsPublic ? 'the next Eclipse, ' : '') + 'then the newsletter, last; Visit is on the Reservations page (' +
        home.order + ')');
+    const hiring = ROLES.some(r => openAt(r, Date.now()));
+    ok(hiring ? at('.home-jobs') > at('.home-about') && at('.home-jobs') === at('.home-news') - 1 && home.jobs === '/jobs/ btn btn-outline' :
+                at('.home-jobs') < 0,
+       'home: ' + (hiring ? '“Want to work with us?” sits between About Sol and the newsletter, with one outlined button, to /jobs/ (' + home.jobs + ')' :
+       'no role is open, so no “Want to work with us?”'));
     ok(home.old === 0 && home.stacked, 'home: no row of section cards, tabs or carousel: the sections sit one under another');
     ok(home.fade, 'home: every section below the hero fades in as it comes into view, the hero never');
     ok(home.about === '/about/', 'home: About Sol leads to the About page');
-    // what search engines read: the restaurant in the page's language
     await page.goto(base + '/vi/', {waitUntil: 'load'});
+    if (hiring) ok((await page.getAttribute('.home-jobs a', 'href')) === '/vi/jobs/', 'home: in Vietnamese that button leads to /vi/jobs/');
+    // what search engines read: the restaurant in the page's language
     const ld = await page.$$eval('script[type="application/ld+json"]', ss => ss.map(x => JSON.parse(x.textContent)));
     const rest = ld.find(x => x['@type'] === 'Restaurant');
     ok(rest && rest.address.addressRegion === 'Hà Nội' && rest.url.endsWith('/vi/') && ld.some(x => x['@type'] === 'WebSite'),

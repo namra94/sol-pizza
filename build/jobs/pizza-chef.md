@@ -8,7 +8,7 @@ Kitchen · Full-time · Tây Hồ, Hanoi
 | **Openings** | 2 |
 | **Pay** | 11,000,000 – 14,000,000 VND gross per month, set on experience |
 | **Hours** | Six shifts a week, 48 hours maximum, one rostered day off |
-| **Applications close** | Sunday 20 December 2026 |
+| **Applications close** | Tuesday 29 December 2026 |
 | **Start** | Immediately. The exact date is in your offer letter. |
 
 **You run the oven. Dough, stretch, bake, and a station that stays clean and consistent all night.**
@@ -99,8 +99,7 @@ Pizza is the heart of Sol, and you are the person who puts it on the plate. You 
 - **Pay:** 11,000,000 – 14,000,000 VND gross per month, set on experience.
 - **Service charge & tips:** 2,000,000 – 4,000,000 VND per month from the venue’s 5% service charge and BOH tip pool, paid quarterly, starting once we open.
 - **Typical monthly total:** 13,000,000 – 18,000,000 VND once the estimated service charge share is included.
-- 13-month bonus according to company KPIs.
-- Tết bonus according to company policy.
+- 13-month (Tết) bonus according to company policy.
 - Annual salary review based on performance.
 - **Probation:** 60 days at 85% of pay.
 
@@ -120,7 +119,7 @@ Six shifts a week, 48 hours maximum, one rostered day off. We trade in the eveni
 
 ## How to apply
 
-Applications close Sunday 20 December 2026. Start: immediately. The exact date is in your offer letter. Please don’t hand in your notice at your current job until you have it.
+Applications close Tuesday 29 December 2026. Start: immediately. The exact date is in your offer letter. Please don’t hand in your notice at your current job until you have it.
 
 Send to [jobs@sol.pizza](mailto:jobs@sol.pizza) with the subject line “Pizza Chef — [Your name]”:
 
@@ -143,10 +142,10 @@ Bếp · Toàn thời gian · Tây Hồ, Hà Nội
 | **Số lượng tuyển** | 2 |
 | **Thu nhập** | 11.000.000 – 14.000.000 VNĐ gross/tháng, tùy kinh nghiệm |
 | **Giờ làm** | Sáu ca mỗi tuần, tối đa 48 giờ, một ngày nghỉ theo lịch |
-| **Hạn nộp hồ sơ** | Chủ nhật 20/12/2026 |
+| **Hạn nộp hồ sơ** | Thứ Ba 29/12/2026 |
 | **Ngày bắt đầu** | Đi làm ngay. Ngày cụ thể ghi trong thư mời nhận việc. |
 
-**Bạn phụ trách lò nướng. Làm bột, kéo bột, nướng bánh, và một trạm luôn sạch sẽ, ổn định suốt cả buổi tối.**
+**Bạn phụ trách lò nướng. Làm bột, kéo bột, nướng bánh, và khu vực làm bánh luôn sạch sẽ, ổn định suốt cả buổi tối.**
 
 ## Tóm tắt vị trí
 
@@ -234,8 +233,7 @@ Pizza là trái tim của Sol, và bạn là người đưa pizza lên đĩa. B�
 - **Thu nhập:** 11.000.000 – 14.000.000 VNĐ gross/tháng, tùy kinh nghiệm.
 - **Phí phục vụ & tip:** 2.000.000 – 4.000.000 VNĐ/tháng (từ 5% phí phục vụ của nhà hàng và quỹ tip của bộ phận bếp), chi trả theo quý, bắt đầu khi nhà hàng mở cửa.
 - **Tổng thu nhập hằng tháng (ước tính):** 13.000.000 – 18.000.000 VNĐ (đã bao gồm phần phí phục vụ dự kiến).
-- Thưởng tháng 13 dựa theo chỉ số KPI của công ty.
-- Thưởng Tết theo chính sách công ty.
+- Thưởng tháng 13 (thưởng Tết) theo chính sách công ty.
 - Xét tăng lương hằng năm dựa trên hiệu suất làm việc.
 - **Thử việc:** 60 ngày, hưởng 85% thu nhập.
 
@@ -255,7 +253,7 @@ Sáu ca mỗi tuần, tối đa 48 giờ, một ngày nghỉ theo lịch phân c
 
 ## Cách thức ứng tuyển
 
-Hạn chót nhận hồ sơ: Chủ nhật, ngày 20 tháng 12 năm 2026. Bắt đầu: đi làm ngay. Ngày cụ thể ghi trong thư mời nhận việc. Bạn chưa nên xin nghỉ ở nơi làm việc hiện tại cho đến khi nhận được thư mời.
+Hạn chót nhận hồ sơ: thứ Ba, ngày 29 tháng 12 năm 2026. Bắt đầu: đi làm ngay. Ngày cụ thể ghi trong thư mời nhận việc. Bạn chưa nên xin nghỉ ở nơi làm việc hiện tại cho đến khi nhận được thư mời.
 
 Vui lòng gửi hồ sơ đến [jobs@sol.pizza](mailto:jobs@sol.pizza) với tiêu đề “Pizza Chef — [Tên của bạn]”, bao gồm:
 

@@ -8,14 +8,14 @@ Kitchen · Full-time · Tây Hồ, Hanoi
 | **Openings** | 1 |
 | **Pay** | 25,000,000 VND gross per month |
 | **Hours** | Six shifts a week, 48 hours maximum, one rostered day off |
-| **Applications close** | Sunday 20 December 2026 |
-| **Start** | Immediately. The exact date is in your offer letter. |
+| **Applications close** | When the role is filled |
+| **Start** | Flexible, before or after Tết. The exact date is in your offer letter. |
 
 **We are looking for a Sous Chef who is genuinely obsessed with dough. You will own our fermentation programme and run the kitchen day to day, reporting to the owner.**
 
 ## The role in short
 
-A hands-on role in a small, tight kitchen — you will be on the bench every service. You report to the owner and run the kitchen day to day: you work with the owner in English every day and lead the team in Vietnamese. Joining now means joining before we open the new space, shaping the pizza programme rather than inheriting one.
+A hands-on role in a small, tight kitchen — you will be on the bench every service. You report to the owner and run the kitchen day to day: you work with the owner in English every day and lead the team in Vietnamese. You shape the pizza programme with us rather than inheriting one.
 
 - **Own the dough.** Mixing, bulk fermentation, balling, cold retard and proof management, with daily temperature and hydration logs.
 - **Run the wood-fired oven.** Fire management, deck temperature and bake consistency from the first pizza to the last.
@@ -97,7 +97,7 @@ Six shifts a week, 48 hours maximum, one rostered day off. Split shifts, evening
 
 - **Pay:** 25,000,000 VND gross per month.
 - **Service charge & tips:** 2,000,000 – 4,000,000 VND per month from the venue’s 5% service charge and BOH tip pool, paid quarterly, starting once we open.
-- **Tết bonus** according to company policy.
+- **13-month (Tết) bonus** according to company policy.
 - **Annual salary review** based on performance.
 - **A typical month:** 27,000,000 – 29,000,000 VND once service charge is included.
 - **Probation:** 30 days at 85% of pay.
@@ -114,7 +114,7 @@ Six shifts a week, 48 hours maximum, one rostered day off. Split shifts, evening
 
 ## How to apply
 
-Applications close Sunday 20 December 2026. Start: immediately. The exact date is in your offer letter. Please don’t hand in your notice at your current job until you have it.
+We take applications until the role is filled. Start: flexible, before or after Tết. The exact date is in your offer letter. Please don’t hand in your notice at your current job until you have it.
 
 Send to [jobs@sol.pizza](mailto:jobs@sol.pizza) with the subject line “Sous Chef — [Your name]”:
 
@@ -137,14 +137,14 @@ Bếp · Toàn thời gian · Tây Hồ, Hà Nội
 | **Số lượng tuyển** | 1 |
 | **Thu nhập** | 25.000.000 VNĐ gross/tháng |
 | **Giờ làm** | Sáu ca mỗi tuần, tối đa 48 giờ, một ngày nghỉ theo lịch |
-| **Hạn nộp hồ sơ** | Chủ nhật 20/12/2026 |
-| **Ngày bắt đầu** | Đi làm ngay. Ngày cụ thể ghi trong thư mời nhận việc. |
+| **Hạn nộp hồ sơ** | Đến khi tuyển được người |
+| **Ngày bắt đầu** | Linh hoạt, trước hoặc sau Tết. Ngày cụ thể ghi trong thư mời nhận việc. |
 
 **Chúng tôi tìm một Bếp phó thực sự đam mê bột. Bạn sẽ phụ trách chương trình lên men bột và điều hành bếp hằng ngày, báo cáo cho chủ nhà hàng.**
 
 ## Tóm tắt vị trí
 
-Một vị trí trực tiếp đứng bếp trong một căn bếp nhỏ, gọn — bạn có mặt bên bàn bếp trong mọi ca. Bạn báo cáo cho chủ nhà hàng và điều hành bếp hằng ngày: bạn làm việc với chủ nhà hàng bằng tiếng Anh mỗi ngày và dẫn dắt đội bếp bằng tiếng Việt. Gia nhập lúc này nghĩa là bạn tham gia trước khi không gian mới khai trương, cùng định hình chương trình pizza thay vì tiếp quản một chương trình có sẵn.
+Một vị trí trực tiếp đứng bếp trong một căn bếp nhỏ, gọn — bạn có mặt bên bàn bếp trong mọi ca. Bạn báo cáo cho chủ nhà hàng và điều hành bếp hằng ngày: bạn làm việc với chủ nhà hàng bằng tiếng Anh mỗi ngày và dẫn dắt đội bếp bằng tiếng Việt. Bạn cùng chúng tôi định hình chương trình pizza thay vì tiếp quản một chương trình có sẵn.
 
 - **Làm chủ bột.** Trộn bột, ủ khối (bulk fermentation), chia viên, ủ lạnh và kiểm soát quá trình ủ, ghi nhật ký nhiệt độ và tỷ lệ nước (hydration) hằng ngày.
 - **Vận hành lò củi.** Kiểm soát lửa, nhiệt độ mặt lò và độ đồng đều khi nướng, từ chiếc pizza đầu tiên đến chiếc cuối cùng.
@@ -226,7 +226,7 @@ Sáu ca mỗi tuần, tối đa 48 giờ, một ngày nghỉ theo lịch phân c
 
 - **Thu nhập:** 25.000.000 VNĐ gross/tháng.
 - **Phí phục vụ & tip:** 2.000.000 – 4.000.000 VNĐ/tháng (từ 5% phí phục vụ của nhà hàng và quỹ tip của bộ phận bếp), chi trả theo quý, bắt đầu khi nhà hàng mở cửa.
-- **Thưởng Tết** theo chính sách công ty.
+- **Thưởng tháng 13 (thưởng Tết)** theo chính sách công ty.
 - **Xét tăng lương hằng năm** dựa trên hiệu suất làm việc.
 - **Một tháng thông thường:** 27.000.000 – 29.000.000 VNĐ (đã bao gồm phí phục vụ).
 - **Thử việc:** 30 ngày, hưởng 85% thu nhập.
@@ -243,7 +243,7 @@ Sáu ca mỗi tuần, tối đa 48 giờ, một ngày nghỉ theo lịch phân c
 
 ## Cách thức ứng tuyển
 
-Hạn chót nhận hồ sơ: Chủ nhật, ngày 20 tháng 12 năm 2026. Bắt đầu: đi làm ngay. Ngày cụ thể ghi trong thư mời nhận việc. Bạn chưa nên xin nghỉ ở nơi làm việc hiện tại cho đến khi nhận được thư mời.
+Chúng tôi nhận hồ sơ đến khi tuyển được người. Bắt đầu: linh hoạt, trước hoặc sau Tết. Ngày cụ thể ghi trong thư mời nhận việc. Bạn chưa nên xin nghỉ ở nơi làm việc hiện tại cho đến khi nhận được thư mời.
 
 Vui lòng gửi hồ sơ đến [jobs@sol.pizza](mailto:jobs@sol.pizza) với tiêu đề “Sous Chef — [Tên của bạn]”, bao gồm:
 
