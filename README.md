@@ -16,7 +16,7 @@ come" and `README-DEPLOY.md`).
 
 | Route (English; Vietnamese under `/vi/`) | Page | On sol.pizza |
 | --- | --- | --- |
-| `/` | Home, one long page: the hero (Book a table, See the menu) with the opening date or today's hours; then About Sol, which leads to `/about/`; the next Eclipse, when one is coming up; and the newsletter, last | Public (press quotes and the team wait for their content) |
+| `/` | Home, one long page: the hero (Book a table, See the menu) with the opening date or today's hours; then About Sol, which leads to `/about/`; the next Eclipse, when one is coming up; "Want to work with us?", which leads to `/jobs/`, while a role is open; and the newsletter, last | Public (press quotes and the team wait for their content) |
 | `/about/` | About: the restaurant introduction and our story (the old `/story/` redirects here). The home page's About section leads here too | Public |
 | `/menu/` | Menu: Food | Public |
 | `/menu/wine/` | Menu: Wine (the old `/wine/` redirects here) | Public |
@@ -28,7 +28,7 @@ come" and `README-DEPLOY.md`).
 | `/press/` | Press: the facts, the logo to download, photographs (waiting) and who to ask | Public |
 | `/gift-cards/` | Gift cards: values, how long a card lasts, how to buy | Waits for its facts (`WAITING`) |
 | `/jobs/` | Work with us: the opening-team cards, plus the role pages under `/jobs/` | Public |
-| `/jobs/<slug>/` | The opening-team roles listed this round: `sous-chef`, `pizza-chef`, `commis`, `steward`, `waiter`. The three sitting it out have no page: `host` and `bartender`, named on `/jobs/` under "Not open right now", and `restaurant-supervisor`. Their addresses go to `/jobs/` with a 302 ("Jobs", below). The old addresses of the Kitchen Porter, the Server, the Pizzaiolo and the Line Cook go to `steward`, `waiter`, `pizza-chef` and `commis` with a 301 (`src/_redirects`) | Public |
+| `/jobs/<slug>/` | The opening-team roles listed this round: `sous-chef`, `pizza-chef`, `line-cook`, `commis`. The five sitting it out have no page: `steward`, `waiter`, `host` and `bartender`, named on `/jobs/` under "Not open right now", and `restaurant-supervisor`. Their addresses go to `/jobs/` with a 302 ("Jobs", below), and so do the old ones of the Kitchen Porter (now the Steward) and the Server (now the Waiter) until those two are back; the Pizzaiolo's go to `pizza-chef` with a 301 (`src/_redirects`) | Public |
 | `/jobs/<slug>` | The filled role, under "Recently filled": `restaurant-accountant`. Its description is in English only: the Vietnamese page says so, in Vietnamese, above the English text | Public, `noindex` |
 | `/login/` | The site password's sign-in page, with a link to careers (below) | Only while `SITE_PASSWORD` is set, `noindex` |
 | `/privacy/` | Privacy and cookies, two notices on one page: the applicant privacy notice first (this is the address in the job descriptions and ads; `/privacy/#vi` opens `/vi/privacy/`), then the cookie notice, at `#cookies`: what the site keeps in the browser, and the choice | Public, `noindex`, open while the site password is on |
@@ -55,11 +55,12 @@ the right. Once the big logo has scrolled away, a small one fades in at the left
 red **Book** button before EN · VI; like the Reservations tab, it goes to the booking page
 in the same language. (At the top of a page the bar has no Book button: it would sit alone
 at one side, and the home page's own Book a table is in view.) Careers and Events have no
-tab: the footer leads to both, and the home page shows the next event when there is one. On
-phones and tablets (below 1024px wide): a slim bar with EN · VI, the logo and the menu
-button, and at the foot of the window a bar with Book, Call on English pages and Zalo on
-Vietnamese ones, and Directions, hidden on the booking page, and on the role pages while a
-hiring round is open (they have the Apply bar then). Menu keeps its Food / Wine / Bar tabs.
+tab: the footer leads to both, and the home page shows the next event when there is one,
+and "Want to work with us?" while a role is open. On phones and tablets (below 1024px
+wide): a slim bar with EN · VI, the logo and the menu button, and at the foot of the
+window a bar with Book, Call on English pages and Zalo on Vietnamese ones, and
+Directions, hidden on the booking page, and on a role's page while the role is open (it
+has the Apply bar then). Menu keeps its Food / Wine / Bar tabs.
 The footer has the newsletter sign-up (on the home page it's in the page instead),
 Instagram, Facebook and any other address in `SOCIAL`, and lists Menu, About, Reservations,
 Events (while it's public), Careers, Press and Privacy & cookies (one link, for the page
@@ -208,9 +209,9 @@ for names, roles, portraits and a few lines: no one is named on the site until t
 Eclipse, Sol's popup series, lives in `build/events-data.json`: one entry per edition,
 with its nights, and once we have them its line, times, chefs, menu, price and how to
 book (the file explains each field). `/events/` lists the editions coming up, then the
-past ones; the home page shows the next one, after dark, between About Sol and the
-newsletter. An edition counts as coming up
-until 23:59 on its last night, Hanoi time, and the browser moves it to Past then, so
+past ones; the home page shows the next one, after dark, straight after About Sol. An
+edition counts as coming up until 23:59 on its last night, Hanoi time, and the browser
+moves it to Past then, so
 nothing waits for a rebuild (an edition that runs past midnight, `18:00–01:00`, ends at
 its closing time). Its own page, `/events/<slug>/`, goes live once its line (`summary_en`,
 `summary_vi`) is in; until then it's listed with its dates. A new edition is just a new
@@ -400,47 +401,70 @@ newsletter"), and take people off it when they ask.
 
 ### Jobs
 
-The opening team is eight roles in `build/jobs-data.json`. Round 4, which closes on
-Sunday 20 December 2026, lists five of them: Sous Chef, Pizza Chef, Commis, Steward
-and Waiter / Waitress. The Host and the Bartender sit it out and are named under "Not
-open right now"; the Restaurant Supervisor (hired) sits it out unnamed ("Taking a role
-off for a round", below). Each listed role has a
-card on `/jobs/` (grouped by the data's `sections`: Leading the floor / Kitchen /
-Front of house; a section with no listed role isn't shown) and a page at
-`/jobs/<slug>/` in both languages:
+The opening team is nine roles in `build/jobs-data.json`. Round 5, posted on 22 December
+2026 to match the hiring ads of that day, lists four of them, all in the kitchen: Sous
+Chef, Pizza Chef, Line Cook and Commis. The Sous Chef is open until filled; the other
+three close on Tuesday 29 December 2026 at 23:59. The Steward, the Waiter / Waitress,
+the Host and the Bartender sit it out and are named under "Not open right now"; the
+Restaurant Supervisor (hired) sits it out unnamed ("Taking a role off for a round",
+below). Each listed role has a card on `/jobs/` (grouped by the data's `sections`:
+Leading the floor / Kitchen / Front of house; a section with no listed role isn't shown)
+and a page at `/jobs/<slug>/` in both languages:
 
-- `build/jobs-data.json`: the round (posted, closing instant, start, service
-  charge estimate, and `not_open`, the roles sitting it out that `/jobs/` still
-  names) and each role's slug, section, openings, pay (`base`: a band, or the same
-  figure twice for a fixed pay, shown once), card line and apply question, English
-  and Vietnamese, plus its `email` if its applications don't go to jobs@sol.pizza,
-  its `subject` if the subject line doesn't start with its description's title
-  (`Sous Chef — ` for "Sous Chef, English-speaking"), and `"listed": false` if it
-  sits the round out. The cards, the closing script, the share cards, the meta
+- `build/jobs-data.json`: the round (posted, closing instant, start, service charge
+  estimate, and `not_open`, the roles sitting it out that `/jobs/` still names) and each
+  role's slug, section, openings, pay (`base`: a band, or the same figure twice for a
+  fixed pay, shown once), card line and apply question, English and Vietnamese, plus its
+  own `closes`, `starts_label` and `starts_label_vi` if they aren't the round's
+  ("Closing dates and starts", below), its `email` if its applications don't go to
+  jobs@sol.pizza, its `subject` if the subject line doesn't start with its description's
+  title (`Sous Chef — ` for "Sous Chef, English-speaking"), and `"listed": false` if it
+  sits the round out. The cards, the closing scripts, the share cards, the meta
   descriptions and the `JobPosting` take their dates and figures from here.
-- `build/jobs/<slug>.md`: the job description word for word, the English block
-  then the Vietnamese one (`# ` title, the eyebrow line, the facts table, the
-  bold standfirst, then `##` / `###` headings, paragraphs and `- ` lists). Its
-  text carries the same dates and figures, so edit it alongside the data. The
-  build stops if they disagree: the facts table's pay (the Pay / Thu nhập row),
-  openings, closing date and start, every pay band in the text (each must be the
-  pay, the service charge estimate or the total), because the ads quote the same
-  numbers, every email address in the text (each must be the role's own), and the
-  subject line in How to apply (it must be the one the Apply buttons use).
+- `build/jobs/<slug>.md`: the job description word for word, the English block then the
+  Vietnamese one (`# ` title, the eyebrow line, the facts table, the bold standfirst,
+  then `##` / `###` headings, paragraphs and `- ` lists). Its text carries the same
+  dates and figures, so edit it alongside the data. The build stops if they disagree:
+  the facts table's pay (the Pay / Thu nhập row), openings, closing date and start (the
+  role's own, or the round's), every pay band in the text (each must be the pay, the
+  service charge estimate or the total), because the ads quote the same numbers, every
+  email address in the text (each must be the role's own), and the subject line in How
+  to apply (it must be the one the Apply buttons use). It doesn't read the dates in the
+  first lines of How to apply: change those by hand.
+
+**Closing dates and starts.** A role closes with the round (`closes`, an instant in
+Hanoi time) unless it has a `closes` of its own. `"closes": null` is open until filled,
+like the Sous Chef: the facts row then reads "When the role is filled" / "Đến khi tuyển
+được người" and the card "Open until filled" / "Nhận hồ sơ đến khi tuyển được người",
+its `JobPosting` has no `validThrough`, its descriptions for search and sharing give no
+closing date, and nothing closes it by itself: once it's filled, take it off (below).
+The round's start can be approximate. `starts` is a plain date (`2026-10-12`), or, while
+the date isn't fixed, any `starts` (`2026-12`) with `starts_label` and `starts_label_vi`
+(`Immediately`, `Đi làm ngay`). The label is then all that shows: the cards read "Start
+immediately" / "Bắt đầu: đi làm ngay", and each description's Start row must begin with
+it. A role can have the two labels of its own, as the Sous Chef does
+(`Flexible, before or after Tết`).
+
+**Extending the round.** Change the round's `closes` in `build/jobs-data.json`, then the
+date in the description of each role that closes with it, twice in each language: in the
+facts table (Applications close / Hạn nộp hồ sơ) and in the first line of How to apply.
 
 **Taking a role off for a round.** Give the role `"listed": false` in
 `build/jobs-data.json`. It keeps its data and its `build/jobs/<slug>.md` for a later
-round, but the build leaves it out in both languages: no card, no page, no
-`JobPosting`, no sitemap entry. The build doesn't check its description either, which
-still gives the dates of the last round it ran in. Its addresses (`/jobs/<slug>`,
-`/jobs/<slug>/`, `/vi/jobs/<slug>`, `/vi/jobs/<slug>/`, and each with `.html`, where
-September's role pages lived) go to `/jobs/` or `/vi/jobs/` with a 302, not a 301,
-because the role can come back: both builds write those rules at the head of
-`dist/_redirects`, from the flag (`role_redirects()` in `build/gen.py`), and the
-public build stops if a page links to one of them. To bring the role back, delete the
-line and bring the dates in its description up to the round's (the build stops until
-they agree). A role is either here or under "Recently filled" (`ROLES` in
-`build/gen.py`), never both: the build stops if it is in both.
+round, but the build leaves it out in both languages: no card, no page, no `JobPosting`,
+no sitemap entry. The build doesn't check its description either, which still gives the
+dates of the last round it ran in. Its addresses (`/jobs/<slug>`, `/jobs/<slug>/`,
+`/vi/jobs/<slug>`, `/vi/jobs/<slug>/`, and each with `.html`, where September's role
+pages lived) go to `/jobs/` or `/vi/jobs/` with a 302, not a 301, because the role can
+come back: both builds write those rules at the head of `dist/_redirects`, from the flag
+(`role_redirects()` in `build/gen.py`), and the public build stops if a page links to
+one of them. An old address in `src/_redirects` that leads to the role goes to `/jobs/`
+or `/vi/jobs/` with a 302 too, by hand, as the Kitchen Porter's and the Server's do now:
+the public build stops while one leads to a page that isn't built. To bring the role
+back, delete the line, bring the dates in its description up to the round's (the build
+stops until they agree), and point those old addresses back to its page. A role is
+either here or under "Recently filled" (`ROLES` in `build/gen.py`), never both: the
+build stops if it is in both.
 
 **Naming a role that isn't open.** A role sitting the round out can still show on
 `/jobs/`: put its slug in the round's `not_open`, and it is listed under "Not open
@@ -459,28 +483,26 @@ out of the data and `build/jobs/` (git keeps it), and its addresses go to the ne
 page with a 301 in `src/_redirects`, as for a rename. Don't leave it in with
 `"listed": false`: the 302s the build writes for it go first in `dist/_redirects`,
 and would win. In December 2026 the Pizza Chef and the Commis replaced the Pizzaiolo
-and the Line Cook.
-
-The start can be approximate. `starts` is a plain date (`2026-10-12`), or, while the
-date isn't fixed, any `starts` (`2026-12`) with `starts_label` and `starts_label_vi`
-(`Immediately`, `Đi làm ngay`). The label is then all that shows: the cards read
-"Start immediately" / "Bắt đầu: đi làm ngay", and each description's Start row must
-begin with it.
+and the Line Cook. The Line Cook came back on 22 December as a role of its own: its
+description from git, its data, and its lines out of `src/_redirects`, which would have
+opened the Commis instead. A browser that saved one of those 301s may still go there.
 
 Apply buttons open an email to the role's address, its `email` or else jobs@sol.pizza,
-with the subject (`Waiter — `) and a body in the page's language. A click on an
+with the subject (`Line Cook — `) and a body in the page's language. A click on an
 applications address is a Meta `Lead` (`src/pixel.js`, `build/design/site.js`): a new
 address goes in both.
 Under the Apply buttons at the top and end of a role page, a quiet line gives the
 address and the subject as text, with a Copy button, for a computer with no email app.
-After the closing instant a small script in the page head shows "Applications for this
-round closed…" on the cards and pages, hides every Apply button and that line, and takes
-"We're hiring now" off `/jobs/` and "Build it with us" off `/about/`; a build after the
-closing instant leaves them out altogether. To check it, set `closes` to yesterday,
-build with `JOBS_ALLOW_DATE_DRIFT=1 npm run build` (the descriptions still say 20
-December), look, and set it back. The Vietnamese role pages (`/vi/jobs/<slug>/`) have a
-Vietnamese share card: link job ads for Vietnamese speakers there. Each page carries a
-`JobPosting` for search.
+Each role closes at its own instant: a small script in its page's head, and one after
+the cards on `/jobs/`, show "Applications for this round closed…" on its page and its
+card and hide its Apply buttons and that line. "We're hiring now" on `/jobs/`, "Build it
+with us" on `/about/` and "Want to work with us?" on the home page stay while any listed
+role is open, and go with the last one. A build after the instant leaves them out
+altogether. To check it, set the round's `closes` to yesterday, build with
+`JOBS_ALLOW_DATE_DRIFT=1 npm run build` (the descriptions still say 29 December), look,
+and set it back: three roles are closed, and the Sous Chef and the home page's section
+are not. The Vietnamese role pages (`/vi/jobs/<slug>/`) have a Vietnamese share card:
+link job ads for Vietnamese speakers there. Each page carries a `JobPosting` for search.
 
 Filled roles are listed under "Recently filled" and link to their pages, which
 are the original pages in `src/jobs/` re-wrapped in the site design with their
@@ -702,8 +724,8 @@ build/menu-data.json    food, wine, bar (and their prices, once set)
 build/events-data.json  Eclipse: each edition, its nights and details
 build/media.json        every photograph: its name in R2, size, alt text, credit, focus, slots
 build/media_tool.py     the photos' helper: the slots, and a new photo's entry (no installs)
-build/jobs-data.json    the opening-team round and its eight roles
-build/jobs/             the eight job descriptions, English and Vietnamese (Markdown)
+build/jobs-data.json    the opening-team round and its nine roles
+build/jobs/             the nine job descriptions, English and Vietnamese (Markdown)
 build/announcements.json  the line across the top of every page, with its dates
 build/design/           tokens.css, printed-menu.css (the design), site.css (repo
                         additions), site.js (header, EN · VI, cookie banner, analytics,

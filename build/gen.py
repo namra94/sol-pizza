@@ -997,8 +997,8 @@ def head(rec, lang):
     lines = [
         '<!DOCTYPE html>',
         '<html lang="%s" data-brand-fonts="%s"%s>' % (lang, BRAND_FONTS, (' class="%s"' % ' '.join(
-            c for c, on in (('is-open', SITE_STATE == 'open'), ('round-closed', ROUND_OVER)) if on)
-            if SITE_STATE == 'open' or ROUND_OVER else '')),
+            c for c, on in (('is-open', SITE_STATE == 'open'), ('round-closed', rec['closed'])) if on)
+            if SITE_STATE == 'open' or rec['closed'] else '')),
         '<head>',
         '<meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
@@ -1301,8 +1301,8 @@ def actionbar():
     """The phone bar (narrow screens): Book (while the booking page is public), then, once
     online booking is live (CONTACT_LIVE), Call on English pages and Zalo on Vietnamese
     ones (Call there too if ZALO is emptied), then Directions. Not on /booking/ (it is the
-    booking page), and on a role page only once its hiring round has closed (until then it
-    has the Apply bar)."""
+    booking page), and on a role page only once the role has closed (until then it has the
+    Apply bar)."""
     book = ('<a class="btn btn-red" href="/booking/#book" data-track="book_click">%s</a>' % BOOK_SHORT
             if live('booking') else '')
     call = ''
@@ -1353,7 +1353,7 @@ PAGES = []      # every page this build makes, in order: what page() and kitchen
 
 
 def page(path, body_class, title, desc, main, cur=None, og=None, ogtype='website', extra='', body_attrs='',
-         index=True, verbatim=False, og_text=None, bar=True, switch=None, news=True, bare=False):
+         index=True, verbatim=False, og_text=None, bar=True, switch=None, news=True, bare=False, closed=False):
     """A guest page, written in English at path and in Vietnamese at /vi/path. title and
     desc are (English, Vietnamese) pairs; og_text, when the share card's words differ from
     them: ((English title, description), (Vietnamese title, description)).
@@ -1362,8 +1362,9 @@ def page(path, body_class, title, desc, main, cur=None, og=None, ogtype='website
     switch: where EN · VI lead, if not to this page in each language (the 404 page).
     verbatim: leave main's text exactly as it is (the privacy notice).
     bare: main alone, with no header, footer, cookie banner or site.js, so no analytics
-    (the site password's sign-in page). A page that isn't public yet (HIDDEN) is built
-    but not written, so a mistake in it still stops the public build."""
+    (the site password's sign-in page). closed: a jobs page built after its role, or every
+    role, has closed (<html class="round-closed">, site.css). A page that isn't public yet
+    (HIDDEN) is built but not written, so a mistake in it still stops the public build."""
     en_href, vi_href = switch or (lang_path(path, 'en'), lang_path(path, 'vi'))
     if path in WAITING:         # a whole page waiting for its content: labelled in the full build
         key, what = WAITING[path]
@@ -1392,7 +1393,7 @@ def page(path, body_class, title, desc, main, cur=None, og=None, ogtype='website
     # extra: <head> lines, as a string, a function of the language, or a list of either
     extra = extra if isinstance(extra, list) else [extra]
     rec = dict(path=path, kitchen=False, title=title, desc=desc, og=og, ogtype=ogtype, extra=extra,
-               index=index, og_text=og_text, body=body, hidden=hidden(path), bare=bare)
+               index=index, og_text=og_text, body=body, hidden=hidden(path), bare=bare, closed=closed)
     PAGES.append(rec)
     return rec
 
@@ -1747,7 +1748,9 @@ def website_ld(lang):
 # full width and each fading in as it comes into view (.reveal):
 #   About Sol       what Sol is and the lines on closing Sol Pizza, leading to /about/
 #   press quotes    once we have them
-#   news and events the next Eclipse when one is coming up, and the newsletter, last
+#   the next Eclipse, when one is coming up
+#   Want to work with us?   the way to /jobs/, while a role is open (home_jobs())
+#   the newsletter, last
 #   our team        after it, waiting for its content
 # Visit, which was the last section for a while, is on the Reservations page
 # (visit_section()). No row of cards, tabs or carousel.
@@ -1807,6 +1810,20 @@ def home_team():
     return '<div class="wrap reveal">%s</div>' % team if team else ''
 
 
+def home_jobs():
+    """Want to work with us? (Linh, December 2026: hiring easy to find without going to the
+    footer.) A small centred section that leads to /jobs/, its button outlined so Book a
+    table stays the main one. Only while a role is open: a build after the last one closes
+    leaves it out, and closing_script() takes it off at that instant."""
+    if not HIRING:
+        return ''
+    return ('<section class="home-jobs closing wrap reveal round-live" aria-labelledby="s-jobs"><h2 id="s-jobs">%s</h2>'
+            '<p>%s</p><a class="btn btn-outline" href="/jobs/">%s</a></section>\n'
+            % (t('Want to work with us?', 'Bạn muốn làm việc cùng Sol?'),
+               t('We’re hiring for the kitchen, and every application gets a reply.',
+                 'Bếp của chúng tôi đang tuyển người, và mọi hồ sơ đều được phản hồi.'), SEE_ROLES))
+
+
 def build_home():
     # The lines on closing Sol Pizza, before and after we open (by_state(): in the browser
     # on the day)
@@ -1842,7 +1859,7 @@ def build_home():
   {about_link}</div>
 </section>
 {press}{next_event}
-<div class="wrap reveal">{news}</div>
+{jobs}<div class="wrap reveal">{news}</div>
 {team}</main>
 """.format(
         eyebrow=t('Italian-American · Tây Hồ, Hanoi', 'Ẩm thực Ý–Mỹ · Tây Hồ, Hà Nội'),
@@ -1865,13 +1882,15 @@ def build_home():
                     % t('Read our story', 'Đọc câu chuyện của chúng tôi') if live('about') else ''),
         press='<div class="wrap reveal">%s</div>\n' % press if press else '',
         next_event=next_event(),
+        jobs=home_jobs(),
         news=newsletter('home-news offer', 'btn btn-red'),
         team=team + '\n' if team else '',
     )
     return page('/', 'page-home',
                 ('Sol — Italian-American restaurant in Tây Hồ, Hanoi',
                  'Sol — Nhà hàng Ý–Mỹ tại Tây Hồ, Hà Nội'),
-                HOME_DESC, main, og='home', extra=[preload('home-hero'), schema, website_ld], news=False)
+                HOME_DESC, main, og='home', news=False,
+                extra=[preload('home-hero'), schema, website_ld, closing_script(LAST_CLOSES) if HIRING else ''])
 
 
 # ==========================================================================
@@ -2229,17 +2248,17 @@ def build_about():
                         'là một nguyên tắc — chất lượng món ăn là điều không thể thỏa hiệp.'),
                       ' when-pre' if OPENING_DATE else ''))
     intro = [x if isinstance(x, tuple) else (x, '') for x in intro]
-    # "Build it with us" while a hiring round is open (build/jobs-data.json); the head
-    # script (ROUND_SCRIPT) takes it off at the round's closing instant.
+    # "Build it with us" while a role is open (build/jobs-data.json); the head script
+    # (closing_script()) takes it off when the last of them closes.
     join = ''
-    if datetime.now().astimezone() < CLOSES:
+    if HIRING:
         join = ('<div class="wrap round-live"><section class="offer" aria-labelledby="s-join"><h3 id="s-join">%s</h3>'
                 '<p>%s</p><a class="btn btn-red" href="/jobs/">%s</a></section></div>' % (
                     t('Build it with us', 'Cùng chúng tôi dựng nên Sol'),
-                    t('We’re hiring for the kitchen and the floor before we open. If you want to be on the '
-                      'first team in the new room, start here.',
-                      'Chúng tôi đang tuyển cho cả bếp và khu phục vụ trước ngày khai trương. Nếu bạn muốn là '
-                      'một phần của đội ngũ đầu tiên, các vị trí đang mở ở đây.'),
+                    t('We’re hiring for the kitchen before we open. If you want to be on the first team in '
+                      'the new room, start here.',
+                      'Chúng tôi đang tuyển cho bếp trước ngày khai trương. Nếu bạn muốn là một phần của đội '
+                      'ngũ đầu tiên, các vị trí đang mở ở đây.'),
                     SEE_ROLES))
     main = '\n'.join([
         '<main id="main">',
@@ -2312,7 +2331,7 @@ def build_about():
                  'wood-fired oven on Quang An.',
                  'Chúng tôi đóng cửa Sol Pizza để xây dựng Sol: căn bếp rộng hơn, một quầy bar đúng '
                  'nghĩa và lò củi Pavesi trên phố Quảng An.'),
-                main, cur='about', og='story', extra=ROUND_SCRIPT if join else '')
+                main, cur='about', og='story', extra=closing_script(LAST_CLOSES) if join else '')
 
 
 # ==========================================================================
@@ -2767,11 +2786,12 @@ def build_event(e):
 # WORK WITH US  /jobs/
 # The opening team (build/jobs-data.json): a card each on /jobs/, grouped by its
 # sections, and a page each at /jobs/<slug>/ in both languages, its
-# job description word for word from build/jobs/<slug>.md. The round's closing
-# instant is in the data once; after it, the cards and pages say the round has
-# closed and hide their Apply buttons (ROUND_SCRIPT). A role with "listed": false
-# sits the round out: nothing is built from it, and its addresses go to /jobs/
-# (UNLISTED_ROLES, role_redirects()).
+# job description word for word from build/jobs/<slug>.md. Each role closes at its
+# own instant, the round's unless it has one ("closes" in the data; null is open
+# until filled): after it, its card and its page say so and hide their Apply buttons
+# (CARDS_SCRIPT, closing_script()). A role with "listed": false sits the round out:
+# nothing is built from it, and its addresses go to /jobs/ (UNLISTED_ROLES,
+# role_redirects()).
 # Filled roles are listed under "Recently filled" and link to their pages, which
 # are re-wrapped from src/jobs/*.html with the copy untouched (ROLES).
 # ==========================================================================
@@ -2786,20 +2806,15 @@ ROLES = [
 
 # Promises nothing the opening-team job descriptions don't (checked 24 Sep 2026):
 # the service charge starts once we open. WSET funding is the Restaurant Supervisor's
-# alone (8 Nov 2026), so it isn't here: this list is "in any role". The 13th-month bonus
-# isn't the Sous Chef's (December 2026: the Sous Chef's pay is the whole package), so its
-# line says so; the Tết bonus is every role's.
+# alone (8 Nov 2026), so it isn't here: this list is "in any role". One bonus, not two: the
+# 13-month bonus is the Tết bonus, for every role, the Sous Chef included (22 Dec 2026).
 BENEFITS = [
     ('A share of the 5% service charge and the tip pool for floor and kitchen roles, paid quarterly, '
      'starting once we open.',
      'Một phần trong 5% phí phục vụ và quỹ tip cho các vị trí phục vụ và bếp, trả hàng quý, bắt đầu '
      'khi nhà hàng mở cửa.'),
-    ('A 13th-month bonus based on company KPIs in every role except the Sous Chef, and a salary review '
-     'every year based on performance.',
-     'Thưởng tháng 13 theo KPI công ty ở mọi vị trí trừ Bếp phó, và xét tăng lương hàng năm theo hiệu quả '
-     'công việc.'),
-    ('Tết bonus according to company policy.',
-     'Thưởng Tết theo chính sách công ty.'),
+    ('A 13-month (Tết) bonus according to company policy, and a salary review every year based on performance.',
+     'Thưởng tháng 13 (thưởng Tết) theo chính sách công ty, và xét tăng lương hàng năm theo hiệu quả công việc.'),
     ('Full statutory insurance — BHXH, BHYT and BHTN — from the day your labour contract starts.',
      'Đầy đủ bảo hiểm theo luật — BHXH, BHYT, BHTN — từ ngày hợp đồng lao động bắt đầu.'),
     ('12 days’ paid annual leave, plus one extra day for every 3 years with us, subject to company policy.',
@@ -2821,32 +2836,55 @@ def role_path(r):
 JOBS = json.loads(read(os.path.join(HERE, 'jobs-data.json')))
 ROUND = JOBS['round']
 JOBS_EMAIL = 'jobs@sol.pizza'
-CLOSES = datetime.fromisoformat(ROUND['closes'])       # Hanoi time, with its offset
-# Built after the closing instant: the pages are closed as built (<html class="round-closed">,
-# no Apply buttons), not only once ROUND_SCRIPT runs
-ROUND_OVER = datetime.now().astimezone() >= CLOSES
+ROUND_CLOSES = datetime.fromisoformat(ROUND['closes'])       # Hanoi time, with its offset
 SERVICE = ROUND['service_charge']
+# A role open until filled has no closing date: what its description's closing row says
+# instead, and what its card does (English, Vietnamese)
+UNTIL_FILLED_ROW = ('When the role is filled', 'Đến khi tuyển được người')
+UNTIL_FILLED_CARD = ('Open until filled', 'Nhận hồ sơ đến khi tuyển được người')
 
 
-def round_start(rnd):
-    """When the round's hires start, as ((English, Vietnamese) at the head of a description's
-    Start row, (English, Vietnamese) on the cards). "starts" is a plain date; or, while the
-    date isn't fixed, any "starts" ("2026-11") with "starts_label" and "starts_label_vi",
-    and then only the label ever shows: no exact date is printed anywhere."""
-    en, vi = rnd.get('starts_label'), rnd.get('starts_label_vi')
+def role_closes(r):
+    """The instant a role closes: its own "closes", or the round's when it has none. None is
+    open until filled ("closes": null)."""
+    if 'closes' not in r:
+        return ROUND_CLOSES
+    return None if r['closes'] is None else datetime.fromisoformat(r['closes'])
+
+
+def role_over(r):
+    """Whether a role closed before this build. Then its card and its page are closed as
+    built, with no Apply buttons, not only once a script runs."""
+    closes = role_closes(r)
+    return closes is not None and NOW >= closes
+
+
+def closes_row(closes):
+    """(English, Vietnamese) in a description's closing row: the date, with its year, or the
+    words for a role open until filled."""
+    if closes is None:
+        return UNTIL_FILLED_ROW
+    return '%s %d' % (en_date(closes), closes.year), vi_date(closes, True)
+
+
+def role_start(r):
+    """When a role's hires start, as ((English, Vietnamese) at the head of its description's
+    Start row, (English, Vietnamese) on its card). The role's own "starts_label" and
+    "starts_label_vi", or else the round's: its label, and then only that ever shows (no
+    exact date is printed anywhere), or its "starts", a plain date."""
+    dates = r if r.get('starts_label') or r.get('starts_label_vi') else ROUND
+    en, vi = dates.get('starts_label'), dates.get('starts_label_vi')
     if en and vi:
         return (en, vi), (en[0].lower() + en[1:], vi[0].lower() + vi[1:])
     if en or vi:
-        raise SystemExit('build/jobs-data.json: starts_label and starts_label_vi go together')
+        raise SystemExit('build/jobs-data.json: %s: starts_label and starts_label_vi go together'
+                         % dates.get('slug', 'the round'))
     try:
-        d = date.fromisoformat(rnd['starts'])
+        d = date.fromisoformat(ROUND['starts'])
     except ValueError:
         raise SystemExit('build/jobs-data.json: starts "%s" is not a plain date (2026-10-12), and there '
-                         'is no starts_label' % rnd['starts'])
+                         'is no starts_label' % ROUND['starts'])
     return ('%s %d' % (en_date(d), d.year), vi_date(d, True)), (en_date(d, True), vi_date(d))
-
-
-START_ROW, START_CARD = round_start(ROUND)
 
 
 def role_email(r):
@@ -2977,20 +3015,21 @@ PAY_ROW = ('Pay', 'Thu nhập')         # the facts row with the pay, English an
 def check_jd(r):
     """The ads quote these numbers and dates: stop if a job description has drifted from
     build/jobs-data.json. Checked where they show: the facts table's pay, openings,
-    closing date and start (its row begins with the round's start, the label if there is
-    one), every pay band anywhere in the text (each must be the pay, the service charge
-    estimate or the total), every email address (the role's own), and the subject line
-    How to apply gives (the Apply buttons' own, apply_subject()).
+    closing date and start (the role's own, or the round's: closes_row(), and role_start(),
+    which its Start row begins with), every pay band anywhere in the text (each must be the
+    pay, the service charge estimate or the total), every email address (the role's own),
+    and the subject line How to apply gives (the Apply buttons' own, apply_subject()).
     JOBS_ALLOW_DATE_DRIFT=1 lets the dates differ, to try the closed state."""
     total = [b + s for b, s in zip(r['base'], SERVICE)]
     texts = read(os.path.join(HERE, 'jobs', r['slug'] + '.md')).split('\n# ', 1)
     openings = str(r['openings']) if r['openings'] else None
+    closes, starts = closes_row(role_closes(r)), role_start(r)[0]
     problems, dates = [], []
-    for lang, jd, text, band, cur, keys, start, name in (
+    for lang, jd, text, band, cur, keys, close, start, name in (
             ('English', r['jd'][0], texts[0], band_en, 'VND',
-             (PAY_ROW[0], 'Openings', 'Applications close', 'Start'), START_ROW[0], 'Your name'),
+             (PAY_ROW[0], 'Openings', 'Applications close', 'Start'), closes[0], starts[0], 'Your name'),
             ('Vietnamese', r['jd'][1], texts[1], band_vi, 'VNĐ',
-             (PAY_ROW[1], 'Số lượng tuyển', 'Hạn nộp hồ sơ', 'Ngày bắt đầu'), START_ROW[1], 'Tên của bạn')):
+             (PAY_ROW[1], 'Số lượng tuyển', 'Hạn nộp hồ sơ', 'Ngày bắt đầu'), closes[1], starts[1], 'Tên của bạn')):
         facts = dict(jd['facts'])
         problems += ['%s: "%s", but this role\'s applications go to %s' % (lang, m, role_email(r))
                      for m in re.findall(r'[\w.+-]+@\w[\w-]*(?:\.\w[\w-]*)+', text) if m != role_email(r)]
@@ -3005,7 +3044,6 @@ def check_jd(r):
         problems += ['%s: no "%s"' % (lang, b) for b in bands if b not in text]
         if facts.get(keys[1]) != openings:
             problems.append('%s facts: openings %s, data says %s' % (lang, facts.get(keys[1]), openings))
-        close = '%s %d' % (en_date(CLOSES), CLOSES.year) if lang == 'English' else vi_date(CLOSES, True)
         if facts.get(keys[2], '').lower() != close.lower():
             dates.append('%s facts: closes "%s", data says %s' % (lang, facts.get(keys[2]), close))
         if not facts.get(keys[3], '').lower().startswith(start.lower()):
@@ -3036,6 +3074,13 @@ for _r in OPEN_ROLES:
     _r['name_en'], _r['name_vi'] = _r['jd'][0]['title'], _r['jd'][1]['title']
     check_jd(_r)
 
+# /jobs/ itself, "Build it with us" on /about/ and "Want to work with us?" on the home page
+# are about hiring as a whole: they keep their hiring state while any listed role is open.
+# LAST_CLOSES is the instant the last of them closes, None while one is open until filled.
+HIRING = any(not role_over(_r) for _r in OPEN_ROLES)
+_closes = [role_closes(_r) for _r in OPEN_ROLES]
+LAST_CLOSES = None if None in _closes else max(_closes, default=ROUND_CLOSES)
+
 # Roles sitting the round out that /jobs/ still names, under "Not open right now"
 # (build/jobs-data.json, note_not_open): no link, as they have no page. The names come
 # from their descriptions' titles, like the open roles'.
@@ -3053,15 +3098,31 @@ def open_role_path(r):
     return '/jobs/%s/' % r['slug']
 
 
-# Before first paint: once the round has closed, <html class="round-closed"> shows
-# the closed notes and hides the Apply buttons (site.css). Without JS the pages
-# still show the closing date.
-ROUND_SCRIPT = ("<script>try{if(Date.now()>Date.parse('%s'))"
-                "document.documentElement.classList.add('round-closed')}catch(e){}</script>" % ROUND['closes'])
+def closing_script(closes):
+    """Before first paint: once closes has passed, <html class="round-closed"> shows the
+    closed notes and hides the Apply buttons and the calls to apply (site.css). A role's page
+    closes at its own instant; /jobs/, and the sections of /about/ and the home page that
+    lead there, with the last role (LAST_CLOSES). Nothing for open until filled (None).
+    Without JS the pages still show the closing date."""
+    if closes is None:
+        return ''
+    return ("<script>try{if(Date.now()>Date.parse('%s'))"
+            "document.documentElement.classList.add('round-closed')}catch(e){}</script>" % closes.isoformat())
+
+
+# Straight after the cards on /jobs/, so a closed one never shows as open first: the same
+# class on each card whose role has closed (data-closes, role_card()).
+CARDS_SCRIPT = """<script>
+(function () {
+  var cards = document.querySelectorAll('.role[data-closes]');
+  for (var i = 0; i < cards.length; i++)
+    if (Date.now() > Date.parse(cards[i].getAttribute('data-closes'))) cards[i].classList.add('round-closed');
+})();
+</script>"""
 
 # After the page: the Apply links' subject and body, built with encodeURIComponent
 # in the page's language and rebuilt when EN / VI switches it, each to its role's address
-# (once the round has closed, the job description's own address link is a plain address);
+# (once the role has closed, the job description's own address link is a plain address);
 # and on phones, the Apply bar while the Apply button at the top is scrolled past and the
 # one at the end not yet reached. The observers' margins stretch the viewport far
 # down (top) and far up (end), so a jump to a #link or the footer can't skip a change.
@@ -3162,9 +3223,9 @@ def named(en, vi, r):
 
 
 def apply_button(r, cls='btn btn-red', label=None):
-    """An Apply button, while the round is open (ROUND_SCRIPT hides it at the closing
-    instant; a build after it leaves it out)."""
-    if ROUND_OVER:
+    """An Apply button, while the role is open (closing_script() on its page and CARDS_SCRIPT
+    on its card hide it at the closing instant; a build after it leaves it out)."""
+    if role_over(r):
         return ''
     return '<a class="%s apply-btn" %s>%s</a>' % (cls, apply_attrs(r), label or t('Apply', 'Ứng tuyển'))
 
@@ -3173,8 +3234,8 @@ def no_email_line(r):
     """Under a role page's Apply buttons, for a computer with no email app, where mailto: links
     do nothing: the role's address as text, the subject its Apply button uses, and a button
     to copy the address (it needs JS: site.css, COPY_SCRIPT). It goes with the Apply buttons
-    when the round closes (site.css; a build after that leaves it out)."""
-    if ROUND_OVER:
+    when the role closes (site.css; a build after that leaves it out)."""
+    if role_over(r):
         return ''
     address, subject = '<span class="no-email-address">%s</span>' % esc(role_email(r)), esc(apply_subject(r))
     return ('<p class="no-email">%s <button type="button" class="no-email-copy" data-copy="%s">'
@@ -3185,9 +3246,9 @@ def no_email_line(r):
                esc_attr(role_email(r)), t('Copy address', 'Sao chép địa chỉ'), t('Copied', 'Đã sao chép')))
 
 
-def closed_text():
-    return t('Applications for this round closed on %s. Thank you to everyone who applied.' % en_date(CLOSES),
-             'Đợt tuyển dụng này đã đóng vào %s. Cảm ơn tất cả các bạn đã ứng tuyển.' % vi_date(CLOSES, True))
+def closed_text(closes):
+    return t('Applications for this round closed on %s. Thank you to everyone who applied.' % en_date(closes),
+             'Đợt tuyển dụng này đã đóng vào %s. Cảm ơn tất cả các bạn đã ứng tuyển.' % vi_date(closes, True))
 
 
 def vi_only(r):
@@ -3202,7 +3263,7 @@ def vi_only(r):
 
 
 def role_card(r):
-    short_vi = vi_only(r)
+    short_vi, closes, (_, start) = vi_only(r), role_closes(r), role_start(r)
     meta = ('<p class="role-meta">%s</p>' % t('Openings: %d' % r['openings'], 'Số lượng: %d' % r['openings'])
             if r['openings'] else '')
     pay = t('Pay <span class="nowrap">%s VND</span> gross a month<br>'
@@ -3212,20 +3273,29 @@ def role_card(r):
             '+ phí phục vụ &amp; tip ước tính %s'
             % (band_vi_cut(r['base'], 'VNĐ'), band_vi_cut(SERVICE, 'VNĐ/tháng')))
     nowrap = '<span class="nowrap">%s</span>'
-    dates = t('%s · %s' % (nowrap % ('Applications close ' + en_date(CLOSES, True)),
-                           nowrap % ('Start ' + START_CARD[0])),
-              '%s · %s' % (nowrap % ('Hạn nộp: ' + vi_date(CLOSES)), nowrap % ('Bắt đầu: ' + START_CARD[1])))
-    return ('<article class="role" id="role-%s">%s<h4>%s</h4><p class="role-vi" data-l="en" lang="vi">%s</p>'
-            '<p>%s</p><p class="role-pay">%s</p><p class="role-dates">%s</p><p class="round-note">%s</p>'
+    until = UNTIL_FILLED_CARD if closes is None else (
+        'Applications close ' + en_date(closes, True), 'Hạn nộp: ' + vi_date(closes))
+    dates = t('%s · %s' % (nowrap % until[0], nowrap % ('Start ' + start[0])),
+              '%s · %s' % (nowrap % until[1], nowrap % ('Bắt đầu: ' + start[1])))
+    # Closed as built; or closed in the browser at its instant, by CARDS_SCRIPT, which reads
+    # it here. Open until filled has neither, and no closed note.
+    state, when, note = '', '', ''
+    if closes is not None:
+        note = '<p class="round-note">%s</p>' % closed_text(closes)
+        if role_over(r):
+            state = ' round-closed'
+        else:
+            when = ' data-closes="%s"' % closes.isoformat()
+    return ('<article class="role%s" id="role-%s"%s>%s<h4>%s</h4><p class="role-vi" data-l="en" lang="vi">%s</p>'
+            '<p>%s</p><p class="role-pay">%s</p><p class="role-dates">%s</p>%s'
             '<div class="role-links"><a class="link-sc" href="%s">%s</a>%s</div></article>'
-            % (r['slug'], meta, t(esc(r['name_en']), esc(r['name_vi'])), esc(short_vi),
-               t(esc(r['card']), esc(r['card_vi'])), pay, dates, closed_text(), open_role_path(r),
+            % (state, r['slug'], when, meta, t(esc(r['name_en']), esc(r['name_vi'])), esc(short_vi),
+               t(esc(r['card']), esc(r['card_vi'])), pay, dates, note, open_role_path(r),
                named('Read the role', 'Xem mô tả công việc', r),
                apply_button(r, 'btn btn-red btn-sm', named('Apply', 'Ứng tuyển', r))))
 
 
 def build_jobs():
-    closed = datetime.now().astimezone() >= CLOSES
     groups = []
     for sec in JOBS['sections']:
         cards = [role_card(r) for r in OPEN_ROLES if r['section'] == sec['key']]
@@ -3233,7 +3303,7 @@ def build_jobs():
             continue                    # every role in it sits this round out: no empty heading
         groups.append('  <div class="role-group"><h3 class="label">%s</h3><div class="role-list role-list-3">%s</div></div>'
                       % (t(sec['name'], sec['name_vi']), ''.join(cards)))
-    roles = '\n'.join(groups)
+    roles = '\n'.join(groups) + '\n' + CARDS_SCRIPT
     # Below the open roles, in the filled list's style: the roles not open this round
     # (NOT_OPEN, no link: they have no page), then those filled
     sections = {s['key']: s for s in JOBS['sections']}
@@ -3260,17 +3330,16 @@ def build_jobs():
 {script}
 </main>
 """.format(
-        # While the round is open: hiring now; once it has closed (ROUND_SCRIPT, or a build
-        # after the closing instant), the closed line.
-        title=page_title(t('Work with us · Tây Hồ, Hanoi', 'Tuyển dụng · Tây Hồ, Hà Nội') if closed
-                         else t('We’re hiring · Tây Hồ, Hanoi', 'Tuyển dụng · Tây Hồ, Hà Nội'),
+        # While a role is open: hiring now; once the last has closed (closing_script(), or a
+        # build after that instant), the closed line.
+        title=page_title(t('We’re hiring · Tây Hồ, Hanoi', 'Tuyển dụng · Tây Hồ, Hà Nội') if HIRING
+                         else t('Work with us · Tây Hồ, Hanoi', 'Tuyển dụng · Tây Hồ, Hà Nội'),
                          t('Come and build the new Sol.', 'Cùng xây dựng Sol mới.'),
-                         closed_text() if closed else
-                         '<span class="round-live">%s</span><span class="round-note">%s</span>' % (
-                             t('We’re hiring now for our opening, in the kitchen and on the floor, and '
-                               'every application gets a reply.',
-                               'Chúng tôi sắp khai trương. Bếp và khu phục vụ đang tuyển ngay bây giờ, và '
-                               'mọi hồ sơ đều nhận được phản hồi.'), closed_text())),
+                         closed_text(LAST_CLOSES) if not HIRING else
+                         '<span class="round-live">%s</span>%s' % (
+                             t('We’re hiring now for our kitchen, and every application gets a reply.',
+                               'Bếp của chúng tôi đang tuyển ngay bây giờ, và mọi hồ sơ đều nhận được phản hồi.'),
+                             '<span class="round-note">%s</span>' % closed_text(LAST_CLOSES) if LAST_CLOSES else '')),
         sun1=sun(1), where=t('Where we need you', 'Chúng tôi cần bạn ở đâu'), roles=roles,
         recent=t('Recently filled', 'Vừa tuyển xong'), filled=filled,
         k_about=t('About Sol', 'Về Sol'),
@@ -3305,13 +3374,14 @@ def build_jobs():
     )
     page('/jobs/', 'page-jobs',
          ('Work with us — Sol, Tây Hồ', 'Tuyển dụng — Sol, Tây Hồ'),
+         ('We’re hiring our opening team for the kitchen. Every application gets a reply.',
+          'Chúng tôi đang tuyển đội ngũ khai trương cho bếp. Mọi hồ sơ đều được phản hồi.') if HIRING else
          ('Work with Sol in Tây Hồ, Hanoi. Applications for our opening team closed on %s %d.'
-          % (en_date(CLOSES), CLOSES.year),
+          % (en_date(LAST_CLOSES), LAST_CLOSES.year),
           'Làm việc cùng Sol tại Tây Hồ, Hà Nội. Đợt tuyển đội ngũ khai trương đã đóng vào %s.'
-          % vi_date(CLOSES, True)) if closed else
-         ('We’re hiring our opening team for the floor and the kitchen. Every application gets a reply.',
-          'Chúng tôi đang tuyển đội ngũ khai trương cho khu phục vụ và bếp. Mọi hồ sơ đều được phản hồi.'),
-         main, cur='jobs', og='jobs', extra=ROUND_SCRIPT, body_attrs=' data-page="index"')
+          % vi_date(LAST_CLOSES, True)),
+         main, cur='jobs', og='jobs', extra=closing_script(LAST_CLOSES), closed=not HIRING,
+         body_attrs=' data-page="index"')
     for r in OPEN_ROLES:
         build_open_role(r)
     for r in ROLES:
@@ -3320,6 +3390,7 @@ def build_jobs():
 
 def build_open_role(r):
     """/jobs/<slug>/: the job description word for word, English and Vietnamese."""
+    closes = role_closes(r)              # None: open until filled, so no closing date anywhere
     total = [b + s for b, s in zip(r['base'], SERVICE)]
     # Estimated service charge and the typical total, beside the pay
     added = {
@@ -3356,14 +3427,14 @@ def build_open_role(r):
                'Read the full job description' if lang == 'en' else 'Xem toàn bộ mô tả công việc',
                jd_html(jd['blocks'][start:stop], mail_link), jd_html(jd['blocks'][stop:], mail_link)))
     en, vi = r['jd']
-    main = ('<main id="main" class="wrap">\n'
-            '<aside class="note-box round-note"><p>%s</p></aside>\n'
+    main = ('<main id="main" class="wrap">\n%s'
             '<header class="page-title"><p class="eyebrow">%s</p><h1>%s</h1>'
             '<div class="actions" data-apply-top>%s</div>%s</header>\n'
             '%s\n%s\n'
             '<div class="actions role-end" data-apply-end>%s<a class="btn btn-outline" href="/jobs/">%s</a></div>%s\n'
             '<div class="apply-bar">%s</div>\n%s\n</main>\n'
-            % (closed_text(), t(esc(en['eyebrow']), esc(vi['eyebrow'])), t(esc(r['name_en']), esc(r['name_vi'])),
+            % ('<aside class="note-box round-note"><p>%s</p></aside>\n' % closed_text(closes) if closes else '',
+               t(esc(en['eyebrow']), esc(vi['eyebrow'])), t(esc(r['name_en']), esc(r['name_vi'])),
                apply_button(r), no_email_line(r), '\n'.join(facts), '\n'.join(prose), apply_button(r),
                SEE_ROLES, no_email_line(r), apply_button(r), APPLY_SCRIPT + '\n' + COPY_SCRIPT))
 
@@ -3379,7 +3450,7 @@ def build_open_role(r):
             '<p><strong>%s</strong></p>' % jd_inline(en['standfirst'], lambda x, h: x),
             jd_html(en['blocks'], lambda x, h: x)]),
         'datePosted': ROUND['posted'],
-        'validThrough': ROUND['closes'],
+        **({'validThrough': closes.isoformat()} if closes else {}),
         'employmentType': 'FULL_TIME',
         'hiringOrganization': {'@type': 'Organization', 'name': 'Sol', 'legalName': 'Công ty TNHH Aurelian',
                                'sameAs': SITE, 'logo': SITE + '/favicon.svg'},
@@ -3398,14 +3469,14 @@ def build_open_role(r):
     ld = '<script type="application/ld+json">\n%s\n</script>' % json.dumps(
         posting, ensure_ascii=False, indent=2).replace('<', '\\u003c')
     og_title = 'Tuyển %s — Sol, Tây Hồ' % r['name_en']
-    og_desc = 'Thu nhập %s + phí phục vụ ước tính %s/tháng. Hạn nộp %s.' % (
-        trieu(r['base']), trieu(SERVICE), vi_date(CLOSES, True).split(' ')[-1])
+    og_desc = 'Thu nhập %s + phí phục vụ ước tính %s/tháng.' % (trieu(r['base']), trieu(SERVICE))
     # Within the 160 characters search results show (check_search()): the figures in
     # millions, as the Vietnamese has them, and no weekday
-    desc_en = ('%s at Sol, Tây Hồ, Hanoi: pay %s VND a month + service charge and tips (est. %s). '
-               'Applications close %d %s %d.'
-               % (r['name_en'], million(r['base']), million(SERVICE), CLOSES.day, EN_MONTHS[CLOSES.month - 1],
-                  CLOSES.year))
+    desc_en = ('%s at Sol, Tây Hồ, Hanoi: pay %s VND a month + service charge and tips (est. %s).'
+               % (r['name_en'], million(r['base']), million(SERVICE)))
+    if closes:
+        og_desc += ' Hạn nộp %s.' % vi_date(closes, True).split(' ')[-1]
+        desc_en += ' Applications close %d %s %d.' % (closes.day, EN_MONTHS[closes.month - 1], closes.year)
     desc_vi = 'Tuyển %s tại Sol, Tây Hồ, Hà Nội. %s' % (r['name_vi'], og_desc)
     page(open_role_path(r), 'page-role',
          (esc_attr('%s — Sol, Tây Hồ' % r['name_en']), esc_attr('%s — Sol, Tây Hồ' % r['name_vi'])),
@@ -3413,8 +3484,8 @@ def build_open_role(r):
          # The Vietnamese page's share card speaks to the ads' Vietnamese readers
          og_text=((esc_attr('%s — Sol, Tây Hồ' % r['name_en']), esc_attr(desc_en)),
                   (esc_attr(og_title), esc_attr(og_desc))),
-         # the phone bar too: hidden while the round is open (the Apply bar), there after
-         extra=ROUND_SCRIPT + '\n' + ld,
+         # the phone bar too: hidden while the role is open (the Apply bar), there after
+         extra=[closing_script(closes), ld], closed=role_over(r),
          body_attrs=' data-page="role" data-role="%s" data-slug="%s"' % (esc_attr(r['name_en']), r['slug']))
 
 

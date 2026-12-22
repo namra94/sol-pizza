@@ -15,8 +15,8 @@ section still waiting for content, with `noindex`; see "Build modes" below. Eith
    `og/html/` (for `npm run og`), and stops if a card's words have changed since its
    PNG was rendered, or the PNG isn't the one packed after (`og/cards.json`; "Share
    cards" below).
-3. **Pages.** Home (About Sol, the next event, the newsletter, and the team once we have
-   it), About, the three menu pages (from
+3. **Pages.** Home (About Sol, the next event, "Want to work with us?" while a role is
+   open, the newsletter, and the team once we have it), About, the three menu pages (from
    `menu-data.json`), Events and each Eclipse edition (from `events-data.json`),
    Reservations (`/booking/`: the booking box, groups and private dining, delivery, Contact
    us, Visit),
@@ -44,7 +44,7 @@ section still waiting for content, with `noindex`; see "Build modes" below. Eith
    edition coming up) but doesn't write it, so a mistake in one still stops every
    build, pull request previews included.
 4. **Support files.** `sitemap.xml` (every public page in both languages, each listing
-   both and English as the default, including the five open role pages), `robots.txt`, and
+   both and English as the default, including the four open role pages), `robots.txt`, and
    `dist/_redirects`: `src/_redirects` as it is, or, in a public build while a section
    isn't public (`HIDDEN` lists it, or it is Events and no edition is coming up), that
    file rewritten for it (below).
@@ -77,8 +77,8 @@ announcements' dates (`announcements.json`), and the settings (`SITE_STATE`,
 `npm run check` (in `check/`, its own package) runs both builds, then the back office's
 message for Google Chat as the Worker writes and posts it (`backoffice.js`, which needs
 no browser), then what a browser
-can check: the behaviour (languages, cookie banner, header, phone bar, analytics events,
-the Reservations page, Eclipse's dates, the keyboard, structured
+can check: the behaviour (languages, cookie banner, header, phone bar, each role closing at
+its own time, analytics events, the Reservations page, Eclipse's dates, the keyboard, structured
 data, and that no two lines sit together on any public page: `behaviour.js`), events (the
 public site built twice more, in a copy, with a test edition coming up and then over:
 `events.js`), accessibility
@@ -108,7 +108,7 @@ the next build brings it back. Every build prints its mode on its first line.
 | Home buttons | The first two of Book a table, See the menu, See open roles and @solhanoi on Instagram whose page is public (red, then outline): now Book a table and See the menu | Book a table, See the menu |
 | 404 buttons | The first two of Menu, Reservations, Home and See open roles whose page is public: now Menu and Reservations. Under them, the other places: Home, About, Events (while public), Visit (`/booking/#visit`), Careers | Menu, Reservations |
 | Home JSON-LD | `hasMenu` and `acceptsReservations` only while Menu and Booking are public (now both) | Both |
-| Sitemap | Only public pages, in both languages: now `/`, About, the three menu pages, Reservations (`/booking/`), Press, `/jobs/` and the five open role pages (and Events with its editions while one is coming up) | Every page it has, whatever `HIDDEN` and the events' dates say |
+| Sitemap | Only public pages, in both languages: now `/`, About, the three menu pages, Reservations (`/booking/`), Press, `/jobs/` and the four open role pages (and Events with its editions while one is coming up) | Every page it has, whatever `HIDDEN` and the events' dates say |
 | `_redirects` | While a section isn't public, its pages (with and without the slash, and anything under them, English and `/vi/`) and every old address in `src/_redirects` that leads to one go to the home page in the same language with a **302** (browsers cache a 301, and these pages come back), and the rest of `src/_redirects` stays as it is. Now that is Events: `/events/` goes to `/` | `src/_redirects` as it is |
 | Search | Indexable | `noindex`: `X-Robots-Tag: noindex` in `_headers`, `Disallow: /` in `robots.txt` |
 | Link check | Yes | No |

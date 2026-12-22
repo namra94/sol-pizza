@@ -1,22 +1,23 @@
 {
-  "note": "The opening-team round on /jobs/: the cards, and a page at /jobs/<slug>/ for each role listed this round (note_listed). Each role's job description is build/jobs/<slug>.md (English, then Vietnamese). The descriptions repeat these dates and figures: edit them together. The build stops if a description's facts table (pay, openings, closing date and start), any pay band or email address in its text, or its subject line no longer matches the data here, because the ads quote the same numbers.",
+  "note": "The opening-team round on /jobs/: the cards, and a page at /jobs/<slug>/ for each role listed this round (note_listed). Each role's job description is build/jobs/<slug>.md (English, then Vietnamese). The descriptions repeat these dates and figures: edit them together. The build stops if a description's facts table (pay, openings, closing date and start), any pay band or email address in its text, or its subject line no longer matches the data here, because the ads quote the same numbers. It doesn't read the dates in the first lines of How to apply: change those by hand, in both languages.",
   "note_vi": "Every *_vi field is the Vietnamese twin of the field above it.",
-  "note_starts": "starts: a plain date (2026-10-12), or, while the date isn't fixed, any starts (2026-11) with starts_label and starts_label_vi. The label is then all that shows: on the cards, and at the head of each description's Start row.",
+  "note_closes": "closes, on the round: the instant applications close, Hanoi time. Each role's card and page close then by themselves, with no rebuild. A role can have its own closes; null is open until filled, so it has no closing date anywhere and stays open until it's taken off (note_listed). /jobs/, “Build it with us” on /about/ and “Want to work with us?” on the home page say we're hiring while any listed role is open.",
+  "note_starts": "starts: a plain date (2026-10-12), or, while the date isn't fixed, any starts (2026-12) with starts_label and starts_label_vi. The label is then all that shows: on the cards, and at the head of each description's Start row. A role that starts at another time has its own starts_label and starts_label_vi.",
   "note_base": "base, on a role: its pay in VND gross a month, [low, high]. The same figure twice is a fixed pay, shown once (25,000,000 VND).",
   "note_email": "email, on a role: where its applications go, when that isn't jobs@sol.pizza.",
   "note_subject": "subject, on a role: what its applications' subject line starts with (Sous Chef for “Sous Chef — [Your name]”), when that isn't the title of its description. The description's How to apply gives the same subject, in both languages.",
-  "note_listed": "listed, on a role: false takes it off for a round without deleting it. The role keeps its data here and its build/jobs/<slug>.md, but the build leaves it out in both languages (no card, no page, no JobPosting, no sitemap entry) and doesn't check its description, which still gives the dates of the last round it ran in. Its addresses (/jobs/<slug> and /vi/jobs/<slug>, with and without the last slash, and with .html) go to /jobs/ or /vi/jobs/ with a 302, not a 301, because the role can come back. A section with no listed role isn't shown on /jobs/. To bring a role back, delete the line, and bring the dates in its description up to the round's.",
+  "note_listed": "listed, on a role: false takes it off for a round without deleting it. The role keeps its data here and its build/jobs/<slug>.md, but the build leaves it out in both languages (no card, no page, no JobPosting, no sitemap entry) and doesn't check its description, which still gives the dates of the last round it ran in. Its addresses (/jobs/<slug> and /vi/jobs/<slug>, with and without the last slash, and with .html) go to /jobs/ or /vi/jobs/ with a 302, not a 301, because the role can come back. A section with no listed role isn't shown on /jobs/. Older addresses in src/_redirects that lead to it go to /jobs/ and /vi/jobs/ with a 302 as well, by hand (the Kitchen Porter's are the Steward's, the Server's are the Waiter's). To bring a role back, delete the line, bring the dates in its description up to the round's, and point those older addresses back to its page.",
   "note_not_open": "not_open, on the round: roles sitting it out (listed: false) that /jobs/ still names, under “Not open right now”, in this order and without a link, as they have no page.",
   "round": {
-    "posted": "2026-12-03",
-    "closes": "2026-12-20T23:59:00+07:00",
+    "posted": "2026-12-22",
+    "closes": "2026-12-29T23:59:00+07:00",
     "starts": "2026-12",
     "starts_label": "Immediately",
     "starts_label_vi": "Đi làm ngay",
     "service_charge": [2000000, 4000000],
     "cv_line": "(Please attach your CV.)",
     "cv_line_vi": "(Vui lòng đính kèm CV.)",
-    "not_open": ["host", "bartender"]
+    "not_open": ["steward", "waiter", "host", "bartender"]
   },
   "sections": [
     {"key": "lead", "name": "Leading the floor", "name_vi": "Quản lý khu phục vụ"},
@@ -41,9 +42,12 @@
       "section": "kitchen",
       "openings": 1,
       "base": [25000000, 25000000],
+      "closes": null,
+      "starts_label": "Flexible, before or after Tết",
+      "starts_label_vi": "Linh hoạt, trước hoặc sau Tết",
       "subject": "Sous Chef",
       "card": "Run the kitchen day to day: the dough, the oven and the line, with the owner in English and the team in Vietnamese.",
-      "card_vi": "Điều hành bếp hằng ngày: bột, lò và line, làm việc với chủ nhà hàng bằng tiếng Anh và với đội bếp bằng tiếng Việt.",
+      "card_vi": "Điều hành bếp hằng ngày: bột, lò và dẫn dắt line, làm việc với chủ nhà hàng bằng tiếng Anh và với đội bếp bằng tiếng Việt.",
       "question": "Two or three sentences in English on your current dough spec: flour, hydration, fermentation schedule.",
       "question_vi": "Đoạn ngắn (2–3 câu), viết bằng tiếng Anh, về công thức bột bạn đang dùng: loại bột, tỷ lệ nước (hydration) và lịch ủ bột."
     },
@@ -53,9 +57,19 @@
       "openings": 2,
       "base": [11000000, 14000000],
       "card": "Run the oven: dough, stretch, bake, and a station that stays clean and consistent all night.",
-      "card_vi": "Phụ trách lò nướng: làm bột, kéo bột, nướng bánh, và một trạm luôn sạch sẽ, ổn định suốt cả buổi tối.",
+      "card_vi": "Phụ trách lò nướng: làm bột, kéo bột, nướng bánh, và khu vực làm bánh luôn sạch sẽ, ổn định suốt cả buổi tối.",
       "question": "On your busiest night, how many pizzas did you make, in what oven, and at about what deck temperature?",
       "question_vi": "Đêm đông nhất, bạn ra bao nhiêu bánh, bằng lò gì, nhiệt độ mặt lò khoảng bao nhiêu?"
+    },
+    {
+      "slug": "line-cook",
+      "section": "kitchen",
+      "openings": 1,
+      "base": [11000000, 14000000],
+      "card": "Run the hot line: the prep, the mise en place and every plate, cooked to the recipe card.",
+      "card_vi": "Phụ trách bếp nóng: sơ chế, mise en place và từng đĩa ra khỏi bếp, nấu đúng thẻ công thức.",
+      "question": "Which hot station are you strongest on (sauté, grill, pasta…)? On your busiest night, roughly how many dishes came off it?",
+      "question_vi": "Bạn đứng vững nhất station nào ở bếp nóng (sauté, grill, pasta…)? Đêm đông nhất, station đó ra khoảng bao nhiêu món?"
     },
     {
       "slug": "commis",
@@ -69,6 +83,7 @@
     },
     {
       "slug": "steward",
+      "listed": false,
       "section": "kitchen",
       "openings": 1,
       "base": [6500000, 7500000],
@@ -81,6 +96,7 @@
     },
     {
       "slug": "waiter",
+      "listed": false,
       "section": "foh",
       "openings": 2,
       "base": [7000000, 9000000],
