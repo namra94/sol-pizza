@@ -933,7 +933,8 @@ async function main() {
     {
       const plain = await browser.newContext({javaScriptEnabled: false, viewport: {width: 390, height: 844}});
       const still = await plain.newPage();
-      await still.goto(base + '/vi/menu/', {waitUntil: 'domcontentloaded'});
+      // ('load': the form is hidden by the stylesheet, which a page without scripts doesn't wait for)
+      await still.goto(base + '/vi/menu/', {waitUntil: 'load'});
       const got = await still.evaluate(() => { const s = document.querySelector('.footer-news'), a = s.querySelector('.news-nojs a'); return {
         form: getComputedStyle(s.querySelector('form')).display, line: s.querySelector('.news-nojs').textContent.trim(), href: a.getAttribute('href')}; }).catch(() => null);
       // (a page without scripts can't be asked anything by one: read it instead)
