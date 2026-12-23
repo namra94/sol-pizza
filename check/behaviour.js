@@ -1346,6 +1346,15 @@ async function main() {
          !/Nguyễn|0912|example\.com|180 bánh|Sau Tết|2 năm/.test(told),
          'saved: the form gives way to the thank-you, which takes the focus; application_sent is sent once, then and not on the press, with the role and ' +
          'nothing typed, and with Advertising yes it is Meta’s Lead (' + JSON.stringify(leads[0] || []) + ')');
+      // Meta's own script, left to itself, reads a form's boxes when its button is pressed
+      // and sends them hashed (its "Automatic advanced matching"). The checks never load
+      // that script, so what they can hold the site to is its order: set nothing up by
+      // yourself, and only then start.
+      const told2 = await page.evaluate(() => [].map.call((window.fbq && window.fbq.queue) || [], a => [].slice.call(a)).slice(0, 2));
+      ok(told2.length === 2 && told2[0][0] === 'set' && told2[0][1] === 'autoConfig' && told2[0][2] === false && /^\d{6,}$/.test(told2[0][3] || '') &&
+         told2[1][0] === 'init' && told2[1][1] === told2[0][3],
+         'before the pixel starts, the site tells Meta’s script to set nothing up by itself, so it reads no form’s boxes and sends no event of its own (' +
+         JSON.stringify(told2) + ')');
       await page.click('.apply-done [data-apply-close]');
       await page.waitForTimeout(250);
       const after = await win();

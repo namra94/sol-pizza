@@ -181,6 +181,14 @@
     };
     if (!window._fbq) window._fbq = n;
     n.push = n; n.loaded = true; n.version = '2.0'; n.queue = [];
+    // Before anything else: Meta's script sets nothing up by itself. Left to itself, and
+    // with "Automatic advanced matching" on in Events Manager (it was, on 24 Dec 2026), it
+    // listens for a press on any button, reads the boxes of that button's form (the
+    // newsletter's address; a name, a phone number and an address in the application
+    // form) and sends them to Meta, hashed, with an event of its own and with ours. The
+    // site promises that nothing typed goes to analytics, so this must not rest on a
+    // switch in someone's account: the pixel sends the events the site sends, and no more.
+    window.fbq('set', 'autoConfig', false, PIXEL);
     window.fbq('init', PIXEL);
     window.fbq('track', 'PageView');
     whenLoaded(function () {
