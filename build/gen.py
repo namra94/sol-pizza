@@ -5423,10 +5423,14 @@ def build_applications():
                  # (in a tab of its own: a CV comes as a download and the list stays; and if the
                  # sign-in has run out, or the file is gone, that answer doesn't take the list's place)
                  '<a data-link="cv" data-if="cv" target="_blank" rel="noopener">%s</a><span data-if="cv-coming" hidden>%s</span>'
-                 '<span data-if="cv-none" hidden>%s</span>'
+                 # (cv-missed: one was attached and never arrived, which isn't "None": the
+                 # box about past jobs may be empty because of it, and nobody else knows to ask)
+                 '<span data-if="cv-missed" hidden>%s</span><span data-if="cv-none" hidden>%s</span>'
                  % (t('Download the CV (%s, %s)' % (slot('cv_kind'), slot('cv_size')),
                       'Tải CV (%s, %s)' % (slot('cv_kind'), slot('cv_size'))),
-                    t('Not uploaded yet', 'Chưa được tải lên'), t('None', 'Không có'))),
+                    t('Not uploaded yet', 'Chưa được tải lên'),
+                    t('Attached, but it didn’t arrive. Ask for it.', 'Có đính kèm nhưng chưa tải lên được. Hãy liên hệ để xin lại.'),
+                    t('None', 'Không có'))),
             fact(t('To be deleted on', 'Sẽ xóa vào ngày'),
                  '%s<span data-if="keep" hidden> · %s</span>'
                  % (slot('delete_on'), t('they asked us to keep their details for 12 months',

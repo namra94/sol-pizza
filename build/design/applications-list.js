@@ -116,7 +116,8 @@
     slot('jobs', a.jobs);
     cond('cv', !!a.cv);
     cond('cv-coming', !a.cv && a.cv_coming);
-    cond('cv-none', !a.cv && !a.cv_coming);
+    cond('cv-missed', !a.cv && !a.cv_coming && !!a.cv_missed);
+    cond('cv-none', !a.cv && !a.cv_coming && !a.cv_missed);
     link('cv', '/api/applications/' + a.id + '/cv');
     slot('cv_kind', (a.cv || '').toUpperCase());
     slot('cv_size', size(a.cv_bytes || 0));

@@ -297,6 +297,21 @@ async function tell(env, db, slug) {
   }
 }
 
+// One line for the team when a night's run couldn't do everything: what the run itself
+// said (worker/index.js, nightly(): its own words and the failure's kind, never anything
+// a person typed). Never throws: the night has failed already, and this must not hide
+// how. Without the secret there is nowhere to say it.
+export async function tellNight(env, what) {
+  if (typeof env[WEBHOOK] !== 'string' || !env[WEBHOOK].trim()) return;
+  try {
+    const error = await post(env, WEBHOOK, `⚠️ Last night’s deleting on sol.pizza didn’t finish (${String(what).replace(/^nightly: /, '')}). ` +
+      'What was due is still kept. Cloudflare → Workers → sol-pizza → Settings → Trigger Events has the run.');
+    if (error) console.error('nightly: ' + error);
+  } catch (err) {
+    console.error('nightly: Google Chat: ' + brief(err));
+  }
+}
+
 /* The CV --------------------------------------------------------------------- */
 // PUT /api/apply/<ref>/cv, the file itself as the body: [status, answer].
 //   200 { ok }                 in the bucket
@@ -382,6 +397,8 @@ export async function list(db, url) {
       question: a.question, answer: a.answer, jobs: a.jobs, keep: a.keep === 1, received_at: a.received_at,
       replied_at: a.replied_at, delete_on: a.delete_on, cv: a.cv_type, cv_bytes: a.cv_bytes,
       cv_coming: a.cv_type === '' && a.cv_until !== null && a.cv_until >= now / 1000,
+      // (a CV was announced and its time has passed: cv_until is cleared only when one is stored)
+      cv_missed: a.cv_type === '' && a.cv_until !== null && a.cv_until < now / 1000,
     })),
     more: results.length > PAGE,
   };

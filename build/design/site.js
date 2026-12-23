@@ -181,14 +181,21 @@
     };
     if (!window._fbq) window._fbq = n;
     n.push = n; n.loaded = true; n.version = '2.0'; n.queue = [];
-    // Before anything else: Meta's script sets nothing up by itself. Left to itself, and
-    // with "Automatic advanced matching" on in Events Manager (it was, on 24 Dec 2026), it
-    // listens for a press on any button, reads the boxes of that button's form (the
+    // Before anything else: Meta's script reads no form. Left to itself, and with
+    // "Automatic advanced matching" on in Events Manager (it was, on 24 Dec 2026), it
+    // listens for a press on any button and reads the boxes of that button's form (the
     // newsletter's address; a name, a phone number and an address in the application
-    // form) and sends them to Meta, hashed, with an event of its own and with ours. The
-    // site promises that nothing typed goes to analytics, so this must not rest on a
-    // switch in someone's account: the pixel sends the events the site sends, and no more.
+    // form). Two things then leave: those details, hashed, with an event of its own and
+    // with ours; and a question to Meta about the email address alone (its "lookup").
+    // The site promises that nothing typed goes to analytics, so this must not rest on a
+    // switch in someone's account. Seen in a browser, with made-up details and every
+    // request stopped before it left: with no automatic set-up the details no longer go
+    // with the events, and the question still does; with the pixel also taken out, by
+    // name, of the matching and of the lookup, nothing is read from a form at all. (The
+    // settings Meta sends afterwards leave alone what a page has opted out of.)
     window.fbq('set', 'autoConfig', false, PIXEL);
+    window.fbq('optOut', PIXEL, 'AutomaticMatching');
+    window.fbq('optOut', PIXEL, 'PrivacyPreservingDataLookup');
     window.fbq('init', PIXEL);
     window.fbq('track', 'PageView');
     whenLoaded(function () {

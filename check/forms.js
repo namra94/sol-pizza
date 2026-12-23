@@ -54,7 +54,7 @@
 //     save to, runs the nightly deletion, gives a Preview nothing, and sends the forms'
 //     addresses through the Worker.
 const fs = require('fs'), path = require('path');
-const {randomUUID, randomBytes} = require('crypto');
+const {randomUUID, randomBytes, createHmac} = require('crypto');
 const {load, d1, r2} = require('./worker.js');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -69,6 +69,8 @@ const SITE = 'https://sol.pizza';
 const PREVIEW = 'https://claude-check-sol-pizza.example.workers.dev';       // the shape of a Preview's address
 // Connections' addresses kept for examples (RFC 5737), and made-up passwords
 const A = '203.0.113.7', B = '203.0.113.8';
+// The secret every section's cookie is signed with, beside its password (worker/index.js, sessionKey())
+const SESSION_KEY = 'check-session-key-0123456789abcdef0123456789abcdef0123456789abcdef';
 const PASSWORDS = {DOUGH_PASSWORD: 'check-dough', BACKOFFICE_PASSWORD: 'check-office', NEWSLETTER_PASSWORD: 'check-news',
   APPLICATIONS_PASSWORD: 'check-hiring', SITE_PASSWORD: 'check-site'};
 // probe: something only that section's sign-in opens; locked: what it answers to anyone else
@@ -129,7 +131,7 @@ async function main() {
   const fresh = async () => ({worker: await load('index.js', {fresh: true}), db: d1(), dough: d1()});
   // The same for the applications: with the checks' own round of roles, and a bucket for the CVs
   const hiring = async () => ({worker: await load('index.js', {fresh: true, data: {[JOBS_FILE]: ROUND}}), db: d1(), dough: d1(), cvs: r2()});
-  const env = (w, more = {}) => ({ASSETS, PEOPLE_DB: w.db, DOUGH_DB: w.dough, ...(w.cvs ? {CVS: w.cvs} : {}), ...more});
+  const env = (w, more = {}) => ({ASSETS, PEOPLE_DB: w.db, DOUGH_DB: w.dough, ...(w.cvs ? {CVS: w.cvs} : {}), SESSION_KEY, ...more});
   const rows = (db, sql, ...args) => db.sqlite.prepare(sql).all(...args).map(r => ({...r}));
 
   // A database that fails, with an error whose own sentence quotes what it was given
@@ -553,7 +555,7 @@ async function main() {
          'nor does one section’s sign-in open another if they were ever all given the same password; a made-up cookie doesn’t, and with no ' +
          'NEWSLETTER_PASSWORD set nothing does' + (lent.length ? ' (' + lent.join('; ') + ')' : ''));
       // Not before its database is bound either: the wrong tries are counted there, so a password set first could be guessed at without limit
-      const early = {ASSETS, DOUGH_DB: w.dough, ...PASSWORDS};
+      const early = {ASSETS, DOUGH_DB: w.dough, SESSION_KEY, ...PASSWORDS};
       const soon = [];
       for (const s of [SECTIONS[2], SECTIONS[3]]) {
         const res = await w.worker.fetch(new Request(SITE + s.api + 'login', {method: 'POST', redirect: 'manual',
@@ -564,6 +566,110 @@ async function main() {
       ok(soon.join(', ') === '303 /newsletter-list/login/?off=1, 303 /applications/login/?off=1' && kitchen,
          'with its password set and its database not yet bound, the email list and the applications can’t be signed in to, right password or not: ' +
          'their sign-in pages say it isn’t set up (' + soon.join(', ') + '); the kitchen, whose calculator needs no database, still can');
+      // A cookie is signed with a secret no person types as well as the password. One made
+      // from the right password alone, which is all a guess at the password can make, opens
+      // nothing, in any section; nor does one from another key
+      const KEYS = {sol_dough: 'sol-dough', sol_office: 'sol-office', sol_news: 'sol-news', sol_hiring: 'sol-hiring', sol_site: 'sol-site'};
+      const minted = (s, exp, key) => s.cookie + '=' + exp + '.' +
+        createHmac('sha256', KEYS[s.cookie] + '-session\n' + (key ? key + '\n' : '') + PASSWORDS[s.password]).update(String(exp)).digest('hex');
+      const inAnHour = Math.floor(Date.now() / 1000) + 3600;
+      const guessed = [], genuine = [], keyless = [];
+      for (const s of SECTIONS) {
+        const bareKey = await ask(w, s.probe, {method: 'GET', env: e, headers: {Cookie: minted(s, inAnHour, '')}});
+        const otherKey = await ask(w, s.probe, {method: 'GET', env: e, headers: {Cookie: minted(s, inAnHour, 'another-key')}});
+        const withKey = await ask(w, s.probe, {method: 'GET', env: e, headers: {Cookie: minted(s, inAnHour, SESSION_KEY)}});
+        if (bareKey.status !== s.locked || otherKey.status !== s.locked) guessed.push(s.name + ': ' + bareKey.status + ', ' + otherKey.status);
+        if (withKey.status !== 200) genuine.push(s.name + ': ' + withKey.status);
+        // And on a copy of the site with no key at all: the email list and the applications
+        // can't be signed in to, and the three older places work as they always have
+        const noKey = env(w, {...PASSWORDS, SESSION_KEY: undefined});
+        const gotIn = await signIn(w, s, PASSWORDS[s.password], noKey);
+        const isOpen = (await ask(w, s.probe, {method: 'GET', env: noKey, headers: {Cookie: minted(s, inAnHour, '')}})).status === 200;
+        const needsIt = s.cookie === 'sol_news' || s.cookie === 'sol_hiring';
+        if (needsIt ? (gotIn || isOpen) : !(gotIn && isOpen)) keyless.push(s.name + ': ' + (gotIn ? 'signed in' : 'not signed in') + ', ' + (isOpen ? 'opens' : 'locked'));
+      }
+      const offPage = await w.worker.fetch(new Request(SITE + '/api/applications/login', {method: 'POST', redirect: 'manual',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded', 'CF-Connecting-IP': B}, body: 'password=' + encodeURIComponent(PASSWORDS.APPLICATIONS_PASSWORD)}),
+        env(w, {...PASSWORDS, SESSION_KEY: '  '}));
+      // (nor with one too short to be the key: a word typed by a slip, 31 characters where 32 pass)
+      const short = [];
+      for (const [key, wanted] of [['x', 'off'], ['correct horse battery staple 31c', 'in'], ['correct horse battery staple 31', 'off'], [String.fromCharCode(0x200b), 'off']]) {
+        const res = await w.worker.fetch(new Request(SITE + '/api/applications/login', {method: 'POST', redirect: 'manual',
+          headers: {'Content-Type': 'application/x-www-form-urlencoded', 'CF-Connecting-IP': B}, body: 'password=' + encodeURIComponent(PASSWORDS.APPLICATIONS_PASSWORD)}),
+          env(w, {...PASSWORDS, SESSION_KEY: key}));
+        const got = res.headers.get('Set-Cookie') ? 'in' : /off=1/.test(res.headers.get('Location') || '') ? 'off' : 'other';
+        if (got !== wanted) short.push(key.length + ' characters: ' + got);
+      }
+      ok(!guessed.length && !genuine.length, 'a cookie made from the right password alone, which is all a guessed password can make, opens nothing in any of the five ' +
+         'sections, nor does one signed with another key; the cookie a sign-in gives is signed with the secret SESSION_KEY as well' +
+         (guessed.concat(genuine).length ? ' (NOT SO: ' + guessed.concat(genuine).join('; ') + ')' : ''));
+      ok(!keyless.length && !short.length && offPage.headers.get('Location') === '/applications/login/?off=1',
+         'with no SESSION_KEY set (or one of spaces, or one under 32 characters, which a key made by the guide’s command never is), the email list and the ' +
+         'applications can’t be signed in to, right password or not, and their sign-in pages say it isn’t set up; the kitchen, the back office and the main ' +
+         'site work as they did before there was a key' + (keyless.concat(short).length ? ' (NOT SO: ' + keyless.concat(short).join('; ') + ')' : ''));
+      // A cookie is good for 30 days at the most, whatever time it carries
+      const DAY_S = 86400, soonest = Math.floor(Date.now() / 1000);
+      const lifetimes = [];
+      for (const [days, wanted] of [[29, 200], [30, 200], [31, 401], [3650, 401]]) {
+        const r = await ask(w, '/api/newsletter-list/list', {method: 'GET', env: e, headers: {Cookie: minted(SECTIONS[2], soonest + days * DAY_S, SESSION_KEY)}});
+        if (r.status !== wanted) lifetimes.push(days + ' days: ' + r.status);
+      }
+      const expired = await ask(w, '/api/newsletter-list/list', {method: 'GET', env: e, headers: {Cookie: minted(SECTIONS[2], soonest - 1, SESSION_KEY)}});
+      for (const s of SECTIONS) {
+        const month = await ask(w, s.probe, {method: 'GET', env: e, headers: {Cookie: minted(s, soonest + 30 * DAY_S, SESSION_KEY)}});
+        const longer = await ask(w, s.probe, {method: 'GET', env: e, headers: {Cookie: minted(s, soonest + 31 * DAY_S, SESSION_KEY)}});
+        if (month.status !== 200 || longer.status !== s.locked) lifetimes.push(s.name + ': ' + month.status + ' at 30 days, ' + longer.status + ' at 31');
+      }
+      ok(!lifetimes.length && expired.status === 401, 'a cookie is taken until the time it carries and never for more than 30 days ahead, in any of the five sections: one made to last ten years is turned away' +
+         (lifetimes.length ? ' (NOT SO: ' + lifetimes.join('; ') + ')' : ''));
+      // Signing in and out come from our own pages. Another site's page can't use up a
+      // visitor's ten tries, nor sign them out; and a sign-in reads a short body and no more
+      const posted = (pathname, headers, body) => w.worker.fetch(new Request(SITE + pathname, {method: 'POST', redirect: 'manual',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded', 'CF-Connecting-IP': '203.0.113.99', ...headers}, body}), e);
+      const triesOf = () => rows(w.db, "SELECT 1 FROM applications_login_failures WHERE ip = '203.0.113.99'").length;
+      const fromAfar = await posted('/api/applications/login', {Origin: 'https://example.com'}, 'password=a+wrong+guess');
+      const tooLong = await posted('/api/applications/login', {Origin: SITE}, 'password=' + 'x'.repeat(5000));
+      const counted = triesOf();
+      const fromOurs = await posted('/api/applications/login', {Origin: SITE}, 'password=' + encodeURIComponent(PASSWORDS.APPLICATIONS_PASSWORD) + '&next=%2Fapplications%2F');
+      const signOuts = [
+        await w.worker.fetch(new Request(SITE + '/api/applications/logout', {redirect: 'manual', headers: {Cookie: 'sol_hiring=' + cookies.sol_hiring}}), e),
+        await posted('/api/applications/logout', {Origin: 'https://example.com', Cookie: 'sol_hiring=' + cookies.sol_hiring}, ''),
+        await posted('/api/applications/logout', {Origin: SITE, Cookie: 'sol_hiring=' + cookies.sol_hiring}, ''),
+        await posted('/api/applications/logout', {Cookie: 'sol_hiring=' + cookies.sol_hiring}, ''),
+      ].map(res => res.status + ' ' + res.headers.get('Location') + (res.headers.get('Set-Cookie') ? ' cleared' : ''));
+      ok(fromAfar.status === 403 && tooLong.status === 413 && counted === 0 && fromOurs.status === 303 && fromOurs.headers.get('Location') === '/applications/' &&
+         !!fromOurs.headers.get('Set-Cookie') &&
+         signOuts.join(', ') === '303 /applications/, 303 /applications/, 303 /applications/login/ cleared, 303 /applications/login/ cleared',
+         'a sign-in sent from another site’s page is refused before the try is counted, and so is one with a body longer than a password; signing out is ' +
+         'the page’s own button, so a link or another site’s page signs nobody out (' + [fromAfar.status, tooLong.status, counted + ' tries noted'].join(', ') + '; ' +
+         signOuts.join(', ') + ')');
+      // The same at every section's sign-in and sign-out (the main site's two as well), for every Origin that isn't this site's own
+      const doors = [];
+      for (const api of SECTIONS.map(s => s.api).concat('/api/site-vi/')) {
+        for (const [what, headers] of ELSEWHERE.filter(([, h]) => h.Origin)) {
+          const tried = await posted(api + 'login', headers, 'password=a+wrong+guess');
+          const left = await posted(api + 'logout', headers, '');
+          if (tried.status !== 403 || left.headers.get('Set-Cookie')) doors.push(api + ', ' + what + ': ' + tried.status + (left.headers.get('Set-Cookie') ? ', signed out' : ''));
+        }
+        const link = await w.worker.fetch(new Request(SITE + api + 'logout', {redirect: 'manual'}), e);
+        const button = await posted(api + 'logout', {Origin: SITE}, '');
+        if (link.headers.get('Set-Cookie') || !button.headers.get('Set-Cookie')) doors.push(api + ': a link ' + (link.headers.get('Set-Cookie') ? 'signs out' : 'does nothing') + ', the button ' + (button.headers.get('Set-Cookie') ? 'signs out' : 'does nothing'));
+      }
+      const notedAnywhere = [[w.db, 'newsletter_login_failures'], [w.db, 'applications_login_failures'], [w.dough, 'dough_login_failures'], [w.dough, 'backoffice_login_failures'],
+        [w.dough, 'site_login_failures']].map(([db, table]) => rows(db, 'SELECT 1 FROM ' + table + " WHERE ip = '203.0.113.99'").length).join(' ');
+      ok(!doors.length && notedAnywhere === '0 0 0 0 0', 'and so at each of the six sign-ins and sign-outs (the main site’s two as well), for every Origin that isn’t this site’s own: another ' +
+         'site’s, http, a Preview’s, “null”, one that only starts as ours, another port: 403 with no try noted, and nobody signed out; a link signs nobody out, the page’s own button does' +
+         (doors.length ? ' (NOT SO: ' + doors.join('; ') + ')' : ' (' + notedAnywhere + ' tries noted)'));
+      // The sign-in's body is read here, not by the browser's own FormData: a password as a browser posts it, and where it leads
+      const wordy = 'bốn từ + không & liên quan % 41';
+      const typedIn = next => w.worker.fetch(new Request(SITE + '/api/applications/login', {method: 'POST', redirect: 'manual',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded', Origin: SITE, 'CF-Connecting-IP': '203.0.113.98'},
+        body: new URLSearchParams({next, password: wordy}).toString()}), env(w, {...PASSWORDS, APPLICATIONS_PASSWORD: wordy}));
+      const onward = await typedIn('/applications/?role=pizza-chef'), astray = await typedIn('//example.com/');
+      ok(onward.status === 303 && !!onward.headers.get('Set-Cookie') && onward.headers.get('Location') === '/applications/?role=pizza-chef' &&
+         !!astray.headers.get('Set-Cookie') && astray.headers.get('Location') === '/applications/',
+         'a password of several words, with spaces, +, &, % and Vietnamese letters, signs in as a browser posts it, and leads on to the page asked for and never to another site (' +
+         onward.status + ' ' + onward.headers.get('Location') + ', ' + astray.headers.get('Location') + ')');
       const tables = db => rows(db, "SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE '%login_failures' ORDER BY name").map(x => x.name);
       const peoples = tables(w.db), kitchens = tables(w.dough);
       ok(tries.length === 2 && theirs.length === 1 && tries.concat(theirs).every(x => x.ip === B) &&
@@ -700,6 +806,7 @@ async function main() {
       // Names that don't sort the way they signed up, and someone who left in the middle
       const w = await fresh();
       const e = env(w, PASSWORDS);
+      at(Date.UTC(2026, 11, 23, 2, 59));       // (before signing in: a cookie from a later day than the clock's would look made to last too long)
       const mine = {Cookie: await signIn(w, SECTIONS[2], PASSWORDS.NEWSLETTER_PASSWORD, e)};
       for (const [i, name] of ['zed', 'amy', 'mia', 'bob'].entries()) {
         at(Date.UTC(2026, 11, 23, 3, i));
@@ -759,9 +866,31 @@ async function main() {
       const none = await night(w.worker, {ASSETS});
       const broken = {prepare: () => { throw new Error('D1_ERROR: long-gone@example.com'); }, batch: async () => { throw new Error('D1_ERROR: long-gone@example.com'); }};
       const failed = await night(await load('index.js', {fresh: true}), {ASSETS, PEOPLE_DB: broken});
-      ok(none === '' && failed === 'nightly: Error D1_ERROR' && logged.join('\n') === 'nightly: Error D1_ERROR',
-         'with no database (a Preview) it does nothing; with one that fails, the log has the error’s kind and no more, and the run ends in that error, ' +
-         'so Cloudflare records the night as failed (' + logged.join(' | ') + ')');
+      ok(none === 'nightly: no database (PEOPLE_DB)' && failed === 'nightly: Error D1_ERROR' &&
+         logged.join('\n') === 'nightly: no database (PEOPLE_DB)\nnightly: Error D1_ERROR',
+         'with no database the night is a failed one and says which binding is missing (only sol.pizza itself is ever sent a night’s run, so that is the ' +
+         'binding gone); with one that fails, the log has the error’s kind and no more; either way the run ends in that error, so Cloudflare records the ' +
+         'night as failed (' + logged.join(' | ') + ')');
+      // And says so where the team looks: one line in the applications' Chat space, in the
+      // night's own words. A good night says nothing; without the secret there is nowhere to say it
+      const HOOK2 = 'https://chat.googleapis.com/v1/spaces/AAAA-check-night/messages?key=check-key&token=check-token';
+      calls = [];
+      await night(await load('index.js', {fresh: true}), {ASSETS, PEOPLE_DB: broken, APPLICATIONS_WEBHOOK_URL: HOOK2});
+      const said2 = calls.map(c => c.url === HOOK2 && JSON.parse(c.init.body).text);
+      calls = [];
+      const quiet = await night(w.worker, env(w, {APPLICATIONS_WEBHOOK_URL: HOOK2}));
+      const quietCalls = calls.length;
+      chat = () => new Response('{"error":{"status":"NOT_FOUND"}}', {status: 404});
+      logged.length = 0;
+      const deaf = await night(await load('index.js', {fresh: true}), {ASSETS, PEOPLE_DB: broken, APPLICATIONS_WEBHOOK_URL: HOOK2});
+      chat = taken;
+      calls = [];
+      ok(said2.length === 1 && said2[0] === '⚠️ Last night’s deleting on sol.pizza didn’t finish (Error D1_ERROR). What was due is still kept. ' +
+           'Cloudflare → Workers → sol-pizza → Settings → Trigger Events has the run.' && !/example\.com|long-gone/.test(said2[0]) &&
+         quiet === '' && quietCalls === 0 && deaf === 'nightly: Error D1_ERROR' &&
+         logged.join('\n') === 'nightly: Error D1_ERROR\nnightly: Google Chat answered 404: NOT_FOUND',
+         'a night that couldn’t do everything also says so in the applications’ Chat space, once, in its own words and nothing a person typed; a good ' +
+         'night says nothing there; and if Chat says no, the night still ends in its own error (' + (said2[0] || 'no line') + ')');
       // One of the tidy's own statements fails: the other half of the night still runs, and the night is still a failed one
       put('long-gone-too@example.com', '2024-01-01T00:00:00.000Z', '2025-12-01T00:00:00.000Z');
       const mend = failingAt(w.db, /DELETE FROM newsletter_sends/, 'D1_ERROR: long-gone-too@example.com: SQLITE_ERROR');
@@ -993,9 +1122,41 @@ async function main() {
       r = await apply(w, {}, {env: {ASSETS}});
       ok(r.status === 503 && r.out.error === 'not set up' && r.out.ok === undefined && logged.join('\n') === 'apply: no database (PEOPLE_DB)',
          'sol.pizza without its database: 503 “not set up”, never “saved”, and the log says which binding is missing (' + logged.join(' | ') + ')');
-      r = await apply(w, {}, {host: 'https://sol-pizza.example.workers.dev'});
-      ok(r.status === 200 && r.out.dry_run === undefined && count(w) === 1,
-         'the Worker’s own workers.dev address has the database: there an application is saved, as on sol.pizza (a dry run is for no database, not for the address)');
+      // A workers.dev address that has a database is no Preview: it is the Worker's own
+      // address, or a deploy's own, with the real database and the secrets it had when it
+      // was made. Nothing is answered there, whatever is asked: the forms, a sign-in, a page
+      const kept = count(w), there = [];
+      for (const host of ['https://sol-pizza.example.workers.dev', 'https://85dda0b0-sol-pizza.example.workers.dev']) {
+        const sent = await apply(w, {}, {host});
+        const list2 = await signUp(w, 'elsewhere@example.com', {host});
+        const door = await w.worker.fetch(new Request(host + '/api/applications/login', {method: 'POST', redirect: 'manual',
+          headers: {'Content-Type': 'application/x-www-form-urlencoded', Origin: host}, body: 'password=' + encodeURIComponent(PASSWORDS.APPLICATIONS_PASSWORD)}), env(w, PASSWORDS));
+        const page2 = await w.worker.fetch(new Request(host + '/applications/', {redirect: 'manual'}), env(w, PASSWORDS));
+        const home = await w.worker.fetch(new Request(host + '/', {redirect: 'manual'}), env(w, PASSWORDS));
+        there.push([sent.status, list2.status, door.status, page2.status, home.status].join(' ') + (door.headers.get('Set-Cookie') ? ' with a cookie' : ''));
+      }
+      // (the list's table may not be made yet: nothing asked at such an address gets as far as the database)
+      const listed2 = rows(w.db, "SELECT 1 FROM sqlite_master WHERE name = 'newsletter'").length
+        ? rows(w.db, "SELECT 1 FROM newsletter WHERE email = 'elsewhere@example.com'").length : 0;
+      ok(there.join(', ') === '404 404 404 404 404, 404 404 404 404 404' && count(w) === kept && listed2 === 0,
+         'at the Worker’s own workers.dev address, and at a deploy’s own, which have the real database and that deploy’s passwords: “not found” to everything, ' +
+         'a form, a sign-in with the right password, a page; nothing is saved and nobody signs in (' + there.join(', ') + ')');
+      const oneEach = [];
+      for (const [what, e1] of [['the kitchen’s database', {ASSETS, DOUGH_DB: w.dough, ...PASSWORDS}], ['the people’s', {ASSETS, PEOPLE_DB: w.db, ...PASSWORDS}], ['the bucket', {ASSETS, CVS: w.cvs, ...PASSWORDS}]]) {
+        const res = await w.worker.fetch(new Request('https://sol-pizza.example.workers.dev/dough/', {redirect: 'manual'}), e1);
+        if (res.status !== 404) oneEach.push(what + ' alone: ' + res.status);
+      }
+      // (a name with a dot after it is the same address, and reaches the same Worker)
+      for (const host of ['https://sol-pizza.example.workers.dev.', 'https://85dda0b0-sol-pizza.example.workers.dev.']) {
+        const res = await w.worker.fetch(new Request(host + '/dough/', {redirect: 'manual'}), env(w, PASSWORDS));
+        if (res.status !== 404) oneEach.push(host + ': ' + res.status + ' ' + res.headers.get('Location'));
+      }
+      const dottedPreview = await signUp(w, 'dotted@example.com', {host: PREVIEW + '.', env: {ASSETS}});
+      if (dottedPreview.text !== '{"ok":true,"dry_run":true}') oneEach.push('a Preview’s address with a dot: ' + dottedPreview.status + ' ' + dottedPreview.text);
+      const previewDoor = await w.worker.fetch(new Request(PREVIEW + '/api/dough/login', {method: 'POST', redirect: 'manual',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded', Origin: PREVIEW}, body: 'password=' + PASSWORDS.DOUGH_PASSWORD}), {ASSETS, DOUGH_PASSWORD: PASSWORDS.DOUGH_PASSWORD});
+      ok(!oneEach.length && previewDoor.status === 303 && !!previewDoor.headers.get('Set-Cookie'), 'and so with any one of the two databases or the bucket bound; a Preview, which has ' +
+         'none of them, still signs in to its kitchen when it is given a password' + (oneEach.length ? ' (NOT SO: ' + oneEach.join('; ') + ')' : ' (' + previewDoor.status + ')'));
       logged.length = 0;
       const w2 = {worker: await load('index.js', {fresh: true, data: {[JOBS_FILE]: ROUND}})};
       r = await ask(w2, '/api/apply', {body: application({name: 'Broken Database'}), env: {ASSETS, PEOPLE_DB: failing('Broken Database')}});
@@ -1269,7 +1430,7 @@ async function main() {
       const a1 = all.applications[6];
       const want = {role: 'pizza-chef', title: 'Pizza Chef', lang: 'vi', name: 'Applicant 1', phone: '0912 345 678', email: '', start: 'Sau Tết',
         question: ROUND.roles[0].question_vi, answer: 'Khoảng 180 bánh, lò củi, mặt lò 430 độ.', jobs: '', keep: false, received_at: '2027-02-01T03:00:00.000Z',
-        replied_at: null, delete_on: '2028-01-31', cv: 'pdf', cv_bytes: PDF.length, cv_coming: false};
+        replied_at: null, delete_on: '2028-01-31', cv: 'pdf', cv_bytes: PDF.length, cv_coming: false, cv_missed: false};
       ok(Object.keys(a1).join() === 'id,' + Object.keys(want).join() && Object.keys(want).every(k => a1[k] === want[k]) && all.applications[4].keep === true,
          'each one as it was sent: the name, the role, when it came, the phone, the email address, the start, the question and the answer, the jobs, the CV’s ' +
          'kind and size, whether the box was ticked, and the day it will be deleted; never the address its CV was sent to');
@@ -1281,17 +1442,19 @@ async function main() {
       // A CV that was announced and hasn't come, in a database of its own
       {
         const c = await hiring(), ce = env(c, PASSWORDS);
+        at('2027-02-01T02:59:00Z');           // (before signing in, as above)
         const cmine = {Cookie: await signIn(c, HIRING, PASSWORDS.APPLICATIONS_PASSWORD, ce)};
-        const cvs = async () => (await ask(c, '/api/applications/list', {method: 'GET', env: ce, headers: cmine})).out.applications.map(a => '“' + a.cv + '” ' + a.cv_coming).join(', ');
+        const cvs = async () => (await ask(c, '/api/applications/list', {method: 'GET', env: ce, headers: cmine})).out.applications
+          .map(a => '“' + a.cv + '” ' + a.cv_coming + (a.cv_missed ? ' missed' : '')).join(', ');
         at('2027-02-01T03:00:00Z');
         await apply(c, {cv: true, jobs: ''});
         await apply(c, {cv: false});
         const awaited = await cvs();
         at('2027-02-01T03:15:01Z');
         const lapsed = await cvs();
-        ok(awaited === '“” false, “” true' && lapsed === '“” false, “” false',
-           'an application whose CV was announced and hasn’t come says so while it still may come (“Not uploaded yet”), and after its 15 minutes, as one ' +
-           'sent without a CV, that there is none (' + awaited + ' → ' + lapsed + ')');
+        ok(awaited === '“” false, “” true' && lapsed === '“” false, “” false missed',
+           'an application whose CV was announced and hasn’t come says so while it still may come (“Not uploaded yet”), and after its 15 minutes that one ' +
+           'was attached and didn’t arrive, which is not the “None” of one sent without a CV (' + awaited + ' → ' + lapsed + ')');
         at(Date.UTC(2027, 1, 1, 3, 6));
       }
       const seven = all.applications[0].id;
@@ -1617,10 +1780,11 @@ async function main() {
       await ask(w, '/api/newsletter-list/list', {method: 'GET', env: e, headers: {Cookie: cookie}});
       const broken = {prepare: () => { throw new Error('D1_ERROR: near "typed-in-error@example.com": syntax error'); }, batch: async () => { throw new TypeError('typed-in-error@example.com'); }};
       const w2 = {worker: await load('index.js', {fresh: true})};
-      const e2 = {ASSETS, PEOPLE_DB: broken, ...PASSWORDS};
+      const e2 = {ASSETS, PEOPLE_DB: broken, SESSION_KEY, ...PASSWORDS};
       await ask(w2, '/api/newsletter', {body: body('typed-in-error@example.com'), env: e2});
-      await ask(w2, '/api/newsletter-list/list', {method: 'GET', env: e2, headers: {Cookie: cookie}});
-      await ask(w2, '/api/newsletter-list/change', {env: e2, headers: {Cookie: cookie}, body: {action: 'add', lang: 'vi', addresses: 'typed-in-error@example.com'}});
+      // (signed in, so that these get as far as the database that fails: 500, not the 401 of a cookie that isn't taken)
+      const reached = [(await ask(w2, '/api/newsletter-list/list', {method: 'GET', env: e2, headers: {Cookie: cookie}})).status,
+        (await ask(w2, '/api/newsletter-list/change', {env: e2, headers: {Cookie: cookie}, body: {action: 'add', lang: 'vi', addresses: 'typed-in-error@example.com'}})).status];
       const fromTheList = calls.length;            // what the email list has sent out of the Worker: nothing
 
       // The applications the same way: every refusal, a closed role, the limit, a CV that is refused and a bucket that fails, the page's own
@@ -1660,10 +1824,10 @@ async function main() {
       h.cvs.broken = false;
       await staff(String(oldest), {method: 'DELETE'});
       const h2 = {worker: await load('index.js', {fresh: true, data: {[JOBS_FILE]: ROUND}})};
-      const he2 = {ASSETS, PEOPLE_DB: failing('typed-in-error Trần Thị Bình'), CVS: h.cvs, ...PASSWORDS};
+      const he2 = {ASSETS, PEOPLE_DB: failing('typed-in-error Trần Thị Bình'), CVS: h.cvs, SESSION_KEY, ...PASSWORDS};
       await ask(h2, '/api/apply', {body: application(person), env: he2});
       await ask(h2, '/api/apply/' + '0'.repeat(32) + '/cv', {method: 'PUT', bytes: PDF, env: he2});
-      await ask(h2, '/api/applications/list', {method: 'GET', env: he2, headers: mine});
+      reached.push((await ask(h2, '/api/applications/list', {method: 'GET', env: he2, headers: mine})).status);
       await h2.worker.scheduled({}, he2).catch(() => {});
       at('2028-03-01T20:00:00Z');
       await h.worker.scheduled({}, he);
@@ -1673,10 +1837,11 @@ async function main() {
       const posted = calls.map(c => String(c.init.body)).join('\n');
       const inChat = /typed-|@example\.com|Bình|0987/.test(posted) || Object.values(person).some(v => posted.includes(v));
       // (the log is read for pieces of what was typed, too: a name's last word, a number's first digits)
-      ok(logged.length >= 12 && !found.length && !/@example\.com|typed-|Bình|0987/.test(all) && done === '200,200' && fromTheList === 0 && calls.length === 10 && !inChat,
+      ok(logged.length >= 12 && reached.join() === '500,500,500' && !found.length && !/@example\.com|typed-|Bình|0987/.test(all) && done === '200,200' && fromTheList === 0 && calls.length === 11 && !inChat &&
+         calls.filter(c => /Last night’s deleting/.test(String(c.init.body))).length === 1,
          'through ' + typed.size + ' things typed in these checks (addresses, pages, names, numbers, answers, the trap, broken JSON, a file), with refusals, ' +
          'the limits, a bucket and a database that fail and Google Chat saying no: the log has ' + logged.length + ' lines and none of them; the email ' +
-         'list sends nothing out of the Worker at all, and the ' + calls.length + ' lines for Google Chat have none of them either (' + (found.length ? 'FOUND ' + found.slice(0, 3).join(', ') : [...new Set(logged)].join(' | ')) + ')');
+         'list sends nothing out of the Worker at all, and the ' + calls.length + ' lines for Google Chat, a failed night’s among them, have none of them either (' + (found.length ? 'FOUND ' + found.slice(0, 3).join(', ') : [...new Set(logged)].join(' | ')) + ')');
     }
   } finally {
     Date.now = realNow;
@@ -1727,6 +1892,17 @@ async function main() {
        (config.d1_databases || []).filter(x => x.database_id === db.database_id).length === 1,
        'the database the forms save to is bound: PEOPLE_DB is sol-people, with an id of its own, not the kitchen’s' +
        (db ? '' : how + '. Until it is, sol.pizza answers both forms with “that didn’t go through”'));
+    // (nothing but what wrangler needs to find the thing. "remote": true, which wrangler
+    // itself writes when asked to add a binding, makes `npx wrangler dev` use the real
+    // database or bucket: a local try of the nightly run would then delete every real CV,
+    // none of which is in the local database)
+    const plain = (entry, keys) => !!entry && Object.keys(entry).sort().join() === keys.slice().sort().join();
+    const bindings = (config.d1_databases || []).concat(config.r2_buckets || []);
+    ok(bindings.every(x => !('remote' in x)) && (config.d1_databases || []).every(x => plain(x, ['binding', 'database_name', 'database_id'])) &&
+       (config.r2_buckets || []).every(x => plain(x, ['binding', 'bucket_name'])) &&
+       (config.r2_buckets || []).length <= 1 && (config.r2_buckets || []).every(x => x.binding === 'CVS' && x.bucket_name === 'sol-cvs'),
+       'each binding has its name and its thing’s and nothing else, none is marked “remote”, and the only bucket is the CVs’, bound once as CVS (' +
+       bindings.map(x => Object.keys(x).join('+')).join(', ') + ')');
     const cvs = (config.r2_buckets || []).find(x => x.binding === 'CVS');
     if (cvBox) {
       ok(!!cvs && cvs.bucket_name === 'sol-cvs', 'the form has a box for a CV (CV_UPLOAD in build/gen.py), and the bucket the CVs go to is bound: CVS is sol-cvs' +
@@ -1736,6 +1912,10 @@ async function main() {
     }
     ok(((config.triggers || {}).crons || []).join() === '0 20 * * *', 'the nightly deletion runs at 20:00 UTC, which is 03:00 in Hanoi (triggers)');
     ok(JSON.stringify(config.previews) === '{}', 'a Preview is given nothing: no database, no bucket, no password (previews is empty)');
+    // (wrangler suggests this line whenever a branch build has no address to show. It
+    // would open every older deploy's own address again, each with the passwords it had:
+    // README-DEPLOY.md, "The addresses Cloudflare gives every deploy")
+    ok(config.preview_urls !== true, 'nothing switches the deploys’ own addresses back on (preview_urls isn’t true)');
     // run_worker_first: the addresses that run the Worker (/* is all of them), but those with a !.
     // A form's address, or a page behind a password, that didn't run it would be served without
     // the Worker: no form, and no password

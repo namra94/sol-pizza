@@ -151,7 +151,7 @@ export async function allowed(db, table, ip, now, perHour, perDay) {
 // anywhere else, sol.pizza itself, which answers 503.
 export function fate(db, url) {
   if (db) return 'save';
-  return /\.workers\.dev$/.test(url.hostname) ? 'dry' : 'off';
+  return /\.workers\.dev\.?$/.test(url.hostname) ? 'dry' : 'off';
 }
 
 // An error, for the log: its kind and the database's own code words (D1_ERROR,
