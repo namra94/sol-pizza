@@ -446,9 +446,15 @@ deleted every night, so never for longer than a day), a form never says "saved" 
 wasn't, and nothing a person typed goes in a log, in analytics or in Google Chat.
 `npm run check` proves the Worker's part against a real SQLite database
 (`check/forms.js`), tries each form in a browser, and hands what the pages send to the
-Worker's own code (`check/behaviour.js`). One thing it can't see: Meta's own script
-reads the boxes of a form if **Automatic advanced matching** is on for the pixel, a
-switch in Meta's Events Manager. It must stay off (LAUNCH-CHECKLIST.md, section 12).
+Worker's own code (`check/behaviour.js`). One thing it can't see is Meta's own script,
+which reads the boxes of a form when its button is pressed if **Automatic advanced
+matching** is on for the pixel, a switch in Meta's Events Manager. It was on when the
+forms went live. So the site tells that script, before it starts, to leave its automatic
+set-up out, and takes the pixel out of Meta's matching and of its "lookup" by name
+(`startPixel()` in `build/design/site.js`). Seen in a browser, that stops what was read
+from the forms; the checks hold the site to those lines and their order, which is all
+they can see. Meta can change its script, so the switch stays off as well
+(LAUNCH-CHECKLIST.md, section 12).
 
 **The site only collects the addresses.** Nothing here sends an email: that is done from
 whatever tool the team picks, with the CSV. Before the first one goes out, each email
@@ -522,7 +528,10 @@ it. A role can have the two labels of its own, as the Sous Chef does
 date in the description of each role that closes with it, twice in each language: in the
 facts table (Applications close / Hạn nộp hồ sơ) and in the first line of How to apply.
 
-**Taking a role off for a round.** Give the role `"listed": false` in
+**Taking a role off for a round.** If the reason is that it is filled, or withdrawn,
+press **This role is filled** for it on `/applications/` the same day: the applicants'
+notice promises its applications are deleted within 30 days, and nothing but that button
+starts the count. Then give the role `"listed": false` in
 `build/jobs-data.json`. It keeps its data and its `build/jobs/<slug>.md` for a later
 round, but the build leaves it out in both languages: no card, no page, no `JobPosting`,
 no sitemap entry. The build doesn't check its description either, which still gives the

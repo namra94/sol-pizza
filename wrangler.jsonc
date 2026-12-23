@@ -41,7 +41,8 @@
   // ("The back office: purchase requests"), and for what people send us the email
   // list's NEWSLETTER_PASSWORD, the applications' APPLICATIONS_PASSWORD, and
   // APPLICATIONS_WEBHOOK_URL, where the line about a new application goes in Google
-  // Chat ("What people send us").
+  // Chat ("What people send us"); and SESSION_KEY, which every sign-in's cookie is signed
+  // with beside its password ("The session key").
   "vars": {
     "CHAT_APPROVER_KITCHEN": "108036895296289454007",
     "CHAT_APPROVER_BAR_FOH": "109880442911617688985"
@@ -95,5 +96,8 @@
   // can't reach the real dough log, the email list, the applications or Google Chat,
   // and the two forms there save nothing and say so. Production deploys (`wrangler
   // deploy`, on main) use only the settings above.
+  // Never add "preview_urls": true here, whatever wrangler's note about a Preview with no
+  // address says: it opens every older deploy's own address again, each with the
+  // passwords it had (README-DEPLOY.md, "The addresses Cloudflare gives every deploy").
   "previews": {}
 }

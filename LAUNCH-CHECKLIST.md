@@ -130,7 +130,18 @@ it's on). Keep it if you'd rather have the protection: `npm run check -- https:/
 then reports those two budgets as missed on every page, naming this section, while a
 preview shows the same pages without it.
 
-### 7. Previews: who can see them (optional)
+### 7. Previews, and the addresses of older deploys: who can reach them
+
+- [ ] **The day the rule is deployed, and before any password is changed.** Every
+      deploy of sol.pizza made before the first one with the rule is still open at an
+      address of its own, with the passwords it had that day and the real databases
+      (README-DEPLOY.md, "The addresses Cloudflare gives every deploy"). The newest is
+      `85dda0b0`, of 24 Dec 2026 at 02:39 in Hanoi. A password changed since still works
+      there as it was, and nothing mended since holds there. Close them: either switch
+      **Version URLs** off for `sol-pizza` (older screens say Preview URLs), which takes
+      the branch Previews too, or put the login below in front of them. From the first
+      deploy with the rule, the Worker answers "not found" there (try its home page:
+      the careers pages don't run the Worker and still show).
 
 Pull request previews and the full previews are public addresses, kept out of search
 (`noindex`) but not secret: the full ones show drafts and "Content needed" markers. To
@@ -226,6 +237,10 @@ hello@sol.pizza (`ENQUIRIES` in `build/gen.py`) to stop, or if the form didn't s
 
 - [ ] Decide who answers the hotline and the messages, and when. The site promises no
       reply time.
+- [ ] `SESSION_KEY` is set (README-DEPLOY.md, "The session key"): without it nobody can
+      sign in to the email list or the applications. Put it just before merging the
+      change that reads it: nothing changes at the put, and that change's deploy then
+      signs everyone out of all five places, once. Tell the kitchen first.
 - [ ] The email list's database and its password (README-DEPLOY.md, "What people send
       us"). `sol-people` is made and bound, and `NEWSLETTER_PASSWORD` is set (24 Dec
       2026). Still to do: its production test, in the same section, to its end: one real
@@ -265,6 +280,11 @@ Email still works: jobs@sol.pizza, and careers@ for the role that uses it.
       the venue you applied to. Nobody else." Give it to them only, or have the lawyer
       change that line first. And which Chat space gets the line about a new application:
       one with only those people.
+- [ ] The five passwords are each four or five unrelated words, or a password
+      manager's own: a password a person made up can be guessed, whatever the site does.
+- [ ] Someone opens `sol.pizza/applications/` every working day. The line in Chat is
+      tried once: if it is missed, nothing else says an application is waiting, and the
+      form promises a reply within 5 working days.
 - [ ] Decide who presses **This role is filled**, the day a role is filled or withdrawn:
       the site then deletes that role's applications 29 days later at the most, as the
       applicants' notice promises. It covers the applications that are there: for any
@@ -299,13 +319,29 @@ Email still works: jobs@sol.pizza, and careers@ for the role that uses it.
       `newsletter_signup` and `application_sent` as key events (they appear after the first
       visitor who says yes).
 - [ ] GA4: **Admin** → **Data retention**: 14 months, unless the lawyer says shorter.
-- [ ] **Before the two forms go live**: Meta Events Manager → the pixel → **Settings** →
-      **Automatic advanced matching**: off. With it on, Meta's own script reads the boxes
-      of a form (an email address, a name, a phone number) and sends them, hashed, with
-      the pixel's events. The site promises that nothing typed goes to analytics, and its
-      own code sends none of it: this switch is the one thing it can't see. The same for
-      Google: in GA4, **Admin** → **Data collection and modification** → **Data
-      collection**, leave **User-provided data collection** off.
+- [ ] Meta Events Manager → the pixel → **Settings** → **Automatic advanced matching**:
+      off. It was on when the forms went live on 24 Dec 2026: with it on, Meta's own
+      script read the boxes of a form (an email address, a name, a phone number) at the
+      press of its button and sent them, hashed, with the pixel's events. The site now
+      tells that script to leave its automatic set-up out, and takes the pixel out of
+      Meta's matching and of its "lookup" by name (`startPixel()` in
+      `build/design/site.js`). In a browser, with made-up details, that stopped both: the
+      hashed boxes sent with the events, and a question Meta's script put to Meta about
+      the email address alone. Meta can change its script, so switch this off all the
+      same, today. Anyone can read what Meta's settings switch on, in
+      `https://connect.facebook.net/signals/config/856214124247013` (a change takes
+      about 20 minutes to show): off, there is no `"AutomaticMatching", true` in it.
+      Ask the lawyer whether anyone who sent a form while it was on must be told
+      (section 15).
+- [ ] The same for Google. In GA4, **Admin** → **Data collection and modification** →
+      **Data collection**: leave **User-provided data collection** off. And in the web
+      stream's **Google tag** settings, switch **Allow user-provided data capabilities**
+      off: it is on, so the tag already picks out addresses and numbers by itself, and
+      the first switch alone decides whether they are sent.
+- [ ] In the same place in Events Manager, under **Conversions API**: the pixel also
+      sends its events to a second address (a "gateway" at Amazon, with one at Google as
+      its fallback). Find out whose it is, Sol's, an agency's or Meta's own. If it is
+      someone else's, the notices have to name them, or it comes off.
 - [ ] Meta Events Manager (pixel `856214124247013`): the site sends `BookClick`
       (custom), `Contact`, `FindLocation`, `ViewContent` and `Lead`, only after a yes to
       Advertising; build custom conversions from them. `Lead` is two things, told apart
