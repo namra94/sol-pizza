@@ -456,7 +456,14 @@ const SITE_SCHEMA = [
   'CREATE TABLE IF NOT EXISTS site_login_failures (ip TEXT NOT NULL, at INTEGER NOT NULL)',
   'CREATE INDEX IF NOT EXISTS site_login_failures_ip ON site_login_failures (ip, at)',
 ];
-const ready = new Map();                // each section's tables, once they're made
+// The sections whose tables this copy of the Worker has seen made. Only that they are
+// made is kept, and only once the database has said so: never the work of making them.
+// A request's own work is dropped when its visitor goes away, so a batch kept here to
+// wait on could be left unfinished for good, and every later request that needed those
+// tables would wait on it and answer nobody, until Cloudflare replaced this copy of the
+// Worker. Requests that arrive together each ask for the tables themselves, which
+// changes nothing once they are there (check/forms.js cuts a first request off).
+const ready = new Set();
 
 function tables(s) {
   if (s === OFFICE) return backoffice.SCHEMA;
@@ -469,12 +476,9 @@ function tables(s) {
 async function database(env, s) {
   const schema = tables(s), db = env[s.db];
   if (!ready.has(schema)) {
-    ready.set(schema, db.batch(schema.map((sql) => db.prepare(sql))).catch((err) => {
-      ready.delete(schema);
-      throw err;
-    }));
+    await db.batch(schema.map((sql) => db.prepare(sql)));
+    ready.add(schema);
   }
-  await ready.get(schema);
   return db;
 }
 

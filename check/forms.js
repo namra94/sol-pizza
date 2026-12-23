@@ -387,6 +387,34 @@ async function main() {
       r = await ask(w2, '/api/newsletter', {body: body('broken@example.com'), env: {ASSETS, PEOPLE_DB: broken}});
       ok(r.status === 500 && r.text === '{"error":"server"}' && logged.length === 1 && /^error at \/api\/newsletter: Error D1_ERROR/.test(logged[0]) &&
          !logged[0].includes('broken@'), 'a database that fails: 500, never “saved”, and the log has the error’s kind, not its sentence (' + logged[0] + ')');
+      // A first request cut off while the tables are being made (its visitor went away
+      // before the database answered): the work of making them never ends. Nothing may be
+      // left waiting on it. The next request makes the tables itself and is answered,
+      // whichever of the two lots of tables the first one was cut off at, and so is the
+      // night's run. (Cloudflare drops a request's own work when its visitor goes, and a
+      // Worker that kept that work to wait on would answer nobody after it.)
+      {
+        const answered = p => Promise.race([p, new Promise(resolve => setTimeout(() => resolve({status: 'no answer'}), 2000))]);
+        const stuck = [];
+        for (const cutAt of [0, 1]) {            // at the email list's tables, then at the applications'
+          const h = await hiring();
+          const batch = h.db.batch;
+          let n = 0;
+          h.db.batch = statements => (n++ === cutAt ? new Promise(() => {}) : batch(statements));
+          signUp(h, 'cut-off-' + cutAt + '@example.com').catch(() => {});       // never answered: its batch never comes back
+          await new Promise(resolve => setTimeout(resolve, 20));
+          const list = await answered(signUp(h, 'after-' + cutAt + '@example.com', {ip: B}));
+          const form = await answered(apply(h, {}, {ip: B}));
+          const night = await answered(h.worker.scheduled({cron: '0 20 * * *', scheduledTime: Date.now()}, env(h))
+            .then(() => ({status: 'ran'}), err => ({status: err.message})));
+          if (!(list.status === 200 && list.text === '{"ok":true}' && form.status === 200 && night.status === 'ran' &&
+                rows(h.db, 'SELECT email FROM newsletter').map(x => x.email).join() === 'after-' + cutAt + '@example.com' && count(h) === 1)) {
+            stuck.push((cutAt ? 'the applications’' : 'the email list’s') + ' tables: ' + [list.status, form.status, night.status].join(', '));
+          }
+        }
+        ok(stuck.length === 0, 'a first request cut off while its tables were being made leaves nothing waiting on it: the next sign-up and the next ' +
+           'application are saved, and the night’s run runs' + (stuck.length ? ' (NOT SO, when cut off at ' + stuck.join('; at ') + ')' : ''));
+      }
       // And one that has its tables and fails as D1 does, when a statement runs: each of the form's own, in turn
       const w3 = await fresh();
       await signUp(w3, 'here-already@example.com');
