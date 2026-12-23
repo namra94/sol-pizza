@@ -54,8 +54,10 @@ sol.pizza → Delete).
       with the form over the whole screen. The phone box brings up the number pad, the
       email box the keyboard for addresses. Send it empty: each box that is needed says so
       under it, in words. Close it with ✕ and open it again: what you typed is still
-      there. Safari's Back closes it too, and stays on the page. **CV**: choose a photo
-      from the library, then a PDF from Files: each shows its name in the box. Send it
+      there. Safari's Back closes it too, and stays on the page (opened by the page's own
+      button, as it now is: reached straight from a card or an ad, Back goes to where you
+      came from). **CV**: choose a photo from the library, then a PDF from Files: each
+      shows its name in the box. Send it
       with **TEST** as the name: "Cảm ơn bạn. Chúng tôi đã nhận được hồ sơ." Then look at
       it and delete it on `sol.pizza/applications/` (README-DEPLOY.md, "What people send
       us").
@@ -69,6 +71,9 @@ sol.pizza → Delete).
       on Reservations, the newsletter, applying (with a photo and with a PDF).
 - [ ] With the application form open, the phone's back button closes the form and stays
       on the role's page; what was typed is still there when it opens again.
+- [ ] In the CV box, choose a file that isn't a PDF or a photo (a Word file, from Files):
+      the line under the box says what a CV needs to be, and the box is empty again. With
+      the jobs box filled in, the form still goes.
 - [ ] The phone's back button after opening the menu: you go back a page (that's
       expected); the menu isn't stuck open when you return.
 - [ ] Once open: the home page says "Open today, 5pm–11pm" (or "Closed today" on a

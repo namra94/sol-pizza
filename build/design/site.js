@@ -442,9 +442,12 @@
   //   Not an address, not saved, or too many from this connection: the line under the box
   //   says which, in words, and what was typed stays. The address is checked here as the
   //   Worker checks it (ADDRESS and address() in worker/guard.js: plain letters only, as a
-  //   Vietnamese keyboard can turn nguyeen@ into an address no server delivers to).
+  //   Vietnamese keyboard can turn nguyeen@ into an address no server delivers to; and
+  //   no xn-- in the domain, which is what the box hands over for an accent typed after
+  //   the @). The line that says so is brought into view: under the button on a phone, it
+  //   can sit behind the cookie banner, the phone bar or the keyboard.
   // Nothing typed goes anywhere else: not into the address bar, an event or the console.
-  var ADDRESS = /^[a-z0-9_][a-z0-9._%+-]{0,63}@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,22}[a-z0-9]$/;
+  var ADDRESS = /^(?![^@]*@(?:[^@]*\.)?xn--)[a-z0-9_][a-z0-9._%+'-]{0,63}@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,22}[a-z0-9]$/;
   function address(value) {
     var typed = value.trim();
     if (typed.length > 254 || !/^[\x21-\x7e]+$/.test(typed)) return '';
@@ -459,7 +462,7 @@
     var box = form.querySelector('input[type="email"]');
     var button = form.querySelector('[type="submit"]');
     var line = form.querySelector('.news-line');
-    var timer = 0;
+    var timer = 0, settled = false;
 
     // The line under the box: a copy of one of the form's own (data-say), or nothing
     function say(key) {
@@ -474,7 +477,10 @@
       button.querySelector('[data-news-go]').hidden = on;
       button.querySelector('[data-news-going]').hidden = !on;
     }
+    // What became of it. Once: the 20 seconds and the answer can both come
     function settle(code, out) {
+      if (settled) return;
+      settled = true;
       clearTimeout(timer);
       going(false);
       if (code === 200 && out.ok === true) {
@@ -484,19 +490,22 @@
         form.hidden = true;
         done.hidden = false;
         done.focus({preventScroll: true});
+        done.scrollIntoView({block: 'nearest'});
         return;
       }
       say(code === 400 && out.error === 'invalid' && out.field === 'email' ? 'invalid' : code === 429 ? 'limit' : 'failed');
       box.focus();
+      line.scrollIntoView({block: 'nearest'});
     }
 
     var email = address(box.value);
-    if (!email) { say('invalid'); box.focus(); return; }
+    if (!email) { say('invalid'); box.focus(); line.scrollIntoView({block: 'nearest'}); return; }
     say('');
     going(true);
     if (!window.fetch) { settle(0, {}); return; }
     var stop = window.AbortController ? new AbortController() : null;
-    timer = setTimeout(function () { if (stop) stop.abort(); }, 20000);
+    // (the wait ends by itself after 20 seconds, in a browser that can't stop a request too)
+    timer = setTimeout(function () { if (stop) stop.abort(); settle(0, {}); }, 20000);
     window.fetch('/api/newsletter', {
       method: 'POST', headers: {'Content-Type': 'application/json'}, credentials: 'same-origin',
       body: JSON.stringify({email: email, lang: root.lang === 'vi' ? 'vi' : 'en', page: location.pathname,

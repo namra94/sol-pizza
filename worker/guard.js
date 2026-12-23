@@ -7,8 +7,9 @@
      - it is JSON, and no longer than the form could make it (json(), bytes());
      - a box no person sees is empty (trapped());
      - each connection may send only so many in an hour and in a day (allowed()). For
-       that the connection's address and the time are kept, for a day, and nothing else
-       (connection()).
+       that the connection's address and the time are kept, and nothing else
+       (connection()), and never for longer than a day: the nightly tidy deletes them
+       all.
    And two rules about what is said and what is kept:
      - never "saved" when it wasn't. A Preview (a workers.dev address) has no database:
        it checks the form as sol.pizza would, saves nothing and says so, a dry run.
@@ -83,12 +84,16 @@ export function trapped(body) {
 // The address in lower case, or null if it isn't one we take:
 //   - plain letters only. A Vietnamese keyboard can turn nguyeen@ into nguyễn@, which
 //     no mail server would deliver to: better to say so now than to lose the person;
+//   - nor a domain with a part that starts xn--, which is how a browser's email box
+//     hands a script an accent typed after the @: yahô.com arrives as xn--yah-mna.com,
+//     plain letters, and not the address the person meant;
 //   - its first character is a letter, a digit or _. A spreadsheet reads a cell that
 //     starts with =, + or - as a formula, and the list is downloaded as one;
 //   - a name, an @, and a domain of two or more parts, the last one letters first.
-// The form checks the same way (build/design/site.js), so the two agree on what an
-// address is.
-const ADDRESS = /^[a-z0-9_][a-z0-9._%+-]{0,63}@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,22}[a-z0-9]$/;
+// The forms check the same way (build/design/site.js, build/design/apply.js), so the
+// pages and the Worker agree on what an address is: check/forms.js holds the three
+// patterns to being one.
+const ADDRESS = /^(?![^@]*@(?:[^@]*\.)?xn--)[a-z0-9_][a-z0-9._%+'-]{0,63}@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,22}[a-z0-9]$/;
 
 export function address(value) {
   if (typeof value !== 'string') return null;
@@ -101,7 +106,8 @@ export function address(value) {
 
 /* The limit per connection --------------------------------------------------- */
 // What the limit keeps, in a table of the form's own: where a request came from and
-// when. Nothing of what was typed.
+// when. Nothing of what was typed. The nightly tidy empties the table (tidy() in the
+// form's own file), so no row is kept longer than a day.
 export function sends(table) {
   return [
     `CREATE TABLE IF NOT EXISTS ${table} (ip TEXT NOT NULL, at INTEGER NOT NULL)`,
@@ -113,7 +119,8 @@ export function sends(table) {
 // visitor can't set): an IPv4 address as it is; an IPv6 one by its first four groups,
 // its /64, since one phone or one router hands out many addresses under the same /64,
 // and counting each alone would give every new one a fresh allowance. "local" where
-// there is no such header (wrangler dev, the checks).
+// there is no such header (the checks). A sign-in's wrong tries are counted by the same
+// name (login() in index.js).
 export function connection(request) {
   const ip = (request.headers.get('CF-Connecting-IP') || 'local').toLowerCase();
   const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(ip);
@@ -125,19 +132,17 @@ export function connection(request) {
   return groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, '')).join(':') + '::/64';
 }
 
-// May this connection send another? Counts what it has sent in the last hour and the
-// last day; if there's room, notes this one, and the rows over a day old go with it
-// (the nightly tidy takes them too, on a day nobody sends anything).
+// May this connection send another? One statement counts what it has sent in the last
+// hour and the last day and notes this one only if there is room. As two statements,
+// everything sent at the same moment would get through: each would count before any of
+// the others was noted.
 export async function allowed(db, table, ip, now, perHour, perDay) {
   const at = Math.floor(now / 1000);
-  const sent = await db.prepare(`SELECT COUNT(*) AS day, COALESCE(SUM(at > ?1), 0) AS hour FROM ${table}
-      WHERE ip = ?2 AND at > ?3`).bind(at - HOUR, ip, at - DAY).first();
-  if (sent.hour >= perHour || sent.day >= perDay) return false;
-  await db.batch([
-    db.prepare(`INSERT INTO ${table} (ip, at) VALUES (?, ?)`).bind(ip, at),
-    db.prepare(`DELETE FROM ${table} WHERE at < ?`).bind(at - DAY),
-  ]);
-  return true;
+  const noted = await db.prepare(`INSERT INTO ${table} (ip, at) SELECT ?1, ?2
+      WHERE (SELECT COUNT(*) FROM ${table} WHERE ip = ?1 AND at > ?3) < ?4
+        AND (SELECT COUNT(*) FROM ${table} WHERE ip = ?1 AND at > ?5) < ?6
+      RETURNING 1 AS noted`).bind(ip, at, at - HOUR, perHour, at - DAY, perDay).first();
+  return noted !== null;
 }
 
 /* What is said, and what is logged ------------------------------------------- */

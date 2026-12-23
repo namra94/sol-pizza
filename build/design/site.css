@@ -292,14 +292,27 @@ html.js .no-email-copy { display: inline-block; }
   padding: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scroll-padding: 96px 0 24px;
+  /* (the title stays at the top as the form scrolls under it, and a long role's name in
+     Vietnamese takes it to three lines on a phone, 142px: a box brought into view stops
+     below it, with its label) */
+  scroll-padding: 160px 0 24px;
   background: var(--surface);
   color: var(--ink);
   border: 1px solid var(--line-brand);
   text-align: left;
 }
+/* A browser that doesn't know <dialog> (an iPhone not updated since early 2022) has no
+   rule of its own that hides one that is shut: without this the form would be drawn at
+   the end of the page, with a Send button that does nothing (apply.js leaves the Apply
+   buttons as emails there) */
+.apply-window:not([open]) { display: none; }
 .apply-window::backdrop { background: rgba(78, 36, 40, .55); }      /* --wood, seen through */
-.apply-window:focus { outline: none; }
+/* The window takes the focus itself only from the keyboard, as a place to scroll from,
+   when the form is longer than it. Then it shows it, against its own line and not as a
+   second one inside it: one line round the window, a heavier one while it has the focus.
+   A press on it shows nothing. */
+.apply-window:focus:not(:focus-visible) { outline: none; }
+.apply-window:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; }
 .apply-in { padding: 0 32px 32px; }
 .apply-head {
   position: sticky;
@@ -339,6 +352,7 @@ html.js .no-email-copy { display: inline-block; }
 .apply-done .apply-send { margin-top: 26px; }
 @media (max-width: 760.98px) {
   .apply-window { width: 100%; max-width: 100%; height: 100%; max-height: 100%; margin: 0; border: 0; }
+  .apply-window:focus-visible { outline-offset: -2px; }      /* (the whole screen: a line outside it couldn't be seen) */
   .apply-in {
     padding: 0 max(var(--gutter), env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom))
              max(var(--gutter), env(safe-area-inset-left));
@@ -680,7 +694,10 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
 /* A box that is wrong: a heavier rule and the paper showing through, not colour alone.
    On the sign-in page the browser marks it. A form with a script of its own (the
    newsletter's, the application's) marks a box only when it says why, in words under it. */
-.field input:user-invalid, .field [aria-invalid="true"] { box-shadow: inset 0 0 0 1px var(--sol-red); background: var(--surface); }
+/* (two rules, not one list: a browser that doesn't know :user-invalid drops every
+   selector listed with it, and the box a script marked would lose its mark too) */
+.field input:user-invalid { box-shadow: inset 0 0 0 1px var(--sol-red); background: var(--surface); }
+.field [aria-invalid="true"] { box-shadow: inset 0 0 0 1px var(--sol-red); background: var(--surface); }
 :is(.news-form, .apply-form) .field :user-invalid:not([aria-invalid="true"]) { box-shadow: none; background: var(--surface-raised); }
 .gate { display: flex; flex-direction: column; align-items: center; padding-top: 16px; padding-bottom: 64px; text-align: center; }
 .gate-logo { margin-top: 28px; line-height: 0; }
@@ -719,6 +736,11 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
 .news-row { display: flex; gap: 10px; }
 .news-row input { flex: 1 1 auto; min-width: 0; text-align: left; }
 .news-row .btn { flex: none; min-height: 48px; }
+/* The button is as wide as the longer of its two labels (Sign up, Sending…), the one not
+   showing kept in its place unseen: the row doesn't move while the address is on its way */
+.news-row .btn { display: inline-grid; place-items: center; }
+.news-row .btn > span { grid-area: 1 / 1; }
+.news-row .btn > span[hidden] { display: block !important; visibility: hidden; }
 .news-form p, p.news-done, p.news-nojs { font-size: var(--fs-small); line-height: 1.5; }
 .news-form .news-line { margin-top: 10px; color: var(--sol-red); }
 .news-form .news-line:empty { display: none; }
@@ -727,6 +749,10 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
 p.news-done { margin-top: 16px; color: var(--sol-red); }
 p.news-done:focus { outline: none; }      /* it takes the focus to be read out, not to be acted on */
 html:not(.js) .news-form, html.js .news-nojs { display: none; }
+/* And if the page's script never arrives (its tag says so: head() in gen.py), the form
+   could send nothing: the line with the address to write to shows in its place */
+html.news-off .news-form { display: none; }
+html.news-off .news-nojs { display: block; }
 @media (max-width: 760.98px) {
   .news-row { flex-direction: column; }
 }

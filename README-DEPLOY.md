@@ -139,8 +139,8 @@ but careers keeps running the Worker until `run_worker_first` in `wrangler.jsonc
 back to `["/dough", "/dough/*", "/backoffice", "/backoffice/*", "/newsletter-list",
 "/newsletter-list/*", "/applications", "/applications/*", "/api/*"]`, which is harmless
 but worth doing once we're done. Every place with a password of its own must be on that
-list: one left off would be served without its password (`npm run check` looks:
-`check/forms.js`, "The configuration").
+list: one left off would be served without its password (`npm run check` looks, for all
+four: `check/forms.js`, "The configuration").
 
 Previews have no such secret, so they stay open. To try it on one, give that Preview its
 own password: `npx wrangler preview secret put SITE_PASSWORD --name <branch>`. On your own
@@ -472,7 +472,8 @@ The Worker makes its tables the first time they're used:
 - `newsletter_sends` and `apply_sends`: for the limit per connection (30 sign-ups an
   hour and 100 a day; 10 applications an hour and 20 a day), the connection's address
   and the time, and nothing of what was typed. An IPv6 address is kept as its first four
-  groups, as one phone or router hands out many. Rows go once they're a day old.
+  groups, as one phone or router hands out many. The nightly run deletes every row, so
+  none is kept longer than a day (and the counts start again at 03:00).
 - `newsletter_login_failures` and `applications_login_failures`: wrong passwords at the
   two sign-in pages, for the 15-minute wait.
 
@@ -521,7 +522,8 @@ email it to jobs@sol.pizza."
 A CV is taken once, within 15 minutes of its application, up to 5 MB, and only if its
 first bytes are a PDF's, a JPG's or a PNG's: anything else is never stored. A photo
 straight from an iPhone's Files app can be an HEIC: the form says it needs a PDF, JPG or
-PNG, and the applicant can still email it.
+PNG and takes the file out of its box again, so the application still goes with the jobs
+typed in, and the applicant can email the CV.
 
 ### The secrets
 
@@ -543,9 +545,11 @@ The two passwords are each their own, and neither is the staff password, which e
 who orders supplies has. Give the list's only to the people who send Sol's emails, and
 the applications' only to the people who hire. Without its password a page says signing
 in isn't set up and lets no one in; the forms work all the same. After 10 wrong tries
-from one address, signing in from it waits 15 minutes. Staff stay signed in for 30 days.
-Running the command again changes a password and signs everyone out of that page (and of
-nothing else): do it when someone who had it leaves.
+from one connection, signing in from it waits 15 minutes. The tries are counted in
+`sol-people`, so until that database is bound the two pages say signing in isn't set up
+there either, password or no password: bind the database first. Staff stay signed in for
+30 days. Running the command again changes a password and signs everyone out of that
+page (and of nothing else): do it when someone who had it leaves.
 
 ### The line in Google Chat
 
@@ -583,14 +587,16 @@ delete:
 - any CV in the bucket with no application, once it is over an hour old;
 - each row of the email list a year after its person left (366 days: Decree 91/2020 asks
   for a year at least);
-- what the limits kept over a day ago.
+- everything the limits kept, the forms' and the two sign-ins': the address of a
+  connection is never kept longer than a day.
 
 The Worker's log gets two lines, how many went and never whose, and Workers → sol-pizza →
-**Settings** → **Trigger Events** shows each night's run. The two halves run each by
+**Settings** → **Trigger Events** → **View events** shows each night's run. The two halves run each by
 itself: if the bucket can't be reached one night, the applications that have a CV wait
-for the next night (the log says "nightly: the applications: …"), and the email list is
-tidied all the same. A night that is missed loses nothing: the next one takes everything
-that is due. Previews are never sent one.
+for the next night, and the email list is tidied all the same. A night that couldn't do
+all of it is shown there as failed, and the log says what wasn't done ("nightly: the
+applications: …"). A night that fails or is missed loses nothing: the next one takes
+everything that is due. Previews are never sent one.
 
 ### Deleting applications
 
@@ -598,14 +604,32 @@ The applicants' privacy notice promises that we delete an application within 30 
 its role being filled or withdrawn, and keep it for 12 months only if its sender asked.
 So each application carries the day it will be deleted, shown on `/applications/`:
 
-- at first, 364 days after it came: nothing stays past 12 months, whatever happens;
+- at first, 364 days after it came at the most: nothing stays past 12 months, even
+  when the night it is due is missed;
 - **This role is filled**, on `/applications/` once a role is chosen, brings that to 29
-  days from the press for that role's applications, except where the sender ticked
-  "Keep my details for 12 months". Press it the day a role is filled, and also if a role
-  is withdrawn. It covers the applications that are there: if one comes in afterwards,
-  press it again, and take the role off the site the same day (`README.md`, "Taking a
-  role off for a round").
+  days from the press at the most for that role's applications, except where the sender
+  ticked "Keep my details for 12 months". Press it the day a role is filled, and also if
+  a role is withdrawn. It covers the applications that are there: if one comes in
+  afterwards, press it again (the page says so while the role is still open), and take
+  the role off the site the same day (`README.md`, "Taking a role off for a round").
 - **Delete**, on each application, deletes it now, with its CV.
+
+(The days are counted by the nightly run's own day, which begins at 03:00 in Hanoi: what
+comes, or is pressed, between midnight and then counts as the day before. So "364" and
+"29" are a few hours short for those, never long.)
+
+Two things the page has no button for. Both need the application's number, which the
+page doesn't show:
+`npx wrangler d1 execute sol-people --remote --command "SELECT id, role, name, received_at, keep, delete_on FROM applications ORDER BY id DESC LIMIT 20"`
+(what it prints is people's details: keep it out of the repo folder and out of chats).
+
+- **Someone asks us later to keep their details for 12 months** (the notice says "tell
+  us, or tick the box"): for their application,
+  `npx wrangler d1 execute sol-people --remote --command "UPDATE applications SET keep = 1, delete_on = date(received_at, '+4 hours', '+364 days') WHERE id = <its number>"`.
+  That is the day it was first given: 364 days from when it came, never more.
+- **This role is filled was pressed for the wrong role**: put its applications back to
+  their first day,
+  `npx wrangler d1 execute sol-people --remote --command "UPDATE applications SET delete_on = date(received_at, '+4 hours', '+364 days') WHERE role = '<slug>' AND keep = 0"`.
 
 If we hire someone, their application becomes part of their employment record: copy it
 there before its day comes. The site deletes it with the rest.
@@ -676,17 +700,28 @@ database back to that minute: everyone who left the list since is on it again, a
 emailing them would be emailing after a refusal; and every application deleted since is
 back as a row. So, before restoring:
 
-1. Save who has left, in a file outside the repo folder:
-   `npx wrangler d1 execute sol-people --remote --command "SELECT email FROM newsletter WHERE left_at IS NOT NULL"`.
-2. Note which roles are filled, and when **This role is filled** was pressed for each.
+1. Save who is off the list now, in a file outside the repo folder. Not everyone who
+   ever left: someone who left and signed up again is on the list, and stays on it.
+   `npx wrangler d1 execute sol-people --remote --command "SELECT DISTINCT email FROM newsletter WHERE left_at IS NOT NULL AND email NOT IN (SELECT email FROM newsletter WHERE left_at IS NULL)"`.
+2. Save the day each application goes, in the same kind of file (numbers, roles and
+   days: no names):
+   `npx wrangler d1 execute sol-people --remote --command "SELECT id, role, delete_on FROM applications"`.
 3. Restore.
-4. On `/newsletter-list/`, paste those addresses and press **Take off the list**. It says
-   which it took off and which were already off.
-5. On `/applications/`: press **This role is filled** again for each of those roles, and
-   **Delete** on each application that had been deleted by hand. One that is back still
-   offers its CV, and the link then answers "not found": the file went when the
-   application was first deleted, and R2 keeps no history.
-6. Delete the file.
+4. On `/newsletter-list/`, paste what the command printed, as it is (the box finds the
+   addresses in it), and press **Take off the list**. It says which it took off and which
+   were already off.
+5. The applications. Don't press **This role is filled** again for a role that was
+   marked before: that would count 29 days from today. Put each such role's day back as
+   step 2 saved it:
+   `npx wrangler d1 execute sol-people --remote --command "UPDATE applications SET delete_on = '<its day>' WHERE role = '<slug>' AND keep = 0 AND delete_on > '<its day>'"`.
+   Then, on `/applications/`, **Delete** each application that is back and whose number
+   isn't in the saved list: it had been deleted. One that is back still offers its CV,
+   and the link then answers "not found": the file went when the application was first
+   deleted, and R2 keeps no history.
+6. A row of the list that was deleted by hand since that minute is back too (the
+   production test's own, or a guest who asked us to delete their address: their email to
+   hello@ says who). Delete it again, with the command in step 4 of the production test.
+7. Delete the file.
 
 Sign-ups and applications since that minute are gone with the restore: say so to whoever
 sends the emails and whoever hires. The CVs of those applications are still in the
@@ -704,7 +739,8 @@ are set:
    time. Download the CSV and open it.
 3. Paste the address into the box and press **Take off the list**: it says it was taken
    off, and the count goes down by one.
-4. To delete the test row rather than keep it for its year:
+4. To delete the test row rather than keep it for its year (the address in lower case,
+   as the list keeps it):
    `npx wrangler d1 execute sol-people --remote --command "DELETE FROM newsletter WHERE email = '<your address>'"`.
 5. On the phone, open an open role on sol.pizza/jobs/, press **Apply**, fill the form in
    with **TEST** as the name, attach a small PDF or a photo, and send: "Thank you. We

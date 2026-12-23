@@ -14,22 +14,26 @@
 //    used to find out who is on the list.
 // 4. Never "saved" when it wasn't: a Preview has no database and says so (a dry run);
 //    sol.pizza without one answers 503; a database that fails answers 500.
-// 5. The limit per connection: 30 in an hour, 100 in a day, kept as the connection's
-//    address and the time and nothing else, and gone once a day old.
+// 5. The limit per connection: 30 in an hour, 100 in a day, for sign-ups sent together
+//    too, kept as the connection's address and the time and nothing else, and deleted
+//    every night.
 // 6. The list page: behind NEWSLETTER_PASSWORD and no other password; how many, the
 //    latest 50, the CSV (Hanoi time, no byte-order mark); taking addresses off and
 //    adding them, and what it says of each. Leaving keeps the row with the day; signing
 //    up again starts a new one.
 // 7. Its own database: the list is in PEOPLE_DB and nothing of it in the kitchen's, so
 //    restoring the dough log can't put back someone who asked to be taken off.
-// 8. Every night: the rows of those who left over a year ago go, and what the limits kept.
+// 8. Every night: the rows of those who left over a year ago go, and everything the
+//    limits kept; a night that couldn't do it all ends in an error, to be recorded as
+//    failed.
 // Applying for a job (POST /api/apply, then the CV by itself, PUT /api/apply/<ref>/cv,
 // and /applications/ behind its password), with a round of roles of the checks' own in
 // place of build/jobs-data.json, and a bucket in memory in place of R2:
 // 9.  The request, as for the email list; and every box checked again: what is needed,
 //     how long each may be, and what is kept, word for word.
 // 10. Saved once: a second tap or a retry saves nothing more and gets the same answer.
-//     Never "saved" when it wasn't. The limit per connection: 10 in an hour, 20 in a day.
+//     Never "saved" when it wasn't, a statement that fails included. The limit per
+//     connection: 10 in an hour, 20 in a day, for applications sent together too.
 // 11. The closing time: until a role closes and for an hour after, by its own time or
 //     the round's; and the round as it stands in build/jobs-data.json, by today's clock.
 // 12. The CV: once, within 15 minutes of its application, 5 MB at the most, and a PDF,
@@ -39,7 +43,8 @@
 //     list, by role; Replied; Delete, the CV with it; "This role is filled"; and the CV
 //     as a download, never a page.
 // 14. Every night: what is due is deleted, the CV with it, and any CV with no
-//     application; a night without the bucket leaves nothing half deleted.
+//     application; a night without the bucket leaves nothing half deleted, and ends in
+//     an error.
 // 15. Telling us: one line in Google Chat, the role and how many wait for a reply,
 //     never a name or a number; and the application is saved all the same when Chat
 //     says no.
@@ -50,7 +55,7 @@
 //     addresses through the Worker.
 const fs = require('fs'), path = require('path');
 const {randomUUID, randomBytes} = require('crypto');
-const {load, d1} = require('./worker.js');
+const {load, d1, r2} = require('./worker.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const print = console.log.bind(console);
@@ -66,17 +71,21 @@ const PREVIEW = 'https://claude-check-sol-pizza.example.workers.dev';       // t
 const A = '203.0.113.7', B = '203.0.113.8';
 const PASSWORDS = {DOUGH_PASSWORD: 'check-dough', BACKOFFICE_PASSWORD: 'check-office', NEWSLETTER_PASSWORD: 'check-news',
   APPLICATIONS_PASSWORD: 'check-hiring', SITE_PASSWORD: 'check-site'};
+// probe: something only that section's sign-in opens; locked: what it answers to anyone else
+// (an API says 401; the main site has no API of its own, and a page of it leads to its sign-in page)
 const SECTIONS = [
-  {name: 'the kitchen', password: 'DOUGH_PASSWORD', cookie: 'sol_dough', api: '/api/dough/', probe: '/api/dough/log'},
-  {name: 'the back office', password: 'BACKOFFICE_PASSWORD', cookie: 'sol_office', api: '/api/backoffice/', probe: '/api/backoffice/purchases'},
-  {name: 'the email list', password: 'NEWSLETTER_PASSWORD', cookie: 'sol_news', api: '/api/newsletter-list/', probe: '/api/newsletter-list/list'},
-  {name: 'the applications', password: 'APPLICATIONS_PASSWORD', cookie: 'sol_hiring', api: '/api/applications/', probe: '/api/applications/list'},
+  {name: 'the kitchen', password: 'DOUGH_PASSWORD', cookie: 'sol_dough', api: '/api/dough/', probe: '/api/dough/log', locked: 401},
+  {name: 'the back office', password: 'BACKOFFICE_PASSWORD', cookie: 'sol_office', api: '/api/backoffice/', probe: '/api/backoffice/purchases', locked: 401},
+  {name: 'the email list', password: 'NEWSLETTER_PASSWORD', cookie: 'sol_news', api: '/api/newsletter-list/', probe: '/api/newsletter-list/list', locked: 401},
+  {name: 'the applications', password: 'APPLICATIONS_PASSWORD', cookie: 'sol_hiring', api: '/api/applications/', probe: '/api/applications/list', locked: 401},
+  {name: 'the main site', password: 'SITE_PASSWORD', cookie: 'sol_site', api: '/api/site/', probe: '/menu/', locked: 303},
 ];
 const ASSETS = {fetch: async () => new Response('<p>a page</p>', {headers: {'Content-Type': 'text/html; charset=utf-8'}})};
 // A request that doesn't come from one of this site's own pages, each way a browser can say so
 const ELSEWHERE = [
   ['no Origin', {Origin: null}], ['another site’s Origin', {Origin: 'https://example.com'}],
   ['this site over http', {Origin: 'http://sol.pizza'}], ['a Preview’s Origin', {Origin: PREVIEW}], ['Origin: null', {Origin: 'null'}],
+  ['an Origin that only starts as ours', {Origin: SITE + '.example.com'}], ['ours at another port', {Origin: SITE + ':8443'}],
   ['Sec-Fetch-Site: cross-site', {'Sec-Fetch-Site': 'cross-site'}], ['Sec-Fetch-Site: same-site', {'Sec-Fetch-Site': 'same-site'}],
   ['Sec-Fetch-Site: none', {'Sec-Fetch-Site': 'none'}],
 ];
@@ -87,7 +96,7 @@ const ROUND = {round: {closes: '2027-03-31T23:59:00+07:00'}, roles: [
   // closes with the round
   {slug: 'pizza-chef', question: 'On your busiest night, how many pizzas did you make?', question_vi: 'Đêm đông nhất, bạn ra bao nhiêu bánh?'},
   // open until filled, and named for the team by its subject
-  {slug: 'sous-chef', subject: 'Sous Chef', closes: null, question: 'What is your current dough spec?', question_vi: 'Công thức bột bạn đang dùng là gì?'},
+  {slug: 'sous-chef', subject: 'Sous Chef (kitchen)', closes: null, question: 'What is your current dough spec?', question_vi: 'Công thức bột bạn đang dùng là gì?'},
   // a closing time of its own
   {slug: 'line-cook', closes: '2027-02-28T23:59:00+07:00', question: 'Which hot station are you strongest on?', question_vi: 'Bạn đứng vững nhất station nào?'},
   // sitting the round out
@@ -106,7 +115,9 @@ async function main() {
   const logged = [];
   for (const k of ['log', 'info', 'warn', 'error', 'debug']) {
     real[k] = console[k];
-    console[k] = (...a) => { logged.push(a.map(x => (x instanceof Error ? x.stack || x.message : String(x))).join(' ')); };
+    // (a frame of the Worker's is a data: address holding the whole file, as these checks load it: a quarter of a million characters a line)
+    console[k] = (...a) => { logged.push(a.map(x => (x instanceof Error ? x.stack || x.message : String(x))).join(' ')
+      .replace(/data:text\/javascript;base64,[A-Za-z0-9+/=]+/g, 'worker.js')); };
   }
   // Every word a person could have typed in these checks, to look for in the log
   const typed = new Set();
@@ -117,43 +128,22 @@ async function main() {
   // A Worker of its own for each database (worker/index.js remembers where it has made its tables)
   const fresh = async () => ({worker: await load('index.js', {fresh: true}), db: d1(), dough: d1()});
   // The same for the applications: with the checks' own round of roles, and a bucket for the CVs
-  const hiring = async () => ({worker: await load('index.js', {fresh: true, data: {[JOBS_FILE]: ROUND}}), db: d1(), dough: d1(), cvs: bucket()});
+  const hiring = async () => ({worker: await load('index.js', {fresh: true, data: {[JOBS_FILE]: ROUND}}), db: d1(), dough: d1(), cvs: r2()});
   const env = (w, more = {}) => ({ASSETS, PEOPLE_DB: w.db, DOUGH_DB: w.dough, ...(w.cvs ? {CVS: w.cvs} : {}), ...more});
   const rows = (db, sql, ...args) => db.sqlite.prepare(sql).all(...args).map(r => ({...r}));
 
-  // Cloudflare R2, as far as the Worker uses it, in memory: put, get, delete (one name or
-  // several) and list. files is what it holds, for a check to look inside; broken makes
-  // every call fail, with an error whose own sentence names the file.
-  function bucket() {
-    const files = new Map();
-    const b = {
-      files, broken: false,
-      reach(what) { if (b.broken) throw new Error('R2: could not reach the bucket for ' + what + ' (10001)'); },
-      async put(key, value, options = {}) {
-        b.reach(key);
-        files.set(key, {bytes: new Uint8Array(value), type: (options.httpMetadata || {}).contentType || '', uploaded: new Date(Date.now())});
-      },
-      async get(key) {
-        b.reach(key);
-        const f = files.get(key);
-        return f ? {body: new Blob([f.bytes]).stream(), size: f.bytes.length} : null;
-      },
-      async delete(keys) {
-        b.reach(keys);
-        for (const key of [].concat(keys)) files.delete(key);
-      },
-      async list({limit = 1000, cursor} = {}) {
-        b.reach('its list');
-        const all = [...files.keys()].sort(), from = Number(cursor) || 0, more = from + limit < all.length;
-        return {objects: all.slice(from, from + limit).map(key => ({key, size: files.get(key).bytes.length, uploaded: files.get(key).uploaded})),
-          truncated: more, cursor: more ? String(from + limit) : undefined};
-      },
-    };
-    return b;
-  }
   // A database that fails, with an error whose own sentence quotes what it was given
   const failing = word => ({prepare: () => { throw new Error('D1_ERROR: near "' + word + '": syntax error'); },
     batch: async () => { throw new Error('D1_ERROR: ' + word); }});
+  // A database with its tables that fails as D1 does, when one statement runs: those
+  // whose SQL fits the pattern. Returns what puts it right again.
+  const failingAt = (db, pattern, message) => {
+    const prepare = db.prepare;
+    const fail = async () => { throw new Error(message); };
+    const dead = () => ({bind: dead, first: fail, all: fail, run: fail, now: () => { throw new Error(message); }});
+    db.prepare = sql => (pattern.test(sql) ? dead() : prepare(sql));
+    return () => { db.prepare = prepare; };
+  };
   // Google Chat: whatever the Worker posts, to any address at all, is kept in calls and
   // answered as chat says. Nothing leaves this computer.
   const realFetch = globalThis.fetch;
@@ -182,7 +172,8 @@ async function main() {
     const res = await w.worker.fetch(request, o.env || env(w), {waitUntil: p => { after.push(p); }});
     await Promise.all(after);
     if (o.binary) return {status: res.status, res, bytes: new Uint8Array(await res.arrayBuffer())};
-    const text = await res.text();
+    // (the bytes as they are: res.text() would take a byte-order mark off the front unseen)
+    const text = new TextDecoder('utf-8', {ignoreBOM: true}).decode(await res.arrayBuffer());
     let out = {};
     try { out = JSON.parse(text); } catch (e) { /* not JSON */ }
     return {status: res.status, out, text, res};
@@ -248,9 +239,15 @@ async function main() {
       const said = await signUp(w, 'said@example.com', {headers: {'Content-Length': '9000000'}});
       const longest = 'x'.repeat(64) + '@' + 'y'.repeat(63) + '.' + 'y'.repeat(63) + '.' + 'y'.repeat(57) + '.com';
       const fits = await signUp(w, longest);
-      ok(long.status === 413 && said.status === 413 && longest.length === 254 && fits.status === 200,
-         'not too long: a body over 1,024 bytes is answered 413 and not read to its end, and the longest address there can be fits (' +
-         [long.status, said.status, fits.status].join(', ') + ')');
+      // A long body that arrives in pieces, as it would from far away: the Worker stops taking them
+      let taken = 0, dropped = false;
+      const pieces = new ReadableStream({pull(c) { taken++; c.enqueue(new Uint8Array(100).fill(0x20)); if (taken === 200) c.close(); },
+        cancel() { dropped = true; }}, {highWaterMark: 0});
+      const stream = await w.worker.fetch(new Request(SITE + '/api/newsletter', {method: 'POST', duplex: 'half', body: pieces,
+        headers: {Origin: SITE, 'CF-Connecting-IP': A, 'Content-Type': 'application/json'}}), env(w), {waitUntil() {}});
+      ok(long.status === 413 && said.status === 413 && longest.length === 254 && fits.status === 200 && stream.status === 413 && dropped && taken < 20,
+         'not too long: a body over 1,024 bytes is answered 413 and not read to its end (of 200 pieces of one, ' + taken + ' were taken), and the ' +
+         'longest address there can be fits (' + [long.status, said.status, fits.status, stream.status].join(', ') + ')');
       const trapped = [];
       for (const topic of ['x', ' ', 'https://example.com', 0, null, ['a']]) {
         r = await signUp(w, 'trap@example.com', {over: {topic}});
@@ -288,6 +285,9 @@ async function main() {
       await fine('a + and two dots after the @', 'lan.nguyen+sol@mail.example.com.vn', 'lan.nguyen+sol@mail.example.com.vn');
       await fine('an underscore first', '_lan@example.com', '_lan@example.com');
       await fine('a digit first', '84lan@example.com', '84lan@example.com');
+      await fine('an apostrophe in a name', "Shane.O'Neill@example.ie", "shane.o'neill@example.ie");
+      await fine('xn-- before the @, where it is only letters', 'xn--lan@example.com', 'xn--lan@example.com');
+      await fine('xn-- inside a part of the domain', 'lan@axn--b.com', 'lan@axn--b.com');
       ok(!refused.length, 'kept in lower case, without the spaces around it' + (refused.length ? '\n         ' + refused.join('\n         ') : ''));
 
       refused.length = 0;
@@ -297,6 +297,10 @@ async function main() {
         String.fromCharCode(0x212a) + 'im@example.com']) await wrong('an accent or a letter that isn’t plain, ' + JSON.stringify(email), email);
       for (const email of ['=cmd@example.com', '+84912345678@example.com', '-lan@example.com', '@example.com', '.lan@example.com', '"lan"@example.com',
         '%lan@example.com', "'lan@example.com"]) await wrong('a first character a spreadsheet could run, ' + JSON.stringify(email), email);
+      // An accent typed after the @ reaches a script as xn--: yahô.com, gmail.côm, a part further in, in capitals
+      for (const email of ['lan@xn--yah-mna.com', 'lan@example.xn--cm-8ja', 'lan@mail.xn--yah-mna.com', 'LAN@XN--YAH-MNA.COM']) {
+        await wrong('an accent after the @, as a browser’s email box hands it over, ' + JSON.stringify(email), email);
+      }
       for (const email of ['', '   ', 'lan', 'lan@', 'lan@example', 'lan@example,com', 'lan example.com', 'lan@@example.com', 'lan@example.c', 'lan@exa mple.com',
         'lan..nguyen@example.com', 'lan.@example.com', 'lan@-example.com', 'lan@example-.com', 'lan@example.com.', 'lan@10.0.0.1', 'lan@example.com\nBcc: x@example.com',
         'x'.repeat(65) + '@example.com', 'a@' + 'y'.repeat(64) + '.com', 'lan@' + 'y'.repeat(60) + '.' + 'y'.repeat(60) + '.' + 'y'.repeat(60) + '.' + 'y'.repeat(60) + '.com.vn.example.org']) {
@@ -307,13 +311,15 @@ async function main() {
         if (!(r.status === 400 && r.out.field === 'email')) refused.push('an address that isn’t text, ' + JSON.stringify(email) + ': ' + r.status);
       }
       const after = rows(w.db, 'SELECT COUNT(*) AS n FROM newsletter')[0].n;
-      ok(!refused.length && after === before, 'refused, and the page is told it is the address: an accent (a Vietnamese keyboard’s nguyễn@), a first ' +
-         'character that isn’t a letter, a digit or _ (a spreadsheet would read =, + and - as a formula), or not the shape of one' +
+      ok(!refused.length && after === before, 'refused, and the page is told it is the address: an accent before the @ (a Vietnamese keyboard’s nguyễn@) ' +
+         'or after it (yahô.com, which arrives as xn--yah-mna.com), a first character that isn’t a letter, a digit or _ (a spreadsheet would read =, + ' +
+         'and - as a formula), or not the shape of one' +
          (refused.length ? '\n         ' + refused.join('\n         ') : ''));
 
-      const mine = /^ {2}var ADDRESS = (\/.+\/);$/m.exec(fs.readFileSync(path.join(ROOT, 'build', 'design', 'site.js'), 'utf8').replace(/\r/g, ''));
-      const theirs = /^const ADDRESS = (\/.+\/);$/m.exec(fs.readFileSync(path.join(ROOT, 'worker', 'guard.js'), 'utf8').replace(/\r/g, ''));
-      ok(mine && theirs && mine[1] === theirs[1], 'the form checks an address the way the Worker does: ADDRESS in build/design/site.js is the one in worker/guard.js');
+      const pattern = (file, start) => (new RegExp('^' + start + ' ADDRESS = (\\/.+\\/);$', 'm').exec(fs.readFileSync(path.join(ROOT, file), 'utf8').replace(/\r/g, '')) || [])[1];
+      const theirs = pattern('worker/guard.js', 'const'), mine = [pattern('build/design/site.js', ' {2}var'), pattern('build/design/apply.js', ' {2}var')];
+      ok(theirs && mine.every(p => p === theirs), 'the forms check an address the way the Worker does: ADDRESS in build/design/site.js and in ' +
+         'build/design/apply.js is the one in worker/guard.js');
 
       refused.length = 0;
       for (const lang of [undefined, 'fr', 'toString', 1, 'EN']) {
@@ -322,13 +328,15 @@ async function main() {
       }
       const pages = [];
       for (const [page, kept] of [['/vi/jobs/pizza-chef/', '/vi/jobs/pizza-chef/'], ['/', '/'], ['/jobs/restaurant-accountant', '/jobs/restaurant-accountant'],
+        ['/no-such-page-at-all/', '/no-such-page-at-all/'],
         ['/No Such Page/<script>', ''], ['=cmd', ''], ['https://example.com/', ''], [undefined, ''], [7, ''], ['/' + 'a'.repeat(81), '']]) {
         const email = 'page' + pages.length + '@example.com';
         const r = await signUp(w, email, {over: {page}});
         pages.push(r.status === 200 && rows(w.db, 'SELECT page FROM newsletter WHERE email = ?', email)[0].page === kept);
       }
-      ok(!refused.length && pages.every(Boolean), 'the language is English or Vietnamese; the page is kept as its path, and anything else (a made-up ' +
-         'address behind a 404 page) as no page at all' + (refused.length ? ' (' + refused.join(', ') + ')' : ''));
+      ok(!refused.length && pages.every(Boolean), 'the language is English or Vietnamese; the page is kept as its path (a made-up one in a path’s ' +
+         'shape too: the 404 page has the form), and anything not shaped like one of our paths as no page at all' +
+         (refused.length ? ' (' + refused.join(', ') + ')' : ''));
     }
 
     print('Saved once');
@@ -379,6 +387,21 @@ async function main() {
       r = await ask(w2, '/api/newsletter', {body: body('broken@example.com'), env: {ASSETS, PEOPLE_DB: broken}});
       ok(r.status === 500 && r.text === '{"error":"server"}' && logged.length === 1 && /^error at \/api\/newsletter: Error D1_ERROR/.test(logged[0]) &&
          !logged[0].includes('broken@'), 'a database that fails: 500, never “saved”, and the log has the error’s kind, not its sentence (' + logged[0] + ')');
+      // And one that has its tables and fails as D1 does, when a statement runs: each of the form's own, in turn
+      const w3 = await fresh();
+      await signUp(w3, 'here-already@example.com');
+      const said = 'D1_ERROR: UNIQUE constraint failed: typed-in-a-statement@example.com: SQLITE_CONSTRAINT';
+      const bad = [];
+      for (const [what, pattern] of [['noting it for the limit', /INSERT INTO newsletter_sends/], ['keeping the address', /INSERT INTO newsletter \(/]]) {
+        const mend = failingAt(w3.db, pattern, said);
+        logged.length = 0;
+        r = await signUp(w3, 'typed-in-a-statement@example.com', {ip: B});
+        mend();
+        if (!(r.status === 500 && r.text === '{"error":"server"}' && logged.join('\n') === 'error at /api/newsletter: Error D1_ERROR SQLITE_CONSTRAINT' &&
+              rows(w3.db, 'SELECT email FROM newsletter').map(x => x.email).join() === 'here-already@example.com')) bad.push(what + ': ' + r.status + ' ' + logged.join(' | '));
+      }
+      ok(!bad.length, 'and when one statement fails, the limit’s or the list’s own: 500, nothing kept, and the same kind of line in the log' +
+         (bad.length ? ' (' + bad.join('; ') + ')' : ''));
     }
 
     print('The limit per connection');
@@ -390,10 +413,12 @@ async function main() {
       const first = await run(31, A);
       const other = await run(1, B);
       const over = await signUp(w, 'over@example.com', {ip: A});
+      // (and an address that is on the list gets the same answer as one that isn't: over the limit, too, the form doesn't say who is on it)
+      const known = await signUp(w, 'limit0@example.com', {ip: A});
       ok(first[200] === 30 && first[429] === 1 && other[200] === 1 && over.status === 429 && over.out.error === 'limit' &&
-         !rows(w.db, 'SELECT 1 FROM newsletter WHERE email = ?', 'over@example.com').length,
-         '30 sign-ups from one connection in an hour go, the 31st is answered 429 and not saved, and another connection isn’t held up (' +
-         JSON.stringify(first) + ')');
+         !rows(w.db, 'SELECT 1 FROM newsletter WHERE email = ?', 'over@example.com').length && known.status === 429 && known.text === over.text,
+         '30 sign-ups from one connection in an hour go, the 31st is answered 429 and not saved, whether or not its address is on the list, and ' +
+         'another connection isn’t held up (' + JSON.stringify(first) + ')');
       const junk = [];
       for (const b of [body('nguyễn@example.com'), body('junk@example.com', {topic: 'x'}), body('junk@example.com', {lang: 'fr'})]) {
         junk.push((await ask(w, '/api/newsletter', {body: b, ip: B})).status);
@@ -412,10 +437,25 @@ async function main() {
       at('2026-12-24T03:30:00Z');            // a day after the first thirty, not yet after the rest
       const next = await run(1, A);
       const kept = rows(w.db, 'SELECT * FROM newsletter_sends');
-      ok(next[200] === 1 && kept.every(row => row.at > Date.now() / 1000 - 86400) && kept.length === 71,
-         'a day after the first ones it goes again, and every row over a day old has gone, both connections’ (' + kept.length + ' left of 131)');
+      ok(next[200] === 1 && kept.length === 131,
+         'a day after the first ones it goes again: the limit counts the last day only (what it kept is deleted in the night, below)');
       ok(kept.every(row => Object.keys(row).join() === 'ip,at') && !/example|limit\d/.test(JSON.stringify(kept)),
          'what the limit keeps is the connection’s address and the time, and nothing of the sign-up: ' + JSON.stringify(kept[kept.length - 1]));
+      // Sent together, not one after another: a count taken before the others are noted would let them all through
+      const burst = await fresh();
+      const together = await Promise.all(Array.from({length: 200}, (x, i) => signUp(burst, 'burst' + i + '@example.com', {ip: A})));
+      const went = together.filter(x => x.status === 200).length, held = together.filter(x => x.status === 429).length;
+      ok(went === 30 && held === 170 && rows(burst.db, 'SELECT COUNT(*) AS n FROM newsletter')[0].n === 30,
+         '200 sign-ups sent at the same moment from one connection: 30 are saved and 170 answered 429, as if they had come one by one (' + went + ' saved)');
+      // One phone or router hands out many IPv6 addresses under one /64: the form counts them as one connection
+      const six = await fresh();
+      for (let i = 0; i < 30; i++) await signUp(six, 'six' + i + '@example.com', {ip: '2001:db8:85a3:8d3::1'});
+      const same = await signUp(six, 'six-same@example.com', {ip: '2001:DB8:85A3:8D3:1319:8a2e:370:7348'});
+      const next64 = await signUp(six, 'six-next@example.com', {ip: '2001:db8:85a3:8d4::1'});
+      const named = [...new Set(rows(six.db, 'SELECT ip FROM newsletter_sends').map(x => x.ip))].join(' ');
+      ok(same.status === 429 && next64.status === 200 && named === '2001:db8:85a3:8d3::/64 2001:db8:85a3:8d4::/64',
+         'the form counts by the /64: after 30 from one address of it, another address of the same /64 is refused, one of the next /64 goes, and ' +
+         'what is kept is the /64, never the whole address (' + named + ')');
       // One phone or one router hands out many IPv6 addresses under the same /64: they are one connection
       const names = ['2001:0DB8:85A3:08D3::1', '2001:db8:85a3:8d3:1319:8a2e:370:7348', '2001:db8:85a3:8d4::1', '::ffff:203.0.113.7', '203.0.113.7', null]
         .map(ip => guard.connection(new Request(SITE, {headers: ip ? {'CF-Connecting-IP': ip} : {}})));
@@ -456,34 +496,68 @@ async function main() {
           for (const cookie of [from.cookie + '=' + cookies[from.cookie], s.cookie + '=' + cookies[from.cookie]]) {
             const r = await ask(w, s.probe, {method: 'GET', env: e, headers: {Cookie: cookie}});
             const own = from === s;
-            if (own ? r.status !== 200 : r.status !== 401) opens.push(cookie.split('=')[0] + ' (' + from.name + '’s) at ' + s.name + ': ' + r.status);
+            if (own ? r.status !== 200 : r.status !== s.locked) opens.push(cookie.split('=')[0] + ' (' + from.name + '’s) at ' + s.name + ': ' + r.status);
           }
         }
       }
       ok(Object.values(cookies).every(Boolean) && !wrong.length && !opens.length,
          'each section’s password signs in to that section and no other, and no section’s cookie opens another: the kitchen’s, the back office’s, ' +
-         'the email list’s, the applications’ and the site’s' + (wrong.concat(opens).length ? '\n         ' + wrong.concat(opens).join('\n         ') : ''));
-      // Even two sections given the same password by mistake don't share a sign-in
-      const same = env(w, {...PASSWORDS, NEWSLETTER_PASSWORD: PASSWORDS.BACKOFFICE_PASSWORD});
-      const office = (await signIn(w, SECTIONS[1], PASSWORDS.BACKOFFICE_PASSWORD, same)).split('=')[1];
-      const borrowed = await ask(w, '/api/newsletter-list/list', {method: 'GET', env: same, headers: {Cookie: 'sol_news=' + office}});
+         'the email list’s, the applications’ and the main site’s (' + SECTIONS.length + ' sign-ins, ' + Object.keys(PASSWORDS).length + ' passwords)' +
+         (wrong.concat(opens).length ? '\n         ' + wrong.concat(opens).join('\n         ') : ''));
+      // (a right password clears its connection's wrong tries: what is left in each table are those after it)
+      const tries = rows(w.db, 'SELECT ip FROM newsletter_login_failures'), theirs = rows(w.db, 'SELECT ip FROM applications_login_failures');
+      // Even sections given one password by mistake don't share a sign-in: each one's cookie, made with that password, opens only its own
+      const one = env(w, Object.fromEntries(Object.keys(PASSWORDS).map(k => [k, 'check-one-for-all'])));
+      const made = {}, lent = [];
+      for (const s of SECTIONS) made[s.cookie] = (await signIn(w, s, 'check-one-for-all', one)).split('=')[1];
+      for (const s of SECTIONS) {
+        for (const from of SECTIONS) {
+          const r = await ask(w, s.probe, {method: 'GET', env: one, headers: {Cookie: s.cookie + '=' + made[from.cookie]}});
+          if (from === s ? r.status !== 200 : r.status !== s.locked) lent.push(from.name + '’s sign-in at ' + s.name + ': ' + r.status);
+        }
+      }
       const forged = await ask(w, '/api/newsletter-list/list', {method: 'GET', env: e, headers: {Cookie: 'sol_news=9999999999.' + '0'.repeat(64)}});
       const unset = await ask(w, '/api/newsletter-list/list', {method: 'GET', env: env(w), headers: {Cookie: 'sol_news=' + cookies.sol_news}});
-      // (and the same between the two pages that share a database)
-      const twins = env(w, {...PASSWORDS, APPLICATIONS_PASSWORD: PASSWORDS.NEWSLETTER_PASSWORD});
-      const lent = await ask(w, '/api/applications/list', {method: 'GET', env: twins, headers: {Cookie: 'sol_hiring=' + cookies.sol_news}});
-      ok(office && borrowed.status === 401 && lent.status === 401 && forged.status === 401 && unset.status === 401,
-         'nor does the back office’s cookie open the list if the two were ever given the same password, nor the list’s the applications; a made-up ' +
-         'cookie doesn’t, and with no NEWSLETTER_PASSWORD set nothing does');
-      // (a right password clears its connection's wrong tries: what is left are those after it)
-      const tries = rows(w.db, 'SELECT ip FROM newsletter_login_failures'), theirs = rows(w.db, 'SELECT ip FROM applications_login_failures');
+      // (nor the cookie a Worker with no password would itself make: anyone could work that one out)
+      const nobody = await signIn(w, SECTIONS[2], 'undefined', env(w, {NEWSLETTER_PASSWORD: 'undefined'}));
+      const worked = await ask(w, '/api/newsletter-list/list', {method: 'GET', env: env(w), headers: {Cookie: nobody}});
+      ok(Object.values(made).every(Boolean) && !lent.length && forged.status === 401 && unset.status === 401 && nobody && worked.status === 401,
+         'nor does one section’s sign-in open another if they were ever all given the same password; a made-up cookie doesn’t, and with no ' +
+         'NEWSLETTER_PASSWORD set nothing does' + (lent.length ? ' (' + lent.join('; ') + ')' : ''));
+      // Not before its database is bound either: the wrong tries are counted there, so a password set first could be guessed at without limit
+      const early = {ASSETS, DOUGH_DB: w.dough, ...PASSWORDS};
+      const soon = [];
+      for (const s of [SECTIONS[2], SECTIONS[3]]) {
+        const res = await w.worker.fetch(new Request(SITE + s.api + 'login', {method: 'POST', redirect: 'manual',
+          headers: {'Content-Type': 'application/x-www-form-urlencoded', 'CF-Connecting-IP': B}, body: 'password=' + encodeURIComponent(PASSWORDS[s.password])}), early);
+        soon.push(res.status + ' ' + res.headers.get('Location') + (res.headers.get('Set-Cookie') ? ' with a cookie' : ''));
+      }
+      const kitchen = await signIn(w, SECTIONS[0], PASSWORDS.DOUGH_PASSWORD, {ASSETS, ...PASSWORDS});
+      ok(soon.join(', ') === '303 /newsletter-list/login/?off=1, 303 /applications/login/?off=1' && kitchen,
+         'with its password set and its database not yet bound, the email list and the applications can’t be signed in to, right password or not: ' +
+         'their sign-in pages say it isn’t set up (' + soon.join(', ') + '); the kitchen, whose calculator needs no database, still can');
       const tables = db => rows(db, "SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE '%login_failures' ORDER BY name").map(x => x.name);
       const peoples = tables(w.db), kitchens = tables(w.dough);
       ok(tries.length === 2 && theirs.length === 1 && tries.concat(theirs).every(x => x.ip === B) &&
-         peoples.join() === 'applications_login_failures,newsletter_login_failures' && kitchens.join() === 'backoffice_login_failures,dough_login_failures' &&
+         peoples.join() === 'applications_login_failures,newsletter_login_failures' &&
+         kitchens.join() === 'backoffice_login_failures,dough_login_failures,site_login_failures' &&
          !rows(w.dough, "SELECT name FROM sqlite_master WHERE name LIKE 'newsletter%' OR name LIKE 'appl%'").length,
          'the wrong tries at its sign-in are counted in its own database, with the applications’, and the other sections’ in the kitchen’s, as before (' +
          peoples.join(', ') + '; there: ' + kitchens.join(', ') + ')');
+      // Ten wrong tries and the connection waits; from an IPv6 address the connection is its /64; and tries sent together are counted one by one
+      const NEWS = SECTIONS[2];
+      const tryAt = (ip, password) => w.worker.fetch(new Request(SITE + NEWS.api + 'login', {method: 'POST', redirect: 'manual',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded', 'CF-Connecting-IP': ip}, body: 'password=' + encodeURIComponent(password)}), e)
+        .then(res => (res.headers.get('Set-Cookie') ? 'in' : /\?(wrong|wait)=1/.exec(res.headers.get('Location') || '')[1]));
+      const guesses = [];
+      for (let i = 0; i < 12; i++) guesses.push(await tryAt('2001:db8:77::' + (i + 1), 'a wrong guess'));
+      const right = await tryAt('2001:db8:77::99', PASSWORDS.NEWSLETTER_PASSWORD);
+      const elsewhere = await tryAt('2001:db8:78::1', PASSWORDS.NEWSLETTER_PASSWORD);
+      const atOnce = await Promise.all(Array.from({length: 40}, () => tryAt('198.51.100.200', 'a wrong guess')));
+      ok(guesses.join(' ') === 'wrong '.repeat(10) + 'wait wait' && right === 'wait' && elsewhere === 'in' &&
+         atOnce.filter(x => x === 'wrong').length === 10 && atOnce.filter(x => x === 'wait').length === 30,
+         'ten wrong passwords from one connection and it waits, the right one too; a connection is the /64 here as well, so changing the end of an ' +
+         'IPv6 address starts no new count; and of 40 tries sent together 10 are looked at');
 
       const mine = {Cookie: 'sol_news=' + cookies.sol_news};
       const get = p => ask(w, p, {method: 'GET', env: e, headers: mine});
@@ -527,6 +601,19 @@ async function main() {
       ok(back.text === '{"ok":true}' && both.length === 2 && both[0].left_at && both[1].left_at === null && both[1].page === '/vi/menu/' &&
          both[1].joined_at === '2026-12-26T02:00:00.000Z', 'signing up again after leaving starts a new row; the old one stays, with the day it left');
 
+      // Taken off a second time, nothing changes: the day someone left is the day they first left, or its year would start again
+      at('2026-12-27T02:00:00Z');
+      const twice = await change({action: 'remove', addresses: 'guest01@example.com'});
+      const leftOnce = rows(w.db, 'SELECT left_at FROM newsletter WHERE email = ?', 'guest01@example.com');
+      const again = await change({action: 'remove', addresses: 'guest00@example.com'});          // who left, came back, and now leaves again
+      const leftTwice = rows(w.db, 'SELECT left_at FROM newsletter WHERE email = ? ORDER BY id', 'guest00@example.com').map(x => x.left_at);
+      ok(JSON.stringify(twice.out.already) === '["guest01@example.com"]' && !twice.out.changed.length && leftOnce.length === 1 &&
+         leftOnce[0].left_at === '2026-12-25T02:00:00.000Z' && JSON.stringify(again.out.changed) === '["guest00@example.com"]' &&
+         leftTwice.join() === '2026-12-25T02:00:00.000Z,2026-12-27T02:00:00.000Z',
+         'taken off again, someone who has left keeps the day they left; someone who came back and leaves again gets a second row with its own day (' +
+         leftTwice.join(', ') + ')');
+      await signUp(w, 'guest00@example.com', {over: {lang: 'vi', page: '/vi/menu/'}});               // (and is back once more, for what follows)
+
       r = await change({action: 'add', lang: 'en', addresses: 'New.One@example.com\nguest05@example.com\nnot an address'});
       const added = rows(w.db, 'SELECT lang, page FROM newsletter WHERE email = ?', 'new.one@example.com')[0];
       ok(r.status === 200 && JSON.stringify(r.out) === JSON.stringify({ok: true, action: 'add', changed: ['new.one@example.com'],
@@ -546,6 +633,56 @@ async function main() {
       ok(!bad.length && most.status === 200 && most.out.changed.length === 500 && cross.status === 403 && form.status === 415 &&
          rows(w.db, 'SELECT 1 FROM newsletter WHERE email = ? AND left_at IS NULL', 'guest10@example.com').length === 1,
          'the box takes 500 addresses in one go and no more, JSON only, and from this site’s own pages only' + (bad.length ? ' (' + bad.join(', ') + ')' : ''));
+      // As a mail app, a spreadsheet or wrangler hands addresses over: names, brackets, quotes, a table's borders, JSON. The words that
+      // aren't addresses don't count towards the 500
+      const named = await change({action: 'add', lang: 'vi', addresses: Array.from({length: 300}, (x, i) => 'Nguyen Van Guest <named' + i + '@example.com>').join('\n')});
+      const table = await change({action: 'remove', addresses: '┌──────────────────────┐\n│ email                │\n├──────────────────────┤\n│ named0@example.com   │\n└──────────────────────┘'});
+      const asJson = await change({action: 'remove', addresses: JSON.stringify([{results: [{email: 'named1@example.com'}, {email: 'named2@example.com'}], success: true}], null, 2)});
+      const quoted = await change({action: 'remove', addresses: "'named3@example.com', \"named4@example.com\"; (named5@example.com) mailto:named6@example.com"});
+      const irish = await change({action: 'add', lang: 'en', addresses: "O'Neill <shane.o'neill@example.ie>"});
+      ok(named.status === 200 && named.out.changed.length === 300 && JSON.stringify(table.out.changed) === '["named0@example.com"]' &&
+         JSON.stringify(asJson.out.changed) === '["named1@example.com","named2@example.com"]' &&
+         JSON.stringify(quoted.out.changed) === '["named3@example.com","named4@example.com","named5@example.com","named6@example.com"]' &&
+         JSON.stringify(irish.out.changed) === '["shane.o\'neill@example.ie"]',
+         'pasted as a mail app, a spreadsheet or wrangler writes them (300 lines of Name <address>, a table with its borders, JSON, quotes and ' +
+         'brackets, mailto:), each address is found, and the other words don’t count towards the 500');
+      // When the box's one statement fails, nothing has changed, and the log has the failure's kind only
+      const before = JSON.stringify(rows(w.db, 'SELECT email, left_at FROM newsletter ORDER BY id'));
+      const failed = [];
+      for (const [b, pattern] of [[{action: 'remove', addresses: 'guest20@example.com typed-in-the-box@example.com'}, /UPDATE newsletter SET left_at/],
+        [{action: 'add', lang: 'vi', addresses: 'typed-in-the-box@example.com'}, /INSERT INTO newsletter \(/]]) {
+        const mend = failingAt(w.db, pattern, 'D1_ERROR: near "typed-in-the-box@example.com": SQLITE_ERROR');
+        logged.length = 0;
+        r = await change(b);
+        mend();
+        failed.push(r.status + ' ' + r.text + ' ' + logged.join(' | '));
+      }
+      const mendList = failingAt(w.db, /FROM newsletter WHERE left_at IS NULL/, 'D1_ERROR: guest20@example.com: SQLITE_ERROR');
+      logged.length = 0;
+      const noList = await get('/api/newsletter-list/list');
+      mendList();
+      ok(failed.every(x => x === '500 {"error":"server"} error at /api/newsletter-list: Error D1_ERROR SQLITE_ERROR') &&
+         JSON.stringify(rows(w.db, 'SELECT email, left_at FROM newsletter ORDER BY id')) === before && noList.status === 500 &&
+         logged.join('\n') === 'error at /api/newsletter-list: Error D1_ERROR SQLITE_ERROR',
+         'when the box’s statement fails, or the list’s: 500, nothing has changed, and the log has the failure’s kind, not the addresses');
+    }
+
+    print('The list, in its order');
+    {
+      // Names that don't sort the way they signed up, and someone who left in the middle
+      const w = await fresh();
+      const e = env(w, PASSWORDS);
+      const mine = {Cookie: await signIn(w, SECTIONS[2], PASSWORDS.NEWSLETTER_PASSWORD, e)};
+      for (const [i, name] of ['zed', 'amy', 'mia', 'bob'].entries()) {
+        at(Date.UTC(2026, 11, 23, 3, i));
+        await signUp(w, name + '@example.com');
+      }
+      await ask(w, '/api/newsletter-list/change', {env: e, headers: mine, body: {action: 'remove', addresses: 'bob@example.com'}});
+      const latest = (await ask(w, '/api/newsletter-list/list', {method: 'GET', env: e, headers: mine})).out.latest.map(x => x.email.split('@')[0]).join(' ');
+      const file = (await ask(w, '/api/newsletter-list/list.csv', {method: 'GET', env: e, headers: mine})).text.split('\r\n').slice(1, -1).map(x => x.split('@')[0]).join(' ');
+      ok(latest === 'mia amy zed' && file === 'zed amy mia',
+         'the latest are the newest first and the CSV the oldest first, by when they signed up and not by name, and neither has someone who left (' +
+         latest + ' · ' + file + ')');
     }
 
     print('Its own database');
@@ -571,6 +708,7 @@ async function main() {
         .run(email, 'vi', '/vi/', joined, left);
       put('long-gone@example.com', '2024-01-01T00:00:00.000Z', '2025-12-21T19:59:59.000Z');     // left 366 days and a second before tonight
       put('gone-365@example.com', '2024-01-01T00:00:00.000Z', '2025-12-22T20:00:00.000Z');      // left 365 days before: a year to the minute
+      put('gone-365-and-most-of-a-day@example.com', '2024-01-01T00:00:00.000Z', '2025-12-21T20:00:01.000Z');   // a second short of 366 days
       put('old-friend@example.com', '2023-01-01T00:00:00.000Z', null);                          // on the list for years
       const now = Math.floor(new Date('2026-12-22T20:00:00Z').getTime() / 1000);
       for (const [table, age] of [['newsletter_sends', 86401], ['newsletter_sends', 3600], ['newsletter_login_failures', 86401], ['newsletter_login_failures', 60]]) {
@@ -578,21 +716,35 @@ async function main() {
       }
       at('2026-12-22T20:00:00Z');            // 03:00 on the 23rd in Hanoi
       logged.length = 0;
-      await w.worker.scheduled({cron: '0 20 * * *', scheduledTime: Date.now()}, env(w));
+      // A night's run: '' when it ended well, or the error it ended in
+      const night = (worker, e) => worker.scheduled({cron: '0 20 * * *', scheduledTime: Date.now()}, e).then(() => '', err => err.message);
+      const ended = await night(w.worker, env(w));
       const still = rows(w.db, 'SELECT email FROM newsletter ORDER BY id').map(x => x.email);
-      const sends = rows(w.db, 'SELECT at FROM newsletter_sends').map(x => now - x.at), tries = rows(w.db, 'SELECT at FROM newsletter_login_failures').map(x => now - x.at);
-      ok(still.join() === 'tidy@example.com,gone-365@example.com,old-friend@example.com',
-         'the row of someone who left over a year ago (366 days, so a leap year is covered) is deleted; one who left a year ago to the minute ' +
-         'stays, and so does everyone on the list, however long (' + still.length + ' rows left of 4)');
-      ok(sends.every(age => age <= 86400) && tries.join() === '60', 'and what the limits kept over a day ago goes too');
+      const sends = rows(w.db, 'SELECT at FROM newsletter_sends').length, tries = rows(w.db, 'SELECT at FROM newsletter_login_failures').length;
+      ok(ended === '' && still.join() === 'tidy@example.com,gone-365@example.com,gone-365-and-most-of-a-day@example.com,old-friend@example.com',
+         'the row of someone who left over a year ago (366 days, so a leap year is covered) is deleted; one who left 365 days ago, or a second short ' +
+         'of 366, stays, and so does everyone on the list, however long (' + still.length + ' rows left of 5)');
+      ok(sends === 0 && tries === 0, 'and everything the limits kept goes, an hour old or a day: no connection’s address is kept past the night');
       ok(logged.join('\n') === 'nightly: 0 applications deleted, 0 with a CV; 0 CVs with no application deleted\nnightly: 1 email-list rows deleted, a year after leaving',
          'the log gets how many went, never who (' + logged.join(' | ') + ')');
       logged.length = 0;
-      await w.worker.scheduled({cron: '0 20 * * *', scheduledTime: Date.now()}, {ASSETS});
+      const none = await night(w.worker, {ASSETS});
       const broken = {prepare: () => { throw new Error('D1_ERROR: long-gone@example.com'); }, batch: async () => { throw new Error('D1_ERROR: long-gone@example.com'); }};
-      await (await load('index.js', {fresh: true})).scheduled({}, {ASSETS, PEOPLE_DB: broken});
-      ok(logged.join('\n') === 'nightly: Error D1_ERROR', 'with no database (a Preview) it does nothing; with one that fails, the log has the error’s kind and no more (' +
-         logged.join(' | ') + ')');
+      const failed = await night(await load('index.js', {fresh: true}), {ASSETS, PEOPLE_DB: broken});
+      ok(none === '' && failed === 'nightly: Error D1_ERROR' && logged.join('\n') === 'nightly: Error D1_ERROR',
+         'with no database (a Preview) it does nothing; with one that fails, the log has the error’s kind and no more, and the run ends in that error, ' +
+         'so Cloudflare records the night as failed (' + logged.join(' | ') + ')');
+      // One of the tidy's own statements fails: the other half of the night still runs, and the night is still a failed one
+      put('long-gone-too@example.com', '2024-01-01T00:00:00.000Z', '2025-12-01T00:00:00.000Z');
+      const mend = failingAt(w.db, /DELETE FROM newsletter_sends/, 'D1_ERROR: long-gone-too@example.com: SQLITE_ERROR');
+      logged.length = 0;
+      const half = await night(w.worker, env(w));
+      mend();
+      ok(half === 'nightly: the email list: Error D1_ERROR SQLITE_ERROR' && rows(w.db, 'SELECT 1 FROM newsletter WHERE email = ?', 'long-gone-too@example.com').length === 1 &&
+         logged.join('\n') === 'nightly: 0 applications deleted, 0 with a CV; 0 CVs with no application deleted\nnightly: the email list: Error D1_ERROR SQLITE_ERROR',
+         'when the email list’s own tidy fails, nothing of it is half done, the applications’ half has still run, and the night ends in the error (' + half + ')');
+      ok((await night(w.worker, env(w))) === '' && !rows(w.db, 'SELECT 1 FROM newsletter WHERE email = ?', 'long-gone-too@example.com').length,
+         'and the next night takes what that one left');
     }
 
     print('Applying: the request');
@@ -678,9 +830,11 @@ async function main() {
       refused.length = 0;
       await fine('no email address', {email: ''});
       await fine('the email box left out', {email: undefined});
-      for (const email of ['lan@', 'lan@example', 'nguyễn@example.com', '=cmd@example.com', 7, null, ['lan@example.com']]) {
+      // ('lan@xn--yah-mna.com' is lan@yahô.com as a browser's email box hands it to the page)
+      for (const email of ['lan@', 'lan@example', 'nguyễn@example.com', 'lan@xn--yah-mna.com', '=cmd@example.com', 7, null, ['lan@example.com']]) {
         await wrong('the email address ' + JSON.stringify(email), {email}, 'email');
       }
+      await fine('an email address with an apostrophe in the name', {email: "Shane.O'Neill@example.ie"});
       await wrong('no start', {start: ''}, 'start');
       await wrong('a start of 121 characters', {start: 'a'.repeat(121)}, 'start');
       await wrong('no answer', {answer: ''}, 'answer');
@@ -706,17 +860,20 @@ async function main() {
       // an editor would write them into this file as they are, and nobody would see that either.
       const UNSEEN = String.fromCharCode(0x200b), TURNED = String.fromCharCode(0x202e), BELL = String.fromCharCode(7), BREAK = String.fromCharCode(0x2028);
       const id = randomUUID();
-      const r = await apply(w, {id: id.toUpperCase(), lang: 'vi', name: '  Nguyễn' + UNSEEN + '  Thị\nLan ' + TURNED, phone: ' 0912\t345 678 ',
-        email: ' Lan.Nguyen@Example.com ', start: 'Sau Tết' + BELL, answer: 'Khoảng 180 bánh.\r\nLò củi.' + BREAK.repeat(4) + 'Mặt lò 430 độ.  ',
-        jobs: 'Bếp pizza, 2 năm.\n\n\n\nPhụ bếp, 1 năm.', keep: true});
+      // (and letters typed in two pieces, as some keyboards send them: e, then its hat, then its tilde)
+      const E_PIECES = String.fromCharCode(0x65, 0x302, 0x303), O_PIECES = String.fromCharCode(0x6f, 0x300);
+      const r = await apply(w, {id: id.toUpperCase(), lang: 'vi', name: '  Nguy' + E_PIECES + 'n' + UNSEEN + '  Thị\nLan ' + TURNED, phone: ' 0912\t345 678 ',
+        email: ' Lan.Nguyen@Example.com ', start: 'Sau Tết' + BELL,
+        answer: 'Khoảng 180' + TURNED + ' bánh.\r\nL' + O_PIECES + ' củi.' + BREAK.repeat(4) + 'Mặt l' + O_PIECES + ' 430 độ.' + UNSEEN + '  ',
+        jobs: 'Bếp pizza,' + UNSEEN + ' 2 năm.\n\n\n\nPhụ bếp, 1 năm.' + TURNED, keep: true});
       const {id: rowId, ref, request_id: requestId, ...kept} = rows(w.db, 'SELECT * FROM applications WHERE request_id = ?', id)[0] || {};
       const want = {role: 'pizza-chef', lang: 'vi', name: 'Nguyễn Thị Lan', phone: '0912 345 678', email: 'lan.nguyen@example.com', start: 'Sau Tết',
         question: ROUND.roles[0].question_vi, answer: 'Khoảng 180 bánh.\nLò củi.\n\nMặt lò 430 độ.', jobs: 'Bếp pizza, 2 năm.\n\nPhụ bếp, 1 năm.', keep: 1,
         received_at: '2027-02-01T03:00:00.000Z', cv_until: null, cv_type: '', cv_bytes: 0, replied_at: null, delete_on: '2028-01-31'};
       const same = Object.keys(want).length === Object.keys(kept).length && Object.keys(want).every(k => kept[k] === want[k]);
       ok(r.status === 200 && r.text === '{"ok":true}' && /^[0-9a-f]{32}$/.test(ref || '') && rowId > 0 && requestId === id && same,
-         'what is kept is what was typed and nothing more: single spaces, the answer’s own line breaks, the address in lower case, nothing unseen, the ' +
-         'question as it was asked in their language, the tick as ticked, and the day it will be deleted, 364 days on' +
+         'what is kept is what was typed and nothing more: single spaces, the answer’s own line breaks, the address in lower case, nothing unseen in ' +
+         'any box, each letter in one form, the question as it was asked in their language, the tick as ticked, and the day it will be deleted, 364 days on' +
          (same ? '' : '\n         kept:   ' + JSON.stringify(kept) + '\n         wanted: ' + JSON.stringify(want)));
       const en = await apply(w, {lang: 'en', keep: 'yes'});
       const last = rows(w.db, 'SELECT question, keep FROM applications ORDER BY id DESC LIMIT 1')[0];
@@ -728,20 +885,68 @@ async function main() {
     {
       const w = await hiring();
       at('2027-02-01T03:00:00Z');
+      const sends = () => rows(w.db, 'SELECT COUNT(*) AS n FROM apply_sends')[0].n;
       const one = application({cv: true, jobs: ''});
       const first = await apply(w, {}, {body: one, ip: A});
       const again = await apply(w, {}, {body: one, ip: A});
-      const changed = await apply(w, {}, {body: {...one, name: 'Somebody Else'}, ip: B});
       const names = rows(w.db, 'SELECT name FROM applications').map(x => x.name);
-      ok(first.status === 200 && /^[0-9a-f]{32}$/.test(first.out.ref || '') && again.text === first.text && changed.text === first.text &&
-         names.join() === one.name && rows(w.db, 'SELECT COUNT(*) AS n FROM apply_sends')[0].n === 1,
+      ok(first.status === 200 && /^[0-9a-f]{32}$/.test(first.out.ref || '') && again.text === first.text && names.join() === one.name && sends() === 1,
          'a second tap, or a retry after the answer was lost on the way, saves nothing more and gets the first one’s answer, with the same address for ' +
          'the CV; and it doesn’t count towards the limit (' + names.length + ' row)');
-      const two = application();
+      // Sent again with something put right. The form stays open after "that didn't go
+      // through", and the first try may be the one that was saved, with only its answer lost.
+      at('2027-02-01T03:05:00Z');
+      const right = {...one, phone: '0912 345 679', answer: 'Khoảng 200 bánh.', lang: 'en', keep: true};
+      const second = await apply(w, {}, {body: right, ip: B});
+      const row = rows(w.db, 'SELECT * FROM applications')[0];
+      ok(second.text === first.text && count(w) === 1 && row.phone === '0912 345 679' && row.answer === 'Khoảng 200 bánh.' && row.lang === 'en' &&
+         row.question === ROUND.roles[0].question && row.keep === 1 && row.name === one.name && row.ref === first.out.ref &&
+         row.received_at === '2027-02-01T03:00:00.000Z' && row.delete_on === '2028-01-31' && row.cv_until === Date.parse('2027-02-01T03:00:00Z') / 1000 + 900 && sends() === 2,
+         'sent again with something changed (a wrong digit put right, the box ticked): still one row, and it has what the form says now, so “we have your ' +
+         'application” is true of the last thing sent, not the first; the day it came, the day it goes and the time its CV has don’t move, and it counts ' +
+         'towards the limit like any sending (' + row.phone + ')');
+      // The jobs they typed taken out for a CV: the CV may now come, though the first try announced none
+      const typed = application();
+      const plain = await apply(w, {}, {body: typed, ip: anyone()});
+      const swapped = await apply(w, {}, {body: {...typed, jobs: '', cv: true}, ip: anyone()});
+      const then = rows(w.db, 'SELECT ref, jobs, cv_until FROM applications WHERE request_id = ?', typed.id)[0];
+      const file = await ask(w, '/api/apply/' + swapped.out.ref + '/cv', {method: 'PUT', bytes: PDF});
+      const after = await apply(w, {}, {body: {...typed, jobs: 'Typed again.', cv: false}, ip: anyone()});
+      const kept = rows(w.db, 'SELECT jobs, cv_type, cv_until FROM applications WHERE request_id = ?', typed.id)[0];
+      ok(plain.text === '{"ok":true}' && swapped.out.ref === then.ref && then.jobs === '' && then.cv_until === Date.now() / 1000 + 900 && file.status === 200 &&
+         after.text === '{"ok":true}' && JSON.stringify(kept) === JSON.stringify({jobs: 'Typed again.', cv_type: 'pdf', cv_until: null}) && w.cvs.files.has(then.ref),
+         'and when the jobs they typed give way to a CV, the CV is given its address and its 15 minutes from then, so the row is never left with neither; ' +
+         'a CV that is in stays in, whatever is sent after it');
+      // Over the limit, a change is not kept, and is not said to be
+      const busy = application();
+      const tenth = [];
+      for (let i = 0; i < 10; i++) tenth.push((await apply(w, {}, {body: i ? application() : busy, ip: '203.0.113.99'})).status);
+      const refused = await apply(w, {}, {body: {...busy, name: 'Changed Over The Limit'}, ip: '203.0.113.99'});
+      const asItWas = await apply(w, {}, {body: busy, ip: '203.0.113.99'});
+      ok(tenth.every(s => s === 200) && refused.status === 429 && asItWas.text === '{"ok":true}' &&
+         rows(w.db, 'SELECT name FROM applications WHERE request_id = ?', busy.id)[0].name === busy.name,
+         'a change sent from a connection that is over its limit is answered 429 and not kept, so one id can’t be used to write without end; sent again ' +
+         'as it was, it is still told it is in');
+      // Deleted by the team at the very moment a correction arrives (here: just before the
+      // statement that would write it): there is no row left to correct, and it goes in afresh
+      const gone = application();
+      await apply(w, {}, {body: gone, ip: anyone()});
+      const prepare = w.db.prepare;
+      w.db.prepare = sql => {
+        if (/UPDATE applications SET role/.test(sql)) w.db.sqlite.prepare('DELETE FROM applications WHERE request_id = ?').run(gone.id);
+        return prepare(sql);
+      };
+      const afresh = await apply(w, {}, {body: {...gone, start: 'Next month'}, ip: anyone()});
+      w.db.prepare = prepare;
+      const back = rows(w.db, 'SELECT start FROM applications WHERE request_id = ?', gone.id);
+      ok(afresh.status === 200 && afresh.out.ok === true && back.length === 1 && back[0].start === 'Next month',
+         'and one the team deleted at that very moment is saved as a new application: “we have it” is never said of a row that is gone');
+      const two = application(), had = count(w);
       const both = await Promise.all([apply(w, {}, {body: two}), apply(w, {}, {body: two})]);
-      ok(both.every(x => x.status === 200 && x.text === '{"ok":true}') && count(w) === 2, 'two taps at the same moment: one row, and both are told it is in (' + count(w) + ' rows)');
+      ok(both.every(x => x.status === 200 && x.text === '{"ok":true}') && count(w) === had + 1,
+         'two taps at the same moment: one row, and both are told it is in (' + (count(w) - had) + ' row more)');
       const other = await apply(w, {});
-      ok(other.status === 200 && count(w) === 3, 'another application, with an id of its own, is another row');
+      ok(other.status === 200 && count(w) === had + 2, 'another application, with an id of its own, is another row');
     }
 
     print('Applying: never “saved” when it wasn’t');
@@ -768,6 +973,22 @@ async function main() {
       r = await ask(w2, '/api/apply', {body: application({name: 'Broken Database'}), env: {ASSETS, PEOPLE_DB: failing('Broken Database')}});
       ok(r.status === 500 && r.text === '{"error":"server"}' && logged.join('\n') === 'error at /api/apply: Error D1_ERROR',
          'a database that fails: 500, never “saved”, and the log has the error’s kind, not its sentence (' + logged.join(' | ') + ')');
+      // And one that has its tables and fails as D1 does, when a statement runs: each of the form's own, in turn
+      const w3 = await hiring();
+      await apply(w3);
+      const undone = [];
+      for (const [what, pattern] of [['looking for the same application', /FROM applications WHERE request_id/], ['noting it for the limit', /INSERT INTO apply_sends/],
+        ['keeping the application', /INSERT INTO applications \(/]]) {
+        const mend = failingAt(w3.db, pattern, 'D1_ERROR: near "Typed In A Statement": SQLITE_ERROR');
+        logged.length = 0;
+        r = await apply(w3, {name: 'Typed In A Statement'}, {ip: B});
+        mend();
+        if (!(r.status === 500 && r.text === '{"error":"server"}' && logged.join('\n') === 'error at /api/apply: Error D1_ERROR SQLITE_ERROR' && count(w3) === 1)) {
+          undone.push(what + ': ' + r.status + ' ' + r.text + ' ' + logged.join(' | '));
+        }
+      }
+      ok(!undone.length, 'and when one statement fails, whichever of the form’s it is: 500, nothing kept, and the same kind of line in the log' +
+         (undone.length ? ' (' + undone.join('; ') + ')' : ''));
     }
 
     print('Applying: the limit per connection');
@@ -792,10 +1013,16 @@ async function main() {
       at('2027-02-02T03:30:00Z');            // a day after the first ten, not yet after the rest
       const next = await run(1, A);
       const kept = rows(w.db, 'SELECT * FROM apply_sends');
-      ok(next[200] === 1 && kept.every(row => row.at > Date.now() / 1000 - 86400) && kept.length === 11,
-         'a day after the first ones it goes again, and every row over a day old has gone, both connections’ (' + kept.length + ' left of 31)');
+      ok(next[200] === 1 && kept.length === 31,
+         'a day after the first ones it goes again: the limit counts the last day only (what it kept is deleted in the night, below)');
       ok(kept.every(row => Object.keys(row).join() === 'ip,at') && !/Lan|0912|Tết/.test(JSON.stringify(kept)),
          'what the limit keeps is the connection’s address and the time, and nothing of the application: ' + JSON.stringify(kept[kept.length - 1]));
+      // Sent together, not one after another
+      const burst = await hiring();
+      const together = await Promise.all(Array.from({length: 60}, () => apply(burst, {}, {ip: A})));
+      const went = together.filter(x => x.status === 200).length, held = together.filter(x => x.status === 429).length;
+      ok(went === 10 && held === 50 && count(burst) === 10,
+         '60 applications sent at the same moment from one connection: 10 are saved and 50 answered 429, as if they had come one by one (' + went + ' saved)');
     }
 
     print('Applying: the closing time');
@@ -812,10 +1039,24 @@ async function main() {
       ok(tried.join(', ') === '200, 200, 409 closed, 200, 200, 409 closed, 200' && count(w) === 5,
          'a role takes applications until it closes and for an hour after, for someone who opened the form in time: its own time if it has one, the ' +
          'round’s if not, and any time at all while it is open until filled (' + tried.join(', ') + ')');
+      // Saved in the last minute of that hour, its answer lost on the way, and sent again when the hour is over
+      const lastOne = application({role: 'line-cook', cv: true, jobs: ''});
+      at(LINE + 59 * MINUTE);
+      const inTime = await apply(w, {}, {body: lastOne, ip: anyone()});
+      at(LINE + 62 * MINUTE);
+      const sentAgain = await apply(w, {}, {body: lastOne, ip: anyone()});
+      const putRight = await apply(w, {}, {body: {...lastOne, phone: '0912 345 670'}, ip: anyone()});
+      const tooLate = await apply(w, {role: 'line-cook'}, {ip: anyone()});
+      const elsewhere = await apply(w, {}, {body: {...lastOne, role: 'steward'}, ip: anyone()});
+      const theirs = rows(w.db, 'SELECT role, phone FROM applications WHERE request_id = ?', lastOne.id)[0];
+      ok(inTime.status === 200 && sentAgain.text === inTime.text && putRight.text === inTime.text && tooLate.status === 409 && elsewhere.status === 409 &&
+         JSON.stringify(theirs) === '{"role":"line-cook","phone":"0912 345 670"}' && count(w) === 6,
+         'an application that came in time is still answered “we have it” when it is sent again after the hour, and a digit put right in it is kept: ' +
+         'closing refuses new applications, not one that is in. A new one, or that one moved to a role that isn’t open, is answered as closed');
       at('2027-02-01T03:00:00Z');
       const out = await apply(w, {role: 'steward'});
       const none = await apply(w, {role: 'head-chef'});
-      ok(out.status === 409 && out.out.error === 'closed' && none.status === 400 && none.out.field === 'role' && count(w) === 5,
+      ok(out.status === 409 && out.out.error === 'closed' && none.status === 400 && none.out.field === 'role' && count(w) === 6,
          'a role sitting the round out is answered as closed, and a role the round doesn’t have is no application at all');
       // And the round as it stands, by today's clock: build/jobs-data.json itself
       Date.now = realNow;
@@ -824,7 +1065,7 @@ async function main() {
       const open = role => role.listed !== false && (closes(role) === null || Date.now() <= closes(role) + 3600e3);
       const off = [];
       for (const role of NOW.roles) {
-        const r = await apply(live, {role: role.slug});
+        const r = await apply(live, {role: role.slug}, {ip: anyone()});       // (a round of over ten roles would otherwise meet the limit)
         if (r.status !== (open(role) ? 200 : 409)) off.push(role.slug + ' is ' + (open(role) ? 'open' : 'not open') + ' and answered ' + r.status);
       }
       ok(!off.length, 'the round as it stands in build/jobs-data.json, by today’s clock: ' + (NOW.roles.filter(open).map(x => x.slug).join(', ') || 'no role') +
@@ -930,6 +1171,35 @@ async function main() {
          'when the bucket doesn’t take it: 502, the application stays as it was, still waiting for its CV, and the log has the error’s kind and no more (' + logged.join(' | ') + ')');
       const preview = await put('0'.repeat(32), PDF, {host: PREVIEW, env: {ASSETS}});
       ok(preview.status === 503, 'on a Preview, which has neither a database nor a bucket: 503 (' + preview.status + ')');
+      // A phone that goes away once its last byte is sent: Cloudflare may stop a run whose
+      // client has gone, unless the work was handed to waitUntil. Here the bucket takes its
+      // time, and the check looks at what was handed over before any answer exists.
+      ref = await coming();
+      const realPut = w.cvs.put;
+      let letGo;
+      w.cvs.put = (...a) => new Promise(resolve => { letGo = () => resolve(realPut.apply(w.cvs, a)); });
+      const handed = [];
+      const answer = w.worker.fetch(new Request(SITE + '/api/apply/' + ref + '/cv', {method: 'PUT', headers: {Origin: SITE, 'CF-Connecting-IP': A}, body: PDF}),
+        env(w), {waitUntil: p => { handed.push(p); }});
+      for (let i = 0; i < 50 && !letGo; i++) await new Promise(resolve => setImmediate(resolve));
+      const marked = row(ref).cv_type, waiting = handed.length;
+      letGo();
+      await Promise.all(handed);                     // (the answer itself is not awaited before this: the connection has gone)
+      w.cvs.put = realPut;
+      const arrived = (await answer).status;
+      ok(marked === 'pdf' && waiting === 1 && stored(ref, PDF) === 'application/pdf' && row(ref).cv_type === 'pdf' && arrived === 200,
+         'the row’s mark and the file are one piece of work, handed to the Worker to finish whatever becomes of the connection: no row is left saying it ' +
+         'has a CV that the bucket hasn’t');
+      // The database fails as the CV is being marked as taken: nothing is stored, and the CV can still be sent
+      ref = await coming();
+      const mend = failingAt(w.db, /UPDATE applications SET cv_type = \?/, 'D1_ERROR: ' + ref + ': SQLITE_ERROR');
+      logged.length = 0;
+      const unmarked = await put(ref, PDF);
+      mend();
+      const retried = await put(ref, PDF);
+      ok(unmarked.status === 500 && unmarked.text === '{"error":"server"}' && logged.join('\n') === 'error at /api/apply: Error D1_ERROR SQLITE_ERROR' &&
+         retried.status === 200 && stored(ref, PDF) === 'application/pdf',
+         'when the database fails as the CV arrives: 500, nothing is stored, the log has the failure’s kind and not the CV’s address, and sending it again works');
     }
 
     print('The applications’ page, behind its own password');
@@ -964,7 +1234,7 @@ async function main() {
       const all = r.out;
       ok(r.status === 200 && all.applications.map(a => a.name).join() === [7, 6, 5, 4, 3, 2, 1, 0].map(n => 'Applicant ' + n).join() && all.total === 8 && all.waiting === 8 &&
          all.more === false && JSON.stringify(all.roles) === JSON.stringify([
-           {slug: 'pizza-chef', title: 'Pizza Chef', open: true, count: 4, waiting: 4}, {slug: 'sous-chef', title: 'Sous Chef', open: true, count: 2, waiting: 2},
+           {slug: 'pizza-chef', title: 'Pizza Chef', open: true, count: 4, waiting: 4}, {slug: 'sous-chef', title: 'Sous Chef (kitchen)', open: true, count: 2, waiting: 2},
            {slug: 'line-cook', title: 'Line Cook', open: true, count: 1, waiting: 1}, {slug: 'host', title: 'Host', open: false, count: 1, waiting: 1}]),
          'signed in: the applications, newest first, how many wait for a reply (' + all.waiting + ' of ' + all.total + '), and the roles: this round’s in its order, then ' +
          'any other that still has applications');
@@ -980,6 +1250,22 @@ async function main() {
       ok(r.out.applications.map(a => a.name).join() === 'Applicant 6,Applicant 2' && r.out.total === 8 && none.status === 200 && none.out.applications.length === 0,
          'one role’s at a time: the Sous Chef’s two, and none for a role nobody applied for');
 
+      // A CV that was announced and hasn't come, in a database of its own
+      {
+        const c = await hiring(), ce = env(c, PASSWORDS);
+        const cmine = {Cookie: await signIn(c, HIRING, PASSWORDS.APPLICATIONS_PASSWORD, ce)};
+        const cvs = async () => (await ask(c, '/api/applications/list', {method: 'GET', env: ce, headers: cmine})).out.applications.map(a => '“' + a.cv + '” ' + a.cv_coming).join(', ');
+        at('2027-02-01T03:00:00Z');
+        await apply(c, {cv: true, jobs: ''});
+        await apply(c, {cv: false});
+        const awaited = await cvs();
+        at('2027-02-01T03:15:01Z');
+        const lapsed = await cvs();
+        ok(awaited === '“” false, “” true' && lapsed === '“” false, “” false',
+           'an application whose CV was announced and hasn’t come says so while it still may come (“Not uploaded yet”), and after its 15 minutes, as one ' +
+           'sent without a CV, that there is none (' + awaited + ' → ' + lapsed + ')');
+        at(Date.UTC(2027, 1, 1, 3, 6));
+      }
       const seven = all.applications[0].id;
       at('2027-02-02T01:00:00Z');
       const on = await act(seven + '/replied', 'POST', {replied: true});
@@ -1049,16 +1335,86 @@ async function main() {
         before = got.more ? '?before=' + got.applications[got.applications.length - 1].id : null;
       }
       ok(pages.join(' ') === '50+ 50+ 21', '121 of them come 50 at a time, newest first, until there are no more (' + pages.join(' ') + ')');
+      // When one of the page's statements fails: 500, nothing changed, and the failure's kind in the log
+      const failed = [];
+      for (const [what, method, where, body, pattern] of [['the list', 'GET', 'list', undefined, /FROM applications GROUP BY role/],
+        ['Replied', 'POST', '5/replied', {replied: true}, /UPDATE applications SET replied_at/], ['Delete', 'DELETE', '5', undefined, /DELETE FROM applications WHERE id/],
+        ['This role is filled', 'POST', 'filled', {role: 'pizza-chef'}, /UPDATE applications SET delete_on/]]) {
+        const mend = failingAt(p.db, pattern, 'D1_ERROR: near "Applicant 5": SQLITE_ERROR');
+        logged.length = 0;
+        const r = await ask(p, '/api/applications/' + where, {method, env: pe, headers: pmine, body});
+        mend();
+        if (!(r.status === 500 && r.text === '{"error":"server"}' && logged.join('\n') === 'error at /api/applications: Error D1_ERROR SQLITE_ERROR')) {
+          failed.push(what + ': ' + r.status + ' ' + logged.join(' | '));
+        }
+      }
+      const untouched = rows(p.db, "SELECT COUNT(*) AS n, SUM(replied_at IS NOT NULL) AS replied, SUM(delete_on <> '2028-01-31') AS moved FROM applications")[0];
+      ok(!failed.length && untouched.n === 121 && untouched.replied === 0 && untouched.moved === 0,
+         'when the database fails under the list, Replied, Delete or “This role is filled”: 500, nothing has changed, and the log has the failure’s kind' +
+         (failed.length ? ' (' + failed.join('; ') + ')' : ''));
+    }
+
+    print('The day it will be deleted, with a night to spare');
+    {
+      // The tidy runs at 03:00 in Hanoi. What comes between midnight and then is given the
+      // day before's day, so a night the tidy misses still keeps "12 months" and "30 days",
+      // to the hour.
+      const w = await hiring();
+      const e = env(w, PASSWORDS);
+      const night = () => w.worker.scheduled({cron: '0 20 * * *', scheduledTime: Date.now()}, e).then(() => '', err => err.message);
+      const dayOf = id => (rows(w.db, 'SELECT delete_on FROM applications WHERE request_id = ?', id)[0] || {}).delete_on;
+      const early = application(), late = application(), lateKept = application({keep: true});
+      at('2027-02-01T17:00:00Z');                    // 00:00 on 2 February in Hanoi
+      await apply(w, {}, {body: early, ip: anyone()});
+      at('2027-02-01T20:00:01Z');                    // 03:00:01, the night's run just over
+      await apply(w, {}, {body: late, ip: anyone()});
+      await apply(w, {}, {body: lateKept, ip: anyone()});
+      const came = [dayOf(early.id), dayOf(late.id)].join(' ');
+      // The first one's own night, 31 January, is missed (the bucket was out, say). The next
+      // night is the second one's own.
+      at('2028-01-31T20:00:00Z');                    // 03:00 on 1 February 2028 in Hanoi
+      await night();
+      const left = [dayOf(early.id), dayOf(late.id), dayOf(lateKept.id)].map(d => d || 'gone').join(' ');
+      const age = (Date.now() - Date.parse('2027-02-01T17:00:00Z')) / 86400e3;
+      ok(came === '2028-01-31 2028-02-01' && left === 'gone gone gone' && age < 365,
+         'an application that comes between midnight and 03:00 in Hanoi is given the day before’s day, 364 days on at the most: even when the night ' +
+         'it is due is missed, it is gone ' + age + ' days after it came, inside 12 months (' + came + ')');
+      const cookie = {Cookie: await signIn(w, SECTIONS.find(s => s.cookie === 'sol_hiring'), PASSWORDS.APPLICATIONS_PASSWORD, e)};
+      const fresh2 = application({role: 'sous-chef'});       // (the one role still open a year on: until filled)
+      at('2028-02-10T03:00:00Z');
+      await apply(w, {}, {body: fresh2, ip: anyone()});
+      at('2028-02-10T17:00:01Z');                    // 00:00:01 on 11 February in Hanoi
+      const pressed = await ask(w, '/api/applications/filled', {env: e, headers: cookie, body: {role: 'sous-chef'}});
+      at('2028-02-11T03:00:00Z');                    // 10:00 the same day
+      const sameDay = await ask(w, '/api/applications/filled', {env: e, headers: cookie, body: {role: 'sous-chef'}});
+      // The guide's two commands for what the page has no button for (README-DEPLOY.md,
+      // "Deleting applications") give an application back the day it was first given:
+      // the same sum as the Worker's, written in SQL
+      const stamped = [application(), application(), application()];
+      for (const [i, when] of ['2028-03-01T16:59:59Z', '2028-03-01T19:59:59Z', '2028-03-01T20:00:00Z'].entries()) {
+        at(when);
+        await apply(w, {}, {body: {...stamped[i], role: 'sous-chef'}, ip: anyone()});
+      }
+      const sums = rows(w.db, "SELECT delete_on, date(received_at, '+4 hours', '+364 days') AS guide FROM applications WHERE role = 'sous-chef'");
+      const guide = require('fs').readFileSync(require('path').join(__dirname, '..', 'README-DEPLOY.md'), 'utf8');
+      ok(sums.length === 4 && sums.every(x => x.delete_on === x.guide || x.delete_on === '2028-03-10') &&
+         guide.split("delete_on = date(received_at, '+4 hours', '+364 days')").length === 3,
+         'the two commands the guide gives for keeping someone’s details after all, and for a wrong press, put back the very day the Worker first gave ' +
+         '(' + sums.map(x => x.guide).join(' ') + ')');
+      ok(pressed.out.delete_on === '2028-03-10' && dayOf(fresh2.id) === '2028-03-10' && sameDay.out.delete_on === '2028-03-11' && sameDay.out.changed === 0,
+         '“This role is filled” counts its 29 days the same way: pressed just after midnight, the day is the 28th day on, at 03:00, with a night to ' +
+         'spare inside the notice’s 30 days (' + pressed.out.delete_on + ')');
     }
 
     print('Every night: what is due is deleted');
     {
       const w = await hiring();
-      const night = e => w.worker.scheduled({cron: '0 20 * * *', scheduledTime: Date.now()}, e || env(w));
+      // A night's run: '' when it ended well, or the error it ended in
+      const night = e => w.worker.scheduled({cron: '0 20 * * *', scheduledTime: Date.now()}, e || env(w)).then(() => '', err => err.message);
       at('2027-03-11T20:00:00Z');            // 03:00 on 12 March in Hanoi
       logged.length = 0;
-      await night();
-      ok(logged.join('\n') === 'nightly: 0 applications deleted, 0 with a CV; 0 CVs with no application deleted\nnightly: 0 email-list rows deleted, a year after leaving',
+      const quiet = await night();
+      ok(quiet === '' && logged.join('\n') === 'nightly: 0 applications deleted, 0 with a CV; 0 CVs with no application deleted\nnightly: 0 email-list rows deleted, a year after leaving',
          'a night with nothing due deletes nothing, and says so (' + logged.join(' | ') + ')');
       const seed = (name, due, o = {}) => {
         const ref = randomBytes(16).toString('hex');
@@ -1091,32 +1447,34 @@ async function main() {
       ok(logged.join('\n') === 'nightly: 3 applications deleted, 2 with a CV; 1 CVs with no application deleted\nnightly: 0 email-list rows deleted, a year after leaving',
          'a CV with no application goes too, once it is over an hour old (one on its way in is younger); a file that isn’t named as a CV is left alone; ' +
          'and the log gets how many went, never who (' + logged.join(' | ') + ')');
-      const sends = rows(w.db, 'SELECT at FROM apply_sends').map(x => s - x.at), tries = rows(w.db, 'SELECT at FROM applications_login_failures').map(x => s - x.at);
-      ok(sends.join() === '3600' && tries.join() === '60', 'and what the limits kept over a day ago');
+      const sends = rows(w.db, 'SELECT at FROM apply_sends').length, tries = rows(w.db, 'SELECT at FROM applications_login_failures').length;
+      ok(sends === 0 && tries === 0, 'and everything the limits kept, an hour old or a day: no connection’s address is kept past the night');
 
       // A night without the bucket, and a night it can't be reached
       seed('due, with a CV', '2027-03-12', {cv: true});
       seed('due, without one', '2027-03-12');
       logged.length = 0;
-      await night(env(w, {CVS: undefined}));
+      const without = await night(env(w, {CVS: undefined}));
       const held = names();
       const said = logged.join('\n');
       w.cvs.broken = true;
       logged.length = 0;
-      await night();
+      const unreached = await night();
       const down = names() + ' / ' + logged.join(' | ');
       w.cvs.broken = false;
-      await night();
-      ok(held === 'due tomorrow, kept for 12 months, still running, due, with a CV' &&
-         said === 'nightly: 1 applications deleted, 0 with a CV; 0 CVs with no application deleted\n' +
-           'nightly: 1 applications are due but have a CV, and there is no bucket (CVS) to delete it from\nnightly: 0 email-list rows deleted, a year after leaving' &&
-         down === held + ' / nightly: the applications: Error | nightly: 0 email-list rows deleted, a year after leaving' &&
-         names() === 'due tomorrow, kept for 12 months, still running',
-         'with no bucket, or one that can’t be reached, an application with a CV waits for the next night rather than leave its CV behind, the log says so, and ' +
-         'the email list is still tidied');
+      const mended = await night();
+      const WAITS = 'nightly: 1 applications are due but have a CV, and there is no bucket (CVS) to delete it from';
+      ok(held === 'due tomorrow, kept for 12 months, still running, due, with a CV' && without === WAITS &&
+         said === 'nightly: 1 applications deleted, 0 with a CV; 0 CVs with no application deleted\nnightly: 0 email-list rows deleted, a year after leaving\n' + WAITS &&
+         unreached === 'nightly: the applications: Error' &&
+         down === held + ' / nightly: 0 email-list rows deleted, a year after leaving | nightly: the applications: Error' &&
+         mended === '' && names() === 'due tomorrow, kept for 12 months, still running',
+         'with no bucket, or one that can’t be reached, an application with a CV waits for the next night rather than leave its CV behind; the email list is ' +
+         'still tidied, the log says what wasn’t done, and the night ends in that error, to be recorded as failed (' + unreached + ')');
       at('2028-02-01T20:00:00Z');
-      await night();
-      ok(names() === '' && [...w.cvs.files.keys()].join() === 'notes.txt', 'nothing stays past its day: a year on, every one of them is gone, each CV with it');
+      const later = await night();
+      ok(later === '' && names() === '' && [...w.cvs.files.keys()].join() === 'notes.txt',
+         'nothing stays past its day: a year on, every one of them is gone, each CV with it');
     }
 
     print('Telling us: one line in Google Chat');
@@ -1138,12 +1496,14 @@ async function main() {
          first.init.headers['Content-Type'] === 'application/json; charset=UTF-8' && first.init.body === JSON.stringify({text: line('Pizza Chef', 1)}) && !logged.length,
          'a new application is one line, posted once, to APPLICATIONS_WEBHOOK_URL: ' + (first.init.body || ''));
       await apply(w, {}, {body: one, env: e});
+      await apply(w, {}, {body: {...one, start: 'Sau Tết, ngày 20'}, env: e});      // (the same one, with something put right)
       await apply(w, {role: 'sous-chef'}, {env: e});
       w.db.sqlite.prepare("UPDATE applications SET replied_at = '2027-02-01T03:00:00.000Z' WHERE role = 'sous-chef'").run();
       await apply(w, {role: 'line-cook'}, {env: e});
       const texts = calls.slice(1).map(c => JSON.parse(c.init.body).text);
-      ok(texts.join('\n') === line('Sous Chef', 2) + '\n' + line('Line Cook', 2),
-         'it has the role and how many wait for a reply, and nothing else; the same application sent again is not announced again (' + texts.join(' | ') + ')');
+      ok(texts.join('\n') === line('Sous Chef (kitchen)', 2) + '\n' + line('Line Cook', 2),
+         'it has the role and how many wait for a reply, and nothing else; the same application sent again, as it was or put right, is not announced ' +
+         'again (' + texts.join(' | ') + ')');
       const every = calls.map(c => c.url + ' ' + c.init.body).join('\n');
       ok(calls.every(c => c.url === HOOK) && ![one.name, one.phone, one.start, one.answer, one.jobs, 'Lan', '0912'].some(word => every.includes(word)),
          'never a name, a number or a word the applicant typed; and never to Supply, the purchase requests’ space (CHAT_WEBHOOK_URL), though it is set too');
@@ -1185,6 +1545,16 @@ async function main() {
         if (logged.join('\n') !== why) told.push('logged ' + JSON.stringify(logged) + ', not ' + JSON.stringify(why));
         if (PARTS.concat(['Trần Văn Bình', 'Bình']).some(part => said.includes(part))) leaks.push(said);
       }
+      // (and when the database fails as the line is being made up: saved all the same, and nothing posted)
+      chat = taken;
+      calls = [];
+      logged.length = 0;
+      const mend = failingAt(w.db, /SELECT COUNT\(\*\) AS n FROM applications WHERE replied_at IS NULL/, 'D1_ERROR: Trần Văn Bình: SQLITE_ERROR');
+      const uncounted = await apply(w, {name: 'Trần Văn Bình'}, {env: e, ip: anyone()});
+      mend();
+      if (uncounted.text !== '{"ok":true}' || calls.length || logged.join('\n') !== 'apply: Google Chat: Error D1_ERROR SQLITE_ERROR') {
+        told.push('the count failed: ' + uncounted.text + ', ' + calls.length + ' posted, logged ' + JSON.stringify(logged));
+      }
       chat = taken;
       calls = [];
       logged.length = 0;
@@ -1201,6 +1571,7 @@ async function main() {
       const w = await fresh();
       at('2026-12-23T03:00:00Z');
       logged.length = 0;
+      calls = [];
       const e = env(w, PASSWORDS);
       const cookie = await signIn(w, SECTIONS[2], PASSWORDS.NEWSLETTER_PASSWORD, e);
       const secret = 'kim.secret-typed+1@example.com';
@@ -1208,10 +1579,13 @@ async function main() {
       await signUp(w, secret, {over: {topic: 'typed-in-the-trap'}});
       await signUp(w, 'typed-ế-accent@example.com');
       await ask(w, '/api/newsletter', {raw: '{"email": "typed-not-json@example.com", '});
+      // (a body wrong from its first character is the kind whose error quotes it)
+      await ask(w, '/api/newsletter', {raw: 'typed-whole-body@example.com'});
       await ask(w, '/api/newsletter', {raw: JSON.stringify(body('typed-too-long@example.com', {page: 'x'.repeat(2000)}))});
       for (let i = 0; i < 31; i++) await signUp(w, 'typed-limit' + i + '@example.com');
       await ask(w, '/api/newsletter-list/change', {env: e, headers: {Cookie: cookie}, body: {action: 'remove', addresses: secret + ' typed-not-an-address'}});
       await ask(w, '/api/newsletter-list/change', {env: e, headers: {Cookie: cookie}, raw: '{"action": "typed-broken-json'});
+      await ask(w, '/api/newsletter-list/change', {env: e, headers: {Cookie: cookie}, raw: 'typed-whole-body@example.com'});
       await ask(w, '/api/newsletter-list/list', {method: 'GET', env: e, headers: {Cookie: cookie}});
       const broken = {prepare: () => { throw new Error('D1_ERROR: near "typed-in-error@example.com": syntax error'); }, batch: async () => { throw new TypeError('typed-in-error@example.com'); }};
       const w2 = {worker: await load('index.js', {fresh: true})};
@@ -1219,6 +1593,7 @@ async function main() {
       await ask(w2, '/api/newsletter', {body: body('typed-in-error@example.com'), env: e2});
       await ask(w2, '/api/newsletter-list/list', {method: 'GET', env: e2, headers: {Cookie: cookie}});
       await ask(w2, '/api/newsletter-list/change', {env: e2, headers: {Cookie: cookie}, body: {action: 'add', lang: 'vi', addresses: 'typed-in-error@example.com'}});
+      const fromTheList = calls.length;            // what the email list has sent out of the Worker: nothing
 
       // The applications the same way: every refusal, a closed role, the limit, a CV that is refused and a bucket that fails, the page's own
       // requests, Google Chat saying no in a sentence that quotes, the nightly tidy, and a database that fails
@@ -1235,6 +1610,7 @@ async function main() {
         await apply(h, {...person, ...over}, {env: he});
       }
       await ask(h, '/api/apply', {raw: '{"name": "typed-not-json', env: he});
+      await ask(h, '/api/apply', {raw: 'typed-whole-body Trần Thị Bình', env: he});
       await ask(h, '/api/apply', {raw: JSON.stringify(application({...person, jobs: 'typed-too-long ' + 'x'.repeat(40000)})), env: he});
       for (let i = 0; i < 11; i++) await apply(h, {...person, name: 'typed-limit ' + i}, {env: he});
       const cvAt = '/api/apply/' + sent.out.ref + '/cv';
@@ -1248,10 +1624,11 @@ async function main() {
       await staff(oldest + '/replied', {body: {replied: 'typed-replied'}});
       await staff(oldest + '/replied', {raw: '{"replied": typed-broken'});
       await staff('filled', {body: {role: 'typed-role Pizza'}});
+      const done = [await staff(oldest + '/replied', {body: {replied: true}}), await staff('filled', {body: {role: 'pizza-chef'}})].map(x => x.status).join();
       await staff(oldest + '/cv', {method: 'GET', binary: true});
       h.cvs.broken = true;
       await staff(String(oldest), {method: 'DELETE'});
-      await h.worker.scheduled({}, he);
+      await h.worker.scheduled({}, he).catch(() => {});          // (a night that ends in an error: its words are checked above)
       h.cvs.broken = false;
       await staff(String(oldest), {method: 'DELETE'});
       const h2 = {worker: await load('index.js', {fresh: true, data: {[JOBS_FILE]: ROUND}})};
@@ -1259,7 +1636,7 @@ async function main() {
       await ask(h2, '/api/apply', {body: application(person), env: he2});
       await ask(h2, '/api/apply/' + '0'.repeat(32) + '/cv', {method: 'PUT', bytes: PDF, env: he2});
       await ask(h2, '/api/applications/list', {method: 'GET', env: he2, headers: mine});
-      await h2.worker.scheduled({}, he2);
+      await h2.worker.scheduled({}, he2).catch(() => {});
       at('2028-03-01T20:00:00Z');
       await h.worker.scheduled({}, he);
 
@@ -1267,10 +1644,11 @@ async function main() {
       const found = [...typed].filter(word => all.includes(word));
       const posted = calls.map(c => String(c.init.body)).join('\n');
       const inChat = /typed-|@example\.com|Bình|0987/.test(posted) || Object.values(person).some(v => posted.includes(v));
-      ok(logged.length >= 12 && !found.length && !/@example\.com|typed-/.test(all) && calls.length === 10 && !inChat,
+      // (the log is read for pieces of what was typed, too: a name's last word, a number's first digits)
+      ok(logged.length >= 12 && !found.length && !/@example\.com|typed-|Bình|0987/.test(all) && done === '200,200' && fromTheList === 0 && calls.length === 10 && !inChat,
          'through ' + typed.size + ' things typed in these checks (addresses, pages, names, numbers, answers, the trap, broken JSON, a file), with refusals, ' +
-         'the limits, a bucket and a database that fail and Google Chat saying no: the log has ' + logged.length + ' lines and none of them, nor have the ' +
-         calls.length + ' lines for Google Chat (' + (found.length ? 'FOUND ' + found.slice(0, 3).join(', ') : [...new Set(logged)].join(' | ')) + ')');
+         'the limits, a bucket and a database that fail and Google Chat saying no: the log has ' + logged.length + ' lines and none of them; the email ' +
+         'list sends nothing out of the Worker at all, and the ' + calls.length + ' lines for Google Chat have none of them either (' + (found.length ? 'FOUND ' + found.slice(0, 3).join(', ') : [...new Set(logged)].join(' | ')) + ')');
     }
   } finally {
     Date.now = realNow;
@@ -1280,14 +1658,43 @@ async function main() {
 
   print('The configuration');
   {
-    // wrangler.jsonc as the Worker is deployed with it (its comments are whole lines), and
-    // gen.py's switch for the CV box
-    const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'wrangler.jsonc'), 'utf8').replace(/^\s*\/\/.*$/gm, ''));
+    // wrangler.jsonc as the Worker is deployed with it, read as wrangler reads it: comments
+    // anywhere outside a string, and a comma after a last entry, are allowed (the lines
+    // README-DEPLOY.md gives to paste in end in one). And gen.py's switch for the CV box.
+    const jsonc = text => {
+      let out = '';
+      for (let i = 0, quoted = false; i < text.length; i++) {
+        const ch = text[i];
+        if (quoted) {
+          out += ch;
+          if (ch === '\\') out += text[++i]; else if (ch === '"') quoted = false;
+        } else if (ch === '"') {
+          quoted = true;
+          out += ch;
+        } else if (ch === '/' && text[i + 1] === '/') {
+          while (i + 1 < text.length && text[i + 1] !== '\n') i++;
+        } else if (ch === '/' && text[i + 1] === '*') {
+          i = text.indexOf('*/', i + 2) + 1;
+          if (i < 1) break;
+        } else out += ch;
+      }
+      return JSON.parse(out.replace(/,(\s*[}\]])/g, '$1'));
+    };
+    let config = {};
+    try {
+      config = jsonc(fs.readFileSync(path.join(ROOT, 'wrangler.jsonc'), 'utf8'));
+      ok(true, 'wrangler.jsonc reads as the configuration it is');
+    } catch (err) {
+      ok(false, 'wrangler.jsonc reads as the configuration it is (' + err.message + '): everything below is about an empty one');
+    }
     const cvBox = /^CV_UPLOAD *= *True\b/m.test(fs.readFileSync(path.join(ROOT, 'build', 'gen.py'), 'utf8'));
     const how = ' (NOT YET. README-DEPLOY.md, “What people send us”, has the command and the lines to add to wrangler.jsonc)';
     const db = (config.d1_databases || []).find(x => x.binding === 'PEOPLE_DB');
-    ok(!!db && db.database_name === 'sol-people' && /^[0-9a-f]{8}-[0-9a-f-]{27}$/.test(db.database_id || ''),
-       'the database the forms save to is bound: PEOPLE_DB is sol-people, with its id' +
+    // (a binding goes by its id, and the name beside it is only a label: the kitchen's entry
+    // copied and renamed would keep the list and the applications in the dough log's database)
+    ok(!!db && db.database_name === 'sol-people' && /^[0-9a-f]{8}-[0-9a-f-]{27}$/.test(db.database_id || '') &&
+       (config.d1_databases || []).filter(x => x.database_id === db.database_id).length === 1,
+       'the database the forms save to is bound: PEOPLE_DB is sol-people, with an id of its own, not the kitchen’s' +
        (db ? '' : how + '. Until it is, sol.pizza answers both forms with “that didn’t go through”'));
     const cvs = (config.r2_buckets || []).find(x => x.binding === 'CVS');
     if (cvBox) {
@@ -1302,12 +1709,17 @@ async function main() {
     // A form's address, or a page behind a password, that didn't run it would be served without
     // the Worker: no form, and no password
     const first = (config.assets || {}).run_worker_first || [];
-    const fits = (pattern, p) => (pattern.endsWith('/*') ? p.startsWith(pattern.slice(0, -1)) : p === pattern);
+    // (a * stands for anything at all, wherever it is in a pattern: /api* takes /api/apply too)
+    const fits = (pattern, p) => new RegExp('^' + pattern.split('*').map(s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$').test(p);
     const runs = p => first.some(x => !x.startsWith('!') && fits(x, p)) && !first.some(x => x.startsWith('!') && fits(x.slice(1), p));
     const ours = ['/api/newsletter', '/api/apply', '/api/apply/' + '0'.repeat(32) + '/cv', '/api/newsletter-list/list', '/api/applications/list',
-      '/newsletter-list', '/newsletter-list/', '/newsletter-list/login/', '/applications', '/applications/', '/applications/login/'];
+      '/newsletter-list', '/newsletter-list/', '/newsletter-list/login/', '/applications', '/applications/', '/applications/login/',
+      // (the two older places with a password of their own: README-DEPLOY.md, "The site password", says this check looks at all four)
+      '/dough', '/dough/', '/dough/log/', '/dough/login/', '/api/dough/log', '/backoffice', '/backoffice/', '/backoffice/purchase/', '/backoffice/login/',
+      '/api/backoffice/purchases'];
     ok(ours.every(runs) && !runs('/jobs/pizza-chef/') && !runs('/assets/apply.js'),
-       'the forms’ addresses and the two pages behind their passwords run the Worker, while the careers pages and their files skip it (run_worker_first)' +
+       'the forms’ addresses and every place behind a password of its own (the kitchen, the back office, the email list, the applications) run the ' +
+       'Worker, while the careers pages and their files skip it (run_worker_first)' +
        (ours.every(runs) ? '' : ' (' + ours.filter(p => !runs(p)).join(', ') + ')'));
   }
 

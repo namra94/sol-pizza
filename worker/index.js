@@ -23,21 +23,23 @@
      - every night, deletes what that database has promised to delete (scheduled(),
        below).
    These are the sections below (KITCHEN, OFFICE, NEWS, HIRING, SITE), each with its
-   own password, cookie, pages, API and database, so one password never opens another.
+   own password, cookie, pages and API, and the name of its database, so one password
+   never opens another.
    Signed in = the section's cookie (sol_dough, sol_office, sol_news, sol_hiring,
    sol_site): an expiry and an HMAC of it keyed with that password, so changing a
    password signs every phone out of its section. With no password set (a Preview,
    unless it's given one), the kitchen, the back office, the email list and the
    applications stay locked and say so, and the main site is simply open: that
    password is its switch. With no database the calculator works but the log says it
-   isn't set up, and the other three say the same.
+   isn't set up, and so does the back office; the email list and the applications,
+   whose pages are nothing without theirs, can't be signed in to until it is bound.
    Anything else that reaches the Worker goes to the static site, which shows the
    page or the 404 page. */
 
 import * as applications from './applications.js';
 import * as backoffice from './backoffice.js';
 import * as newsletter from './newsletter.js';
-import { brief } from './guard.js';
+import { brief, connection } from './guard.js';
 
 const SESSION_DAYS = 30;
 const PAGE = 50;                        // log entries per page
@@ -72,17 +74,20 @@ const OFFICE = {
   next: /^\/backoffice\/[\w\-./?=&%]*$/,
   redirects: SECURITY,                   // the security headers go on its redirects too
 };
-// The email list: not the staff password, which everyone who orders supplies has
+// The email list: not the staff password, which everyone who orders supplies has.
+// needs: there is no signing in until its database is bound as well. Its pages show
+// nothing without it, and its wrong tries are counted there: a password set before the
+// database could be guessed at with no limit.
 const NEWS = {
   password: 'NEWSLETTER_PASSWORD', cookie: 'sol_news', key: 'sol-news', failures: 'newsletter_login_failures',
-  home: '/newsletter-list/', login: '/newsletter-list/login/', api: '/api/newsletter-list/', db: 'PEOPLE_DB',
+  home: '/newsletter-list/', login: '/newsletter-list/login/', api: '/api/newsletter-list/', db: 'PEOPLE_DB', needs: true,
   next: /^\/newsletter-list\/[\w\-./?=&%]*$/,
   redirects: SECURITY,
 };
 // The applications: a password of its own again, for the people who hire
 const HIRING = {
   password: 'APPLICATIONS_PASSWORD', cookie: 'sol_hiring', key: 'sol-hiring', failures: 'applications_login_failures',
-  home: '/applications/', login: '/applications/login/', api: '/api/applications/', db: 'PEOPLE_DB',
+  home: '/applications/', login: '/applications/login/', api: '/api/applications/', db: 'PEOPLE_DB', needs: true,
   next: /^\/applications\/[\w\-./?=&%]*$/,
   redirects: SECURITY,
 };
@@ -174,6 +179,12 @@ function cookie(s, value, maxAge) {
   return `${s.cookie}=${value}; Path=/; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Lax`;
 }
 
+// Can this section be signed in to on this copy of the site? With its password set,
+// and its database bound where it needs one (needs, above).
+function setUp(s, env) {
+  return !!env[s.password] && (!s.needs || !!env[s.db]);
+}
+
 async function signedIn(s, request, env) {
   if (!env[s.password]) return false;
   const m = new RegExp(`(?:^|;\\s*)${s.cookie}=(\\d+)\\.([0-9a-f]{64})(?:;|$)`).exec(request.headers.get('Cookie') || '');
@@ -213,7 +224,7 @@ async function pages(s, request, env, url) {
   const next = safeNext(s, url.searchParams.get('next'));
   if (isLogin(s, path)) {
     if (await signedIn(s, request, env)) return redirect(next, s.redirects);
-    const flag = !env[s.password] ? 'off' : ['wrong', 'wait'].find((f) => url.searchParams.has(f));
+    const flag = !setUp(s, env) ? 'off' : ['wrong', 'wait'].find((f) => url.searchParams.has(f));
     let rewriter = new HTMLRewriter().on('input[name="next"]', {
       element(el) { el.setAttribute('value', next); },
     });
@@ -234,15 +245,15 @@ async function api(request, env, url, ctx) {
   // sign-in, not even the site password's, as the careers pages they are on are open
   // without one
   if (path === '/api/newsletter') return form(await newsletter.signUp(request, url, await people(env)), 'POST');
-  if (path === '/api/apply') {
-    // (the line for Google Chat goes after the answer has: the applicant isn't kept waiting for it)
-    const later = (promise) => (ctx && ctx.waitUntil ? ctx.waitUntil(promise) : promise);
-    return form(await applications.apply(request, env, url, await people(env), later), 'POST');
-  }
+  // (what may finish after the answer has gone: the line for Google Chat, which the
+  // applicant isn't kept waiting for, and a CV on its way into the bucket, whose phone
+  // may have gone)
+  const later = (promise) => (ctx && ctx.waitUntil ? ctx.waitUntil(promise) : promise);
+  if (path === '/api/apply') return form(await applications.apply(request, env, url, await people(env), later), 'POST');
   const file = /^\/api\/apply\/([^/]+)\/cv$/.exec(path);
   if (file) {
     if (!applications.REF.test(file[1])) return json({ error: 'not found' }, 404);
-    return form(await applications.cv(request, env, url, await people(env), file[1]), 'PUT');
+    return form(await applications.cv(request, env, url, await people(env), file[1], later), 'PUT');
   }
   const s = [KITCHEN, OFFICE, NEWS, HIRING, SITE, SITE_VI].find((x) => path.startsWith(x.api));
   if (!s) return json({ error: 'not found' }, 404);
@@ -274,24 +285,25 @@ async function login(s, request, env) {
   if (request.method !== 'POST') return redirect(s.login, s.redirects);
   const form = await request.formData();
   const next = safeNext(s, form.get('next'));
-  if (!env[s.password]) return redirect(loginUrl(s, next, 'off'), s.redirects);
+  if (!setUp(s, env)) return redirect(loginUrl(s, next, 'off'), s.redirects);
   const db = env[s.db] ? await database(env, s) : null;
-  const ip = request.headers.get('CF-Connecting-IP') || 'local';
+  // The connection as the forms' limit names it (guard.js): an IPv6 address by its /64,
+  // since one phone can take any address in it and start counting afresh with each
+  const ip = connection(request);
   const now = Math.floor(Date.now() / 1000);
   if (db) {
-    const row = await db.prepare(`SELECT COUNT(*) AS n FROM ${s.failures} WHERE ip = ? AND at > ?`)
-      .bind(ip, now - TRIES_WINDOW).first();
-    if (row.n >= MAX_TRIES) return redirect(loginUrl(s, next, 'wait'), s.redirects);
+    // The try is noted before the password is looked at, by one statement that counts
+    // the last 15 minutes' tries and notes this one only if there is room: counted and
+    // noted apart, tries sent at the same moment would all get through. A right
+    // password takes the connection's notes away again, its own included.
+    const [noted] = await db.batch([
+      db.prepare(`INSERT INTO ${s.failures} (ip, at) SELECT ?1, ?2
+          WHERE (SELECT COUNT(*) FROM ${s.failures} WHERE ip = ?1 AND at > ?3) < ?4`).bind(ip, now, now - TRIES_WINDOW, MAX_TRIES),
+      db.prepare(`DELETE FROM ${s.failures} WHERE at < ?`).bind(now - 86400),
+    ]);
+    if (!noted.meta.changes) return redirect(loginUrl(s, next, 'wait'), s.redirects);
   }
-  if (!(await rightPassword(s, String(form.get('password') || ''), env))) {
-    if (db) {
-      await db.batch([
-        db.prepare(`INSERT INTO ${s.failures} (ip, at) VALUES (?, ?)`).bind(ip, now),
-        db.prepare(`DELETE FROM ${s.failures} WHERE at < ?`).bind(now - 86400),
-      ]);
-    }
-    return redirect(loginUrl(s, next, 'wrong'), s.redirects);
-  }
+  if (!(await rightPassword(s, String(form.get('password') || ''), env))) return redirect(loginUrl(s, next, 'wrong'), s.redirects);
   if (db) await db.prepare(`DELETE FROM ${s.failures} WHERE ip = ?`).bind(ip).run();
   const maxAge = SESSION_DAYS * 86400;
   return redirect(next, { ...s.redirects, 'Set-Cookie': cookie(s, await session(s, env, now + maxAge), maxAge) });
@@ -382,32 +394,38 @@ function swap([status, out]) {
 /* Every night ---------------------------------------------------------------- */
 // What the database for what people send us has promised to delete: the applications
 // whose day has come, each with its CV; any CV left with no application; the rows of
-// those who left the email list over a year ago; and what the limits kept over a day
-// ago. Each of the two by itself, so a bucket that can't be reached one night doesn't
-// keep the email list from being tidied. The log gets how many went, never who.
+// those who left the email list over a year ago; and everything the forms' limits
+// kept, so a connection's address is never kept longer than a day. Each of the two by
+// itself, so a bucket that can't be reached one night doesn't keep the email list from
+// being tidied. The log gets how many went, never who. A night that couldn't do all of
+// it ends in an error, so Cloudflare records the run as failed (Workers → sol-pizza →
+// Settings → Trigger Events), and not as a good night: the error is our own words and
+// the failure's kind (brief()), nothing a person typed.
 async function nightly(env) {
   let db;
   try {
     db = await people(env);
   } catch (err) {
     console.error('nightly: ' + brief(err));
-    return;
+    throw new Error('nightly: ' + brief(err));
   }
   if (!db) return;
-  const now = Date.now();
+  const now = Date.now(), undone = [];
   try {
     const gone = await applications.tidy(env, db, now);
     console.log(`nightly: ${gone.rows} applications deleted, ${gone.files} with a CV; ${gone.orphans} CVs with no application deleted`);
-    if (gone.held) console.error(`nightly: ${gone.held} applications are due but have a CV, and there is no bucket (CVS) to delete it from`);
+    if (gone.held) undone.push(`${gone.held} applications are due but have a CV, and there is no bucket (CVS) to delete it from`);
   } catch (err) {
-    console.error('nightly: the applications: ' + brief(err));
+    undone.push('the applications: ' + brief(err));
   }
   try {
     const left = await newsletter.tidy(db, now);
     console.log(`nightly: ${left} email-list rows deleted, a year after leaving`);
   } catch (err) {
-    console.error('nightly: the email list: ' + brief(err));
+    undone.push('the email list: ' + brief(err));
   }
+  for (const what of undone) console.error('nightly: ' + what);
+  if (undone.length) throw new Error('nightly: ' + undone.join('; '));
 }
 
 /* The log in D1 -------------------------------------------------------------- */

@@ -1017,7 +1017,10 @@ def head(rec, lang):
         '<link rel="stylesheet" href="/assets/printed-menu.css">',
         '<link rel="stylesheet" href="/assets/site.css">',
     ] + (['<style>%s</style>' % ANN_STYLE] if ANN_STYLE else []) + (
-        [] if rec['bare'] else ['<script src="/assets/site.js" defer></script>']
+        # (if it never arrives, the newsletter's form gives way to its line for a page without
+        # scripts: site.css, html.news-off)
+        [] if rec['bare'] else ['<script src="/assets/site.js" defer '
+                                'onerror="document.documentElement.className+=\' news-off\'"></script>']
     ) + ['<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' % f for f in FONT_PRELOADS[lang]]
     if rec['index']:
         lines += ['<link rel="canonical" href="%s">' % url]
@@ -2895,7 +2898,8 @@ JOBS_EMAIL = 'jobs@sol.pizza'
 # (apply_dialog(); build/design/apply.js), and the Worker keeps what is sent
 # (worker/applications.js; README.md, "Jobs"). Email stays as the other way. False puts
 # every Apply button back to email alone: no window in any page, the old wording, and
-# the JobPosting's directApply follows it.
+# the JobPosting's directApply follows it. (Each description's own "Press Apply on this
+# page and fill in the form, or…" is in build/jobs/*.md: change it there by hand.)
 APPLY_FORM = True
 # The form's box for a CV (a PDF or a photo, up to 5 MB), which goes into the R2 bucket
 # sol-cvs (the binding CVS in wrangler.jsonc). False while there is no bucket: no CV box,
@@ -3227,8 +3231,9 @@ APPLY_SCRIPT = """<script>
 })();
 </script>"""
 
-# The Copy button of the "No email app?" line (no_email_line()): the address goes on the
-# clipboard. If the browser refuses, the address is selected instead, to copy by hand.
+# The Copy button of the line under the Apply buttons (no_email_line(): "Rather email?",
+# or "No email app?" without the form): the address goes on the clipboard. If the browser
+# refuses, the address is selected instead, to copy by hand.
 COPY_SCRIPT = """<script>
 (function () {
   function copyOld(text) {
@@ -4014,9 +4019,9 @@ def build_guest_privacy():
                     t('To answer you, and to plan your event', 'Để trả lời bạn, và lên kế hoạch cho buổi tiệc')),
                 # What the newsletter's form saves (worker/newsletter.js): keep the two in step
                 row(t('You sign up for news', 'Bạn đăng ký nhận tin'),
-                    t('Your email address, the language of the page you signed up on, that page, and the day and '
-                      'time you signed up',
-                      'Địa chỉ email, ngôn ngữ của trang nơi bạn đăng ký, trang đó, và ngày giờ bạn đăng ký'),
+                    t('Your email address, the page you signed up on, its language, and the day and time you '
+                      'signed up',
+                      'Địa chỉ email, trang nơi bạn đăng ký, ngôn ngữ của trang đó, và ngày giờ bạn đăng ký'),
                     t('To send you news from Sol now and then, in your language, until you ask us to stop',
                       'Để thỉnh thoảng gửi tin từ Sol bằng ngôn ngữ của bạn, cho đến khi bạn yêu cầu dừng')),
                 row(t('You send the sign-up form', 'Bạn gửi biểu mẫu đăng ký'),
@@ -4065,10 +4070,10 @@ def build_guest_privacy():
                 t('Emails and messages: %s' % TO_COME, 'Email và tin nhắn: %s' % TO_COME),
                 t('News by email: until you ask us to stop. We then keep, for one year, a record that you signed '
                   'up and of the day you left, and delete it after that',
-                  'Tin qua email: cho đến khi bạn yêu cầu dừng. Sau đó, trong một năm, chúng tôi giữ lại ghi nhận '
-                  'rằng bạn đã đăng ký cùng ngày bạn ngừng nhận tin, rồi xoá'),
+                  'Tin qua email: cho đến khi bạn yêu cầu dừng. Sau đó, trong một năm, chúng tôi vẫn lưu thông '
+                  'tin về việc bạn đã đăng ký và ngày bạn ngừng nhận tin, rồi xoá'),
                 t('The internet address a sign-up came from: one day',
-                  'Địa chỉ internet của kết nối đã gửi lượt đăng ký: một ngày'),
+                  'Địa chỉ internet của kết nối đã gửi biểu mẫu đăng ký: một ngày'),
             ])),
         '<h2>%s</h2><p>%s</p><p>%s</p>' % (
             t('Your rights', 'Quyền của bạn'),
@@ -5265,14 +5270,15 @@ def build_news_list():
              % (slot('all'), slot('en'), slot('vi'))),
            t('Download the list as a spreadsheet (CSV)', 'Tải danh sách về dạng bảng tính (CSV)'),
            t('The file has each address, its language, when it signed up (Hanoi time) and the page it signed up on.',
-             'Tệp gồm từng địa chỉ, ngôn ngữ, thời điểm đăng ký (giờ Hà Nội) và trang đã đăng ký.')),
+             'Tệp gồm từng địa chỉ, ngôn ngữ, thời điểm đăng ký (giờ Hà Nội) và trang nơi họ đăng ký.')),
         '<form class="office-form news-change" id="news-change" autocomplete="off" novalidate hidden>',
-        '<fieldset class="dough-set"><legend>%s</legend>' % t('Take addresses off, or add them', 'Xóa hoặc thêm địa chỉ'),
+        # ("gỡ", to take off, not "xóa", to delete: the row stays a year, with the day it left)
+        '<fieldset class="dough-set"><legend>%s</legend>' % t('Take addresses off, or add them', 'Gỡ hoặc thêm địa chỉ'),
         '<p class="dough-hint">%s</p>'
         % t('When someone asks to stop, take them off here. The list keeps the day they left for a year, then '
             'deletes it. Add only people who asked to be on the list.',
-            'Khi có người muốn ngừng nhận tin, hãy xóa địa chỉ của họ ở đây. Danh sách giữ lại ngày họ rời đi trong '
-            'một năm rồi xóa hẳn. Chỉ thêm những người đã yêu cầu nhận tin.'),
+            'Khi có người muốn ngừng nhận tin, hãy gỡ địa chỉ của họ ở đây. Danh sách giữ lại ngày gỡ trong một năm, '
+            'rồi mới xóa hẳn. Chỉ thêm những người đã yêu cầu nhận tin.'),
         '<div class="dough-field dough-notes"><label class="label" for="news-addresses">%s</label>'
         '<textarea id="news-addresses" name="addresses" rows="5" spellcheck="false" autocapitalize="none" '
         'aria-describedby="news-addresses-hint"></textarea></div>'
@@ -5281,8 +5287,8 @@ def build_news_list():
         % t('Paste them one to a line, or with commas or spaces between them: 500 at most in one go.',
             'Dán mỗi dòng một địa chỉ, hoặc cách nhau bằng dấu phẩy hay khoảng trắng: tối đa 500 địa chỉ mỗi lần.'),
         '<div class="dough-actions"><button class="btn btn-red" type="button" data-change="remove" '
-        'data-confirm-en="Take these addresses off the list?" data-confirm-vi="Xóa các địa chỉ này khỏi danh sách?">%s'
-        '</button></div>' % t('Take off the list', 'Xóa khỏi danh sách'),
+        'data-confirm-en="Take these addresses off the list?" data-confirm-vi="Gỡ các địa chỉ này khỏi danh sách?">%s'
+        '</button></div>' % t('Take off the list', 'Gỡ khỏi danh sách'),
         '<fieldset class="p-field news-lang"><legend class="label">%s</legend><div class="dough-seg">%s%s</div></fieldset>'
         % (t('To add them: the language to write to them in', 'Khi thêm: ngôn ngữ dùng để gửi tin cho họ'),
            language('vi', t('Vietnamese', 'Tiếng Việt'), True), language('en', t('English', 'Tiếng Anh'))),
@@ -5293,10 +5299,16 @@ def build_news_list():
             office_warn('data-change-line', 'sending', t('Sending…', 'Đang gửi…'), 'dough-status'),
             office_warn('data-change-line', 'too-many',
                         t('That is more than 500 addresses. Paste fewer at a time.',
-                          'Nhiều hơn 500 địa chỉ. Hãy dán ít hơn mỗi lần.')),
+                          'Bạn đã dán hơn 500 địa chỉ. Hãy chia ra, mỗi lần tối đa 500.')),
             office_warn('data-change-line', 'failed',
                         t('Couldn’t change the list: nothing was changed. Check the connection and try again.',
                           'Chưa thay đổi được danh sách: chưa có gì thay đổi. Hãy kiểm tra kết nối và thử lại.')),
+            # (no answer came back at all: the change may have been made, so the page doesn't say it wasn't)
+            office_warn('data-change-line', 'unsure',
+                        t('No answer came back, so the list may or may not have changed. Look at it below, then try '
+                          'again if it hasn’t.',
+                          'Không nhận được phản hồi, nên danh sách có thể đã thay đổi hoặc chưa. Hãy xem danh sách bên '
+                          'dưới, rồi thử lại nếu chưa.')),
             office_warn('data-change-line', 'signed-out',
                         t('You’ve been signed out. <a href="/newsletter-list/login/" target="_blank">Sign in</a> in a '
                           'new tab, then try again here.',
@@ -5304,7 +5316,7 @@ def build_news_list():
                           'một thẻ mới, rồi thử lại ở đây.')),
         ]),
         '<div class="news-results" id="news-results" tabindex="-1" hidden>%s</div>' % ''.join([
-            result('removed', t('Taken off the list', 'Đã xóa khỏi danh sách')),
+            result('removed', t('Taken off the list', 'Đã gỡ khỏi danh sách')),
             result('added', t('Added to the list', 'Đã thêm vào danh sách')),
             result('not-on', t('Weren’t on the list', 'Vốn không có trong danh sách')),
             result('on', t('On the list already', 'Đã có sẵn trong danh sách')),
@@ -5341,8 +5353,10 @@ def build_applications():
     #application for each, newest first: the name, the role, when it came, the phone as
     call and Zalo links, the email address, when they can start, which page they applied
     on (English or Vietnamese), their answer under the question they were asked, the jobs
-    they've done, the CV as a download, and the day it will be deleted. Replied is a button that stays pressed; Delete asks first, and so
-    does "This role is filled", which shows once a role is chosen. #roles holds every
+    they've done, the CV as a download, and the day it will be deleted. Replied is a
+    button that stays pressed; Delete asks first, and so does "This role is filled",
+    which shows once a role is chosen, with a line while that role still takes
+    applications: the button covers the ones that are there. #roles holds every
     role's title in both languages (the Worker has only the slugs). Every line is here in
     both languages; everything a person typed goes on the page as text (data-slot), never
     as HTML, and a link made from it takes only its digits or its address."""
@@ -5380,7 +5394,9 @@ def build_applications():
                  '<span class="app-question" data-slot="question"></span><span class="log-notes" data-slot="answer"></span>'),
             fact(t('Jobs they’ve done', 'Công việc đã làm'), '<span class="log-notes" data-slot="jobs"></span>', 'jobs'),
             fact('CV',
-                 '<a data-link="cv" data-if="cv">%s</a><span data-if="cv-coming" hidden>%s</span>'
+                 # (in a tab of its own: a CV comes as a download and the list stays; and if the
+                 # sign-in has run out, or the file is gone, that answer doesn't take the list's place)
+                 '<a data-link="cv" data-if="cv" target="_blank" rel="noopener">%s</a><span data-if="cv-coming" hidden>%s</span>'
                  '<span data-if="cv-none" hidden>%s</span>'
                  % (t('Download the CV (%s, %s)' % (slot('cv_kind'), slot('cv_size')),
                       'Tải CV (%s, %s)' % (slot('cv_kind'), slot('cv_size'))),
@@ -5392,7 +5408,7 @@ def build_applications():
         ]),
         replied=t('Replied', 'Đã trả lời'),
         c_en='Delete this application, and its CV? This can’t be undone.',
-        c_vi='Xóa hồ sơ này cùng CV của nó? Không thể hoàn tác.',
+        c_vi='Xóa hồ sơ này cùng CV đính kèm? Không thể hoàn tác.',
         delete=t('Delete', 'Xóa'))
     # Every role's title as its description has it, listed this round or not: an
     # application can be older than the round
@@ -5417,6 +5433,12 @@ def build_applications():
             state('act-failed', t('That didn’t work, and nothing was changed. Check the connection and try again.',
                                   'Chưa thực hiện được, và chưa có gì thay đổi. Hãy kiểm tra kết nối và thử lại.'),
                   'dough-warn'),
+            # (no answer came back at all: it may have been done, so the list is fetched again)
+            state('act-unsure', t('No answer came back, so that may or may not have been done. The list below is as '
+                                  'it stands now.',
+                                  'Không nhận được phản hồi, nên thao tác có thể đã được thực hiện hoặc chưa. Danh '
+                                  'sách bên dưới là tình trạng hiện tại.'),
+                  'dough-warn'),
             state('signed-out', t('You’ve been signed out. <a href="/applications/login/">Sign in again</a>.',
                                   'Bạn đã bị đăng xuất. <a href="/applications/login/">Đăng nhập lại</a>.'), 'dough-warn'),
             state('off', t('The applications aren’t set up on this copy of the site.',
@@ -5431,27 +5453,37 @@ def build_applications():
         '<select id="app-role" data-all-en="All roles" data-all-vi="Tất cả vị trí"></select></div></div>'
         % t('Role', 'Vị trí'),
         '<div class="app-filled" id="app-filled" hidden><p class="dough-hint">%s</p>'
+        '<p class="dough-hint" data-if-open hidden>%s</p>'
         '<div class="dough-actions"><button class="btn btn-outline btn-sm" type="button" data-filled '
         'data-confirm-en="%s" data-confirm-vi="%s">%s</button></div>'
         '<div role="status"><p class="dough-status" data-filled-line="changed" hidden>%s</p>'
         '<p class="dough-status" data-filled-line="none" hidden>%s</p></div></div>'
-        % (t('Once this role is filled, press the button: its applications are then deleted in 29 days, as the '
-             'applicants’ privacy notice promises. The ones whose sender asked us to keep their details for 12 '
-             'months stay until their own day.',
-             'Khi vị trí này đã tuyển được người, hãy bấm nút: các hồ sơ của vị trí sẽ được xóa sau 29 ngày, đúng như '
-             'thông báo bảo mật dành cho ứng viên đã cam kết. Hồ sơ của những người muốn lưu thông tin trong 12 '
-             'tháng được giữ đến ngày riêng của họ.'),
+        # (filled or withdrawn: the notice promises the same for both, and nothing but this button
+        # brings the day forward)
+        % (t('Once this role is filled, or withdrawn, press the button: its applications are then deleted in 29 '
+             'days, as the applicants’ privacy notice promises. The ones whose sender asked us to keep their '
+             'details for 12 months stay until the day shown on each.',
+             'Khi vị trí này đã tuyển xong hoặc bị hủy, hãy bấm nút: các hồ sơ của vị trí sẽ được xóa sau 29 ngày, '
+             'đúng như thông báo bảo mật dành cho ứng viên đã cam kết. Hồ sơ của những người muốn lưu thông tin '
+             'trong 12 tháng vẫn được giữ đến ngày xóa ghi trên từng hồ sơ.'),
+           # (shown while the Worker says the role is open: an application that comes in after the
+           # press keeps its own day, 12 months on, until the button is pressed again)
+           t('This role is still open on the site, and the button covers only the applications that are here '
+             'now. If more come in afterwards, press it again.',
+             'Vị trí này vẫn đang nhận hồ sơ trên trang web, và nút này chỉ áp dụng cho những hồ sơ đang có ở '
+             'đây. Nếu sau đó có thêm hồ sơ, hãy bấm lại.'),
            'This role is filled? Its applications will be deleted in 29 days, except the ones kept for 12 months.',
            'Vị trí này đã tuyển xong? Các hồ sơ của vị trí sẽ bị xóa sau 29 ngày, trừ những hồ sơ được lưu 12 tháng.',
            t('This role is filled', 'Vị trí này đã tuyển xong'),
            t('%s of its applications will now be deleted on %s.'
              % ('<span data-out="filled_n"></span>', '<span data-out="filled_day"></span>'),
-             '%s hồ sơ của vị trí sẽ được xóa vào ngày %s.'
+             '%s hồ sơ của vị trí sẽ được xóa vào %s.'
              % ('<span data-out="filled_n"></span>', '<span data-out="filled_day"></span>')),
-           t('Nothing changed: each of its applications already goes on that day or sooner, or is kept for 12 '
-             'months.',
-             'Không có gì thay đổi: mọi hồ sơ của vị trí đều sẽ được xóa vào ngày đó hoặc sớm hơn, hoặc đang được lưu '
-             '12 tháng.')),
+           # (the day is named here too: this line shows by itself, after the question has closed)
+           t('Nothing changed: each of its applications already goes on %s or sooner, or is kept for 12 months.'
+             % '<span data-out="filled_day"></span>',
+             'Không có gì thay đổi: mọi hồ sơ của vị trí đều sẽ được xóa vào %s hoặc sớm hơn, hoặc đang được lưu '
+             '12 tháng.' % '<span data-out="filled_day"></span>')),
         '</section>',
         '<div class="log-list office-list" id="application-list"></div>',
         '<div class="actions"><button class="btn btn-outline" type="button" data-more hidden>%s</button></div>'

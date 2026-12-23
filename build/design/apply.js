@@ -11,12 +11,16 @@
       they were built as. /jobs/<slug>/#apply opens the window by itself, so an ad or a
       card on /jobs/ can lead straight to it; a role that has closed never opens it.
       (#apply names no part of the page: a browser would move the focus to that part
-      after the page loads, away from the window's title.) The Back button closes it,
-      as it would a page. Closing keeps what was typed.
+      after the page loads, away from the window's title.) The Back button closes a
+      window the page's own button opened, as it would a page; reached by its address,
+      Back goes where it always does, to the page before (on Android the phone's back
+      button closes any open window first: the browser's own rule). Closing keeps what
+      was typed.
    2. Checking. Needed: the name, a phone number of 8 digits or more, when they can
       start, the answer, and the jobs they've done or a CV. What is missing is said in
-      words under its own box, and the first such box takes the focus. The Worker
-      checks everything again.
+      words under its own box, and the first such box takes the focus. A file that isn't
+      a CV we take is said so and taken out of its box again, so it never holds the rest
+      of the form back. The Worker checks everything again.
    3. Sending. The form goes first, as JSON; then the CV by itself (PUT), so a bad
       connection can lose the CV but never the application. Saved: the form gives way
       to the thank-you, and application_sent is sent, once. Saved without its CV: it
@@ -39,22 +43,30 @@
   var role = document.body.getAttribute('data-role');             // its English title, as pixel.js names it
   var closes = Date.parse(win.getAttribute('data-closes') || '');  // not a number: open until filled
   var CV_BYTES = 5 * 1024 * 1024;       // CV_BYTES in worker/applications.js
-  var pushed = false;                   // this page's own button put #apply in the address
   var id = '';                          // this application's id: the same one for every try, so it is saved once
   var sent = false;                     // the application is in: it never goes again
 
   /* 1. Opening and closing ------------------------------------------------ */
   // Once the role's time has passed, the page closes as it would on its next load
-  // (site.css, .round-closed: the closed note shows, the Apply buttons go)
+  // (site.css, .round-closed: the closed note shows, the Apply buttons go). A window
+  // that is open at that moment stays open, and the Worker takes what it sends for an
+  // hour more; shut, it doesn't open again: a closed role never opens it.
   function open() {
     if (closes && Date.now() > closes) root.classList.add('round-closed');
     return !root.classList.contains('round-closed');
   }
 
+  // Did this page's own button put #apply in the address? Then it is an entry of its own
+  // in the history, marked as such, with the page's own address before it: the mark
+  // stays with the entry through a reload, Back and Forward.
+  function mine() {
+    try { return !!(history.state && history.state.apply); } catch (e) { return false; }
+  }
+
   function show(push) {
     if (!open()) return;
     if (push && location.hash !== '#apply') {
-      try { history.pushState(null, '', '#apply'); pushed = true; } catch (e) { /* the address stays as it is */ }
+      try { history.pushState({apply: 1}, '', '#apply'); } catch (e) { /* the address stays as it is */ }
     }
     if (!win.open) win.showModal();
     // The focus goes to the window's title, or to what it said last: a screen reader reads
@@ -66,15 +78,23 @@
   // The address follows the window: Back closes it, Forward opens it again
   function follow() {
     if (location.hash === '#apply') show(false);
-    else { pushed = false; hide(); }
+    else hide();
   }
   window.addEventListener('popstate', follow);
   window.addEventListener('hashchange', follow);
-  // Closed with its button or Esc: the address goes back to the page's own
+  // Closed with its button or Esc: the address goes back to the page's own. Where the
+  // page's button opened it, that is the entry before. Reached by its address (a card on
+  // /jobs/, an ad) there is no such entry, so the address is put right where it stands;
+  // that tells nobody, and EN · VI follow the address (langPart() in site.js, on
+  // hashchange), so they are put right here: or the other language would open with the
+  // window over it.
   win.addEventListener('close', function () {
     if (location.hash !== '#apply') return;
-    if (pushed) { pushed = false; history.back(); return; }
-    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* it stays */ }
+    if (mine()) { history.back(); return; }
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { return; }
+    Array.prototype.forEach.call(document.querySelectorAll('[data-lang-link]'), function (link) {
+      if (link.hash === '#apply') link.hash = '';
+    });
   });
 
   Array.prototype.forEach.call(document.querySelectorAll('a.apply-btn[data-apply]'), function (a) {
@@ -101,7 +121,7 @@
 
   /* 2. Checking ------------------------------------------------------------ */
   // An email address as the Worker takes one (ADDRESS and address() in worker/guard.js)
-  var ADDRESS = /^[a-z0-9_][a-z0-9._%+-]{0,63}@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,22}[a-z0-9]$/;
+  var ADDRESS = /^(?![^@]*@(?:[^@]*\.)?xn--)[a-z0-9_][a-z0-9._%+'-]{0,63}@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,22}[a-z0-9]$/;
   function address(value) {
     var typed = value.trim();
     if (typed.length > 254 || !/^[\x21-\x7e]+$/.test(typed)) return '';
@@ -155,7 +175,17 @@
   function settle(e) {
     var name = (e.target.id || '').replace(/^apply-/, '');
     if (!e.target.id || !document.getElementById(e.target.id + '-say')) return;
-    say(name, name === 'cv' && chosen() && !fits(chosen()) ? 'file' : '');
+    if (name === 'cv') {
+      // (choosing a file tells the page twice, input and then change: once is enough, and
+      // the second time would take away the line the first had just put there)
+      if (e.type !== 'change') return;
+      // A file that doesn't fit is said so and taken out of the box again. Left in, it
+      // would hold the whole form back, jobs typed or not, and a phone has no way to
+      // unchoose a file.
+      var unfit = !!chosen() && !fits(chosen());
+      if (unfit) fileBox.value = '';
+      say('cv', unfit ? 'file' : '');
+    } else say(name, '');
     if ((name === 'cv' || name === 'jobs') && (typed('jobs') || chosen())) say('jobs', '');
     tell('');
   }
@@ -192,16 +222,26 @@
   }
   // A request to the Worker, given so many seconds: [status, answer], status 0 when no
   // answer came. Cloudflare can answer in the Worker's place with a page that isn't
-  // JSON: that is an answer with nothing in it.
+  // JSON: that is an answer with nothing in it. The wait ends by itself when the time
+  // is up, in a browser that can't stop a request too; whichever comes first counts.
   function ask(url, options, seconds) {
-    var stop = window.AbortController ? new AbortController() : null;
-    var timer = setTimeout(function () { if (stop) stop.abort(); }, seconds * 1000);
-    options.credentials = 'same-origin';
-    if (stop) options.signal = stop.signal;
-    return window.fetch(url, options).then(function (res) {
-      return res.json().then(function (out) { return [res.status, out && typeof out === 'object' ? out : {}]; },
-                             function () { return [res.status, {}]; });
-    }).then(function (r) { clearTimeout(timer); return r; }, function () { clearTimeout(timer); return [0, {}]; });
+    return new Promise(function (resolve) {
+      var over = false;
+      var stop = window.AbortController ? new AbortController() : null;
+      function finish(r) {
+        if (over) return;
+        over = true;
+        clearTimeout(timer);
+        resolve(r);
+      }
+      var timer = setTimeout(function () { if (stop) stop.abort(); finish([0, {}]); }, seconds * 1000);
+      options.credentials = 'same-origin';
+      if (stop) options.signal = stop.signal;
+      window.fetch(url, options).then(function (res) {
+        return res.json().then(function (out) { return [res.status, out && typeof out === 'object' ? out : {}]; },
+                               function () { return [res.status, {}]; });
+      }).then(finish, function () { finish([0, {}]); });
+    });
   }
 
   form.addEventListener('submit', function (e) {
@@ -209,7 +249,15 @@
     if (sent || form.hasAttribute('data-sending')) return;       // one at a time, however often the button is pressed
     tell('');
     var first = check();
-    if (first) { first.focus(); return; }
+    if (first) {
+      // (Enter pressed in that very box: the focus leaves it and comes back, so a screen
+      // reader reads the box again, now with what is wrong under it)
+      if (document.activeElement === first) first.blur();
+      first.focus();
+      // (and what is wrong with it, under it: on a phone the keyboard comes up over the window's foot)
+      document.getElementById(first.id + '-say').scrollIntoView({block: 'nearest'});
+      return;
+    }
     var file = chosen();
     if (!id) id = uuid();
     var data = {
@@ -238,6 +286,7 @@
       if (code === 400 && out.error === 'invalid' && Object.prototype.hasOwnProperty.call(keys, out.field) && box(out.field)) {
         say(out.field, keys[out.field]);
         box(out.field).focus();
+        document.getElementById('apply-' + out.field + '-say').scrollIntoView({block: 'nearest'});
         return;
       }
       if (code === 409 && out.error === 'closed') { tell('closed'); return; }

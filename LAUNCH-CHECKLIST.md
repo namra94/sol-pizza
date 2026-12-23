@@ -237,10 +237,12 @@ hello@sol.pizza (`ENQUIRIES` in `build/gen.py`) to stop, or if the form didn't s
       choose the language to write to them in, and press **Add to the list**. Keep their
       emails: they are the record that they asked.
 - [ ] In Gmail, keep a label for the newsletter, **Subject** `Newsletter`: a guest without
-      JavaScript is still told to write, and people write to stop. Add the first to the
-      list; take the second off it the same day and send them the one confirmation. The
-      filter this list used to ask for, **Subject** `"Private dining —"`, no longer
-      applies: delete it if it was made.
+      JavaScript is still told to write, and that email has this subject. Add them to the
+      list. A request to stop has no such subject: it comes as a reply to a newsletter, or
+      as an email of the guest's own, under any subject or none. So whoever reads hello@
+      looks for those every day, takes the person off the list the same day and sends them
+      the one confirmation. The filter this list used to ask for, **Subject**
+      `"Private dining —"`, no longer applies: delete it if it was made.
 - [ ] Before the first email goes out: choose the tool that sends it (it takes the list's
       CSV), and go through what each email must carry (README.md, "The newsletter": `[QC]`
       in the subject, who we are, how to stop, the confirmation, the records) with the
@@ -254,12 +256,17 @@ Email still works: jobs@sol.pizza, and careers@ for the role that uses it.
       Google Chat (README-DEPLOY.md, "What people send us"): `sol-cvs` made and bound,
       `npx wrangler secret put APPLICATIONS_PASSWORD` and `APPLICATIONS_WEBHOOK_URL` run.
       Then the production test in the same section: one real application, deleted again.
-- [ ] Decide who holds that password: the people who hire, and nobody else. And which
-      Chat space gets the line about a new application: one with only those people.
+- [ ] Decide who holds that password. The applicants' notice names who may see an
+      application: "the General Director and, where relevant to the role, the manager of
+      the venue you applied to. Nobody else." Give it to them only, or have the lawyer
+      change that line first. And which Chat space gets the line about a new application:
+      one with only those people.
 - [ ] Decide who presses **This role is filled**, the day a role is filled or withdrawn:
-      the site then deletes that role's applications 29 days later, as the applicants'
-      notice promises. For someone we hire, copy their application to their employment
-      record first (README-DEPLOY.md, "Deleting applications").
+      the site then deletes that role's applications 29 days later at the most, as the
+      applicants' notice promises. It covers the applications that are there: for any
+      that come in afterwards, press it again. For someone we hire, copy their
+      application to their employment record first (README-DEPLOY.md, "Deleting
+      applications").
 - [ ] Applications still arrive by email and through Meta's forms. The site deletes only
       what came through its own form: deleting the others within 30 days of a role being
       filled is still done by hand, as before.
@@ -288,14 +295,24 @@ Email still works: jobs@sol.pizza, and careers@ for the role that uses it.
       `newsletter_signup` and `application_sent` as key events (they appear after the first
       visitor who says yes).
 - [ ] GA4: **Admin** → **Data retention**: 14 months, unless the lawyer says shorter.
+- [ ] **Before the two forms go live**: Meta Events Manager → the pixel → **Settings** →
+      **Automatic advanced matching**: off. With it on, Meta's own script reads the boxes
+      of a form (an email address, a name, a phone number) and sends them, hashed, with
+      the pixel's events. The site promises that nothing typed goes to analytics, and its
+      own code sends none of it: this switch is the one thing it can't see. The same for
+      Google: in GA4, **Admin** → **Data collection and modification** → **Data
+      collection**, leave **User-provided data collection** off.
 - [ ] Meta Events Manager (pixel `856214124247013`): the site sends `BookClick`
       (custom), `Contact`, `FindLocation`, `ViewContent` and `Lead`, only after a yes to
-      Advertising; build custom conversions from them. `Lead` is three things, told apart
-      by `content_category`: `Job application` (an application saved by the form, with the
-      role as `content_name`), `Newsletter` (a sign-up saved), and none (a click on an
-      applications address, where a button or a description still opens an email). For
-      the hiring ads, count the first: since the form, pressing Apply no longer sends a
-      Lead by itself, so expect fewer, and each one is an application we have.
+      Advertising; build custom conversions from them. `Lead` is two things, told apart
+      by `content_category`. `Newsletter` is a sign-up saved. `Job application`, with the
+      role as `content_name`, is an application saved by the form, and also a click on an
+      applications address: in a description, in the window's "that didn't go through…
+      or email jobs@sol.pizza", or on a button that is still an email. Meta can't tell
+      those apart, so one applicant can count twice, and a click with no application
+      counts as one. For saved applications alone, count GA4's `application_sent`. Meta's ads can
+      only optimise for a Meta event, and this is the one they have. Since the form,
+      pressing Apply no longer sends a Lead by itself, so expect fewer.
 - [ ] Both count only visitors who said yes: expect lower numbers than before the banner.
 
 ### 13. Workers Builds
@@ -376,7 +393,8 @@ Drafts waiting in the full preview, each marked "Draft": `/privacy/guests/` and
       record of signing up and leaving stays for a year, that Cloudflare stores the list,
       and that the address of the connection a sign-up came from is kept for a day.
       Cloudflare's own logs also keep each visitor's connection address for up to seven
-      days, on every page but careers: ask whether the notice should say so.
+      days, wherever the Worker runs: every page but careers, and both forms. Ask whether
+      the notice should say so.
 - [ ] **Ask the lawyer about Cloudflare abroad.** The email list and the applications,
       CVs included, are kept with Cloudflare, on servers that may be outside Vietnam. As
       we read the Law on Personal Data Protection (91/2025/QH15, Article 20) and Decree
@@ -389,7 +407,10 @@ Drafts waiting in the full preview, each marked "Draft": `/privacy/guests/` and
       languages): a new first row in "What we collect" for the form on our careers pages;
       a paragraph saying Cloudflare stores what the form sends, on servers that may be
       outside Vietnam; "tell us, or tick the box in the form," for keeping details 12
-      months; and the date. Send it to the lawyer as it stands.
+      months; and the date. Send it to the lawyer as it stands. One thing it doesn't say:
+      the form also keeps the address of the connection an application came from, with
+      the time, for a day at the most (the limit per connection), and Cloudflare's own
+      logs keep it for up to seven days. Ask whether the notice should say so.
 - [ ] **Ask the lawyer about one line the notice still has**: "If you would rather not
       have your data leave Vietnam, email us directly at jobs@sol.pizza instead of using
       the form." It was written about Meta's forms. jobs@sol.pizza is a Google Workspace

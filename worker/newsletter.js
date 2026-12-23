@@ -31,8 +31,9 @@ const PASTED = 500;               // and the addresses it takes in one go
 // be kept for a year at least), so the row goes on the night after its 366th day.
 const KEPT_AFTER_LEAVING = 366;
 const LANGUAGES = ['en', 'vi'];
-// The page someone signed up on, as its path (/vi/menu/wine/). Anything else, such as
-// the made-up address behind a 404 page, is kept as no page at all.
+// The page someone signed up on, as its path (/vi/menu/wine/). Anything not shaped like
+// one of our paths is kept as no page at all. (A made-up address in that shape is kept
+// as typed: the 404 page has the form too.)
 const PAGE = /^\/[a-z0-9/-]{0,80}$/;
 const STAFF = 'staff';            // "page" for an address the team added on /newsletter-list/
 
@@ -121,7 +122,11 @@ export async function csv(db) {
 // POST /api/newsletter-list/change: [status, answer]. Takes the pasted addresses off
 // the list ({ action: 'remove' }) or puts them on it ({ action: 'add', lang }), and
 // says what happened to each: changed, already so (not on the list, or on it), or not
-// an address. The addresses come one to a line, or with commas or spaces between them.
+// an address. The addresses come one to a line, or with commas or spaces between them,
+// or as a mail app or a spreadsheet copies them: Lan <lan@example.com>, "lan@…", a
+// table with its borders, the JSON wrangler writes to a file. Whatever stands between
+// two addresses and can't be part of one divides them; 500 addresses at the most, and
+// the words that aren't addresses don't count towards that.
 export async function change(request, db) {
   const { body, refused } = await json(request, PASTED_BYTES);
   if (refused) return refused;
@@ -129,15 +134,17 @@ export async function change(request, db) {
   if (action !== 'add' && action !== 'remove') return [400, { error: 'invalid', field: 'action' }];
   if (action === 'add' && !LANGUAGES.includes(lang)) return [400, { error: 'invalid', field: 'lang' }];
   if (typeof body.addresses !== 'string') return [400, { error: 'invalid', field: 'addresses' }];
-  const typed = body.addresses.split(/[\s,;<>]+/).filter(Boolean);
-  if (typed.length > PASTED) return [400, { error: 'too many', most: PASTED }];
+  // (an apostrophe can be part of an address, o'neill@, so it divides nothing: one at
+  // either end of a word, as a quote mark, comes off)
+  const typed = body.addresses.split(/[\s,;<>"()[\]{}:|]+/).map((one) => one.replace(/^'+|'+$/g, '')).filter(Boolean);
 
   const good = new Set(), invalid = [];
   for (const one of typed) {
     const email = address(one);
     if (email) good.add(email);
-    else invalid.push(one.slice(0, 254));
+    else if (invalid.length < PASTED) invalid.push(one.slice(0, 254));
   }
+  if (good.size > PASTED) return [400, { error: 'too many', most: PASTED }];
   // One statement for them all, so it is all of them or none: if it fails, nothing has
   // changed, and the page can say so. The addresses go in as one JSON list (a
   // statement takes 100 values at most, and the box takes 500 addresses); what comes
@@ -155,15 +162,16 @@ export async function change(request, db) {
 }
 
 /* The nightly tidy ----------------------------------------------------------- */
-// Deletes the rows of those who left a year ago or more, and what the limits kept
-// over a day ago. Returns how many rows of the list went.
+// Deletes the rows of those who left over a year ago (366 days), and everything the
+// limits kept: a connection's address is then never kept longer than a day, whether or
+// not anyone signs up in between. (The counts so start again each night at 03:00.)
+// Returns how many rows of the list went.
 export async function tidy(db, now) {
-  const at = Math.floor(now / 1000);
   const done = await db.batch([
     db.prepare('DELETE FROM newsletter WHERE left_at IS NOT NULL AND left_at < ?')
       .bind(new Date(now - KEPT_AFTER_LEAVING * DAY * 1000).toISOString()),
-    db.prepare('DELETE FROM newsletter_sends WHERE at < ?').bind(at - DAY),
-    db.prepare('DELETE FROM newsletter_login_failures WHERE at < ?').bind(at - DAY),
+    db.prepare('DELETE FROM newsletter_sends'),
+    db.prepare('DELETE FROM newsletter_login_failures'),
   ]);
   return done[0].meta.changes;
 }

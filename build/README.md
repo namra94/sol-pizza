@@ -16,8 +16,8 @@ section still waiting for content, with `noindex`; see "Build modes" below. Eith
    PNG was rendered, or the PNG isn't the one packed after (`og/cards.json`; "Share
    cards" below).
 3. **Pages.** Home (About Sol, the next event, "Want to work with us?" while a role is
-   open, the newsletter's form, and the team once we have it), About, the three menu pages (from
-   `menu-data.json`), Events and each Eclipse edition (from `events-data.json`),
+   open, the newsletter's form, and the team once we have it), About, the three menu
+   pages (from `menu-data.json`), Events and each Eclipse edition (from `events-data.json`),
    Reservations (`/booking/`: the booking box, groups and private dining, delivery, Contact
    us, Visit),
    Press, Gift cards, Jobs and the opening-team role pages (from `jobs-data.json` and
@@ -177,18 +177,18 @@ it posts to the Worker (`/api/newsletter`). A form's lines are never in the scri
 are in the page, in the page's language, hidden until one applies.
 
 `design/apply.js` is the application form's, loaded only on an open role's page. It
-opens the window (and the Back button closes it, as it would a page), says under each
-box what is missing, sends the form to the Worker (`/api/apply`) and then the CV by
-itself, and says plainly what happened. The window's id is `apply-window`, not `apply`:
+opens the window (the Back button closes one the page's own button opened, as it would a
+page), says under each box what is missing, sends the form to the Worker (`/api/apply`)
+and then the CV by itself, and says plainly what happened. The window's id is `apply-window`, not `apply`:
 a browser moves the focus to the part an address names once the page has loaded, and
 `/jobs/<slug>/#apply` is the address that opens it.
 
 `design/backoffice.css`, `design/purchase.js` and `design/purchase-list.js` are the back
 office's, on top of the kitchen's shell; `design/newsletter-list.js` and
 `design/applications-list.js` are the pages for what people send us (the email list, the
-applications), in the same shell. Each staff script is public (`/assets/` is), so none holds a
-name, an address or a secret: what a page shows comes from the Worker once someone has
-signed in, and goes on the page as text.
+applications), in the same shell. Each staff script is public (`/assets/` is), so none
+holds a name, an address or a secret: what a page shows comes from the Worker once
+someone has signed in, and goes on the page as text.
 
 `design/kitchen/` is the kitchen pages' own shell, frozen as every page had it on
 12 Oct 2026: `kitchen.css` is tokens.css, printed-menu.css and site.css of that day,

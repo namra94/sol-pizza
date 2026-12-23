@@ -39,7 +39,7 @@ The Apply buttons used to open the applicant’s email app, and on a phone that 
 | an open role’s page | **new, not Arman’s:** the ✕ at the top of the window, as a screen reader reads it, and the button under the thank-you: Close | — | Đóng |
 | an open role’s page | **new, not Arman’s:** the label of a box that is off the page, which no person sees or hears and only a program fills in (the newsletter’s has the same): Leave this box empty | — | Vui lòng để trống ô này |
 
-Where a role’s applications go to another address (the Restaurant Supervisor’s go to careers@sol.pizza), the three lines above that name jobs@sol.pizza name that address instead.
+Where a role’s applications go to another address (the Restaurant Supervisor’s go to careers@sol.pizza), the two lines above that name jobs@sol.pizza name that address instead.
 
 ### Email as the other way: /jobs/ and the role pages
 
@@ -74,29 +74,31 @@ A page for the people who hire, like the back office’s pages: both languages i
 | /applications/ | the browser tab and the description: Applications — Sol · What people sent through the Apply form on Sol’s careers pages. | — | Hồ sơ ứng tuyển — Sol · Những hồ sơ gửi qua biểu mẫu Ứng tuyển trên trang tuyển dụng của Sol. |
 | /applications/ | the count, with the two numbers filled in: 3 waiting for a reply, of 12. | — | 3 hồ sơ đang chờ trả lời, trên tổng số 12. |
 | /applications/ | the choice of role, and its first entry: Role · All roles | — | Vị trí · Tất cả vị trí |
-| /applications/ | once a role is chosen, the line over its button: Once this role is filled, press the button: its applications are then deleted in 29 days, as the applicants’ privacy notice promises. The ones whose sender asked us to keep their details for 12 months stay until their own day. | — | Khi vị trí này đã tuyển được người, hãy bấm nút: các hồ sơ của vị trí sẽ được xóa sau 29 ngày, đúng như thông báo bảo mật dành cho ứng viên đã cam kết. Hồ sơ của những người muốn lưu thông tin trong 12 tháng được giữ đến ngày riêng của họ. |
+| /applications/ | once a role is chosen, the line over its button: Once this role is filled, or withdrawn, press the button: its applications are then deleted in 29 days, as the applicants’ privacy notice promises. The ones whose sender asked us to keep their details for 12 months stay until the day shown on each. | — | Khi vị trí này đã tuyển xong hoặc bị hủy, hãy bấm nút: các hồ sơ của vị trí sẽ được xóa sau 29 ngày, đúng như thông báo bảo mật dành cho ứng viên đã cam kết. Hồ sơ của những người muốn lưu thông tin trong 12 tháng vẫn được giữ đến ngày xóa ghi trên từng hồ sơ. |
+| /applications/ | under it, while the role still takes applications on the site: This role is still open on the site, and the button covers only the applications that are here now. If more come in afterwards, press it again. | — | Vị trí này vẫn đang nhận hồ sơ trên trang web, và nút này chỉ áp dụng cho những hồ sơ đang có ở đây. Nếu sau đó có thêm hồ sơ, hãy bấm lại. |
 | /applications/ | the button, and what it asks before it does anything: This role is filled · This role is filled? Its applications will be deleted in 29 days, except the ones kept for 12 months. | — | Vị trí này đã tuyển xong · Vị trí này đã tuyển xong? Các hồ sơ của vị trí sẽ bị xóa sau 29 ngày, trừ những hồ sơ được lưu 12 tháng. |
-| /applications/ | under the button, afterwards, with the number and the day filled in: 4 of its applications will now be deleted on Thu, 21 Jan 2027. | — | 4 hồ sơ của vị trí sẽ được xóa vào ngày Thứ 5, 21 thg 1, 2027. |
-| /applications/ | or, when there was nothing to change: Nothing changed: each of its applications already goes on that day or sooner, or is kept for 12 months. | — | Không có gì thay đổi: mọi hồ sơ của vị trí đều sẽ được xóa vào ngày đó hoặc sớm hơn, hoặc đang được lưu 12 tháng. |
+| /applications/ | under the button, afterwards, with the number and the day filled in: 4 of its applications will now be deleted on Thu, 21 Jan 2027. | — | 4 hồ sơ của vị trí sẽ được xóa vào Th 5, 21 thg 1, 2027. |
+| /applications/ | or, when there was nothing to change, with the day filled in: Nothing changed: each of its applications already goes on Thu, 21 Jan 2027 or sooner, or is kept for 12 months. | — | Không có gì thay đổi: mọi hồ sơ của vị trí đều sẽ được xóa vào Th 5, 21 thg 1, 2027 hoặc sớm hơn, hoặc đang được lưu 12 tháng. |
 | /applications/ | on each application, beside the name: Waiting for a reply · Replied | — | Đang chờ trả lời · Đã trả lời |
 | /applications/ | the facts’ labels: Phone or Zalo (with two links, Call · Zalo) · Email · Can start · Applied on (The English page · The Vietnamese page) · Their answer · Jobs they’ve done · CV · To be deleted on | — | Điện thoại hoặc Zalo (Gọi · Zalo) · Email · Có thể bắt đầu · Ứng tuyển trên (Trang tiếng Anh · Trang tiếng Việt) · Câu trả lời · Công việc đã làm · CV · Sẽ xóa vào ngày |
 | /applications/ | the CV: Download the CV (PDF, 340 KB) · Not uploaded yet · None | — | Tải CV (PDF, 340 KB) · Chưa được tải lên · Không có |
 | /applications/ | after the day it will be deleted, where the box was ticked: they asked us to keep their details for 12 months | — | người gửi muốn lưu thông tin trong 12 tháng |
-| /applications/ | the two buttons on each, and what Delete asks first: Replied · Delete · Delete this application, and its CV? This can’t be undone. | — | Đã trả lời · Xóa · Xóa hồ sơ này cùng CV của nó? Không thể hoàn tác. |
+| /applications/ | the two buttons on each, and what Delete asks first: Replied · Delete · Delete this application, and its CV? This can’t be undone. | — | Đã trả lời · Xóa · Xóa hồ sơ này cùng CV đính kèm? Không thể hoàn tác. |
 | /applications/ | under the list, when there are more: Show older applications | — | Xem các hồ sơ cũ hơn |
 | /applications/ | when there are none: No applications here yet. | — | Chưa có hồ sơ nào ở đây. |
 | /applications/ | when the list didn’t load: Couldn’t load the applications. Check the connection and reload the page. | — | Không tải được hồ sơ. Hãy kiểm tra kết nối và tải lại trang. |
 | /applications/ | when a button didn’t work: That didn’t work, and nothing was changed. Check the connection and try again. | — | Chưa thực hiện được, và chưa có gì thay đổi. Hãy kiểm tra kết nối và thử lại. |
+| /applications/ | when no answer came back at all, so the page can’t tell whether it was done (it then loads the list again): No answer came back, so that may or may not have been done. The list below is as it stands now. | — | Không nhận được phản hồi, nên thao tác có thể đã được thực hiện hoặc chưa. Danh sách bên dưới là tình trạng hiện tại. |
 | /applications/ | when the sign-in has run out: You’ve been signed out. Sign in again. | — (as on the email list’s page) | Bạn đã bị đăng xuất. Đăng nhập lại. |
 | /applications/ | when the page isn’t set up (a preview): The applications aren’t set up on this copy of the site. | — | Mục hồ sơ ứng tuyển chưa được thiết lập trên bản này của trang. |
 
-**For Linh:** the dates and numbers on this page are written by the browser in the page’s language (“Thứ 5, 21 thg 1, 2027”, “340 KB”), so their form can differ a little from one phone to another. And “Vị trí này đã tuyển xong” is the button’s whole name: if “đã tuyển được người” reads better there too, say so and both lines change together.
+**For Linh:** the dates and numbers on this page are written by the browser in the page’s language (“Th 5, 21 thg 1, 2027” in Chrome, “340 KB”), so their form can differ a little from one phone to another. The button, its question and the line over it all say “đã tuyển xong”, as a filled role’s own page and the applicants’ notice do.
 
 ## The newsletter is a form, and the list has a page of its own, 23 Dec 2026
 
 “Sign up by email” used to open the guest’s email app, and many guests have none set up. It is a form now, in every footer and on the home page: one box for the email address, and the site says plainly whether the address was saved. The team reads the list on a new page behind its own password, `/newsletter-list/`.
 
-**The form’s lines are Arman’s, word for word from his brief of 23 December.** **Everything else here is new and waits for Linh’s check**: the label of a box no guest sees or hears, the list’s page with its sign-in page and its tile (staff only), and five lines of the guest privacy notice, which is still a draft. Lines the new pages share with the back office’s (“Đăng nhập”, “Đăng xuất”, “Đang tải…”, the three lines about a wrong password) are word for word the ones already there, and aren’t listed.
+**The form’s lines are Arman’s, word for word from his brief of 23 December.** **Everything else here is new and waits for Linh’s check**: the label of a box no guest sees or hears, the list’s page with its sign-in page and its tile (staff only), and the new and changed lines of the guest privacy notice, which is still a draft. Lines the new pages share with the back office’s are word for word the ones already there, and aren’t listed: “Nội bộ”, “Đăng nhập”, “Đăng xuất”, “Đang tải…”, the three lines about a wrong password, “Danh sách cần JavaScript. Hãy bật JavaScript trong cài đặt trình duyệt.”, “Không tải được danh sách. Hãy kiểm tra kết nối và tải lại trang.” and “Bạn đã bị đăng xuất. Đăng nhập lại.”
 
 ### The form: every footer, and the home page
 
@@ -117,7 +119,7 @@ A page for the people who hire, like the back office’s pages: both languages i
 
 ### The email list’s page: /newsletter-list/ (staff only)
 
-A page for the people who send Sol’s emails, like the back office’s pages: both languages in one page, with the EN / VI switch at the top. The staff pages write “xóa”, as the back office’s do; the notices write “xoá”, as they did.
+A page for the people who send Sol’s emails, like the back office’s pages: both languages in one page, with the EN / VI switch at the top. This page writes “xóa”, as the purchase request does; the guest notice’s new line writes “xoá”, as that notice’s other two do.
 
 | Page | English | Old VI | New VI |
 | --- | --- | --- | --- |
@@ -126,37 +128,38 @@ A page for the people who send Sol’s emails, like the back office’s pages: b
 | /newsletter-list/login/ | under the title: The email list is for the people who send Sol’s news. It has its own password: ask a manager. | — | Danh sách nhận tin dành cho những người gửi tin của Sol. Trang có mật khẩu riêng: hãy hỏi quản lý. |
 | /newsletter-list/login/ | the box’s label: Email list password | — | Mật khẩu danh sách nhận tin |
 | /newsletter-list/login/ | under the button (as on the site’s own sign-in page): You stay signed in on this device for 30 days. | — | Bạn sẽ được giữ đăng nhập trên thiết bị này trong 30 ngày. |
-| /newsletter-list/ | the title and the line under it (also the browser tab and the description): Email list · Everyone who signed up for News from Sol. | — | Danh sách nhận tin · Những người đã đăng ký nhận Tin từ Sol. |
+| /newsletter-list/ | the title, the browser tab, and the line under the title (also the description): Email list; Email list — Sol · Everyone who signed up for News from Sol. | — | Danh sách nhận tin; Danh sách nhận tin — Sol · Những người đã đăng ký nhận Tin từ Sol. |
 | /newsletter-list/ | the count, with the three numbers filled in: 1,284 on the list: 402 to write to in English, 882 in Vietnamese. | — | 1.284 địa chỉ trong danh sách: 402 nhận tin bằng tiếng Anh, 882 bằng tiếng Việt. |
 | /newsletter-list/ | the link to the file: Download the list as a spreadsheet (CSV) | — | Tải danh sách về dạng bảng tính (CSV) |
-| /newsletter-list/ | under it: The file has each address, its language, when it signed up (Hanoi time) and the page it signed up on. | — | Tệp gồm từng địa chỉ, ngôn ngữ, thời điểm đăng ký (giờ Hà Nội) và trang đã đăng ký. |
-| /newsletter-list/ | the heading of the box: Take addresses off, or add them | — | Xóa hoặc thêm địa chỉ |
-| /newsletter-list/ | under it: When someone asks to stop, take them off here. The list keeps the day they left for a year, then deletes it. Add only people who asked to be on the list. | — | Khi có người muốn ngừng nhận tin, hãy xóa địa chỉ của họ ở đây. Danh sách giữ lại ngày họ rời đi trong một năm rồi xóa hẳn. Chỉ thêm những người đã yêu cầu nhận tin. |
+| /newsletter-list/ | under it: The file has each address, its language, when it signed up (Hanoi time) and the page it signed up on. | — | Tệp gồm từng địa chỉ, ngôn ngữ, thời điểm đăng ký (giờ Hà Nội) và trang nơi họ đăng ký. |
+| /newsletter-list/ | the heading of the box: Take addresses off, or add them | — | Gỡ hoặc thêm địa chỉ |
+| /newsletter-list/ | under it: When someone asks to stop, take them off here. The list keeps the day they left for a year, then deletes it. Add only people who asked to be on the list. | — | Khi có người muốn ngừng nhận tin, hãy gỡ địa chỉ của họ ở đây. Danh sách giữ lại ngày gỡ trong một năm, rồi mới xóa hẳn. Chỉ thêm những người đã yêu cầu nhận tin. |
 | /newsletter-list/ | the box’s label, and the line under the box: Email addresses · Paste them one to a line, or with commas or spaces between them: 500 at most in one go. | — | Địa chỉ email · Dán mỗi dòng một địa chỉ, hoặc cách nhau bằng dấu phẩy hay khoảng trắng: tối đa 500 địa chỉ mỗi lần. |
-| /newsletter-list/ | the first button, and what it asks before it does anything: Take off the list · Take these addresses off the list? | — | Xóa khỏi danh sách · Xóa các địa chỉ này khỏi danh sách? |
+| /newsletter-list/ | the first button, and what it asks before it does anything: Take off the list · Take these addresses off the list? | — | Gỡ khỏi danh sách · Gỡ các địa chỉ này khỏi danh sách? |
 | /newsletter-list/ | the choice over the second button: To add them: the language to write to them in · Vietnamese · English | — | Khi thêm: ngôn ngữ dùng để gửi tin cho họ · Tiếng Việt · Tiếng Anh |
 | /newsletter-list/ | the second button: Add to the list | — | Thêm vào danh sách |
 | /newsletter-list/ | under the buttons, when the box is empty: Paste at least one address. | — | Hãy dán ít nhất một địa chỉ. |
-| /newsletter-list/ | when there are too many: That is more than 500 addresses. Paste fewer at a time. | — | Nhiều hơn 500 địa chỉ. Hãy dán ít hơn mỗi lần. |
+| /newsletter-list/ | when there are too many: That is more than 500 addresses. Paste fewer at a time. | — | Bạn đã dán hơn 500 địa chỉ. Hãy chia ra, mỗi lần tối đa 500. |
 | /newsletter-list/ | when it didn’t work: Couldn’t change the list: nothing was changed. Check the connection and try again. | — | Chưa thay đổi được danh sách: chưa có gì thay đổi. Hãy kiểm tra kết nối và thử lại. |
+| /newsletter-list/ | when no answer came back at all, so the page can’t tell whether the list changed: No answer came back, so the list may or may not have changed. Look at it below, then try again if it hasn’t. | — | Không nhận được phản hồi, nên danh sách có thể đã thay đổi hoặc chưa. Hãy xem danh sách bên dưới, rồi thử lại nếu chưa. |
 | /newsletter-list/ | when the sign-in has run out: You’ve been signed out. Sign in in a new tab, then try again here. (as on the purchase request, but for its last words) | — | Bạn đã bị đăng xuất. Hãy đăng nhập ở một thẻ mới, rồi thử lại ở đây. |
-| /newsletter-list/ | what happened to each address, a heading over each group: Taken off the list · Added to the list · Weren’t on the list · On the list already · Not email addresses we can take | — | Đã xóa khỏi danh sách · Đã thêm vào danh sách · Vốn không có trong danh sách · Đã có sẵn trong danh sách · Không phải địa chỉ email hợp lệ |
+| /newsletter-list/ | what happened to each address, a heading over each group: Taken off the list · Added to the list · Weren’t on the list · On the list already · Not email addresses we can take | — | Đã gỡ khỏi danh sách · Đã thêm vào danh sách · Vốn không có trong danh sách · Đã có sẵn trong danh sách · Không phải địa chỉ email hợp lệ |
 | /newsletter-list/ | the heading over the latest sign-ups, and the line when there are none: The latest 50 · Nobody has signed up yet. | — | 50 địa chỉ mới nhất · Chưa có ai đăng ký. |
 | /newsletter-list/ | on each sign-up, after its language (English · Vietnamese): added by the team, for an address the team added itself | — | Tiếng Anh · Tiếng Việt · do nhân viên thêm |
 | /newsletter-list/ | when the list isn’t set up (a preview): The email list isn’t set up on this copy of the site. | — | Danh sách nhận tin chưa được thiết lập trên bản này của trang. |
 
-**For Linh:** “Take off the list” is “Xóa khỏi danh sách” here. The address leaves the list, but its row stays for a year with the day it left, so nothing is deleted at that moment. If “xóa” says too much, “Gỡ khỏi danh sách” would be the other way to put it: which reads right?
+**For Linh, two questions.** “Take off the list” is “Gỡ khỏi danh sách” here, and not “Xóa khỏi danh sách”: the address leaves the list, but its row stays for a year with the day it left, so nothing is deleted at that moment. “Xóa” is kept on this page for the one thing that is a deletion (“rồi mới xóa hẳn”). If “xóa” is what the team would say all the same, say so and the five lines change together. And the site spells that word two ways: “xoá” on the dough log, the cookie notice and the guest notice, “xóa” on the purchase request, the applicants’ notice and the two new staff pages. Each page is the same all through. One spelling for the whole site?
 
 ### The guest privacy notice: /privacy/guests/ (a draft for the lawyer, not on sol.pizza)
 
 | Page | English | Old VI | New VI |
 | --- | --- | --- | --- |
-| /privacy/guests/ | “What we keep, and why”, the row “You sign up for news”, what: Your email address, the language of the page you signed up on, that page, and the day and time you signed up (was: Your email address, and the day you asked) | Địa chỉ email, và ngày bạn đăng ký | Địa chỉ email, ngôn ngữ của trang nơi bạn đăng ký, trang đó, và ngày giờ bạn đăng ký |
+| /privacy/guests/ | “What we keep, and why”, the row “You sign up for news”, what: Your email address, the page you signed up on, its language, and the day and time you signed up (was: Your email address, and the day you asked) | Địa chỉ email, và ngày bạn đăng ký | Địa chỉ email, trang nơi bạn đăng ký, ngôn ngữ của trang đó, và ngày giờ bạn đăng ký |
 | /privacy/guests/ | the same row, why: To send you news from Sol now and then, in your language, until you ask us to stop (“in your language” is new) | Để thỉnh thoảng gửi tin từ Sol, cho đến khi bạn yêu cầu dừng | Để thỉnh thoảng gửi tin từ Sol bằng ngôn ngữ của bạn, cho đến khi bạn yêu cầu dừng |
 | /privacy/guests/ | a new row under it: You send the sign-up form · The internet address of the connection it came from, and the time · To limit how many sign-ups one connection can send, so that the form isn’t misused | — | Bạn gửi biểu mẫu đăng ký · Địa chỉ internet của kết nối đã gửi biểu mẫu, và thời điểm gửi · Để giới hạn số lượt đăng ký từ một kết nối, tránh việc biểu mẫu bị lạm dụng |
 | /privacy/guests/ | “Who handles it for us”: Cloudflare: serves this website, and stores our email list (was: Cloudflare: serves this website) | Cloudflare: vận hành máy chủ cho trang web này | Cloudflare: vận hành máy chủ cho trang web này, và lưu trữ danh sách nhận tin của chúng tôi |
-| /privacy/guests/ | “How long we keep it”: News by email: until you ask us to stop. We then keep, for one year, a record that you signed up and of the day you left, and delete it after that (was: News by email: until you ask us to stop) | Tin qua email: cho đến khi bạn yêu cầu dừng | Tin qua email: cho đến khi bạn yêu cầu dừng. Sau đó, trong một năm, chúng tôi giữ lại ghi nhận rằng bạn đã đăng ký cùng ngày bạn ngừng nhận tin, rồi xoá |
-| /privacy/guests/ | a new line under it: The internet address a sign-up came from: one day | — | Địa chỉ internet của kết nối đã gửi lượt đăng ký: một ngày |
+| /privacy/guests/ | “How long we keep it”: News by email: until you ask us to stop. We then keep, for one year, a record that you signed up and of the day you left, and delete it after that (was: News by email: until you ask us to stop) | Tin qua email: cho đến khi bạn yêu cầu dừng | Tin qua email: cho đến khi bạn yêu cầu dừng. Sau đó, trong một năm, chúng tôi vẫn lưu thông tin về việc bạn đã đăng ký và ngày bạn ngừng nhận tin, rồi xoá |
+| /privacy/guests/ | a new line under it: The internet address a sign-up came from: one day | — | Địa chỉ internet của kết nối đã gửi biểu mẫu đăng ký: một ngày |
 | /privacy/guests/ | the date under the title: Last updated 23 December 2026 (was 16 December 2026) | Cập nhật lần cuối: 16/12/2026 | Cập nhật lần cuối: 23/12/2026 |
 
 ## Hiring round 5: the jobs pages match the ads, 22 Dec 2026

@@ -137,7 +137,9 @@
       groups[action === 'add' ? 'on' : 'not-on'] = out.already;
       show(groups);
       return load();
-    }, function () { line('failed'); }).then(function () { changing = false; });
+      // No answer came back: the list may have changed all the same, so it is fetched again
+      // and the line doesn't say that nothing was changed
+    }, function () { line('unsure'); return load(); }).then(function () { changing = false; });
   }
 
   form.addEventListener('click', function (e) {

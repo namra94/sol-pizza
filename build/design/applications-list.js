@@ -93,11 +93,16 @@
     slot('role', title(a.role, a.title));
     slot('time', when(a.received_at));
     slot('phone', a.phone);
-    // To call, and to open Zalo: the number's digits and nothing else of what was typed.
-    // Zalo takes a Vietnamese number as it is dialled at home, from 0.
+    // To call, and to open Zalo: the number's digits and nothing else of what was typed,
+    // and only where they can be one number, 8 to 15 digits: the box says "Phone or
+    // Zalo" and takes two, which joined together would reach nobody (the text stays, to
+    // dial by hand). A number typed with its country code gets the + a phone needs to
+    // dial it, typed or not; Zalo takes a Vietnamese number as it is dialled at home,
+    // from 0.
     var digits = a.phone.replace(/\D/g, '');
-    cond('phone-links', digits.length >= 8);
-    link('call', 'tel:' + (/^\s*\+/.test(a.phone) ? '+' : '') + digits);
+    var abroad = /^\D*\+/.test(a.phone) || /^84\d{9}$/.test(digits);
+    cond('phone-links', digits.length >= 8 && digits.length <= 15);
+    link('call', 'tel:' + (abroad ? '+' : '') + digits);
     link('zalo', 'https://zalo.me/' + digits.replace(/^84(?=\d{9}$)/, '0'));
     cond('email', !!a.email);
     // (the Worker has checked the address; a % in it is written out, so nothing in it reads as code)
@@ -123,7 +128,7 @@
     el.classList.toggle('is-waiting', waiting);
     var mark = el.querySelector('[data-replied]');
     mark.setAttribute('aria-pressed', String(!waiting));
-    mark.addEventListener('click', function () { reply(a, mark); });
+    mark.addEventListener('click', function () { reply(a); });
     var del = el.querySelector('[data-delete]');
     del.addEventListener('click', function () { remove(a, del); });
     return el;
@@ -146,6 +151,8 @@
     out('waiting', number(shown.waiting));
     out('total', number(shown.count));
     filledBox.hidden = !role;
+    // (a role that still takes applications: the button covers the ones here now, and says so)
+    filledBox.querySelectorAll('[data-if-open]').forEach(function (el) { el.hidden = !(role && (count(role) || {}).open); });
     filledBox.querySelectorAll('[data-filled-line]').forEach(function (el) {
       el.hidden = !filled || el.getAttribute('data-filled-line') !== (filled.changed ? 'changed' : 'none');
     });
@@ -157,8 +164,9 @@
     apps.forEach(function (a) { list.appendChild(card(a)); });
   }
 
-  // The applications from the start, or the next 50 after the last one shown
-  function load(next) {
+  // The applications from the start, or the next 50 after the last one shown. say: a
+  // line of the page's to leave showing once they are in
+  function load(next, say) {
     var mine = ++asked;                      // another role chosen meanwhile: this answer is dropped
     more.disabled = true;
     if (!next && !apps.length) state('loading');
@@ -175,9 +183,10 @@
         all = { count: d.total || 0, waiting: d.waiting || 0 };
         more.hidden = !d.more;
         tools.hidden = false;
-        state(apps.length ? null : 'empty');
+        state(say || (apps.length ? null : 'empty'));
         render();
-      });
+      // (an answer that isn't the Worker's, a Wi-Fi's sign-in page say: the list didn't load)
+      }, function () { if (mine === asked) failed(null); });
     }, function () { if (mine === asked) failed(null); }).then(function () {
       if (mine === asked) more.disabled = false;
     });
@@ -194,9 +203,15 @@
                              function () { return [res.status, {}]; });
     }, function () { return [0, {}]; });
   }
-  // What didn't work, in a line; true when it did
+  // What didn't work, in a line; true when it did. With no answer at all it may have
+  // been done all the same: the list is fetched again, and the line says so
   function went(r) {
     if (r[0] === 200 && r[1].ok === true) { state(apps.length ? null : 'empty'); return true; }
+    if (r[0] === 0) {
+      apps = [];
+      load(false, 'act-unsure');
+      return false;
+    }
     state(r[0] === 401 ? 'signed-out' : 'act-failed');
     return false;
   }
@@ -208,45 +223,59 @@
     if (r) { r.count += total; r.waiting += waiting; }
   }
 
-  function reply(a, button) {
+  // One change at a time. While it is on its way every button of the kind is off, so a
+  // press on another card isn't dropped without a sign: it can't be made.
+  function busy(on) {
+    acting = on;
+    document.querySelectorAll('[data-replied], [data-delete], [data-filled]').forEach(function (b) { b.disabled = on; });
+  }
+  // The list is drawn again after a change, so the button that was pressed is a new one.
+  // The keyboard's place goes to it, or to the card now where the one that went was: left
+  // alone it would fall back to the top of the page, forty cards away.
+  function back(index) {
+    var el = list.children[Math.min(Math.max(index, 0), list.children.length - 1)];
+    (el ? el.querySelector('[data-replied]') : pick).focus();
+  }
+  // Gone, here or from another phone: its card goes, and the numbers follow
+  function gone(a) {
+    var index = apps.indexOf(a);
+    apps = apps.filter(function (x) { return x.id !== a.id; });
+    tally(a, -1, a.replied_at ? 0 : -1);
+    state(apps.length ? null : 'empty');
+    render();
+    back(index);
+  }
+
+  function reply(a) {
     if (acting) return;
-    acting = true;
-    button.disabled = true;
+    busy(true);
     var now = !a.replied_at;                 // pressed: it has been replied to
     act(a.id + '/replied', 'POST', { replied: now }).then(function (r) {
-      acting = false;
-      button.disabled = false;
+      busy(false);
+      if (r[0] === 404) { gone(a); return; }   // (deleted from another phone meanwhile)
       if (!went(r)) return;
       a.replied_at = r[1].replied_at || null;
       tally(a, 0, now ? -1 : 1);
       render();
+      back(apps.indexOf(a));
     });
   }
 
   function remove(a, button) {
     if (acting || !window.confirm(button.getAttribute(vi() ? 'data-confirm-vi' : 'data-confirm-en'))) return;
-    acting = true;
-    button.disabled = true;
+    busy(true);
     act(String(a.id), 'DELETE').then(function (r) {
-      acting = false;
-      button.disabled = false;
-      // (gone already, from another phone: it is gone here too)
-      if (r[0] !== 404 && !went(r)) return;
-      apps = apps.filter(function (x) { return x.id !== a.id; });
-      tally(a, -1, a.replied_at ? 0 : -1);
-      state(apps.length ? null : 'empty');
-      render();
+      busy(false);
+      if (r[0] === 404 || went(r)) gone(a);
     });
   }
 
   filledBox.querySelector('[data-filled]').addEventListener('click', function (e) {
     var button = e.currentTarget;
     if (acting || !role || !window.confirm(button.getAttribute(vi() ? 'data-confirm-vi' : 'data-confirm-en'))) return;
-    acting = true;
-    button.disabled = true;
+    busy(true);
     act('filled', 'POST', { role: role }).then(function (r) {
-      acting = false;
-      button.disabled = false;
+      busy(false);
       if (!went(r)) return;
       filled = { changed: r[1].changed || 0, day: r[1].delete_on };
       apps = [];

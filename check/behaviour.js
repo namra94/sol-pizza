@@ -52,7 +52,7 @@ const openAt = (role, time) => role.closes === null || time <= role.closes;
 
 // The Worker's own code (worker/index.js and everything it imports, its JSON included), to ask it
 // something here with no server: check/worker.js loads it.
-const {load: theWorker} = require('./worker.js');
+const {load: theWorker, d1, r2} = require('./worker.js');
 
 async function main() {
   let base = process.argv[2];
@@ -289,6 +289,162 @@ async function main() {
       ok(!bare.length && !indexed.length && !analytics.length && !wide.length, name + ': no banner, phone bar, new header or analytics, noindex, and it fits a ' +
          '360px phone in English and Vietnamese' + (bare.concat(indexed, wide).length ? ' (' + bare.concat(indexed, wide).join(' ') + ')' : ''));
     }
+  }
+  if (server) {
+    // The two pages with something on them. Here they are files, and the check answers their API itself (on a Preview or sol.pizza
+    // they lead to their sign-in pages, so there is nothing to see). What a person typed goes on the page as text, however it
+    // looks, and nothing a person typed widens a phone: an address with nowhere to break, a name of 80 letters, a long answer.
+    const {ctx, page} = await visitor({width: 360, height: 740});
+    await ctx.addInitScript(l => localStorage.setItem('sol-lang', l), 'vi');
+    const says = (status, body) => ({status, contentType: 'application/json; charset=utf-8', body: JSON.stringify(body)});
+    const LONG = 'a'.repeat(64) + '@' + 'b'.repeat(63) + '.' + 'c'.repeat(63) + '.example.com', MARKUP = '<img src=x onerror=alert(1)>';
+    page.on('dialog', d => d.accept());              // (the buttons that ask first)
+    const wide = () => page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
+    const planted = () => page.evaluate(() => document.querySelectorAll('main img, main script, main b').length);
+    let drop = false;
+
+    const changes = [];
+    await page.route('**/api/newsletter-list/list', route => route.fulfill(says(200, {count: {all: 1284, en: 402, vi: 882}, latest: [
+      {email: LONG, lang: 'vi', page: '/vi/menu/', joined_at: '2026-12-23T03:00:00.000Z'},
+      {email: 'lan@example.com', lang: 'en', page: 'staff', joined_at: '2026-12-22T03:00:00.000Z'},
+      {email: 'minh@example.com', lang: 'vi', page: '', joined_at: '2026-12-21T03:00:00.000Z'}]})));
+    await page.route('**/api/newsletter-list/change', route => {
+      changes.push(route.request().postDataJSON());
+      return drop ? route.abort() : route.fulfill(says(200, {ok: true, action: 'remove', changed: [LONG], already: ['nobody@example.com'], invalid: [MARKUP]}));
+    });
+    await page.goto(base + '/newsletter-list/', {waitUntil: 'load'});
+    await page.waitForTimeout(300);
+    const list = await page.evaluate(() => ({
+      total: document.querySelector('.news-total').innerText.trim(),            // (innerText: the page holds both languages, and shows one)
+      cards: [...document.querySelectorAll('#signup-list > *')].map(c => c.innerText.replace(/\s+/g, ' ').trim()),
+      box: !document.getElementById('news-change').hidden,
+    }));
+    ok(list.total === '1.284 địa chỉ trong danh sách: 402 nhận tin bằng tiếng Anh, 882 bằng tiếng Việt.' && list.cards.length === 3 && list.cards[0].includes(LONG) &&
+       !/nhân viên/.test(list.cards[0]) && /do nhân viên thêm$/.test(list.cards[1]) && list.box && !(await wide()),
+       'the email list’s page with a list on it: how many, in the page’s language, a card for each of the latest, and an address of 200 letters with ' +
+       'nowhere to break doesn’t widen a 360px phone (' + list.total + ')');
+    await page.fill('#news-addresses', LONG + '\nnobody@example.com ' + MARKUP);
+    await page.click('[data-change="remove"]');
+    await page.waitForTimeout(300);
+    const took = await page.evaluate(() => ({
+      groups: [...document.querySelectorAll('#news-results [data-result]')].filter(g => !g.hidden)
+        .map(g => g.getAttribute('data-result') + ': ' + [...g.querySelectorAll('li')].map(li => li.textContent).join(' | ')),
+      left: document.getElementById('news-addresses').value,
+    }));
+    drop = true;
+    await page.fill('#news-addresses', 'lan@example.com');
+    await page.click('[data-change="remove"]');
+    await page.waitForTimeout(300);
+    const unsure = await page.$$eval('[data-change-line]', els => els.filter(e => !e.hidden).map(e => e.getAttribute('data-change-line')).join());
+    drop = false;
+    ok(JSON.stringify(changes[0]) === JSON.stringify({action: 'remove', lang: 'vi', addresses: LONG + '\nnobody@example.com ' + MARKUP}) &&
+       JSON.stringify(took.groups) === JSON.stringify(['removed: ' + LONG, 'not-on: nobody@example.com', 'invalid: ' + MARKUP]) && took.left === MARKUP &&
+       (await planted()) === 0 && !(await wide()) && unsure === 'unsure',
+       'Take off the list asks first, then says what happened to each address, each under its own heading and as text (what looks like markup stays ' +
+       'words); what wasn’t an address stays in the box; and when no answer comes back the page doesn’t say that nothing was changed');
+
+    const person = {id: 7, role: 'pizza-chef', title: 'Pizza Chef', lang: 'vi', name: 'N'.repeat(80), phone: '+84 912 345 678 (Zalo)', email: "shane.o'neill@example.ie",
+      start: 'Sau Tết', question: 'Đêm đông nhất?', answer: MARKUP + ' ' + 'x'.repeat(2000), jobs: 'Bếp pizza, 2 năm.\nPhụ bếp, 1 năm.', keep: true,
+      received_at: '2026-12-23T03:00:00.000Z', replied_at: null, delete_on: '2027-12-22', cv: 'pdf', cv_bytes: 348160, cv_coming: false};
+    const other = {...person, id: 6, role: 'sous-chef', title: 'Sous Chef', name: 'Trần Văn Bình', phone: '0987 654 321', email: '', answer: 'An answer.', jobs: '',
+      keep: false, cv: '', cv_bytes: 0};
+    const acts = [];
+    let fail = false;
+    await page.route('**/api/applications/list*', route => route.fulfill(says(200, {waiting: 2, total: 2, more: false, applications: [person, other],
+      roles: [{slug: 'sous-chef', title: 'Sous Chef', open: true, count: 1, waiting: 1}, {slug: 'pizza-chef', title: 'Pizza Chef', open: true, count: 1, waiting: 1}]})));
+    await page.route(/\/api\/applications\/(\d+(\/replied)?|filled)$/, route => {
+      const q = route.request();
+      acts.push(q.method() + ' ' + new URL(q.url()).pathname.replace('/api/applications/', '') + ' ' + (q.postData() || ''));
+      if (drop) return route.abort();
+      if (fail) return route.fulfill(says(500, {error: 'server'}));
+      return route.fulfill(says(200, q.method() === 'DELETE' ? {ok: true} : /filled$/.test(q.url()) ? {ok: true, changed: 1, delete_on: '2027-01-21'}
+        : {ok: true, replied_at: '2026-12-23T04:00:00.000Z'}));
+    });
+    await page.goto(base + '/applications/', {waitUntil: 'load'});
+    await page.waitForTimeout(300);
+    const state = () => page.evaluate(() => {
+      const card = document.querySelector('#application-list > *');
+      const href = k => (card && card.querySelector('[data-link="' + k + '"]') || {getAttribute: () => null}).getAttribute('href');
+      const text = sel => ((card && card.querySelector(sel)) || {innerText: ''}).innerText.trim();
+      return {
+        cards: document.querySelectorAll('#application-list > *').length, waiting: document.querySelector('.app-waiting').innerText.trim(),
+        roles: [...document.querySelectorAll('#app-role option')].map(o => o.textContent),
+        call: href('call'), zalo: href('zalo'), email: href('email'), cv: href('cv'), cvText: text('[data-link="cv"]'),
+        name: text('[data-slot="name"]'), answer: text('[data-slot="answer"]').slice(0, 28), due: text('[data-slot="delete_on"]'),
+        kept: !!card && !card.querySelector('[data-if="keep"]').hidden, pressed: card ? card.querySelector('[data-replied]').getAttribute('aria-pressed') : '',
+        filled: [...document.querySelectorAll('[data-filled-line]')].filter(e => !e.hidden).map(e => e.innerText.trim()).join(' | '),
+        lines: [...document.querySelectorAll('[data-state]')].filter(e => !e.hidden).map(e => e.getAttribute('data-state')).join(),
+        stillOpen: [...document.querySelectorAll('#app-filled [data-if-open]')].filter(e => e.offsetParent).map(e => e.innerText.trim()).join(' | '),
+        // (where the keyboard is: on the first card's Replied button, or elsewhere)
+        focus: !!card && document.activeElement === card.querySelector('[data-replied]') ? 'the first card’s Replied' : document.activeElement.tagName,
+        // (each card's phone: what was typed, and its two links, or none)
+        phones: [...document.querySelectorAll('#application-list > *')].map(c => c.querySelector('[data-slot="phone"]').textContent + ' → ' +
+          (c.querySelector('[data-if="phone-links"]').hidden ? 'no links' : ['call', 'zalo'].map(k => c.querySelector('[data-link="' + k + '"]').getAttribute('href')).join(' '))),
+      };
+    });
+    // (a day as the page writes it in Vietnamese: the browser's own words for it, which differ a little from one to the next)
+    const day = ymd => page.evaluate(d => new Intl.DateTimeFormat('vi-VN', {weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'})
+      .format(new Date(d + 'T00:00:00Z')), ymd);
+    let s = await state();
+    ok(s.cards === 2 && s.waiting === '2 hồ sơ đang chờ trả lời, trên tổng số 2.' && s.roles.length === 3 && s.roles[0] === 'Tất cả vị trí (2)' &&
+       s.roles.slice(1).every(r => / \(1\)$/.test(r)) && s.call === 'tel:+84912345678' && s.zalo === 'https://zalo.me/0912345678' &&
+       s.email === "mailto:shane.o'neill@example.ie" && s.cv === '/api/applications/7/cv' && s.cvText === 'Tải CV (PDF, 340 KB)' && s.name === 'N'.repeat(80) &&
+       s.answer === MARKUP && s.kept && s.due === await day('2027-12-22') && s.pressed === 'false' && (await planted()) === 0 && !(await wide()),
+       'the applications’ page with applications on it: how many wait, the roles to choose from, and on each one the phone as a link to call and one ' +
+       'to Zalo (the number’s digits only), the email, the CV to download and the day it will be deleted; everything typed is text, and a name of 80 ' +
+       'letters and a long answer don’t widen a 360px phone (' + s.call + ' · ' + s.zalo + ' · ' + s.cvText + ')');
+    await page.click('#application-list > :first-child [data-replied]');
+    await page.waitForTimeout(250);
+    const replied = await state();
+    await page.click('#application-list > :nth-child(2) [data-delete]');
+    await page.waitForTimeout(250);
+    const deleted = await state();
+    await page.selectOption('#app-role', 'pizza-chef');
+    await page.waitForTimeout(300);
+    await page.click('[data-filled]');
+    await page.waitForTimeout(400);
+    const filled = await state();
+    drop = true;
+    await page.click('#application-list > :first-child [data-replied]');
+    await page.waitForTimeout(400);
+    const unheard = await state();
+    ok(JSON.stringify(acts.slice(0, 3)) === JSON.stringify(['POST 7/replied {"replied":true}', 'DELETE 6 ', 'POST filled {"role":"pizza-chef"}']) &&
+       replied.pressed === 'true' && replied.waiting === '1 hồ sơ đang chờ trả lời, trên tổng số 2.' && deleted.cards === 1 &&
+       filled.filled === '1 hồ sơ của vị trí sẽ được xóa vào ' + await day('2027-01-21') + '.' && unheard.lines === 'act-unsure',
+       'Replied stays pressed and the number waiting follows; Delete asks first and the application goes from the page; “This role is filled” asks ' +
+       'first and says how many will be deleted and on which day; and when no answer comes back, the page says it may or may not have been done (' +
+       filled.filled + ')');
+    ok(replied.focus === 'the first card’s Replied' && deleted.focus === 'the first card’s Replied',
+       'after Replied or Delete the list is drawn again, and the keyboard’s place is on the card it was on (or the one now there), not back at the top ' +
+       'of the page (' + replied.focus + ')');
+    ok(s.stillOpen === '' && filled.stillOpen === 'Vị trí này vẫn đang nhận hồ sơ trên trang web, và nút này chỉ áp dụng cho những hồ sơ đang có ở đây. Nếu sau đó có ' +
+       'thêm hồ sơ, hãy bấm lại.',
+       'once a role is chosen that still takes applications, the page says by the button that it covers the ones that are there, and to press again ' +
+       'for any that come later');
+    // What is typed in "Phone or Zalo" isn't always one number
+    drop = false;
+    person.phone = '0912 345 678 / 0987 654 321';
+    other.phone = '(84) 987 654 321';
+    await page.reload({waitUntil: 'load'});
+    await page.waitForTimeout(300);
+    const phones = (await state()).phones;
+    ok(JSON.stringify(phones) === JSON.stringify(['0912 345 678 / 0987 654 321 → no links', '(84) 987 654 321 → tel:+84987654321 https://zalo.me/0987654321']),
+       'two numbers typed in the one box are shown as typed, with no link that would dial them joined together; a number typed with its country code ' +
+       'and no + is dialled with one (' + phones.join(' · ') + ')');
+    // A button that fails far down the list: the line that says so is where it can be read
+    fail = true;
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await page.click('#application-list > :last-child [data-replied]');
+    await page.waitForTimeout(300);
+    const told = await page.evaluate(() => {
+      const el = [...document.querySelectorAll('[data-state]')].find(e => !e.hidden), r = el ? el.getBoundingClientRect() : {top: -1, bottom: -1};
+      return {key: el ? el.getAttribute('data-state') : '', inView: r.top >= 0 && r.bottom <= innerHeight, down: Math.round(scrollY),
+        pressed: document.querySelector('#application-list > :last-child [data-replied]').getAttribute('aria-pressed')};
+    });
+    ok(told.key === 'act-failed' && told.inView && told.down > 300 && told.pressed === 'false',
+       'a button that doesn’t work far down the list says so where it can be read: the line stays at the top of the screen, and the button is not ' +
+       'shown as pressed (' + told.down + 'px down the page)');
+    await ctx.close();
   }
 
   console.log('Header and phone bar');
@@ -635,7 +791,7 @@ async function main() {
     const events = () => page.evaluate(() => (window.dataLayer || []).filter(e => e[0] === 'event').map(e => e[1]));
     const set = setting(), WAYS = ways();
     // A group is eight or more, and books with us, not online (the summary of the website review,
-    // December 2026); seven or fewer book online. There is no form on the page, and no line sends by
+    // December 2026); seven or fewer book online. There is no form in the page but ResDiary's (the footer has the newsletter's), and no line sends by
     // email. The ways to reach us are in one place, Contact us (#contact), after Delivery and before
     // Visit: the lines that gave them before (under the booking form, and in Groups and private
     // dining) say "contact us" and lead there, and nothing else between the header and the footer
@@ -721,7 +877,8 @@ async function main() {
       ok(say.eight.test(at.described) && !other, p + ': a group starts at eight, in the page and its description, and at no other ' +
          'number (' + (other ? other[0] : at.described) + ')');
       ok(at.fields === 0 && JSON.stringify(at.mail) === (at.live ? '["contact mailto:hello@sol.pizza"]' : '[]'),
-         p + ': no form on the page, and no line that sends by email: the one address is in Contact us (' + at.mail.join(', ') + ')');
+         p + ': no form between the header and the footer but ResDiary’s, and no line that sends by email: the one address is in Contact us (' +
+         at.mail.join(', ') + ')');
       ok(at.order.replace(' terms', '') === '#book .booking #groups #delivery #contact #visit' && at.last === 'visit',
          p + ': the page runs: the booking box, groups and private dining, delivery, Contact us, then Visit, last (' + at.order + ')');
       // The phone, each app and the email address: a row each in Contact us, and nowhere else between the
@@ -827,10 +984,11 @@ async function main() {
     // email address, posted to the Worker, and the form says plainly whether it was saved. Here the
     // check answers POST /api/newsletter itself, as the Worker would in each case (check/forms.js
     // proves the Worker's side), so nothing is ever saved, even on sol.pizza.
-    const posts = [];
+    const posts = [], asked = [];
     let answer = null, hold = 0;
     await page.route('**/api/newsletter', async route => {
       posts.push(route.request().postDataJSON());
+      asked.push(route.request().method() + ' ' + (route.request().headers()['content-type'] || ''));      // as the Worker takes it, and no other way
       if (hold) await new Promise(done => setTimeout(done, hold));
       if (answer) await route.fulfill(answer); else await route.abort();
     });
@@ -842,6 +1000,9 @@ async function main() {
         shown: !form.hidden && !!form.offsetParent, button: [...form.querySelectorAll('button span')].filter(s => !s.hidden).map(s => s.textContent).join(''),
         done: [...form.parentNode.querySelectorAll('[data-news-done]')].filter(e => !e.hidden).map(e => e.getAttribute('data-news-done') + ': ' + e.textContent.trim()).join(' | '),
         focus: at === box ? 'the box' : at.getAttribute('data-news-done') || at.tagName,
+        // (is the line under the box where a guest can read it: in the window, and not behind the phone bar?)
+        seen: (r => r.top >= 0 && r.bottom <= Math.min(innerHeight, ...[...document.querySelectorAll('.actionbar, #consent')].filter(e => e.offsetParent || e.getClientRects().length)
+          .map(e => e.getBoundingClientRect().top)))(form.querySelector('.news-line').getBoundingClientRect()),
       };
     });
     const sent = async () => (await events()).filter(e => e === 'newsletter_signup').length;
@@ -872,9 +1033,11 @@ async function main() {
        start.label + ' · ' + start.button + ')');
     let n = await send('nguyễn@example.com');
     const plus = await send('+84912345678@example.com');
-    ok(n.line === VI.invalid && n.marked && n.focus === 'the box' && plus.line === VI.invalid && posts.length === 0 && n.shown,
-       'not an address (an accent from a Vietnamese keyboard; a + first): the line under the box says so in words, the box keeps the focus, and nothing is sent (' +
-       n.line + ')');
+    // (the box hands a script an accent typed after the @ as xn--yah-mna.com: the page must not take that for an address)
+    const after = await send('lan@yahô.com');
+    ok(n.line === VI.invalid && n.marked && n.focus === 'the box' && plus.line === VI.invalid && after.line === VI.invalid && posts.length === 0 && n.shown && n.seen,
+       'not an address (an accent from a Vietnamese keyboard, before the @ or after it; a + first): the line under the box says so in words, where it ' +
+       'can be read, the box keeps the focus, and nothing is sent (' + n.line + ')');
     await page.fill('#news-email', 'lan');
     ok((await news()).line === '', 'typing in the box again takes that line away');
     answer = says(400, {error: 'invalid', field: 'email'});
@@ -882,13 +1045,23 @@ async function main() {
     answer = says(429, {error: 'limit'});
     const limit = await send('lan@example.com');
     answer = says(503, {error: 'not set up'});
+    await page.evaluate(() => { document.getElementById('news-topic').value = 'a program was here'; });      // the trap, filled in as a program would
     const off = await send('lan@example.com');
+    const trap = posts[posts.length - 1].topic;
+    await page.evaluate(() => { document.getElementById('news-topic').value = ''; });
+    answer = says(500, {error: 'server'});            // the database failed
+    const broke = await send('lan@example.com');
+    answer = {status: 200, contentType: 'text/html', body: '<p>Sign in to the Wi-Fi</p>'};      // somebody else's page, answered in the Worker's place
+    const notOurs = await send('lan@example.com');
     answer = null;                                    // the connection drops
     const dropped = await send('lan@example.com');
-    ok(n.line === VI.invalid && limit.line === VI.limit && off.line === VI.failed && dropped.line === VI.failed && dropped.typed === 'lan@example.com' &&
-       dropped.shown && dropped.button === 'Đăng ký' && !dropped.done && posts.length === 4 && (await sent()) === 0,
-       'refused by the Worker, too many from this connection, not set up, or no connection: the line says which, what was typed stays, and no event is ' +
-       'sent (' + [n.line, limit.line, off.line].map(l => l.slice(0, 24) + '…').join(' / ') + ')');
+    ok(n.line === VI.invalid && limit.line === VI.limit && off.line === VI.failed && broke.line === VI.failed && notOurs.line === VI.failed &&
+       dropped.line === VI.failed && dropped.typed === 'lan@example.com' && dropped.shown && dropped.seen && dropped.button === 'Đăng ký' && !dropped.done &&
+       posts.length === 6 && (await sent()) === 0,
+       'refused by the Worker, too many from this connection, not set up, a failure, an answer that isn’t the Worker’s, or no connection: the line says ' +
+       'which, where it can be read, what was typed stays, and no event is sent (' + [n.line, limit.line, off.line].map(l => l.slice(0, 24) + '…').join(' / ') + ')');
+    ok(asked.length === 6 && asked.every(x => x === 'POST application/json') && trap === 'a program was here',
+       'each sign-up goes as the Worker takes it, a POST of JSON, and carries whatever is in the box no guest sees, so the Worker can turn a program away');
     answer = says(200, {ok: true, dry_run: true});
     n = await send('lan@example.com');
     ok(n.done === VI.preview && !n.shown && n.focus === 'preview' && (await sent()) === 0,
@@ -929,9 +1102,24 @@ async function main() {
     n = await send('guest@example.com');
     ok(home.beside && home.cls === 'btn btn-red' && home.footer === 0 && n.done === 'saved: Thank you. You’re on the list.' && posts[0].lang === 'en' && posts[0].page === '/',
        'the home page: the same form in the page, not in the footer, its red button beside the box and as tall, and it says so in English (' + n.done + ')');
+    // If the page's script never arrives, the form could send nothing: the line with the address to write to shows in its place
+    {
+      const {ctx: late, page: lp} = await visitor({width: 390, height: 844});
+      await late.addInitScript(consent.store, consent.choice({}, V));
+      await late.route(/\/assets\/site\.[^/]*js$/, r => r.abort());
+      await lp.goto(base + '/vi/menu/', {waitUntil: 'load'});
+      await lp.waitForTimeout(200);
+      const got = await lp.evaluate(() => { const s = document.querySelector('.footer-news'); return {
+        form: getComputedStyle(s.querySelector('form')).display, line: getComputedStyle(s.querySelector('.news-nojs')).display,
+        says: s.querySelector('.news-nojs').textContent.trim()}; });
+      ok(got.form === 'none' && got.line !== 'none' && got.says === 'Để đăng ký, hãy viết cho chúng tôi qua hello@sol.pizza.',
+         'if the page’s script doesn’t arrive: no form that would do nothing, and the line with the address to write to in its place');
+      await late.close();
+    }
     // Without JavaScript there is no form: a line gives the address to write to
     {
       const plain = await browser.newContext({javaScriptEnabled: false, viewport: {width: 390, height: 844}});
+      await plain.route(/typekit\.net/, r => r.fulfill({status: 200, contentType: 'text/css', body: ''}));
       const still = await plain.newPage();
       // ('load': the form is hidden by the stylesheet, which a page without scripts doesn't wait for)
       await still.goto(base + '/vi/menu/', {waitUntil: 'load'});
@@ -972,11 +1160,12 @@ async function main() {
       const PDF = Buffer.concat([Buffer.from('%PDF-1.7\n'), Buffer.alloc(900, 0x20)]);
       const {ctx, page} = await visitor({width: 390, height: 844});
       await ctx.addInitScript(consent.store, consent.choice({analytics: true, ads: true}, V));
-      const posts = [], files = [];
+      const posts = [], files = [], asked = [];
       let answer = null, upload = null, hold = 0;
       const says = (status, body) => ({status, contentType: 'application/json; charset=utf-8', body: JSON.stringify(body)});
       await page.route('**/api/apply', async route => {
         posts.push(route.request().postDataJSON());
+        asked.push(route.request().method() + ' ' + (route.request().headers()['content-type'] || ''));
         if (hold) await new Promise(done => setTimeout(done, hold));
         if (answer) await route.fulfill(answer); else await route.abort();
       });
@@ -1081,19 +1270,26 @@ async function main() {
       await page.fill('#apply-phone', '091 2345');
       await page.fill('#apply-email', 'nguyễn@example.com');
       w = await press();
+      await page.fill('#apply-email', 'lan@yahô.com');           // (an accent after the @, which the box hands over as xn--yah-mna.com)
+      const idn = await press();
       ok(typedIn.said.name === undefined && typedIn.said.phone === VI.empty && w.said.phone === VI.phone && w.said.email === VI.email && w.focus === 'apply-phone' &&
-         posts.length === 0,
-         'typing in a box takes its line away; a phone number under 8 digits and an email address that isn’t one are each told so (' + w.said.phone + ')');
+         idn.said.email === VI.email && posts.length === 0,
+         'typing in a box takes its line away; a phone number under 8 digits and an email address that isn’t one, an accent after the @ included, are ' +
+         'each told so (' + w.said.phone + ')');
       if (CV_UPLOAD) {
         await page.setInputFiles('#apply-cv', {name: 'cv.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
           buffer: Buffer.concat([Buffer.from([0x50, 0x4b, 3, 4]), Buffer.alloc(300, 0x20)])});
         const docx = await win();
+        const emptied = await page.$eval('#apply-cv', el => el.files.length);
         await page.setInputFiles('#apply-cv', {name: 'cv.pdf', mimeType: 'application/pdf', buffer: Buffer.alloc(5 * 1024 * 1024 + 1, 0x20)});
         const large = await win();
         await fill({jobs: ''});
         w = await press();
-        ok(docx.said.cv === VI.file && docx.said.jobs === undefined && large.said.cv === VI.file && w.said.cv === VI.file && w.focus === 'apply-cv' && posts.length === 0,
-           'a file that isn’t a PDF, a JPG or a PNG, or is over 5 MB: its box says so as soon as it is chosen, and the form doesn’t go (' + docx.said.cv + ')');
+        // (the jobs' line was there since the form was sent empty: a file that doesn't fit is no CV, so it stays)
+        ok(docx.said.cv === VI.file && docx.said.jobs === VI.jobs && emptied === 0 && large.said.cv === VI.file &&
+           (await page.$eval('#apply-cv', el => el.files.length)) === 0 && w.said.cv === undefined && w.said.jobs === VI.jobs && w.focus === 'apply-jobs' && posts.length === 0,
+           'a file that isn’t a PDF, a JPG or a PNG, or is over 5 MB: its box says so as soon as it is chosen, and the file is taken out of the box ' +
+           'again, so it never holds the form back; with no jobs typed either, the form asks for one of the two (' + docx.said.cv + ')');
       }
 
       // Closing keeps what was typed, and the address follows the window
@@ -1169,6 +1365,15 @@ async function main() {
         await page.setInputFiles('#apply-cv', {name: 'cv.png', mimeType: 'image/png', buffer: Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(400)])});
         const lost = await press();
         const link = await page.$eval('.apply-done [data-apply-result="cv-failed"] a', a => a.getAttribute('href'));
+        // (pressing that address, to send the CV: the application has had its Lead, and this is not a second one)
+        const leadsAt = async () => (await meta()).filter(m => m[1] === 'Lead').length;
+        const oneLead = await leadsAt();
+        await page.evaluate(() => {
+          const a = document.querySelector('.apply-done [data-apply-result="cv-failed"] a');
+          a.addEventListener('click', e => e.preventDefault());       // (no email app is opened by the check)
+          a.click();
+        });
+        const stillOne = await leadsAt();
         const once = (await sentEvents()).length;
         // (and where the Worker has no bucket, its answer gives no address for the CV: the same line, and nothing is sent after the form)
         await arrive();
@@ -1180,6 +1385,8 @@ async function main() {
         ok(lost.done === VI.cvFailed && lost.focus === 'cv-failed' && link === 'mailto:' + mail && once === 1 && nowhere.done === VI.cvFailed && files.length === 0,
            'saved, but the CV didn’t go (the bucket said no, or there is none): it says the application is in and asks for the CV by email, and the event ' +
            'is still sent, once (' + lost.done.slice(0, 60) + '…)');
+        ok(oneLead === stillOne && oneLead > 0, 'and pressing the address in that line, to email the CV, is not a second Lead for the same application (' +
+           stillOne + ' in all on this page)');
         await arrive();
       }
 
@@ -1193,16 +1400,25 @@ async function main() {
       const still = await page.inputValue('#apply-answer');
       answer = says(429, {error: 'limit'});
       const limit = await press();
+      answer = says(500, {error: 'server'});            // the database failed
+      const broke = await press();
+      answer = {status: 200, contentType: 'text/html', body: '<p>Sign in to the Wi-Fi</p>'};      // somebody else's page, answered in the Worker's place
+      const notOurs = await press();
       answer = says(409, {error: 'closed'});
+      await page.evaluate(() => { document.getElementById('apply-topic').value = 'a program was here'; });      // the trap, filled in as a program would
       const closedNow = await press();
+      const trap = posts[posts.length - 1].topic;
+      await page.evaluate(() => { document.getElementById('apply-topic').value = ''; });
       answer = says(400, {error: 'invalid', field: 'phone'});
       const refused = await press();
       const none = (await sentEvents()).length;
-      ok(off.line === VI.failed && dropped.line === VI.failed && limit.line === VI.failed && off.form && off.open && off.button === 'Gửi hồ sơ' && !off.done &&
-         still === 'Khoảng 180 bánh.\nLò củi.' && closedNow.line === VI.closed && refused.said.phone === VI.phone && refused.focus === 'apply-phone' &&
-         posts.length === 5 && new Set(posts.map(p => p.id)).size === 1 && none === 0,
-         'not set up, no connection, too many, the role closed, or a box the Worker refuses: it says which, what was typed stays, every try carries the same ' +
-         'id, and no event is sent (' + [off.line, closedNow.line].map(l => l.slice(0, 30) + '…').join(' / ') + ')');
+      ok(off.line === VI.failed && dropped.line === VI.failed && limit.line === VI.failed && broke.line === VI.failed && notOurs.line === VI.failed && off.form &&
+         off.open && off.button === 'Gửi hồ sơ' && !off.done && !notOurs.done && still === 'Khoảng 180 bánh.\nLò củi.' && closedNow.line === VI.closed &&
+         refused.said.phone === VI.phone && refused.focus === 'apply-phone' && posts.length === 7 && new Set(posts.map(p => p.id)).size === 1 && none === 0,
+         'not set up, no connection, too many, a failure, an answer that isn’t the Worker’s, the role closed, or a box the Worker refuses: it says which, ' +
+         'what was typed stays, every try carries the same id, and no event is sent (' + [off.line, closedNow.line].map(l => l.slice(0, 30) + '…').join(' / ') + ')');
+      ok(asked.every(x => x === 'POST application/json') && trap === 'a program was here',
+         'each application goes as the Worker takes it, a POST of JSON, and carries whatever is in the box no person sees');
       answer = says(200, {ok: true, dry_run: true});
       w = await press();
       ok(w.done === VI.preview && !w.form && w.focus === 'preview' && (await sentEvents()).length === 0,
@@ -1256,6 +1472,28 @@ async function main() {
       const landed = await win();
       ok(cards.sort().join() === open.sort().join() && landed.open && landed.focus === 'apply-h',
          'on /jobs/ each open role’s Apply leads to /jobs/<slug>/#apply, in the page’s language, and the window is open on arriving (' + cards.length + ' cards)');
+      // Reached by its address and closed: EN · VI lead to the page, not back into the window
+      const links = () => page.$$eval('[data-lang-link]', as => as.filter(a => a.hash === '#apply').length + ' of ' + as.length);
+      const withIt = await links();
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(250);
+      const closedBy = await win(), without = await links();
+      // And opened by the page's own button, then Back, Forward and Esc: one Back more leaves for the page before
+      await openIt();
+      await page.goBack({waitUntil: 'commit'});
+      await page.waitForTimeout(250);
+      await page.goForward({waitUntil: 'commit'});
+      await page.waitForTimeout(250);
+      const forwardAgain = await win();
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(300);
+      const escapedAgain = await win();
+      await page.goBack({waitUntil: 'load'});
+      await page.waitForTimeout(250);
+      ok(/^[1-9]\d* of /.test(withIt) && !closedBy.open && closedBy.hash === '' && /^0 of [1-9]/.test(without) && forwardAgain.open && !escapedAgain.open &&
+         escapedAgain.hash === '' && new URL(page.url()).pathname === '/vi/jobs/',
+         'reached by its address and closed, the address is the page’s own and EN · VI lead to the page, not back into the window; and after Back, ' +
+         'Forward and Esc the history holds the page once: one Back more goes to the page before (' + withIt + ' links had #apply, ' + without + ' after)');
       await ctx.close();
 
       // Email stays as the other way: in a browser that can't open the window, and without JavaScript
@@ -1277,6 +1515,25 @@ async function main() {
            'a browser that can’t open the window (no showModal): every Apply button stays the email it was built as, on the role’s page and on /jobs/, ' +
            'and pressing one is the Lead it has always been');
         await old.close();
+        // And one that doesn't know <dialog> at all (an iPhone not updated since early 2022).
+        // To it the window is a tag it has never heard of, which no rule of its own hides:
+        // the page is served here with the tag renamed, which is how such a browser reads it.
+        const {ctx: older, page: xp} = await visitor({width: 390, height: 844});
+        await older.addInitScript(consent.store, consent.choice({}, V));
+        await older.route(u => u.pathname === at, async route => {
+          const res = await route.fetch();
+          await route.fulfill({response: res, body: (await res.text()).replace(/<dialog /g, '<x-dialog ').replace(/<\/dialog>/g, '</x-dialog>')});
+        });
+        await xp.goto(base + at, {waitUntil: 'load'});
+        await xp.waitForTimeout(500);
+        const unknown = await xp.evaluate(() => {
+          const w = document.getElementById('apply-window');
+          return {tag: w.tagName, drawn: w.getClientRects().length, emails: [...document.querySelectorAll('a.apply-btn')].every(a => /^mailto:/.test(a.getAttribute('href')))};
+        });
+        ok(unknown.tag === 'X-DIALOG' && unknown.drawn === 0 && unknown.emails,
+           'a browser that doesn’t know <dialog>: the form is not drawn at the end of the page, where its Send button would do nothing, and the Apply ' +
+           'buttons are emails');
+        await older.close();
         const plain = await browser.newContext({javaScriptEnabled: false, viewport: {width: 390, height: 844}});
         const still2 = await plain.newPage();
         await still2.goto(base + at, {waitUntil: 'domcontentloaded'});
@@ -1288,7 +1545,8 @@ async function main() {
       }
 
       // A role that has closed never opens it: not from its address, and not from a page left open past its time
-      const timed = ROLES.find(r => r.closes !== null);
+      // (one that is still open, where there is one: a role that had closed before the build has no window to try)
+      const timed = ROLES.find(r => r.closes !== null && openAt(r, Date.now())) || ROLES.find(r => r.closes !== null);
       if (timed) {
         const {ctx: c2, page: late} = await visitor({width: 390, height: 844});
         await c2.addInitScript(consent.store, consent.choice({}, V));
@@ -1315,6 +1573,63 @@ async function main() {
         await c2.close();
       }
     }
+  }
+
+  if (server) {
+    console.log('The pages and the Worker together');
+    // Above, each page is checked against the check's own answers, and check/forms.js checks the Worker against requests of its own
+    // making. Here, where the check serves the files, what a page really sends is handed to the Worker's own code, over a real
+    // SQLite database and a bucket in memory, and what was kept is looked at: the two fit, or a guest reads "that didn't go through".
+    const worker = await theWorker('index.js', {fresh: true}), db = d1(), cvs = r2();
+    const {ctx, page} = await visitor({width: 390, height: 844});
+    await ctx.addInitScript(consent.store, consent.choice({}, V));
+    const went = [];
+    const through = async route => {
+      const q = route.request(), had = await q.allHeaders(), headers = {};
+      for (const k of ['origin', 'content-type', 'sec-fetch-site']) if (had[k]) headers[k] = had[k];
+      went.push(q.method() + ' ' + new URL(q.url()).pathname.replace(/[0-9a-f]{32}/, '<ref>') + ' ' + (had['content-type'] || ''));
+      const res = await worker.fetch(new Request(q.url(), {method: q.method(), headers, body: q.postDataBuffer() || undefined}),
+        {PEOPLE_DB: db, CVS: cvs, ASSETS: {fetch: async () => new Response('')}}, {waitUntil() {}});
+      await route.fulfill({status: res.status, contentType: res.headers.get('Content-Type') || 'application/json', body: Buffer.from(await res.arrayBuffer())});
+    };
+    await page.route('**/api/newsletter', through);
+    await page.route('**/api/apply', through);
+    await page.route('**/api/apply/*/cv', through);
+    const all = sql => db.sqlite.prepare(sql).all().map(r => ({...r}));
+    await page.goto(base + '/vi/menu/', {waitUntil: 'load'});
+    await page.fill('#news-email', ' Lan.Nguyen@Example.com');
+    await page.click('.news-form button');
+    await page.waitForTimeout(500);
+    const told = await page.$$eval('[data-news-done]', els => els.filter(e => !e.hidden).map(e => e.getAttribute('data-news-done')).join());
+    const kept = all('SELECT email, lang, page FROM newsletter');
+    ok(told === 'saved' && JSON.stringify(kept) === JSON.stringify([{email: 'lan.nguyen@example.com', lang: 'vi', page: '/vi/menu/'}]),
+       'a sign-up typed into a footer, sent by the page and taken by the Worker’s own code: the page says it is on the list, and the list has it (' +
+       JSON.stringify(kept) + ')');
+    const {APPLY_FORM, CV_UPLOAD} = flags();
+    const role = ROLES.find(r => r.closes === null) || ROLES.find(r => openAt(r, Date.now()));
+    if (APPLY_FORM && role) {
+      const PDF = Buffer.concat([Buffer.from('%PDF-1.7\n'), Buffer.alloc(900, 0x20)]);
+      await page.goto(base + '/vi/jobs/' + role.slug + '/#apply', {waitUntil: 'load'});
+      await page.waitForTimeout(500);
+      for (const [name, value] of Object.entries({name: 'Nguyễn Thị Lan', phone: '0912 345 678', email: 'Lan.Nguyen@Example.com', start: 'Sau Tết',
+        answer: 'Khoảng 180 bánh.\nLò củi.', jobs: 'Bếp pizza, 2 năm.'})) await page.fill('#apply-' + name, value);
+      if (CV_UPLOAD) await page.setInputFiles('#apply-cv', {name: 'CV Lan.pdf', mimeType: 'application/pdf', buffer: PDF});
+      await page.check('.apply-window [name="keep"]');
+      await page.click('.apply-window button[type="submit"]');
+      await page.waitForTimeout(900);
+      const done = await page.$$eval('.apply-done [data-apply-result]', els => els.filter(e => !e.hidden).map(e => e.getAttribute('data-apply-result')).join());
+      const rows = all('SELECT role, lang, name, phone, email, start, answer, jobs, keep, cv_type, cv_bytes FROM applications');
+      const want = {role: role.slug, lang: 'vi', name: 'Nguyễn Thị Lan', phone: '0912 345 678', email: 'lan.nguyen@example.com', start: 'Sau Tết',
+        answer: 'Khoảng 180 bánh.\nLò củi.', jobs: 'Bếp pizza, 2 năm.', keep: 1, cv_type: CV_UPLOAD ? 'pdf' : '', cv_bytes: CV_UPLOAD ? PDF.length : 0};
+      const file = [...cvs.files.values()][0];
+      ok(done === 'saved' && JSON.stringify(rows) === JSON.stringify([want]) &&
+         (CV_UPLOAD ? cvs.files.size === 1 && file.type === 'application/pdf' && Buffer.compare(Buffer.from(file.bytes), PDF) === 0 : cvs.files.size === 0),
+         'an application filled in on a role’s page, sent by the page and taken by the Worker’s own code: the page says “we have your application”, the ' +
+         'database has it as typed' + (CV_UPLOAD ? ', and the bucket has the CV, byte for byte' : ''));
+      ok(JSON.stringify(went) === JSON.stringify(['POST /api/newsletter application/json', 'POST /api/apply application/json']
+        .concat(CV_UPLOAD ? ['PUT /api/apply/<ref>/cv application/pdf'] : [])), 'and these were the requests, and no others: ' + went.join(', '));
+    }
+    await ctx.close();
   }
 
   console.log('Online booking');

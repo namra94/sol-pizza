@@ -13,6 +13,11 @@
    bytes are a PDF's, a JPEG's or a PNG's: anything else is never stored.
    A role takes applications while build/jobs-data.json lists it, and for an hour after
    it closes, for someone who opened the form in time.
+   The page keeps one id for every try, so an application is saved once however often it
+   is sent. Sent again with something changed (the form stays open after "that didn't go
+   through", and the first try may have been saved with only its answer lost), the row
+   takes what the form says now: "we have your application" is then true of the last
+   thing they sent, not the first.
    The team reads them at /applications/, behind a password of its own (the secret
    APPLICATIONS_PASSWORD): newest first, by role, with Replied and Delete on each. With
    the secret APPLICATIONS_WEBHOOK_URL, each new one is one line in Google Chat: the
@@ -38,8 +43,10 @@ const CV_MINUTES = 15;            // how long after its application a CV may sti
 const GRACE = 3600e3;             // after a role closes, the form someone opened in time still goes: an hour
 // Days an application is kept at the most: a day short of 12 months, so that a night the
 // tidy misses still keeps the promise. And days after "This role is filled": the notice
-// says within 30.
-const KEPT = 364, AFTER_FILLED = 29;
+// says within 30. The tidy runs at 03:00 in Hanoi (wrangler.jsonc), so its day begins
+// then: what comes between midnight and 03:00 counts as the day before (due(), below),
+// or those three hours would have no spare night.
+const KEPT = 364, AFTER_FILLED = 29, TIDY_HOUR = 3;
 const PAGE = 50;                  // applications /applications/ shows at a time
 const MOST = { name: 80, phone: 40, start: 120, answer: 2000, jobs: 3000 };   // characters each box takes
 const LANGUAGES = ['en', 'vi'];
@@ -135,6 +142,12 @@ function lines(value, most) {
   return s.length <= most ? s : undefined;
 }
 
+// The day the tidy deletes what came, or was marked, at this moment: so many days on
+// at the most, by the tidy's own day
+function due(from, days) {
+  return hanoiDay(from - TIDY_HOUR * 3600e3 + days * DAY * 1000);
+}
+
 /* Applying ------------------------------------------------------------------- */
 // POST /api/apply: [status, answer]. db is null where there is no database; later(p)
 // lets a promise finish after the answer has gone (the line for Google Chat).
@@ -154,21 +167,29 @@ export async function apply(request, env, url, db, later) {
   if (refused) return refused;
   if (trapped(body)) return [400, { error: 'refused' }];
   const now = Date.now();
-  const r = read(body, now);
+  const to = fate(db, url);
+  // Is this one in already? The page sends one id with every try, and only it knows it.
+  const id = typeof body.id === 'string' && UUID.test(body.id) ? body.id.toLowerCase() : '';
+  const before = to === 'save' && id ? await byRequest(db, id) : null;
+  const r = read(body, now, before);
   if (r.closed) return [409, { error: 'closed' }];
   if (r.problem) return [400, { error: 'invalid', field: r.problem }];
 
-  const to = fate(db, url);
   if (to === 'dry') return [200, { ok: true, dry_run: true }];
   if (to === 'off') {
     console.error('apply: no database (PEOPLE_DB)');
     return [503, { error: 'not set up' }];
   }
   // The same application again (a second tap, a retry after the answer was lost on the
-  // way): the first one's answer, and nothing saved twice
-  const before = await byRequest(db, r.id);
-  if (before) return [200, saved(before, now)];
+  // way): nothing is saved twice. As it was, it gets the first one's answer. With
+  // something changed, the row takes what it says now, counted as a sending like any
+  // other: the limit holds for every write a visitor can make.
+  if (before && same(env, before, r)) return [200, saved(before, now)];
   if (!(await allowed(db, 'apply_sends', connection(request), now, PER_HOUR, PER_DAY))) return [429, { error: 'limit' }];
+  if (before) {
+    const row = await corrected(env, db, before, r, now);
+    if (row) return [200, saved(row, now)];       // (no row: the team deleted it at this very moment, and it goes in afresh)
+  }
 
   const ref = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
   // A CV is awaited only where there is a bucket to put it in. Without one the
@@ -178,7 +199,7 @@ export async function apply(request, env, url, db, later) {
     await db.prepare(`INSERT INTO applications (ref, request_id, role, lang, name, phone, email, start, question, answer, jobs,
         keep, received_at, cv_until, delete_on) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
       .bind(ref, r.id, r.role.slug, r.lang, r.name, r.phone, r.email, r.start, r.question, r.answer, r.jobs, r.keep ? 1 : 0,
-        new Date(now).toISOString(), until, hanoiDay(now + KEPT * DAY * 1000)).run();
+        new Date(now).toISOString(), until, due(now, KEPT)).run();
   } catch (err) {
     const first = await byRequest(db, r.id);       // two taps at once: the other one got there first
     if (first) return [200, saved(first, now)];
@@ -189,7 +210,32 @@ export async function apply(request, env, url, db, later) {
 }
 
 function byRequest(db, id) {
-  return db.prepare('SELECT ref, cv_until, cv_type FROM applications WHERE request_id = ?').bind(id).first();
+  return db.prepare('SELECT * FROM applications WHERE request_id = ?').bind(id).first();
+}
+
+// Does the form say what the row already has? Of the CV only whether one is wanted now
+// that the row neither has nor awaits: one already in stays, whatever is sent after it.
+function same(env, row, r) {
+  return row.role === r.role.slug && row.lang === r.lang && row.name === r.name && row.phone === r.phone &&
+    row.email === r.email && row.start === r.start && row.answer === r.answer && row.jobs === r.jobs &&
+    (row.keep === 1) === r.keep && !wanted(env, row, r);
+}
+
+// A CV the form now announces, where there is a bucket and the row has none and awaits none
+function wanted(env, row, r) {
+  return r.cv && !!env.CVS && row.cv_type === '' && row.cv_until === null;
+}
+
+// The row takes what the form says now, and the row as it then stands comes back. A CV
+// announced for the first time may come for 15 minutes from here; one that is in, or on
+// its way, is left as it is (in the statement itself, so an upload that lands at this
+// very moment keeps its mark). The day it came, its reply and the day it goes don't move.
+async function corrected(env, db, row, r, now) {
+  const until = wanted(env, row, r) ? Math.floor(now / 1000) + CV_MINUTES * 60 : null;
+  return db.prepare(`UPDATE applications SET role = ?, lang = ?, name = ?, phone = ?, email = ?, start = ?, question = ?,
+      answer = ?, jobs = ?, keep = ?, cv_until = CASE WHEN cv_type = '' THEN COALESCE(cv_until, ?) ELSE NULL END
+      WHERE id = ? RETURNING ref, cv_until, cv_type`)
+    .bind(r.role.slug, r.lang, r.name, r.phone, r.email, r.start, r.question, r.answer, r.jobs, r.keep ? 1 : 0, until, row.id).first();
 }
 
 // What the page is told about an application that is in: with its ref while its CV
@@ -202,10 +248,15 @@ function saved(row, now) {
 // the first box that isn't right, or { closed } for a role that isn't open. Nothing
 // else in the body counts. Needed: the name, a phone number of 8 digits or more, when
 // they can start, the answer, and the jobs they've done unless a CV is coming.
-function read(body, now) {
-  const role = listed(body.role);
+// before: the row this id already has, if any. That application came while its role
+// took them, so sending it again is not refused once the role has closed or left the
+// round: or someone whose answer was lost in the role's last minutes would be told
+// "closed" about an application we have.
+function read(body, now, before) {
+  const mine = before && typeof body.role === 'string' && before.role === body.role ? JOBS.roles.find((x) => x.slug === body.role) : undefined;
+  const role = listed(body.role) || mine;
   if (!role) return typeof body.role === 'string' && JOBS.roles.some((x) => x.slug === body.role) ? { closed: true } : { problem: 'role' };
-  if (!open(role, now)) return { closed: true };
+  if (!open(role, now) && !mine) return { closed: true };
   if (!LANGUAGES.includes(body.lang)) return { problem: 'lang' };
   const id = typeof body.id === 'string' && UUID.test(body.id) ? body.id.toLowerCase() : '';
   if (!id) return { problem: 'id' };
@@ -257,8 +308,9 @@ async function tell(env, db, slug) {
 //   502 { error: 'bucket' }    the bucket didn't take it
 //   503 { error: 'not set up' }  no database, or no bucket
 // Whatever the answer, the application itself is in: the page says so, and asks for
-// the CV by email when it didn't go.
-export async function cv(request, env, url, db, ref) {
+// the CV by email when it didn't go. later(p) lets a promise finish after the
+// connection has gone.
+export async function cv(request, env, url, db, ref, later) {
   if (request.method !== 'PUT') return [405, { error: 'method' }];
   if (!ours(request, url)) return [403, { error: 'forbidden' }];
   if (!db || !env.CVS) return [503, { error: 'not set up' }];
@@ -271,15 +323,24 @@ export async function cv(request, env, url, db, ref) {
   if (file === null) return [413, { error: 'too large' }];
   const type = kind(file);
   if (!type) return [415, { error: 'type' }];
-  // Once: the row is marked first, in one statement only one upload can win, and only
-  // then is the file stored. If the bucket says no, the mark comes off again.
+  // From here it is one piece of work that must not stop halfway: a phone that goes
+  // away once its last byte is sent would otherwise leave a row that says it has a CV
+  // the bucket hasn't. later() lets it finish without the connection.
+  const stored = store(env, db, ref, file, type, row.cv_until, now);
+  if (later) later(stored.catch(() => {}));     // (what went wrong is this request's to report, below)
+  return await stored;
+}
+
+// Once: the row is marked first, in one statement only one upload can win, and only
+// then is the file stored. If the bucket says no, the mark comes off again.
+async function store(env, db, ref, file, type, until, now) {
   const mine = await db.prepare(`UPDATE applications SET cv_type = ?, cv_bytes = ?, cv_until = NULL
       WHERE ref = ? AND cv_type = '' AND cv_until >= ?`).bind(type, file.byteLength, ref, now).run();
   if (!mine.meta.changes) return [409, { error: 'taken' }];
   try {
     await env.CVS.put(ref, file, { httpMetadata: { contentType: TYPES[type] } });
   } catch (err) {
-    await db.prepare("UPDATE applications SET cv_type = '', cv_bytes = 0, cv_until = ? WHERE ref = ?").bind(row.cv_until, ref).run();
+    await db.prepare("UPDATE applications SET cv_type = '', cv_bytes = 0, cv_until = ? WHERE ref = ?").bind(until, ref).run();
     console.error('apply: the bucket did not take a CV: ' + brief(err));
     return [502, { error: 'bucket' }];
   }
@@ -350,13 +411,13 @@ export async function remove(env, db, id) {
 }
 
 // POST /api/applications/filled { role }: "This role is filled". Its applications are
-// now deleted in 29 days, except where the box was ticked, and any that were going
-// sooner still go when they were going.
+// now deleted in 29 days at the most (due(), above), except where the box was ticked,
+// and any that were going sooner still go when they were going.
 export async function filled(request, db) {
   const { body, refused } = await json(request, 256);
   if (refused) return refused;
   if (typeof body.role !== 'string' || !/^[a-z0-9-]{1,60}$/.test(body.role)) return [400, { error: 'invalid', field: 'role' }];
-  const day = hanoiDay(Date.now() + AFTER_FILLED * DAY * 1000);
+  const day = due(Date.now(), AFTER_FILLED);
   const done = await db.prepare('UPDATE applications SET delete_on = ?1 WHERE role = ?2 AND keep = 0 AND delete_on > ?1')
     .bind(day, body.role).run();
   return [200, { ok: true, changed: done.meta.changes, delete_on: day }];
@@ -378,8 +439,9 @@ export async function download(env, db, id) {
 /* The nightly tidy ----------------------------------------------------------- */
 // Deletes every application whose day has come, the CV first and then the row; any CV
 // in the bucket with no application (a database put back to an earlier day leaves
-// those; so could an upload that crossed a deletion); and what the limits kept over a
-// day ago. Up to 500 applications a night: what is left is due again tomorrow.
+// those; so could an upload that crossed a deletion); and everything the limits kept,
+// so a connection's address is never kept longer than a day. Up to 500 applications a
+// night: what is left is due again tomorrow.
 // What needs no bucket goes first: the applications that have no CV, and the limits'
 // rows. So a night the bucket can't be reached still deletes those before it fails,
 // and with no bucket at all only the applications that have a CV wait, for the bucket.
@@ -389,11 +451,7 @@ export async function tidy(env, db, now) {
     .bind(hanoiDay(now)).all();
   const withCv = due.filter((a) => a.cv_type);
   let rows = await drop(db, due.filter((a) => !a.cv_type));
-  const at = Math.floor(now / 1000);
-  await db.batch([
-    db.prepare('DELETE FROM apply_sends WHERE at < ?').bind(at - DAY),
-    db.prepare('DELETE FROM applications_login_failures WHERE at < ?').bind(at - DAY),
-  ]);
+  await db.batch([db.prepare('DELETE FROM apply_sends'), db.prepare('DELETE FROM applications_login_failures')]);
   if (!env.CVS) return { rows, files: 0, orphans: 0, held: withCv.length };
   if (withCv.length) {
     await env.CVS.delete(withCv.map((a) => a.ref));

@@ -414,14 +414,17 @@ the form, `build/design/site.js` sends it, and the Worker keeps it
   Otherwise, in words under the box: that it doesn't look like an email address, that it
   didn't go through, or that too many sign-ups have come from this connection (30 an hour
   and 100 a day, as everyone on Sol's Wi-Fi shares one). What was typed stays. On a
-  Preview, which has no database, it says the address wasn't saved. Without JavaScript
-  there is no form: a line gives the address to write to.
+  Preview, which has no database, it says the address wasn't saved. Without JavaScript,
+  or if the page's script doesn't arrive, there is no form: a line gives the address to
+  write to.
 - **Signing up twice changes nothing** and gets the same answer as once, so nobody can
   use the form to find out who is on the list.
-- **An address with an accent is refused**, and so is one that doesn't start with a
-  letter, a digit or `_`. A Vietnamese keyboard can turn `nguyeen@` into `nguyễn@`, which
-  no mail server delivers to, and a spreadsheet reads a cell that starts with `=`, `+` or
-  `-` as a formula.
+- **An address with an accent is refused**, before the `@` or after it, and so is one
+  that doesn't start with a letter, a digit or `_`. A Vietnamese keyboard can turn
+  `nguyeen@` into `nguyễn@` and `yahoo.com` into `yahô.com`, which no mail server
+  delivers to, and a spreadsheet reads a cell that starts with `=`, `+` or `-` as a
+  formula. (A browser's email box hands a script an accent after the `@` as plain
+  letters, `xn--yah-mna.com`, so a domain with such a part is refused as well.)
 - **Where it is kept**: in a Cloudflare D1 database of its own, `sol-people`, not the
   kitchen's `sol-dough`: restoring the dough log must never put back someone who asked to
   be taken off (`README-DEPLOY.md`, "What people send us").
@@ -429,7 +432,8 @@ the form, `build/design/site.js` sends it, and the Worker keeps it
   password, which everyone who orders supplies has. It shows how many people are on the
   list, in each language, and the latest 50; a CSV to download (email, language, date in
   Hanoi time, page); and a box to paste addresses into, with **Take off the list** and
-  **Add to the list** (and which language to write to them in). It then says which
+  **Add to the list** (and which language to write to them in). They can be pasted as a
+  mail app or a spreadsheet copies them, names and brackets and all. It then says which
   changed, which were already so, and which aren't addresses. A tile on `/backoffice/`
   leads there and says it has its own password.
 - **Leaving** fills in the day on the person's row, and the row is deleted a year later,
@@ -437,10 +441,14 @@ the form, `build/design/site.js` sends it, and the Worker keeps it
 
 What every form of this kind shares is in `worker/guard.js`: a request must come from our
 own pages and be JSON of a sensible length, a hidden trap box must be empty, each
-connection has its limit (only its address and the time are kept for that, for a day), a
-form never says "saved" when it wasn't, and nothing a person typed goes in a log, in
-analytics or in Google Chat. `npm run check` proves it against a real SQLite database
-(`check/forms.js`), and tries the form itself in a browser (`check/behaviour.js`).
+connection has its limit (only its address and the time are kept for that, and they are
+deleted every night, so never for longer than a day), a form never says "saved" when it
+wasn't, and nothing a person typed goes in a log, in analytics or in Google Chat.
+`npm run check` proves the Worker's part against a real SQLite database
+(`check/forms.js`), tries each form in a browser, and hands what the pages send to the
+Worker's own code (`check/behaviour.js`). One thing it can't see: Meta's own script
+reads the boxes of a form if **Automatic advanced matching** is on for the pixel, a
+switch in Meta's Events Manager. It must stay off (LAUNCH-CHECKLIST.md, section 12).
 
 **The site only collects the addresses.** Nothing here sends an email: that is done from
 whatever tool the team picks, with the CSV. Before the first one goes out, each email
@@ -448,7 +456,8 @@ needs, under Vietnam's Decree 91/2020 on spam:
 
 - `[QC]` first in the subject line;
 - who we are, right above the way to stop: Sol, Aurelian Company Limited (Công ty TNHH
-  Aurelian), the phone number, the email address, the street address and sol.pizza;
+  Aurelian), the phone number, the email address, the street address, sol.pizza, and
+  Sol's pages on Instagram and Facebook;
 - how to stop, at the end of every email: that they can refuse everything from us, by
   email, by phone, and on a web page or a social network (all three, as we read the
   decree: decide the third with the lawyer);
@@ -568,17 +577,22 @@ that address opens the window by itself: link ads and messages straight to it
   change the form, the Worker (`read()` in `worker/applications.js`), `/applications/` and
   the notice together.
 - **What it says**: what is missing, in words under its own box, with the focus on the
-  first one. "Thank you. We have your application." once it is saved, and only then. If
+  first one. A file that isn't a CV we take (not a PDF, JPG or PNG, or over 5 MB) is said
+  so under its box and taken out of the box again, so it never holds the rest of the form
+  back. "Thank you. We have your application." once it is saved, and only then. If
   the CV didn't go: that the application is in, and where to email the CV. If it wasn't
   saved: that it didn't go through, and what was typed stays (closing the window keeps it
   too). On a Preview, which has no database: that nothing was sent.
 - **Saved once**: the form goes first, and the CV after it, by itself, so a bad connection
   can lose the CV but never the application. A second tap or a retry never saves it twice.
-  One connection can send 10 applications an hour and 20 a day.
+  Sent again with something put right (the form stays open after "that didn't go
+  through", and the first try may be the one that was saved), the application takes what
+  the form says now. One connection can send 10 applications an hour and 20 a day.
 - **Email stays as the other way.** Without JavaScript, or in a browser that can't open
   the window, the Apply buttons are what they were: an email to the role's address, its
   `email` or else jobs@sol.pizza, with the subject (`Line Cook — `) and a body in the
-  page's language. Under the buttons at the top and end of a role page, a quiet line,
+  page's language (in English where there is no JavaScript: the page's script puts the
+  Vietnamese one in). Under the buttons at the top and end of a role page, a quiet line,
   "Rather email?", gives the address and the subject as text, with a Copy button. Each
   description's How to apply gives both ways.
 - **Two switches** in `build/gen.py`. `APPLY_FORM = False` puts every Apply button back to
@@ -590,8 +604,10 @@ that address opens the window by itself: link ads and messages straight to it
 - **The applications** are at `/applications/`, behind a password of its own, for the
   people who hire: newest first, all of them or one role's, with how many wait for a
   reply. Each shows the name, the role, when it came, the phone with links to call and to
-  open Zalo, the email address, when they can start, their answer under the question as it
-  was asked, the jobs they've done, the CV as a download, and the day it will be deleted.
+  open Zalo (where what was typed is one number, 8 to 15 digits: two numbers in the box
+  are shown as typed, with no link), the email address, when they can start, their answer
+  under the question as it was asked, the jobs they've done, the CV as a download, and the
+  day it will be deleted.
   **Replied** marks one as answered (press again to take it back); **Delete** asks first,
   then deletes it with its CV. A tile on `/backoffice/` leads there and says it has its
   own password.
@@ -608,16 +624,20 @@ that address opens the window by itself: link ads and messages straight to it
   Advertising it is Meta's `Lead`, with the role's English title. Opening the window is
   not a Lead. A click on an applications address still is (`src/pixel.js`,
   `build/design/site.js`: a new address goes in both): the address in each description,
-  and the buttons where they are emails.
+  the buttons where they are emails, and the address in the window's "that didn't go
+  through… or email jobs@sol.pizza". (Not the one in "your CV didn't upload": that
+  application has had its Lead.) Both Leads carry the same `content_category`, "Job
+  application", as the brief asked, so Meta can't tell a saved application from a click:
+  GA4's `application_sent` is the count of applications we have.
 
 Each role closes at its own instant: a small script in its page's head, and one after
 the cards on `/jobs/`, show "Applications for this round closed…" on its page and its
 card and hide its Apply buttons and the line under them. The window closes with them:
 after the instant apply.js doesn't open it, and an hour later the Worker refuses the role
-(the hour is for someone who opened the form in time). "We're hiring now" on `/jobs/`, "Build it
-with us" on `/about/` and "Want to work with us?" on the home page stay while any listed
-role is open, and go with the last one. A build after the instant leaves them out
-altogether. To check it, set the round's `closes` to yesterday, build with
+(the hour is for someone who opened the form in time). "We're hiring now" on `/jobs/`,
+"Build it with us" on `/about/` and "Want to work with us?" on the home page stay while
+any listed role is open, and go with the last one. A build after the instant leaves them
+out altogether. To check it, set the round's `closes` to yesterday, build with
 `JOBS_ALLOW_DATE_DRIFT=1 npm run build` (the descriptions still say 29 December), look,
 and set it back: three roles are closed, and the Sous Chef and the home page's section
 are not. The Vietnamese role pages (`/vi/jobs/<slug>/`) have a Vietnamese share card:
@@ -859,9 +879,9 @@ build/design/           tokens.css, printed-menu.css (the design), site.css (rep
                         purchase-list.js (the back office), newsletter-list.js and
                         applications-list.js (the pages for what people send us)
 build/design/kitchen/   kitchen.css and kitchen.js: the kitchen pages' frozen shell
-worker/index.js         the Worker's own code: the passwords of the kitchen, the back office,
-                        the email list, the applications and the main site, the dough log's
-                        API (D1), and the nightly deletion
+worker/index.js         the Worker's own code: the passwords of the kitchen, the back
+                        office, the email list, the applications and the main site, the
+                        dough log's API (D1), and the nightly deletion
 worker/backoffice.js    the purchase requests: the checks, the message for Google Chat, what
                         the form suggests
 worker/guard.js         what the forms that save what people send share: our own pages only,
@@ -881,8 +901,8 @@ check/                  the checks and tools that need a browser (own package.js
                         CONSENT_VERSION); and two that need none: backoffice.js (the
                         purchase request's message, as the Worker writes and posts it) and
                         forms.js (the forms that save what people send, against a real
-                        SQLite database), with worker.js, which loads the Worker's code
-                        for them
+                        SQLite database); and worker.js, which loads the Worker's code,
+                        a database and a bucket for forms.js and behaviour.js
 src/jobs/ src/privacy/  role pages and the privacy notice, re-wrapped at build time
 src/_redirects          copied to dist/ as it is, or rewritten while HIDDEN lists a
                         page (public build, see build/README.md); Cloudflare applies it

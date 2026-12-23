@@ -66,9 +66,10 @@
 
   // Every night at 20:00 UTC, which is 03:00 in Hanoi, the Worker deletes what that
   // database has promised to delete: the applications whose day has come, each with its
-  // CV, the email list's rows a year after their person left, and what the forms'
-  // limits kept over a day ago (scheduled() in worker/index.js; README-DEPLOY.md, "What
-  // people send us"). A Preview is never sent one.
+  // CV, the email list's rows a year after their person left, and everything the limits
+  // kept, so that a connection's address is never kept longer than a day (scheduled() in
+  // worker/index.js; README-DEPLOY.md, "What people send us"). A Preview is never sent
+  // one.
   "triggers": {
     "crons": ["0 20 * * *"]
   },

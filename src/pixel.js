@@ -61,12 +61,14 @@
   // A click on any mailto link to an applications inbox: jobs@, or careers@ for
   // the Restaurant Supervisor. Deliberately NOT fired on a button that only
   // opens the application form (its href is #apply): that Lead goes when the
-  // form is saved.
+  // form is saved. Nor on the address in what the form says once it is saved
+  // ("your CV didn't upload: please email it to..."): that application has
+  // had its Lead.
   document.addEventListener("click", function (e) {
     var a = e.target && e.target.closest
       ? e.target.closest('a[href^="mailto:jobs@sol.pizza"], a[href^="mailto:careers@sol.pizza"]')
       : null;
-    if (!a) return;
+    if (!a || a.closest(".apply-done")) return;
     fbq("track", "Lead", {
       content_name: role || "Careers index",
       content_category: "Job application"

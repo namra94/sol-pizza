@@ -144,6 +144,11 @@
 .news-count { max-width: 640px; margin: 28px auto 0; text-align: center; }
 .news-total { font-size: var(--fs-lead); line-height: 1.35; font-variant-numeric: lining-nums; }
 .news-count .log-tools { margin-top: 14px; }
+/* (the link to the CSV takes two lines on a phone: underline each line, not the box) */
+.news-count .link-sc {
+  border-bottom: 0; padding-bottom: 0;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px;
+}
 .news-change .dough-notes { margin-top: 16px; }
 .news-change .news-lang { margin-top: 30px; }
 .news-change .news-lang + .dough-actions { margin-top: 16px; }
@@ -166,6 +171,7 @@
 .app-tools > .dough-field { margin-top: 20px; }
 .app-filled { margin-top: 14px; }
 .app-filled > .dough-hint { margin-top: 0; }
+.app-filled > .dough-hint + .dough-hint { margin-top: 8px; }
 .app-filled .dough-actions { margin-top: 12px; }
 .app-entry .log-head { grid-template-columns: minmax(0, 1fr) auto; }
 .app-entry .log-batch { white-space: normal; overflow-wrap: anywhere; }
@@ -177,6 +183,17 @@
 .app-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-top: 16px; }
 .app-actions .log-delete { margin-top: 0; }
 .app-replied[aria-pressed="true"] { background: var(--sol-red); border-color: var(--sol-red); color: var(--ink-on-brand); }
+/* Filled is what pressed looks like here, so the pointer over one that isn't pressed
+   doesn't fill it (on a phone that look stays after a tap, pressed or not) */
+.app-replied:not([aria-pressed="true"]):hover { background: none; color: var(--sol-red); }
+/* While one change is on its way the others can't be made, and their buttons show it */
+.app-replied:disabled, .app-filled .btn:disabled { opacity: .5; cursor: default; }
+/* A button that didn't work says so in the page's status line, which is at the top. It
+   stays in view as the list scrolls: a press on the fortieth card would otherwise be
+   answered twenty screens up, out of sight. */
+.page-applications .log-states { position: sticky; top: 0; z-index: 2; max-width: none; margin-top: 14px; padding: 10px 0; background: var(--surface); }
+/* (the band is as wide as the page, so a card passes under it whole; its line keeps the width it had) */
+.page-applications .log-states > * { max-width: 640px; margin: 0 auto; }
 
 @media (max-width: 760.98px) {
   /* four links don't fit a phone's line: they wrap, spaced rather than dotted */
