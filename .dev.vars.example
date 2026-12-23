@@ -7,10 +7,9 @@ DOUGH_PASSWORD=local-dough-test
 BACKOFFICE_PASSWORD=local-office-test
 # The pages for what people send us: the email list, /newsletter-list/, and the
 # applications, /applications/ (README-DEPLOY.md, "What people send us"). Locally the two
-# forms save to a database of this machine's own, empty at first, and the CVs to a bucket
-# of its own once CVS is in wrangler.jsonc: nothing reaches the real list or the real
-# applications. APPLICATIONS_WEBHOOK_URL stays out of this file, so nothing sent here is
-# announced in Google Chat.
+# forms save to a database and a bucket of this machine's own, empty at first: nothing
+# reaches the real list or the real applications. APPLICATIONS_WEBHOOK_URL stays out of
+# this file, so nothing sent here is announced in Google Chat.
 NEWSLETTER_PASSWORD=local-news-test
 APPLICATIONS_PASSWORD=local-hiring-test
 # The back office's dry run: purchase requests are kept in the local database but

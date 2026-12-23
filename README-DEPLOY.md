@@ -427,11 +427,9 @@ The Worker's side is `worker/guard.js`, `worker/newsletter.js` and
 application", and `npm run check` says which binding is missing (`check/forms.js`, "The
 configuration").
 
-**Where it stands, 24 Dec 2026.** The database is made and bound. The bucket is not: R2
-isn't switched on for the account, so for now the application form has no CV box ("The
-bucket", below). Until the two passwords are set, the forms save but nobody can open the
-two pages, and until the webhook is set no line goes to Google Chat ("The secrets",
-below). Which are set: `npx wrangler secret list` (it shows their names only).
+All of it is in place since 24 Dec 2026: the database and the bucket are made and bound,
+and the three secrets are set (`npx wrangler secret list` shows their names, never what
+they are).
 
 ### The database (made and bound on 24 Dec 2026)
 
@@ -484,35 +482,36 @@ The Worker makes its tables the first time they're used:
 - `newsletter_login_failures` and `applications_login_failures`: wrong passwords at the
   two sign-in pages, for the 15-minute wait.
 
-### The bucket (not yet: R2 isn't switched on)
+### The bucket (made and bound on 24 Dec 2026)
 
 A CV goes into a private R2 bucket, `sol-cvs`, under a random name that only its
-application's row has. There is no bucket yet. On 24 Dec 2026 the command that makes it
-(step 2, below) failed with code 10042, "Please enable R2 through the Cloudflare
-Dashboard": R2 isn't switched on for the account. So `CV_UPLOAD` is `False` in
-`build/gen.py` and `wrangler.jsonc` has no `r2_buckets`: the form has no CV box and asks
-for the jobs they've done instead, and the line under the Apply buttons still gives the
-address to email a CV to.
+application's row has. It is in place: in the Polarized Jar account, in APAC, bound as
+`CVS` in `wrangler.jsonc`, and `CV_UPLOAD` is `True` in `build/gen.py`, so the form has
+its CV box.
 
-An application sent meanwhile shows "None" under CV on `/applications/`, and still does
-once the box is on. A CV emailed for it is in the mailbox of jobs@, not on the page, and
-the site never deletes that one: delete it by hand when the role is filled, as with any
-application that came by email.
+For some hours of 24 Dec 2026, between the database's binding and the bucket's, the form
+had no CV box. An application of those hours shows "None" under CV on `/applications/`.
+A CV emailed for it is in the mailbox of jobs@, not on the page, and the site never
+deletes that one: delete it by hand when the role is filled, as with any application
+that came by email.
 
-To turn the CV box on, in this order:
+Were the bucket ever lost, in this order:
 
-1. Switch R2 on. It is a subscription with a free allowance (10 GB, far more than CVs
-   need): dash.cloudflare.com → **Polarized Jar** → **Storage & databases** → **R2** →
-   **Overview**, and go through its checkout, which may ask for a payment method. (The
-   photographs' bucket needs R2 too: LAUNCH-CHECKLIST.md, section 14.)
+1. R2 has to be on for the account. It is a subscription with a free allowance (10 GB,
+   far more than CVs need): dash.cloudflare.com → **Polarized Jar** → **Storage &
+   databases** → **R2** → **Overview**. (The photographs' bucket needs R2 too:
+   LAUNCH-CHECKLIST.md, section 14.)
 2. Make the bucket, from this folder:
 
    ```
    npx wrangler r2 bucket create sol-cvs --location apac
    ```
 
-   Say no if wrangler offers to write the config.
-3. By hand, in `wrangler.jsonc`, after `d1_databases`:
+   Say no if wrangler offers to write the config. It did write it on 24 Dec 2026: it
+   named the binding `sol_cvs`, where the Worker looks for `CVS`, added `"remote": true`
+   and set the whole file out again in its own way. `git restore wrangler.jsonc` puts
+   the file back.
+3. The binding, by hand, in `wrangler.jsonc`, after `d1_databases`:
 
    ```
    "r2_buckets": [
@@ -523,15 +522,14 @@ To turn the CV box on, in this order:
    ],
    ```
 
-4. `CV_UPLOAD = True` in `build/gen.py`, in the same pull request as step 3.
-5. In that pull request too, take out what says the box is off: "Where it stands" above,
-   this section's heading and its first two paragraphs, `README.md` ("Jobs", two places),
-   the paragraph of 24 December in `VI-CHANGES.md`, the note at the top of
-   `MANUAL-TESTS.md`, and the comments beside the two lines changed in `wrangler.jsonc`
-   and `build/gen.py`. Tick the bucket's line in `LAUNCH-CHECKLIST.md`.
-6. `npm run check` must pass: it fails if the CV box is on and no bucket is bound
+4. `npm run check` must pass: it fails if the CV box is on and no bucket is bound
    (`check/forms.js`, "The configuration"). Then merge, and do steps 5 to 7 of the
-   production test again, with a CV.
+   production test, with a CV.
+
+To run the site with no bucket (R2 switched off, or the bucket gone and not yet made
+again): `CV_UPLOAD = False` in `build/gen.py`, and no `r2_buckets` in `wrangler.jsonc`.
+The form then has no CV box and asks for the jobs they've done instead, and the line
+under the Apply buttons still gives the address to email a CV to.
 
 - **Make the bucket before the binding reaches `main`.** A deploy that finds a bucket
   binding with no bucket makes one itself, wherever Cloudflare chooses, and the place of
@@ -590,7 +588,9 @@ The role and how many wait for a reply, never a name or a number: the applicatio
 on `/applications/`, behind its password. Without the secret, or when Chat says no, the
 application is saved all the same, the applicant is told so, and the Worker's log has one
 line with what Chat answered ("apply: Google Chat answered 404: NOT_FOUND"), never the
-webhook's address.
+webhook's address. A line goes out only as its application arrives: one that came before
+the webhook was set, or while Chat said no, is never announced later, only counted in
+the next line's "waiting for a reply". So look at `/applications/` itself now and then.
 
 To make the webhook, in a browser (it can't be done from the Chat app on a phone):
 
@@ -699,10 +699,10 @@ with the real database: what is sent there is saved.
 
 `.dev.vars` (copied from `.dev.vars.example`) has the test passwords `local-news-test`
 and `local-hiring-test`. Run `npm run build`, then `npx wrangler dev`. The forms save to
-a database of this machine's own, under `.wrangler/` (and the CVs to a bucket there,
-once `CVS` is in `wrangler.jsonc`); `http://localhost:8787/newsletter-list/` and
-`http://localhost:8787/applications/` show them. Nothing reaches the real list, the real
-applications or Google Chat.
+a database and a bucket of this machine's own, under `.wrangler/`;
+`http://localhost:8787/newsletter-list/` and `http://localhost:8787/applications/` show
+them. Nothing reaches the real list, the real applications, the real bucket or Google
+Chat.
 
 - What the local database has:
   `npx wrangler d1 execute sol-people --local --command "SELECT email, lang, page, joined_at, left_at FROM newsletter ORDER BY id DESC LIMIT 20"`,
@@ -758,9 +758,7 @@ bucket, with no application: the next night deletes them.
 
 ### The production test
 
-Do this once the database is bound and the secrets are set. While the form has no CV box
-("The bucket"), leave the CV out of steps 5 and 7. Once it has one, do steps 5 to 7 again
-with a CV.
+Do this once the database and the bucket are bound and the secrets are set:
 
 1. On a phone, open sol.pizza/jobs/ and sign up in the footer with an address of your own:
    "Thank you. You're on the list." (Every page has the same footer. While the site
@@ -773,9 +771,9 @@ with a CV.
    as the list keeps it):
    `npx wrangler d1 execute sol-people --remote --command "DELETE FROM newsletter WHERE email = '<your address>'"`.
 5. On the phone, open an open role on sol.pizza/jobs/, press **Apply**, fill the form in
-   with **TEST** as the name, attach a small PDF or a photo (once it has the CV box), and
-   send: "Thank you. We have your application."
+   with **TEST** as the name, attach a small PDF or a photo, and send: "Thank you. We
+   have your application."
 6. In Google Chat: the 📥 line, with the role and "1 waiting for a reply".
-7. Open sol.pizza/applications/, sign in: the application is there. If it had a CV, press
-   **Download the CV**: the file you sent. Press **Replied**, then **Delete**, and confirm:
-   it is gone, and its CV with it.
+7. Open sol.pizza/applications/, sign in: the application is there. Press **Download the
+   CV**: the file you sent. Press **Replied**, then **Delete**, and confirm: it is gone,
+   and its CV with it.

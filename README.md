@@ -572,11 +572,10 @@ that address opens the window by itself: link ads and messages straight to it
 - **What it asks for**: a name, a phone or Zalo number, an email address if they like,
   when they can start, the role's question (`question` and `question_vi` in the data), the
   jobs they've done in a few lines or a CV (a PDF or a photo, up to 5 MB), and a tick box,
-  not ticked, to keep their details for 12 months. (For now it has no CV box, and the box
-  about past jobs must be filled in: `CV_UPLOAD`, under "Two switches" below.) Nothing
-  else: the applicants' privacy notice says what we don't ask for
-  (`src/privacy/index.html`). To add or rename a box, change the form, the Worker
-  (`read()` in `worker/applications.js`), `/applications/` and the notice together.
+  not ticked, to keep their details for 12 months. Nothing else: the applicants' privacy
+  notice says what we don't ask for (`src/privacy/index.html`). To add or rename a box,
+  change the form, the Worker (`read()` in `worker/applications.js`), `/applications/` and
+  the notice together.
 - **What it says**: what is missing, in words under its own box, with the focus on the
   first one. A file that isn't a CV we take (not a PDF, JPG or PNG, or over 5 MB) is said
   so under its box and taken out of the box again, so it never holds the rest of the form
@@ -602,9 +601,7 @@ that address opens the window by itself: link ads and messages straight to it
   **Apply** on this page and fill in the form, or send to…" (`build/jobs/*.md`) is built
   as "Send to…" again, with nothing to edit by hand.
   `CV_UPLOAD = False` takes the CV box out, and the form then needs the jobs they've done:
-  for an account without the bucket. It is `False` since 24 Dec 2026, until R2 is switched
-  on and the bucket is made (`README-DEPLOY.md`, "The bucket"). What this section says of
-  the CV holds once it is `True` again.
+  for a site without the bucket (`README-DEPLOY.md`, "The bucket").
 - **The applications** are at `/applications/`, behind a password of its own, for the
   people who hire: newest first, all of them or one role's, with how many wait for a
   reply. Each shows the name, the role, when it came, the phone with links to call and to

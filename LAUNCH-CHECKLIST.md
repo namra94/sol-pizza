@@ -227,9 +227,9 @@ hello@sol.pizza (`ENQUIRIES` in `build/gen.py`) to stop, or if the form didn't s
 - [ ] Decide who answers the hotline and the messages, and when. The site promises no
       reply time.
 - [ ] The email list's database and its password (README-DEPLOY.md, "What people send
-      us"). `sol-people` is made and bound (24 Dec 2026). Still to do:
-      `npx wrangler secret put NEWSLETTER_PASSWORD`, then its production test, in the same
-      section: one real sign-up, taken off again.
+      us"). `sol-people` is made and bound, and `NEWSLETTER_PASSWORD` is set (24 Dec
+      2026). Still to do: its production test, in the same section, to its end: one real
+      sign-up, taken off again, and its row deleted.
 - [ ] Decide who holds that password: the people who send Sol's emails, and nobody else.
       It isn't the staff password.
 - [ ] Everyone who asked by email before the form (the button used to open an email with
@@ -253,16 +253,13 @@ page; the team reads the applications at `sol.pizza/applications/` (README.md, "
 Email still works: jobs@sol.pizza, and careers@ for the role that uses it.
 
 - [ ] The applications' password and the webhook for the line in Google Chat
-      (README-DEPLOY.md, "What people send us"):
-      `npx wrangler secret put APPLICATIONS_PASSWORD` and `APPLICATIONS_WEBHOOK_URL` run.
-      Then the production test in the same section: one real application, deleted again.
-- [ ] The bucket for the CVs. R2 isn't switched on for the account (24 Dec 2026), so there
-      is no `sol-cvs` yet and the application form has no CV box: it asks for the jobs
-      they've done, and the line under the Apply buttons gives the address to email a CV
-      to. README-DEPLOY.md, "The bucket", has the steps: switch R2 on (section 14 here
-      needs it too, for the photographs), make the bucket and bind it, and
-      `CV_UPLOAD = True` in `build/gen.py`. Then one real application with a CV, deleted
-      again.
+      (README-DEPLOY.md, "What people send us"). `APPLICATIONS_PASSWORD` and
+      `APPLICATIONS_WEBHOOK_URL` are set (24 Dec 2026). Still to do: the production test
+      in the same section, to its end: one real application with a CV, the 📥 line seen
+      in Chat, the CV downloaded, and the application deleted again.
+- [x] The bucket for the CVs: `sol-cvs` is made (APAC, private, no public address) and
+      bound as `CVS`, and the form has its CV box (24 Dec 2026; README-DEPLOY.md, "The
+      bucket"). R2 is on for the account, which section 14 here needs too.
 - [ ] Decide who holds the applications' password. The applicants' notice names who may see an
       application: "the General Director and, where relevant to the role, the manager of
       the venue you applied to. Nobody else." Give it to them only, or have the lawyer
