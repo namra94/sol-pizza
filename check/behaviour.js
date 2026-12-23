@@ -1342,7 +1342,8 @@ async function main() {
       let gone = await sentEvents(), leads = (await meta()).filter(m => m[1] === 'Lead');
       ok(w.done === VI.saved && !w.form && w.focus === 'saved' && !!named && gone.length === 1 && JSON.stringify(gone[0][1]) === JSON.stringify({content_name: named}) &&
          leads.length === 1 && leads[0][0] === 'track' && JSON.stringify(leads[0][2]) === JSON.stringify({content_category: 'Job application', content_name: named}) &&
-         !/Nguyễn|0912|example\.com|180 bánh|Sau Tết/.test(told),
+         // (a word from every box that was typed in: with no CV box, the one about past jobs is too)
+         !/Nguyễn|0912|example\.com|180 bánh|Sau Tết|2 năm/.test(told),
          'saved: the form gives way to the thank-you, which takes the focus; application_sent is sent once, then and not on the press, with the role and ' +
          'nothing typed, and with Advertising yes it is Meta’s Lead (' + JSON.stringify(leads[0] || []) + ')');
       await page.click('.apply-done [data-apply-close]');

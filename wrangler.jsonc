@@ -46,26 +46,34 @@
     "CHAT_APPROVER_KITCHEN": "108036895296289454007",
     "CHAT_APPROVER_BAR_FOH": "109880442911617688985"
   },
-  // The dough log, and the back office's tables beside it (its purchase requests,
-  // the sign-in throttle), each made by the Worker on first use.
+  // Two databases, each with its tables made by the Worker on first use. The dough log
+  // has the back office's tables beside it (its purchase requests, the sign-in
+  // throttle). What people send us, the email list and the applications, is in a
+  // database of its own, sol-people (made on 24 Dec 2026): restoring the dough log must
+  // never put back someone who asked to be taken off the list, or an application that
+  // was deleted.
   "d1_databases": [
     {
       "binding": "DOUGH_DB",
       "database_name": "sol-dough",
       "database_id": "08e24c9b-74eb-4664-a2c5-f7ef3627ce45"
+    },
+    {
+      "binding": "PEOPLE_DB",
+      "database_name": "sol-people",
+      "database_id": "197b4ed7-7852-4ccf-87dc-66893d8fd351"
     }
   ],
-  // What people send us, the email list and the applications, has a database of its own,
-  // sol-people, bound as PEOPLE_DB, and the CVs a private bucket, sol-cvs, bound as CVS
-  // (no custom domain and no r2.dev address, ever). Neither binding is in this file
-  // until the thing exists: a binding to something missing stops every deploy, and a
-  // bucket binding with no bucket makes one in the wrong place. README-DEPLOY.md, "What
-  // people send us", has the two commands and the lines to add here. Until then
-  // sol.pizza answers both forms with "that didn't go through", never with "saved", and
-  // npm run check says which binding is missing.
+  // The CVs' bucket isn't here yet. It is to be sol-cvs, private (no custom domain and no
+  // r2.dev address, ever), bound as CVS. R2 isn't switched on for the account, so there
+  // is no bucket to bind, and a binding goes in this file only once its thing exists: a
+  // binding to something missing stops every deploy, and a bucket binding with no bucket
+  // makes one in the wrong place. Until then CV_UPLOAD is False in build/gen.py: the
+  // application form has no CV box and asks for the jobs they've done. README-DEPLOY.md,
+  // "The bucket", has the steps and the lines to add here.
 
-  // Every night at 20:00 UTC, which is 03:00 in Hanoi, the Worker deletes what that
-  // database has promised to delete: the applications whose day has come, each with its
+  // Every night at 20:00 UTC, which is 03:00 in Hanoi, the Worker deletes what
+  // sol-people has promised to delete: the applications whose day has come, each with its
   // CV, the email list's rows a year after their person left, and everything the limits
   // kept, so that a connection's address is never kept longer than a day (scheduled() in
   // worker/index.js; README-DEPLOY.md, "What people send us"). A Preview is never sent

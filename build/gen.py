@@ -2904,8 +2904,10 @@ JOBS_EMAIL = 'jobs@sol.pizza'
 APPLY_FORM = True
 # The form's box for a CV (a PDF or a photo, up to 5 MB), which goes into the R2 bucket
 # sol-cvs (the binding CVS in wrangler.jsonc). False while there is no bucket: no CV box,
-# and the box about past jobs is then needed (README-DEPLOY.md, "What people send us").
-CV_UPLOAD = True
+# and the box about past jobs is then needed. It is False since 24 Dec 2026: R2 isn't
+# switched on for the account yet. Put it back to True in the same change that binds the
+# bucket (README-DEPLOY.md, "The bucket"): npm run check stops a True with no bucket bound.
+CV_UPLOAD = False
 ROUND_CLOSES = datetime.fromisoformat(ROUND['closes'])       # Hanoi time, with its offset
 SERVICE = ROUND['service_charge']
 # A role open until filled has no closing date: what its description's closing row says
