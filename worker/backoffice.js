@@ -142,7 +142,7 @@ export async function purchase(env, db, body) {
   }
   const text = message(r, ref, env);
   const dry = env.BACKOFFICE_DRY_RUN === '1';
-  const error = dry ? '' : await post(env, text);
+  const error = dry ? '' : await post(env, 'CHAT_WEBHOOK_URL', text);
   const status = dry ? 'dry_run' : error ? 'failed' : 'sent';
   await db.prepare('UPDATE backoffice_requests SET slack_status = ?, slack_error = ? WHERE request_id = ?')
     .bind(status, error, id).run();
@@ -286,15 +286,18 @@ function unitText(unit) {
   return names[0] === names[1] ? names[0] : names.join('/');
 }
 
-// Posts to Supply, as Google Chat's incoming webhooks take a message: {"text": …} and
-// nothing else. '' when Chat took it, else what went wrong, for staff to read. The
-// webhook's address is a secret, so what went wrong is made of this file's own words,
-// the HTTP status and Chat's status word (INVALID_ARGUMENT, NOT_FOUND…) and nothing
-// else: never Chat's own sentence or an error's, which may quote the address.
-async function post(env, text) {
-  const url = typeof env.CHAT_WEBHOOK_URL === 'string' ? env.CHAT_WEBHOOK_URL.trim() : '';
-  if (!url) return 'CHAT_WEBHOOK_URL is not set';
-  if (!/^https?:\/\/\S+$/.test(url)) return 'CHAT_WEBHOOK_URL is not a web address';
+// Posts to a Google Chat space, as its incoming webhooks take a message: {"text": …}
+// and nothing else. secret names the secret that holds the webhook's address:
+// CHAT_WEBHOOK_URL is Supply's, for the purchase requests; the applications' line has
+// its own (worker/applications.js), so neither can reach the other's space. '' when
+// Chat took it, else what went wrong, for staff to read. The webhook's address is a
+// secret, so what went wrong is made of this file's own words, the HTTP status and
+// Chat's status word (INVALID_ARGUMENT, NOT_FOUND…) and nothing else: never Chat's own
+// sentence or an error's, which may quote the address.
+export async function post(env, secret, text) {
+  const url = typeof env[secret] === 'string' ? env[secret].trim() : '';
+  if (!url) return secret + ' is not set';
+  if (!/^https?:\/\/\S+$/.test(url)) return secret + ' is not a web address';
   let res;
   try {
     res = await fetch(url, {

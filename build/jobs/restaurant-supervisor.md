@@ -128,7 +128,7 @@ Six shifts a week, 48 hours maximum, one rostered day off. Split shifts, evening
 
 Applications close Saturday 14 November 2026. We expect you to start in late November 2026. The restaurant is finishing its fit-out, so the exact date will be in your offer letter. Please don’t hand in your notice at your current job until you have it.
 
-Send to [careers@sol.pizza](mailto:careers@sol.pizza) with the subject line “Restaurant Supervisor — [Your name]”:
+Press **Apply** on this page and fill in the form, or send to [careers@sol.pizza](mailto:careers@sol.pizza) with the subject line “Restaurant Supervisor — [Your name]”:
 
 - Your CV.
 - A short note (100 words is plenty) on the best service you have ever led or received, and why.
@@ -267,7 +267,7 @@ Sáu ca mỗi tuần, tối đa 48 giờ, một ngày nghỉ theo lịch phân c
 
 Hạn chót nhận hồ sơ: thứ Bảy, ngày 14 tháng 11 năm 2026. Dự kiến bạn sẽ bắt đầu đi làm từ cuối tháng 11/2026. Nhà hàng đang hoàn thiện những hạng mục cuối, nên ngày bắt đầu chính xác sẽ được ghi trong thư mời nhận việc. Bạn chưa nên xin nghỉ ở nơi làm việc hiện tại cho đến khi nhận được thư mời.
 
-Vui lòng gửi hồ sơ đến [careers@sol.pizza](mailto:careers@sol.pizza) với tiêu đề “Restaurant Supervisor — [Tên của bạn]”, bao gồm:
+Bấm **Ứng tuyển** trên trang này và điền biểu mẫu, hoặc gửi hồ sơ đến [careers@sol.pizza](mailto:careers@sol.pizza) với tiêu đề “Restaurant Supervisor — [Tên của bạn]”, bao gồm:
 
 - Sơ yếu lý lịch (CV) của bạn.
 - Một đoạn ngắn (khoảng 100 từ) về ca phục vụ tốt nhất bạn từng dẫn dắt hoặc từng trải nghiệm, và vì sao.

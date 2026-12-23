@@ -1,7 +1,10 @@
 // Accessibility: axe-core (WCAG 2.2 A and AA) on every page in dist/, in both
 // languages, at a phone's width and a laptop's, with the cookie banner open (a first
-// visit) and after a choice, plus the nav sheet open on a phone. Best-practice
-// findings are listed but don't fail the check.
+// visit) and after a choice, plus the nav sheet open on a phone, and on an open role's
+// page the window for applying: as it opens, and sent empty, with what is missing said
+// under each box. The two pages for what people send us are checked with something on
+// them: here the check answers their API (on a Preview or sol.pizza they lead to their
+// sign-in pages). Best-practice findings are listed but don't fail the check.
 //   node axe.js                 the local build (../dist)
 //   node axe.js <base URL>      a Preview URL or sol.pizza (the same pages)
 const {chromium} = require('playwright');
@@ -48,6 +51,21 @@ function pages() {
     const ctx = await browser.newContext({viewport});
     await ctx.route(/googletagmanager|google-analytics|facebook|typekit/, r => r.fulfill({status: 204, body: ''}));
     if (choice) await ctx.addInitScript(consent.store, consent.choice({}, V));
+    if (server) {
+      const json = body => ({status: 200, contentType: 'application/json; charset=utf-8', body: JSON.stringify(body)});
+      await ctx.route('**/api/newsletter-list/list', r => r.fulfill(json({count: {all: 3, en: 1, vi: 2}, latest: [
+        {email: 'lan.nguyen@example.com', lang: 'vi', page: '/vi/menu/', joined_at: '2026-12-23T03:00:00.000Z'},
+        {email: 'guest@example.com', lang: 'en', page: 'staff', joined_at: '2026-12-22T03:00:00.000Z'}]})));
+      await ctx.route('**/api/applications/list*', r => r.fulfill(json({waiting: 1, total: 2, more: false,
+        roles: [{slug: 'sous-chef', title: 'Sous Chef', open: true, count: 2, waiting: 1}],
+        applications: [
+          {id: 2, role: 'sous-chef', title: 'Sous Chef', lang: 'vi', name: 'Nguyễn Thị Lan', phone: '0912 345 678', email: 'lan.nguyen@example.com', start: 'Sau Tết',
+            question: 'Công thức bột?', answer: 'Bột 00, 65% nước.', jobs: 'Bếp pizza, 2 năm.', keep: true, received_at: '2026-12-23T03:00:00.000Z', replied_at: null,
+            delete_on: '2027-12-22', cv: 'pdf', cv_bytes: 348160, cv_coming: false},
+          {id: 1, role: 'sous-chef', title: 'Sous Chef', lang: 'en', name: 'Trần Văn Bình', phone: '0987 654 321', email: '', start: 'Now', question: 'Your dough spec?',
+            answer: 'Type 00, 65%.', jobs: '', keep: false, received_at: '2026-12-22T03:00:00.000Z', replied_at: '2026-12-22T05:00:00.000Z', delete_on: '2027-12-21',
+            cv: '', cv_bytes: 0, cv_coming: false}]})));
+    }
     const page = await ctx.newPage();
     for (const p of list) {
       // A ResDiary that never answers holds up the booking pages' load event, not their content
@@ -58,10 +76,15 @@ function pages() {
       // Sections below the first screen fade in as they come into view (.reveal). Here they
       // show from the start, so every part of a page is checked, at the contrast a guest sees
       await page.addStyleTag({content: '.reveal { opacity: 1 !important; transform: none !important; transition: none !important; }'});
+      // A state of the page: its name, and what to press to get there (Escape leaves it again)
       const states = [['', null]];
-      if (!choice && viewport.width < 1024 && (await page.$('[data-sheet-open]'))) states.push(['nav sheet open', '[data-sheet-open]']);
+      if (!choice && viewport.width < 1024 && (await page.$('[data-sheet-open]'))) states.push(['nav sheet open', ['[data-sheet-open]']]);
+      if (await page.$('a.apply-btn[data-form-open]')) {          // apply.js has taken the Apply buttons over: the window can open
+        states.push(['the application window open', ['[data-apply-top] a.apply-btn']]);
+        states.push(['the application window, sent empty', ['[data-apply-top] a.apply-btn', '.apply-window button[type="submit"]']]);
+      }
       for (const [state, click] of states) {
-        if (click) { await page.click(click); await page.waitForTimeout(100); }
+        for (const press of click || []) { await page.click(press); await page.waitForTimeout(150); }
         const r = await new AxeBuilder({page}).withTags(WCAG.concat(['best-practice'])).exclude(RESDIARY_FRAME_CONTENT).analyze();
         runs++;
         for (const v of r.violations) {
@@ -73,7 +96,9 @@ function pages() {
           console.log('%s %s on %s (%s%s): %s', wcag ? 'VIOLATION' : 'best practice', v.id, p, label,
                       state ? ', ' + state : '', v.nodes.slice(0, 3).map(n => n.target.join(' ')).join(' | '));
         }
-        if (click) await page.keyboard.press('Escape');
+        // (and the pointer goes back to the corner: left where it pressed, it would hover whatever the
+        // next page has there, and a button caught halfway into its hover colours fails on contrast)
+        if (click) { await page.keyboard.press('Escape'); await page.mouse.move(0, 0); await page.waitForTimeout(150); }
       }
     }
     await ctx.close();

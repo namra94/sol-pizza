@@ -118,7 +118,7 @@ Six shifts a week, 48 hours maximum, one rostered day off. We trade in the eveni
 
 Applications close Tuesday 29 December 2026. Start: immediately. The exact date is in your offer letter. Please don’t hand in your notice at your current job until you have it.
 
-Send to [jobs@sol.pizza](mailto:jobs@sol.pizza) with the subject line “Commis — [Your name]”:
+Press **Apply** on this page and fill in the form, or send to [jobs@sol.pizza](mailto:jobs@sol.pizza) with the subject line “Commis — [Your name]”:
 
 - Your CV.
 - Your answer, in Vietnamese or English, to this question: Which prep job are you fastest and most accurate at, and how much do you get through in a shift?
@@ -249,7 +249,7 @@ Sáu ca mỗi tuần, tối đa 48 giờ, một ngày nghỉ theo lịch phân c
 
 Hạn chót nhận hồ sơ: thứ Ba, ngày 29 tháng 12 năm 2026. Bắt đầu: đi làm ngay. Ngày cụ thể ghi trong thư mời nhận việc. Bạn chưa nên xin nghỉ ở nơi làm việc hiện tại cho đến khi nhận được thư mời.
 
-Vui lòng gửi hồ sơ đến [jobs@sol.pizza](mailto:jobs@sol.pizza) với tiêu đề “Commis — [Tên của bạn]”, bao gồm:
+Bấm **Ứng tuyển** trên trang này và điền biểu mẫu, hoặc gửi hồ sơ đến [jobs@sol.pizza](mailto:jobs@sol.pizza) với tiêu đề “Commis — [Tên của bạn]”, bao gồm:
 
 - Sơ yếu lý lịch (CV) của bạn.
 - Câu trả lời của bạn, bằng tiếng Việt hoặc tiếng Anh, cho câu hỏi: Việc sơ chế nào bạn làm nhanh và chuẩn nhất? Một ca bạn làm được khoảng bao nhiêu?

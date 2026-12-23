@@ -91,6 +91,8 @@ understand:
  and not http.request.uri.path contains "."
  and not starts_with(http.request.uri.path, "/dough")
  and not starts_with(http.request.uri.path, "/backoffice")
+ and not starts_with(http.request.uri.path, "/newsletter-list")
+ and not starts_with(http.request.uri.path, "/applications")
  and not starts_with(http.request.uri.path, "/api/")
  and not starts_with(http.request.uri.path, "/careers")
  and not http.request.uri.path in {"/story" "/story/" "/visit" "/visit/" "/wine" "/wine/"
@@ -102,9 +104,10 @@ understand:
 Then: **Dynamic**, `concat("https://sol.pizza/vi", http.request.uri.path)`, **301**,
 **Preserve query string** on. Check: `https://sol.pizza/about/?lang=vi` goes to
 `https://sol.pizza/vi/about/?lang=vi`, and `https://sol.pizza/story/?lang=vi` still
-reaches `/vi/about/`. Left out: the kitchen (`/dough/`) and the back office
-(`/backoffice/`), which have no Vietnamese address (if the rule is already in place,
-add the `/backoffice` line to it), files
+reaches `/vi/about/`. Left out: the kitchen (`/dough/`), the back office
+(`/backoffice/`), the email list (`/newsletter-list/`) and the applications
+(`/applications/`), which have no Vietnamese address (if the rule is already in place,
+add the `/backoffice`, `/newsletter-list` and `/applications` lines to it), files
 (addresses with a dot), and the old addresses in `src/_redirects`: those go to their new
 page first, which then opens in Vietnamese. If `src/_redirects` gains an address, add it
 to the list in braces: `/visit-us`, `/private-dining` and `/privacy/cookies` joined it in
@@ -116,9 +119,12 @@ On sol.pizza (not on previews) Cloudflare adds a bot-detection script to the fir
 of every visit. Measured on a phone (Lighthouse, 13 October): it blocks the page for
 170–260 ms, against a budget of 200 ms and 0–20 ms without it, and a deprecated browser
 feature in it takes Best Practices from 100 to 81 (the budget is 95). It also sets the
-`cf_clearance` cookie (listed in the cookie notice). The site has no form of its own for
-bots to attack: the booking form is ResDiary's, in its own frame, and the sign-ins limit
-tries themselves. To switch the script off:
+`cf_clearance` cookie (listed in the cookie notice). The site has two forms of its own,
+the newsletter's in every footer and the application form on each open role's page, and
+neither leans on this script: the Worker takes what they send only from our own pages,
+turns away whoever fills in a box no person sees, and limits each connection (README.md,
+"The newsletter" and "Jobs"). The booking form is ResDiary's, in its own frame, and the
+sign-ins limit tries themselves. To switch the script off:
 **Security** → **Bots** → **JavaScript Detections** off (and **Bot Fight Mode** off, if
 it's on). Keep it if you'd rather have the protection: `npm run check -- https://sol.pizza`
 then reports those two budgets as missed on every page, naming this section, while a
@@ -209,21 +215,63 @@ The listing is "Sol Hanoi" and still carries Sol Pizza's reviews.
       Analytics hit, `/g/collect`, showed in either. On a PC with a blocker, this list can't
       be checked from the browser alone.)
 
-### 10. The phone, the messages and the newsletter
+### 10. The phone, the messages, the newsletter and the applications
 
 Groups of eight or more and private dinners book with us, not online: the Reservations
 page sends them to Contact us (`/booking/#contact`), which gives Zalo, WhatsApp, Messenger,
-the email address and Instagram beside the number. The newsletter button writes an email
-to hello@sol.pizza (`ENQUIRIES` in `build/gen.py`), its subject always `Newsletter`.
+the email address and Instagram beside the number. The newsletter is a form since December
+2026: it saves each address to the email list, which the team reads at
+`sol.pizza/newsletter-list/` (README.md, "The newsletter"). It tells people to write to
+hello@sol.pizza (`ENQUIRIES` in `build/gen.py`) to stop, or if the form didn't save.
 
 - [ ] Decide who answers the hotline and the messages, and when. The site promises no
       reply time.
-- [ ] In Gmail, a filter for the newsletter, so nothing waits: **Subject** `Newsletter`
-      (label "Newsletter"). The filter this list used to ask for, **Subject**
+- [ ] The email list's database and its password (README-DEPLOY.md, "What people send
+      us"): `sol-people` made and bound, `npx wrangler secret put NEWSLETTER_PASSWORD`
+      run. Then its production test, in the same section: one real sign-up, taken off
+      again.
+- [ ] Decide who holds that password: the people who send Sol's emails, and nobody else.
+      It isn't the staff password.
+- [ ] Everyone who asked by email before the form (the button used to open an email with
+      the subject `Newsletter`): on `sol.pizza/newsletter-list/`, paste their addresses,
+      choose the language to write to them in, and press **Add to the list**. Keep their
+      emails: they are the record that they asked.
+- [ ] In Gmail, keep a label for the newsletter, **Subject** `Newsletter`: a guest without
+      JavaScript is still told to write, and that email has this subject. Add them to the
+      list. A request to stop has no such subject: it comes as a reply to a newsletter, or
+      as an email of the guest's own, under any subject or none. So whoever reads hello@
+      looks for those every day, takes the person off the list the same day and sends them
+      the one confirmation. The filter this list used to ask for, **Subject**
       `"Private dining —"`, no longer applies: delete it if it was made.
-- [ ] Newsletter: keep the addresses in one place (a Google Contacts label, or a sheet),
-      with the date each asked. When you choose a newsletter tool, import them, and
-      honour every "please take me off".
+- [ ] Before the first email goes out: choose the tool that sends it (it takes the list's
+      CSV), and go through what each email must carry (README.md, "The newsletter": `[QC]`
+      in the subject, who we are, how to stop, the confirmation, the records) with the
+      lawyer (section 15).
+
+Applying for a job is a form too since December 2026, in a window on each open role's
+page; the team reads the applications at `sol.pizza/applications/` (README.md, "Jobs").
+Email still works: jobs@sol.pizza, and careers@ for the role that uses it.
+
+- [ ] The bucket for the CVs, the applications' password and the webhook for the line in
+      Google Chat (README-DEPLOY.md, "What people send us"): `sol-cvs` made and bound,
+      `npx wrangler secret put APPLICATIONS_PASSWORD` and `APPLICATIONS_WEBHOOK_URL` run.
+      Then the production test in the same section: one real application, deleted again.
+- [ ] Decide who holds that password. The applicants' notice names who may see an
+      application: "the General Director and, where relevant to the role, the manager of
+      the venue you applied to. Nobody else." Give it to them only, or have the lawyer
+      change that line first. And which Chat space gets the line about a new application:
+      one with only those people.
+- [ ] Decide who presses **This role is filled**, the day a role is filled or withdrawn:
+      the site then deletes that role's applications 29 days later at the most, as the
+      applicants' notice promises. It covers the applications that are there: for any
+      that come in afterwards, press it again. For someone we hire, copy their
+      application to their employment record first (README-DEPLOY.md, "Deleting
+      applications").
+- [ ] Applications still arrive by email and through Meta's forms. The site deletes only
+      what came through its own form: deleting the others within 30 days of a role being
+      filled is still done by hand, as before.
+- [ ] Job ads: link them to the form itself, `https://sol.pizza/vi/jobs/<slug>/#apply` (or
+      without `/vi` for English).
 
 ### 11. Search
 
@@ -243,12 +291,28 @@ to hello@sol.pizza (`ENQUIRIES` in `build/gen.py`), its subject always `Newslett
 ### 12. Analytics
 
 - [ ] GA4 (`G-SLBWDVH550`): **Admin** → **Events**: mark `book_click`, `call_click`,
-      `zalo_click`, `whatsapp_click`, `messenger_click`, `directions_click` and
-      `newsletter_signup` as key events (they appear after the first visitor who says yes).
+      `zalo_click`, `whatsapp_click`, `messenger_click`, `directions_click`,
+      `newsletter_signup` and `application_sent` as key events (they appear after the first
+      visitor who says yes).
 - [ ] GA4: **Admin** → **Data retention**: 14 months, unless the lawyer says shorter.
+- [ ] **Before the two forms go live**: Meta Events Manager → the pixel → **Settings** →
+      **Automatic advanced matching**: off. With it on, Meta's own script reads the boxes
+      of a form (an email address, a name, a phone number) and sends them, hashed, with
+      the pixel's events. The site promises that nothing typed goes to analytics, and its
+      own code sends none of it: this switch is the one thing it can't see. The same for
+      Google: in GA4, **Admin** → **Data collection and modification** → **Data
+      collection**, leave **User-provided data collection** off.
 - [ ] Meta Events Manager (pixel `856214124247013`): the site sends `BookClick`
       (custom), `Contact`, `FindLocation`, `ViewContent` and `Lead`, only after a yes to
-      Advertising; build custom conversions from them.
+      Advertising; build custom conversions from them. `Lead` is two things, told apart
+      by `content_category`. `Newsletter` is a sign-up saved. `Job application`, with the
+      role as `content_name`, is an application saved by the form, and also a click on an
+      applications address: in a description, in the window's "that didn't go through…
+      or email jobs@sol.pizza", or on a button that is still an email. Meta can't tell
+      those apart, so one applicant can count twice, and a click with no application
+      counts as one. For saved applications alone, count GA4's `application_sent`. Meta's ads can
+      only optimise for a Meta event, and this is the one they have. Since the form,
+      pressing Apply no longer sends a Lead by itself, so expect fewer.
 - [ ] Both count only visitors who said yes: expect lower numbers than before the banner.
 
 ### 13. Workers Builds
@@ -315,6 +379,55 @@ Drafts waiting in the full preview, each marked "Draft": `/privacy/guests/` and
       toilets). Once approved, delete its line in `WAITING` (`build/gen.py`) and merge: it
       goes live, and into the footer.
 - [ ] When the guest notice joins `/privacy/`: link it from the newsletter sign-up.
+- [ ] **Ask the lawyer about the line under the email box**, which is all a guest reads
+      before signing up, until the guests' notice is public: "By signing up, you agree
+      that Sol (Aurelian Company Limited) may email you this news. To stop, write to
+      hello@sol.pizza." / "Khi đăng ký, bạn đồng ý để Sol (Công ty TNHH Aurelian) gửi cho
+      bạn những tin này qua email. Muốn ngừng nhận tin, hãy viết cho chúng tôi qua
+      hello@sol.pizza." Over it: "Events, new dishes and the next Eclipse, by email, now
+      and then." The form sends no email to confirm the address, so anyone can type
+      anyone's: ask whether the list's record (the address, the language, the page and
+      the time) shows consent well enough.
+- [ ] **The guests' notice, as changed on 23 December 2026** (still a draft): what the
+      list keeps (the address, the page's language, the page, the day and time), that a
+      record of signing up and leaving stays for a year, that Cloudflare stores the list,
+      and that the address of the connection a sign-up came from is kept for a day.
+      Cloudflare's own logs also keep each visitor's connection address for up to seven
+      days, wherever the Worker runs: every page but careers, and both forms. Ask whether
+      the notice should say so.
+- [ ] **Ask the lawyer about Cloudflare abroad.** The email list and the applications,
+      CVs included, are kept with Cloudflare, on servers that may be outside Vietnam. As
+      we read the Law on Personal Data Protection (91/2025/QH15, Article 20) and Decree
+      356/2025 (Article 17), data kept on a foreign provider's cloud counts as sent
+      abroad, which calls for a transfer impact assessment filed within 60 days of the
+      first transfer. The law's allowance for small companies (Article 38) names Articles
+      21, 22 and 33(2), not Article 20. Ask whether Aurelian must file one for the two
+      lists, or is exempt as a small company.
+- [ ] **The applicants' notice, as changed on 23 December 2026** (`/privacy/`, both
+      languages): a new first row in "What we collect" for the form on our careers pages;
+      a paragraph saying Cloudflare stores what the form sends, on servers that may be
+      outside Vietnam; "tell us, or tick the box in the form," for keeping details 12
+      months; and the date. Send it to the lawyer as it stands. One thing it doesn't say:
+      the form also keeps the address of the connection an application came from, with
+      the time, for a day at the most (the limit per connection), and Cloudflare's own
+      logs keep it for up to seven days. Ask whether the notice should say so.
+- [ ] **Ask the lawyer about one line the notice still has**: "If you would rather not
+      have your data leave Vietnam, email us directly at jobs@sol.pizza instead of using
+      the form." It was written about Meta's forms. jobs@sol.pizza is a Google Workspace
+      mailbox, so an email to it leaves Vietnam as well, and the site's own form is now
+      kept with Cloudflare: ask what the line should say, or whether it should go.
+- [ ] **Ask the lawyer about deleting.** The site deletes an application 29 days after
+      **This role is filled** is pressed (the notice says within 30 days of the role
+      being filled or withdrawn), and at 12 months at the latest, CV included. Two things
+      to ask: Cloudflare can still restore a deleted row for up to 30 days after that (its
+      database's history; the CV can't be restored), and whether that sits within the
+      promise; and whether the tick box, "Keep my details for 12 months, in case another
+      role opens.", not ticked at first, is consent enough to keep them that long.
+- [ ] **Ask the lawyer before the first newsletter email.** What each one needs under
+      Decree 91/2020 is in README.md, "The newsletter". Two things to settle: the decree
+      asks for three ways to stop in every email (by email, by phone, and on a web page or
+      a social network), and the site has only the first two; and a decree to replace it
+      was put out as a draft in September 2026, to apply from 1 January 2027.
 - [ ] **Ask the lawyer about the "Cookies" part of the applicant privacy notice.** It was
       written before the cookie banner: it says the Meta Pixel and Google Analytics "set
       cookies in your browser" on the careers pages, and that you can block them in your

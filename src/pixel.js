@@ -9,6 +9,11 @@
      ExpandJD     — someone opened the full job description
      Lead         — someone clicked through to email us
 
+   An application sent through the form on a role's page is a Lead too, of the
+   same shape. That one is sent by site.js (application_sent), once the
+   application is saved: opening the form's window is not a Lead, and the Apply
+   buttons that open it are no longer links to an email.
+
    Pixel ID lives in the inline snippet in each page's <head>, not here.
    ========================================================================== */
 
@@ -54,13 +59,16 @@
 
   // --- Lead ---------------------------------------------------------------
   // A click on any mailto link to an applications inbox: jobs@, or careers@ for
-  // the Restaurant Supervisor. Deliberately NOT fired on the "Apply for this
-  // role" button, which only scrolls down the page.
+  // the Restaurant Supervisor. Deliberately NOT fired on a button that only
+  // opens the application form (its href is #apply): that Lead goes when the
+  // form is saved. Nor on the address in what the form says once it is saved
+  // ("your CV didn't upload: please email it to..."): that application has
+  // had its Lead.
   document.addEventListener("click", function (e) {
     var a = e.target && e.target.closest
       ? e.target.closest('a[href^="mailto:jobs@sol.pizza"], a[href^="mailto:careers@sol.pizza"]')
       : null;
-    if (!a) return;
+    if (!a || a.closest(".apply-done")) return;
     fbq("track", "Lead", {
       content_name: role || "Careers index",
       content_category: "Job application"

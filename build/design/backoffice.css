@@ -3,9 +3,11 @@
    pages use the kitchen's shell and its form parts (.dough-box, .dough-field,
    .dough-seg, .dough-warn, .dough-nav, .log-entry…); this adds what the kitchen
    doesn't have: the home page's tiles, the purchase request's suggestions, item
-   rows and message, and the recent requests. The kitchen's rules hold: white
-   boxes with a 1px red rule and hard corners, lining figures, one column on phones.
-   Guest pages and the kitchen's pages never load this file. */
+   rows and message, the recent requests, and the two pages for what people send us
+   (/newsletter-list/ and /applications/, which have the same shell, each behind a
+   password of its own). The kitchen's rules hold: white boxes with a 1px red rule and
+   hard corners, lining figures, one column on phones. Guest pages and the kitchen's
+   pages never load this file. */
 
 /* the home page: a tile per tool */
 .office-tiles { display: grid; gap: 16px; max-width: 900px; margin: 40px auto 0; }
@@ -134,6 +136,64 @@
 .office-entry > .dough-warn { margin-top: 10px; }
 .office-items { overflow-wrap: anywhere; }
 .office-items li + li { margin-top: 4px; }
+
+/* the email list (build_news_list() in gen.py; newsletter-list.js): how many are on it
+   and the CSV, the box to take addresses off or add them with what happened to each,
+   then the latest, a card each. One column, like the purchase request. An address is
+   as long as its owner made it: it breaks where it must, and never widens a phone. */
+.news-count { max-width: 640px; margin: 28px auto 0; text-align: center; }
+.news-total { font-size: var(--fs-lead); line-height: 1.35; font-variant-numeric: lining-nums; }
+.news-count .log-tools { margin-top: 14px; }
+/* (the link to the CSV takes two lines on a phone: underline each line, not the box) */
+.news-count .link-sc {
+  border-bottom: 0; padding-bottom: 0;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px;
+}
+.news-change .dough-notes { margin-top: 16px; }
+.news-change .news-lang { margin-top: 30px; }
+.news-change .news-lang + .dough-actions { margin-top: 16px; }
+.news-results { margin-top: 30px; }
+.news-results:focus { outline: none; }
+.news-result + .news-result { margin-top: 16px; }
+.news-result .office-items { margin-top: 4px; }
+.news-latest { max-width: 760px; margin: 56px auto 0; }
+.news-latest .log-list { margin-top: 4px; }
+.news-entry .log-batch { overflow-wrap: anywhere; }
+
+/* the applications (build_applications() in gen.py; applications-list.js): how many
+   wait for a reply, the choice of role with "This role is filled" under it, then a card
+   for each application, like a recent request's: the name where the ref is, whether it
+   has been replied to at its right (in words; the red edge marks the ones that wait),
+   and under its facts Replied, a button that stays pressed, and Delete. What someone
+   typed can be any length: it breaks where it must and keeps its own line breaks. */
+.app-tools { max-width: 640px; margin: 28px auto 0; }
+.app-waiting { text-align: center; font-size: var(--fs-lead); line-height: 1.35; font-variant-numeric: lining-nums; }
+.app-tools > .dough-field { margin-top: 20px; }
+.app-filled { margin-top: 14px; }
+.app-filled > .dough-hint { margin-top: 0; }
+.app-filled > .dough-hint + .dough-hint { margin-top: 8px; }
+.app-filled .dough-actions { margin-top: 12px; }
+.app-entry .log-head { grid-template-columns: minmax(0, 1fr) auto; }
+.app-entry .log-batch { white-space: normal; overflow-wrap: anywhere; }
+.app-entry .log-facts dd { min-width: 0; overflow-wrap: anywhere; }
+.app-entry .log-facts a { color: var(--sol-red); border-bottom: 1px solid currentColor; }
+.app-entry.is-waiting { box-shadow: inset 3px 0 0 var(--sol-red); }
+.app-entry.is-waiting .office-status { color: var(--sol-red); }
+.app-question { display: block; margin-bottom: 4px; color: var(--ink-muted); }
+.app-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-top: 16px; }
+.app-actions .log-delete { margin-top: 0; }
+.app-replied[aria-pressed="true"] { background: var(--sol-red); border-color: var(--sol-red); color: var(--ink-on-brand); }
+/* Filled is what pressed looks like here, so the pointer over one that isn't pressed
+   doesn't fill it (on a phone that look stays after a tap, pressed or not) */
+.app-replied:not([aria-pressed="true"]):hover { background: none; color: var(--sol-red); }
+/* While one change is on its way the others can't be made, and their buttons show it */
+.app-replied:disabled, .app-filled .btn:disabled { opacity: .5; cursor: default; }
+/* A button that didn't work says so in the page's status line, which is at the top. It
+   stays in view as the list scrolls: a press on the fortieth card would otherwise be
+   answered twenty screens up, out of sight. */
+.page-applications .log-states { position: sticky; top: 0; z-index: 2; max-width: none; margin-top: 14px; padding: 10px 0; background: var(--surface); }
+/* (the band is as wide as the page, so a card passes under it whole; its line keeps the width it had) */
+.page-applications .log-states > * { max-width: 640px; margin: 0 auto; }
 
 @media (max-width: 760.98px) {
   /* four links don't fit a phone's line: they wrap, spaced rather than dotted */

@@ -10,19 +10,36 @@
        and sends its purchase requests to Google Chat (worker/backoffice.js;
        README-DEPLOY.md, "The back office: purchase requests");
      - keeps the main site behind the site password while the secret SITE_PASSWORD
-       is set (README-DEPLOY.md, "The site password").
-   These are the sections below (KITCHEN, OFFICE, SITE), each with its own password,
-   cookie, pages and API, so one password never opens another. Signed in = the
-   section's cookie (sol_dough, sol_office, sol_site): an expiry and an HMAC of it
-   keyed with that password, so changing a password signs every phone out of its
-   section. With no password set (a Preview, unless it's given one), the kitchen and
-   the back office stay locked and say so, and the main site is simply open: that
+       is set (README-DEPLOY.md, "The site password");
+     - takes the sign-ups for the email list from the form in every footer, from
+       everyone, with or without the site password (POST /api/newsletter), keeps the
+       list in a database of its own (the PEOPLE_DB binding) and shows it at
+       /newsletter-list/, behind the secret NEWSLETTER_PASSWORD (worker/newsletter.js;
+       README-DEPLOY.md, "What people send us");
+     - takes job applications the same way (POST /api/apply, then the CV by itself,
+       PUT /api/apply/<ref>/cv, into the bucket CVS), keeps them in that database and
+       shows them at /applications/, behind the secret APPLICATIONS_PASSWORD
+       (worker/applications.js);
+     - every night, deletes what that database has promised to delete (scheduled(),
+       below).
+   These are the sections below (KITCHEN, OFFICE, NEWS, HIRING, SITE), each with its
+   own password, cookie, pages and API, and the name of its database, so one password
+   never opens another.
+   Signed in = the section's cookie (sol_dough, sol_office, sol_news, sol_hiring,
+   sol_site): an expiry and an HMAC of it keyed with that password, so changing a
+   password signs every phone out of its section. With no password set (a Preview,
+   unless it's given one), the kitchen, the back office, the email list and the
+   applications stay locked and say so, and the main site is simply open: that
    password is its switch. With no database the calculator works but the log says it
-   isn't set up, and the back office says the same.
+   isn't set up, and so does the back office; the email list and the applications,
+   whose pages are nothing without theirs, can't be signed in to until it is bound.
    Anything else that reaches the Worker goes to the static site, which shows the
    page or the 404 page. */
 
+import * as applications from './applications.js';
 import * as backoffice from './backoffice.js';
+import * as newsletter from './newsletter.js';
+import { brief, connection } from './guard.js';
 
 const SESSION_DAYS = 30;
 const PAGE = 50;                        // log entries per page
@@ -39,42 +56,78 @@ const SECURITY = {
 };
 const PRIVATE = { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' };
 
-// The two places behind a password. The HMAC keys start with the section's key, so
+// The places behind a password. The HMAC keys start with the section's key, so
 // the kitchen's are what they have always been and every phone stays signed in.
+// db: the binding of the database the section keeps its tables in, its sign-in limit
+// included. The kitchen's holds the back office's and the main site's too; what people
+// send us has one of its own (PEOPLE_DB), so restoring the dough log can't bring back
+// someone who asked to be taken off a list.
 const KITCHEN = {
   password: 'DOUGH_PASSWORD', cookie: 'sol_dough', key: 'sol-dough', failures: 'dough_login_failures',
-  home: '/dough/', login: '/dough/login/', api: '/api/dough/',
+  home: '/dough/', login: '/dough/login/', api: '/api/dough/', db: 'DOUGH_DB',
   next: /^\/dough\/[\w\-./?=&%]*$/,     // where signing in may lead
   redirects: {},                         // its redirects' headers, as they have always been
 };
 const OFFICE = {
   password: 'BACKOFFICE_PASSWORD', cookie: 'sol_office', key: 'sol-office', failures: 'backoffice_login_failures',
-  home: '/backoffice/', login: '/backoffice/login/', api: '/api/backoffice/',
+  home: '/backoffice/', login: '/backoffice/login/', api: '/api/backoffice/', db: 'DOUGH_DB',
   next: /^\/backoffice\/[\w\-./?=&%]*$/,
   redirects: SECURITY,                   // the security headers go on its redirects too
+};
+// The email list: not the staff password, which everyone who orders supplies has.
+// needs: there is no signing in until its database is bound as well. Its pages show
+// nothing without it, and its wrong tries are counted there: a password set before the
+// database could be guessed at with no limit.
+const NEWS = {
+  password: 'NEWSLETTER_PASSWORD', cookie: 'sol_news', key: 'sol-news', failures: 'newsletter_login_failures',
+  home: '/newsletter-list/', login: '/newsletter-list/login/', api: '/api/newsletter-list/', db: 'PEOPLE_DB', needs: true,
+  next: /^\/newsletter-list\/[\w\-./?=&%]*$/,
+  redirects: SECURITY,
+};
+// The applications: a password of its own again, for the people who hire
+const HIRING = {
+  password: 'APPLICATIONS_PASSWORD', cookie: 'sol_hiring', key: 'sol-hiring', failures: 'applications_login_failures',
+  home: '/applications/', login: '/applications/login/', api: '/api/applications/', db: 'PEOPLE_DB', needs: true,
+  next: /^\/applications\/[\w\-./?=&%]*$/,
+  redirects: SECURITY,
 };
 // The main site, in each language: one password and one cookie, a sign-in page each
 const SITE = {
   password: 'SITE_PASSWORD', cookie: 'sol_site', key: 'sol-site', failures: 'site_login_failures',
-  home: '/', login: '/login/', api: '/api/site/',
+  home: '/', login: '/login/', api: '/api/site/', db: 'DOUGH_DB',
   next: /^\/(?!\/|api\/)[\w\-./?=&%]*$/,  // any page of this site, never //another.site or the API
   redirects: SECURITY,
 };
 const SITE_VI = { ...SITE, home: '/vi/', login: '/vi/login/', api: '/api/site-vi/' };
 
+// What people send us, and the pages where the team reads it: an error on one of
+// these addresses is logged by its kind alone (guard.js, brief()), since an error's own
+// sentence can quote what it was given, and nothing a person typed goes in a log.
+const PEOPLE = /^\/(api\/(newsletter(-list)?|apply|applications)|newsletter-list|applications)(\/|$)/;
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname;
     try {
-      if (path.startsWith('/api/')) return await api(request, env, url);
+      if (path.startsWith('/api/')) return await api(request, env, url, ctx);
       if (path === '/dough' || path.startsWith('/dough/')) return await pages(KITCHEN, request, env, url);
       if (path === '/backoffice' || path.startsWith('/backoffice/')) return await pages(OFFICE, request, env, url);
+      if (path === '/newsletter-list' || path.startsWith('/newsletter-list/')) return await pages(NEWS, request, env, url);
+      if (path === '/applications' || path.startsWith('/applications/')) return await pages(HIRING, request, env, url);
       return await mainSite(request, env, url);
     } catch (err) {
-      console.error(err);
+      // (the start of the address only: /api/apply, /applications. What follows it can be anything)
+      if (PEOPLE.test(path)) console.error('error at ' + path.split('/').slice(0, path.startsWith('/api/') ? 3 : 2).join('/') + ': ' + brief(err));
+      else console.error(err);
       return json({ error: 'server' }, 500);
     }
+  },
+
+  // The nightly tidy (wrangler.jsonc, triggers: 20:00 UTC, which is 03:00 in Hanoi).
+  // Cloudflare waits for it to finish; a Preview is never sent one.
+  async scheduled(controller, env) {
+    await nightly(env);
   },
 };
 
@@ -126,6 +179,12 @@ function cookie(s, value, maxAge) {
   return `${s.cookie}=${value}; Path=/; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Lax`;
 }
 
+// Can this section be signed in to on this copy of the site? With its password set,
+// and its database bound where it needs one (needs, above).
+function setUp(s, env) {
+  return !!env[s.password] && (!s.needs || !!env[s.db]);
+}
+
 async function signedIn(s, request, env) {
   if (!env[s.password]) return false;
   const m = new RegExp(`(?:^|;\\s*)${s.cookie}=(\\d+)\\.([0-9a-f]{64})(?:;|$)`).exec(request.headers.get('Cookie') || '');
@@ -165,7 +224,7 @@ async function pages(s, request, env, url) {
   const next = safeNext(s, url.searchParams.get('next'));
   if (isLogin(s, path)) {
     if (await signedIn(s, request, env)) return redirect(next, s.redirects);
-    const flag = !env[s.password] ? 'off' : ['wrong', 'wait'].find((f) => url.searchParams.has(f));
+    const flag = !setUp(s, env) ? 'off' : ['wrong', 'wait'].find((f) => url.searchParams.has(f));
     let rewriter = new HTMLRewriter().on('input[name="next"]', {
       element(el) { el.setAttribute('value', next); },
     });
@@ -179,10 +238,24 @@ async function pages(s, request, env, url) {
 }
 
 /* The API -------------------------------------------------------------------- */
-async function api(request, env, url) {
+async function api(request, env, url, ctx) {
   const path = url.pathname;
   const method = request.method;
-  const s = [KITCHEN, OFFICE, SITE, SITE_VI].find((x) => path.startsWith(x.api));
+  // The forms everyone may send, before any section is picked: they ask for no
+  // sign-in, not even the site password's, as the careers pages they are on are open
+  // without one
+  if (path === '/api/newsletter') return form(await newsletter.signUp(request, url, await people(env)), 'POST');
+  // (what may finish after the answer has gone: the line for Google Chat, which the
+  // applicant isn't kept waiting for, and a CV on its way into the bucket, whose phone
+  // may have gone)
+  const later = (promise) => (ctx && ctx.waitUntil ? ctx.waitUntil(promise) : promise);
+  if (path === '/api/apply') return form(await applications.apply(request, env, url, await people(env), later), 'POST');
+  const file = /^\/api\/apply\/([^/]+)\/cv$/.exec(path);
+  if (file) {
+    if (!applications.REF.test(file[1])) return json({ error: 'not found' }, 404);
+    return form(await applications.cv(request, env, url, await people(env), file[1], later), 'PUT');
+  }
+  const s = [KITCHEN, OFFICE, NEWS, HIRING, SITE, SITE_VI].find((x) => path.startsWith(x.api));
   if (!s) return json({ error: 'not found' }, 404);
   if (path === s.api + 'login') return login(s, request, env);
   if (path === s.api + 'logout') return redirect(s.login, { ...s.redirects, 'Set-Cookie': cookie(s, '', 0) });
@@ -191,9 +264,11 @@ async function api(request, env, url) {
   // Changes come from the section's own pages only
   const origin = request.headers.get('Origin');
   if (method !== 'GET' && method !== 'HEAD' && origin && origin !== url.origin) return json({ error: 'forbidden' }, 403);
-  if (!env.DOUGH_DB) return json({ error: 'no database' }, 503);
-  const db = await database(env, tables(s));
+  if (!env[s.db]) return json({ error: 'no database' }, 503);
+  const db = await database(env, s);
   if (s === OFFICE) return office(request, env, url, db);
+  if (s === NEWS) return news(request, url, db);
+  if (s === HIRING) return hiring(request, env, url, db);
 
   if (path === '/api/dough/log' && method === 'GET') return list(db, url);
   if (path === '/api/dough/log' && method === 'POST') return add(db, request);
@@ -210,24 +285,25 @@ async function login(s, request, env) {
   if (request.method !== 'POST') return redirect(s.login, s.redirects);
   const form = await request.formData();
   const next = safeNext(s, form.get('next'));
-  if (!env[s.password]) return redirect(loginUrl(s, next, 'off'), s.redirects);
-  const db = env.DOUGH_DB ? await database(env, tables(s)) : null;
-  const ip = request.headers.get('CF-Connecting-IP') || 'local';
+  if (!setUp(s, env)) return redirect(loginUrl(s, next, 'off'), s.redirects);
+  const db = env[s.db] ? await database(env, s) : null;
+  // The connection as the forms' limit names it (guard.js): an IPv6 address by its /64,
+  // since one phone can take any address in it and start counting afresh with each
+  const ip = connection(request);
   const now = Math.floor(Date.now() / 1000);
   if (db) {
-    const row = await db.prepare(`SELECT COUNT(*) AS n FROM ${s.failures} WHERE ip = ? AND at > ?`)
-      .bind(ip, now - TRIES_WINDOW).first();
-    if (row.n >= MAX_TRIES) return redirect(loginUrl(s, next, 'wait'), s.redirects);
+    // The try is noted before the password is looked at, by one statement that counts
+    // the last 15 minutes' tries and notes this one only if there is room: counted and
+    // noted apart, tries sent at the same moment would all get through. A right
+    // password takes the connection's notes away again, its own included.
+    const [noted] = await db.batch([
+      db.prepare(`INSERT INTO ${s.failures} (ip, at) SELECT ?1, ?2
+          WHERE (SELECT COUNT(*) FROM ${s.failures} WHERE ip = ?1 AND at > ?3) < ?4`).bind(ip, now, now - TRIES_WINDOW, MAX_TRIES),
+      db.prepare(`DELETE FROM ${s.failures} WHERE at < ?`).bind(now - 86400),
+    ]);
+    if (!noted.meta.changes) return redirect(loginUrl(s, next, 'wait'), s.redirects);
   }
-  if (!(await rightPassword(s, String(form.get('password') || ''), env))) {
-    if (db) {
-      await db.batch([
-        db.prepare(`INSERT INTO ${s.failures} (ip, at) VALUES (?, ?)`).bind(ip, now),
-        db.prepare(`DELETE FROM ${s.failures} WHERE at < ?`).bind(now - 86400),
-      ]);
-    }
-    return redirect(loginUrl(s, next, 'wrong'), s.redirects);
-  }
+  if (!(await rightPassword(s, String(form.get('password') || ''), env))) return redirect(loginUrl(s, next, 'wrong'), s.redirects);
   if (db) await db.prepare(`DELETE FROM ${s.failures} WHERE ip = ?`).bind(ip).run();
   const maxAge = SESSION_DAYS * 86400;
   return redirect(next, { ...s.redirects, 'Set-Cookie': cookie(s, await session(s, env, now + maxAge), maxAge) });
@@ -248,6 +324,108 @@ async function office(request, env, url, db) {
     return json(out, status);
   }
   return json({ error: 'not found' }, 404);
+}
+
+/* What people send us: the email list and the applications ------------------- */
+// The answer to a form anyone may send: what the form's own file decided, and for a
+// request made the wrong way, the way it takes.
+function form([status, out], method) {
+  return status === 405 ? withHeaders(json(out, status), { Allow: method }) : json(out, status);
+}
+
+// The database for what people send us, with both forms' tables made, or null where
+// there is none (a Preview): the forms then make a dry run, or say they aren't set up
+// (guard.js).
+async function people(env) {
+  if (!env[NEWS.db]) return null;
+  await database(env, NEWS);
+  return database(env, HIRING);
+}
+
+// What /newsletter-list/ asks for; the work is in worker/newsletter.js.
+async function news(request, url, db) {
+  const path = url.pathname;
+  const method = request.method;
+  if (path === '/api/newsletter-list/list' && method === 'GET') return json(await newsletter.list(db));
+  if (path === '/api/newsletter-list/list.csv' && method === 'GET') {
+    const { name, text } = await newsletter.csv(db);
+    return new Response(text, {
+      headers: {
+        'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="${name}"`,
+        ...SECURITY, ...PRIVATE,
+      },
+    });
+  }
+  if (path === '/api/newsletter-list/change' && method === 'POST') {
+    const [status, out] = await newsletter.change(request, db);
+    return json(out, status);
+  }
+  return json({ error: 'not found' }, 404);
+}
+
+// What /applications/ asks for; the work is in worker/applications.js.
+async function hiring(request, env, url, db) {
+  const path = url.pathname;
+  const method = request.method;
+  if (path === '/api/applications/list' && method === 'GET') return json(await applications.list(db, url));
+  if (path === '/api/applications/filled' && method === 'POST') return json(...swap(await applications.filled(request, db)));
+  const one = /^\/api\/applications\/(\d{1,12})(\/cv|\/replied)?$/.exec(path);
+  if (!one) return json({ error: 'not found' }, 404);
+  const id = Number(one[1]);
+  if (!one[2] && method === 'DELETE') return json(...swap(await applications.remove(env, db, id)));
+  if (one[2] === '/replied' && method === 'POST') return json(...swap(await applications.replied(request, db, id)));
+  if (one[2] === '/cv' && method === 'GET') {
+    // The CV, to keep, never to open in the page: a download, under our own word for
+    // what it is (nosniff is in SECURITY), and never cached
+    const cv = await applications.download(env, db, id);
+    if (!cv) return json({ error: 'not found' }, 404);
+    return new Response(cv.body, {
+      headers: { 'Content-Type': cv.type, 'Content-Disposition': `attachment; filename="${cv.name}"`, ...SECURITY, ...PRIVATE },
+    });
+  }
+  return json({ error: 'not found' }, 404);
+}
+
+// [status, answer], as the forms' files give it, the way json() takes it
+function swap([status, out]) {
+  return [out, status];
+}
+
+/* Every night ---------------------------------------------------------------- */
+// What the database for what people send us has promised to delete: the applications
+// whose day has come, each with its CV; any CV left with no application; the rows of
+// those who left the email list over a year ago; and everything the forms' limits
+// kept, so a connection's address is never kept longer than a day. Each of the two by
+// itself, so a bucket that can't be reached one night doesn't keep the email list from
+// being tidied. The log gets how many went, never who. A night that couldn't do all of
+// it ends in an error, so Cloudflare records the run as failed (Workers → sol-pizza →
+// Settings → Trigger Events), and not as a good night: the error is our own words and
+// the failure's kind (brief()), nothing a person typed.
+async function nightly(env) {
+  let db;
+  try {
+    db = await people(env);
+  } catch (err) {
+    console.error('nightly: ' + brief(err));
+    throw new Error('nightly: ' + brief(err));
+  }
+  if (!db) return;
+  const now = Date.now(), undone = [];
+  try {
+    const gone = await applications.tidy(env, db, now);
+    console.log(`nightly: ${gone.rows} applications deleted, ${gone.files} with a CV; ${gone.orphans} CVs with no application deleted`);
+    if (gone.held) undone.push(`${gone.held} applications are due but have a CV, and there is no bucket (CVS) to delete it from`);
+  } catch (err) {
+    undone.push('the applications: ' + brief(err));
+  }
+  try {
+    const left = await newsletter.tidy(db, now);
+    console.log(`nightly: ${left} email-list rows deleted, a year after leaving`);
+  } catch (err) {
+    undone.push('the email list: ' + brief(err));
+  }
+  for (const what of undone) console.error('nightly: ' + what);
+  if (undone.length) throw new Error('nightly: ' + undone.join('; '));
 }
 
 /* The log in D1 -------------------------------------------------------------- */
@@ -282,18 +460,22 @@ const ready = new Map();                // each section's tables, once they're m
 
 function tables(s) {
   if (s === OFFICE) return backoffice.SCHEMA;
+  if (s === NEWS) return newsletter.SCHEMA;
+  if (s === HIRING) return applications.SCHEMA;
   return s.cookie === SITE.cookie ? SITE_SCHEMA : SCHEMA;
 }
 
-async function database(env, schema) {
+// A section's database (s.db names its binding), with the section's tables made
+async function database(env, s) {
+  const schema = tables(s), db = env[s.db];
   if (!ready.has(schema)) {
-    ready.set(schema, env.DOUGH_DB.batch(schema.map((sql) => env.DOUGH_DB.prepare(sql))).catch((err) => {
+    ready.set(schema, db.batch(schema.map((sql) => db.prepare(sql))).catch((err) => {
       ready.delete(schema);
       throw err;
     }));
   }
   await ready.get(schema);
-  return env.DOUGH_DB;
+  return db;
 }
 
 function entry(row) {

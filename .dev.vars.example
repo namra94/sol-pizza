@@ -1,9 +1,17 @@
 # Secrets for `npx wrangler dev` on your own machine. Copy this file to .dev.vars
-# (git-ignored) to sign in to /dough/ and /backoffice/ locally. Local test values
-# only: the real passwords are set with `npx wrangler secret put DOUGH_PASSWORD`
-# and `npx wrangler secret put BACKOFFICE_PASSWORD` and are never written in the repo.
+# (git-ignored) to sign in to /dough/, /backoffice/, /newsletter-list/ and /applications/
+# locally. Local test values only: the real passwords are set with `npx wrangler secret
+# put DOUGH_PASSWORD` (and BACKOFFICE_PASSWORD, NEWSLETTER_PASSWORD,
+# APPLICATIONS_PASSWORD) and are never written in the repo.
 DOUGH_PASSWORD=local-dough-test
 BACKOFFICE_PASSWORD=local-office-test
+# The pages for what people send us: the email list, /newsletter-list/, and the
+# applications, /applications/ (README-DEPLOY.md, "What people send us"). Locally the two
+# forms save to a database and a bucket of this machine's own, empty at first: nothing
+# reaches the real list or the real applications. APPLICATIONS_WEBHOOK_URL stays out of
+# this file, so nothing sent here is announced in Google Chat.
+NEWSLETTER_PASSWORD=local-news-test
+APPLICATIONS_PASSWORD=local-hiring-test
 # The back office's dry run: purchase requests are kept in the local database but
 # never posted to Google Chat (the page shows the message instead). Never set it on
 # the real site. CHAT_WEBHOOK_URL stays out of this file: README-DEPLOY.md, "The back
