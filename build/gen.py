@@ -2898,8 +2898,9 @@ JOBS_EMAIL = 'jobs@sol.pizza'
 # (apply_dialog(); build/design/apply.js), and the Worker keeps what is sent
 # (worker/applications.js; README.md, "Jobs"). Email stays as the other way. False puts
 # every Apply button back to email alone: no window in any page, the old wording, and
-# the JobPosting's directApply follows it. (Each description's own "Press Apply on this
-# page and fill in the form, or…" is in build/jobs/*.md: change it there by hand.)
+# the JobPosting's directApply follows it. Each description's own "Press Apply on this
+# page and fill in the form, or…" (build/jobs/*.md) is read without those words then
+# (jd_text()).
 APPLY_FORM = True
 # The form's box for a CV (a PDF or a photo, up to 5 MB), which goes into the R2 bucket
 # sol-cvs (the binding CVS in wrangler.jsonc). False while there is no bucket: no CV box,
@@ -3071,8 +3072,25 @@ def jd_html(blocks, link):
     return '\n'.join(out)
 
 
-def read_jd(slug):
+# What each description's How to apply opens with while its page has the form, and what
+# it opened with before (English, Vietnamese). With APPLY_FORM off the build puts the old
+# words back, so the one switch takes the form out of what every page says as well.
+JD_FORM = (('Press **Apply** on this page and fill in the form, or send to', 'Send to'),
+           ('Bấm **Ứng tuyển** trên trang này và điền biểu mẫu, hoặc gửi hồ sơ đến', 'Vui lòng gửi hồ sơ đến'))
+
+
+def jd_text(slug):
+    """build/jobs/<slug>.md as the pages use it: as written, or with APPLY_FORM off, with
+    How to apply's old opening words (JD_FORM)."""
     text = read(os.path.join(HERE, 'jobs', slug + '.md'))
+    if not APPLY_FORM:
+        for with_form, without in JD_FORM:
+            text = text.replace(with_form, without)
+    return text
+
+
+def read_jd(slug):
+    text = jd_text(slug)
     parts = [p for p in re.split(r'(?m)^# ', text) if p.strip()]
     assert len(parts) == 2, 'build/jobs/%s.md: expected an English and a Vietnamese block' % slug
     return parse_jd(parts[0]), parse_jd(parts[1])
@@ -3090,7 +3108,7 @@ def check_jd(r):
     and the subject line How to apply gives (the Apply buttons' own, apply_subject()).
     JOBS_ALLOW_DATE_DRIFT=1 lets the dates differ, to try the closed state."""
     total = [b + s for b, s in zip(r['base'], SERVICE)]
-    texts = read(os.path.join(HERE, 'jobs', r['slug'] + '.md')).split('\n# ', 1)
+    texts = jd_text(r['slug']).split('\n# ', 1)
     openings = str(r['openings']) if r['openings'] else None
     closes, starts = closes_row(role_closes(r)), role_start(r)[0]
     problems, dates = [], []
@@ -3105,6 +3123,13 @@ def check_jd(r):
         if '“%s[%s]”' % (apply_subject(r), name) not in text:
             problems.append('%s: no subject line “%s[%s]”, the one the Apply buttons use'
                             % (lang, apply_subject(r), name))
+        # How to apply names the form while the page has one, and not when APPLY_FORM is
+        # off and every Apply button is an email again (jd_text() sees to that: this
+        # catches a description whose sentence is worded another way)
+        form = 'fill in the form' if lang == 'English' else 'điền biểu mẫu'
+        if APPLY_FORM != (form in text):
+            problems.append('%s: How to apply %s “%s”, and APPLY_FORM is %s'
+                            % (lang, 'says' if form in text else 'doesn’t say', form, 'on' if APPLY_FORM else 'off'))
         bands = ['%s %s' % (band(x), cur) for x in (r['base'], SERVICE, total)]
         if not facts.get(keys[0], '').startswith(bands[0]):
             problems.append('%s facts: pay "%s", data says %s' % (lang, facts.get(keys[0]), bands[0]))

@@ -1676,9 +1676,12 @@ async function main() {
         } else if (ch === '/' && text[i + 1] === '*') {
           i = text.indexOf('*/', i + 2) + 1;
           if (i < 1) break;
-        } else out += ch;
+        } else {
+          if (ch === '}' || ch === ']') out = out.replace(/,\s*$/, '');
+          out += ch;
+        }
       }
-      return JSON.parse(out.replace(/,(\s*[}\]])/g, '$1'));
+      return JSON.parse(out);
     };
     let config = {};
     try {

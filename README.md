@@ -597,8 +597,9 @@ that address opens the window by itself: link ads and messages straight to it
   description's How to apply gives both ways.
 - **Two switches** in `build/gen.py`. `APPLY_FORM = False` puts every Apply button back to
   email alone: no window in any page, "No email app?" under the buttons, the old sentence
-  on `/jobs/`, and `directApply` false in the `JobPosting`. (The descriptions' "Press
-  **Apply** on this page…" is in `build/jobs/*.md`: change it there by hand.)
+  on `/jobs/`, and `directApply` false in the `JobPosting`. The descriptions' "Press
+  **Apply** on this page and fill in the form, or send to…" (`build/jobs/*.md`) is built
+  as "Send to…" again, with nothing to edit by hand.
   `CV_UPLOAD = False` takes the CV box out, and the form then needs the jobs they've done:
   for an account without the bucket (`README-DEPLOY.md`, "What people send us").
 - **The applications** are at `/applications/`, behind a password of its own, for the

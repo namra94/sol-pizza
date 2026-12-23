@@ -1735,6 +1735,7 @@ async function main() {
           }
         }
         if (s.boxShadow !== 'none' || (s.outlineStyle !== 'none' && !e.matches('.gated'))) out.push(name(e) + ' has an outline or a shadow');
+        if (['Top', 'Right', 'Bottom', 'Left'].some(side => drawn(s, side) && s['border' + side + 'Style'] === 'double')) out.push(name(e) + ' has a border drawn double');
         const own = layer(e), filled = s.backgroundImage !== 'none' || !(clear(s.backgroundColor) || s.backgroundColor === paper);
         const sides = drawn(s, 'Left') || drawn(s, 'Right');
         if (/^(img|svg|iframe|input|textarea)$/i.test(e.tagName) || (sides && filled)) { things.push({own, r}); continue; }
@@ -1783,17 +1784,24 @@ async function main() {
     for (const width of applying ? [390, 1280] : []) {
       const {ctx, page} = await visitor({width, height: 900});
       await ctx.addInitScript(consent.store, consent.choice({}, V));
+      await ctx.route('**/api/apply', r => r.fulfill({status: 200, contentType: 'application/json; charset=utf-8', body: '{"ok":true}'}));
       for (const p of ['/jobs/' + applying.slug + '/', '/vi/jobs/' + applying.slug + '/']) {
         await page.goto(base + p + '#apply', {waitUntil: 'load'});
         await page.waitForTimeout(400);
         if (!(await page.evaluate(() => document.querySelector('dialog.apply-window').open))) { found.push(p + ' at ' + width + ': the window did not open'); continue; }
         windows++;
         for (const d of await page.evaluate(doubled)) found.push(p + ' at ' + width + ', the window open: ' + d);
+        // And once it has said the application is in: the thank-you, with its Close button
+        for (const [box, value] of Object.entries({name: 'TEST', phone: '0900 000 000', start: 'Now', answer: 'An answer.', jobs: 'Two years.'})) await page.fill('#apply-' + box, value);
+        await page.click('.apply-window button[type="submit"]');
+        await page.waitForTimeout(400);
+        if (await page.evaluate(() => document.querySelector('.apply-done').hidden)) found.push(p + ' at ' + width + ': the window did not say the application is in');
+        for (const d of await page.evaluate(doubled)) found.push(p + ' at ' + width + ', the window saying it is in: ' + d);
       }
       await ctx.close();
     }
     ok(pages.length > 20 && !found.length, 'no two lines with nothing between them, on ' + pages.length + ' pages at a phone’s width and ' +
-       'a laptop’s, nor in the cookie banner' + (applying ? ', nor with the window for applying open (' + windows + ' of 4)' : '') +
+       'a laptop’s, nor in the cookie banner' + (applying ? ', nor with the window for applying open, as a form and once it has said the application is in (' + windows + ' of 4)' : '') +
        (found.length ? ' (' + found.join('; ') + ')' : ''));
   }
 
