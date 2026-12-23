@@ -41,6 +41,8 @@ The Apply buttons used to open the applicant’s email app, and on a phone that 
 
 Where a role’s applications go to another address (the Restaurant Supervisor’s go to careers@sol.pizza), the two lines above that name jobs@sol.pizza name that address instead.
 
+**Since 24 December the form has no box for a CV**, until the place the CVs are kept is switched on. Until then the box for past jobs reads “Vài dòng về những công việc bạn đã làm”, without “(hoặc đính kèm CV)”; left empty, it gets “Bạn vui lòng điền mục này.” in place of “Bạn vui lòng viết vài dòng, hoặc đính kèm CV.”; and the three lines about the file itself aren’t shown (its box, “CV của bạn chưa tải lên được”, and “CV cần là tệp PDF, JPG hoặc PNG”). All of it is text already in the table: nothing new to check.
+
 ### Email as the other way: /jobs/ and the role pages
 
 | Page | English | Old VI | New VI |
