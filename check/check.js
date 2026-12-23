@@ -5,17 +5,20 @@
 //   2. the back office's message: the purchase request as the Worker writes it for
 //      Google Chat, that nothing a person types makes a mention or a link in it, and
 //      that a failed post never shows the webhook's address (backoffice.js; no browser)
-//   3. the forms that save what people send: the Worker's own code against a real SQLite
-//      database: what it refuses, that signing up twice gets one answer, that no password
-//      opens another section, the nightly deletion, and that nothing typed reaches a log
-//      (forms.js; no browser)
+//   3. the forms that save what people send, the newsletter's and the application form:
+//      the Worker's own code against a real SQLite database: what it refuses, that a
+//      sign-up or an application sent twice is kept once, the CV's size and kind, the
+//      closing time, that no password opens another section, the nightly deletion, that
+//      nothing typed reaches a log or Google Chat, and that wrangler.jsonc binds what the
+//      forms need (forms.js; no browser)
 //   4. behaviour: languages, cookies, header, phone bar, events, the Reservations page
-//      and its booking frame, the newsletter's form, and that no two lines sit together
-//      on any page (behaviour.js)
+//      and its booking frame, the newsletter's form, the window for applying, and that
+//      no two lines sit together on any page (behaviour.js)
 //   5. events: the site built twice more, in a copy, with a test Eclipse edition: the home
 //      page's block and the links to Events come with one that is coming up, and go with
 //      its last night, in the browser at once and from the next build (events.js)
-//   6. accessibility: axe on every page in both languages (axe.js)
+//   6. accessibility: axe on every page in both languages, and on an open role's page
+//      with the window for applying open (axe.js)
 //   with a URL (npm run check -- https://…): behaviour and axe there too,
 //   Lighthouse against the budgets (lighthouse.js), and every photo in
 //   build/media.json loading from R2 and through Cloudflare (media.js)

@@ -3,10 +3,11 @@
    pages use the kitchen's shell and its form parts (.dough-box, .dough-field,
    .dough-seg, .dough-warn, .dough-nav, .log-entry…); this adds what the kitchen
    doesn't have: the home page's tiles, the purchase request's suggestions, item
-   rows and message, the recent requests, and the email list's page (/newsletter-list/,
-   which has the same shell behind a password of its own). The kitchen's rules hold:
-   white boxes with a 1px red rule and hard corners, lining figures, one column on
-   phones. Guest pages and the kitchen's pages never load this file. */
+   rows and message, the recent requests, and the two pages for what people send us
+   (/newsletter-list/ and /applications/, which have the same shell, each behind a
+   password of its own). The kitchen's rules hold: white boxes with a 1px red rule and
+   hard corners, lining figures, one column on phones. Guest pages and the kitchen's
+   pages never load this file. */
 
 /* the home page: a tile per tool */
 .office-tiles { display: grid; gap: 16px; max-width: 900px; margin: 40px auto 0; }
@@ -153,6 +154,29 @@
 .news-latest { max-width: 760px; margin: 56px auto 0; }
 .news-latest .log-list { margin-top: 4px; }
 .news-entry .log-batch { overflow-wrap: anywhere; }
+
+/* the applications (build_applications() in gen.py; applications-list.js): how many
+   wait for a reply, the choice of role with "This role is filled" under it, then a card
+   for each application, like a recent request's: the name where the ref is, whether it
+   has been replied to at its right (in words; the red edge marks the ones that wait),
+   and under its facts Replied, a button that stays pressed, and Delete. What someone
+   typed can be any length: it breaks where it must and keeps its own line breaks. */
+.app-tools { max-width: 640px; margin: 28px auto 0; }
+.app-waiting { text-align: center; font-size: var(--fs-lead); line-height: 1.35; font-variant-numeric: lining-nums; }
+.app-tools > .dough-field { margin-top: 20px; }
+.app-filled { margin-top: 14px; }
+.app-filled > .dough-hint { margin-top: 0; }
+.app-filled .dough-actions { margin-top: 12px; }
+.app-entry .log-head { grid-template-columns: minmax(0, 1fr) auto; }
+.app-entry .log-batch { white-space: normal; overflow-wrap: anywhere; }
+.app-entry .log-facts dd { min-width: 0; overflow-wrap: anywhere; }
+.app-entry .log-facts a { color: var(--sol-red); border-bottom: 1px solid currentColor; }
+.app-entry.is-waiting { box-shadow: inset 3px 0 0 var(--sol-red); }
+.app-entry.is-waiting .office-status { color: var(--sol-red); }
+.app-question { display: block; margin-bottom: 4px; color: var(--ink-muted); }
+.app-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-top: 16px; }
+.app-actions .log-delete { margin-top: 0; }
+.app-replied[aria-pressed="true"] { background: var(--sol-red); border-color: var(--sol-red); color: var(--ink-on-brand); }
 
 @media (max-width: 760.98px) {
   /* four links don't fit a phone's line: they wrap, spaced rather than dotted */

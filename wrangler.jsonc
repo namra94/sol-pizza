@@ -9,14 +9,15 @@
   "account_id": "8c4ec4948dc4732b29398c10fcb2020b",
   "compatibility_date": "2026-09-22",
   // The Worker's own code runs first (run_worker_first below) for the passwords on
-  // /dough/, /backoffice/ and /newsletter-list/, the dough log's API, the purchase
-  // requests' and the email list's, and the site password on the main site while the
-  // secret SITE_PASSWORD is set (README-DEPLOY.md, "The site password"). The addresses
-  // with a ! skip the Worker: the careers pages, the old /careers address and the
-  // applicant privacy notice, in both languages, and the files those pages load. They
-  // stay open with or without the password, served as they are, with _headers and
-  // _redirects. The newsletter's form on them posts to /api/newsletter, which does run
-  // the Worker and asks for no password ("What people send us").
+  // /dough/, /backoffice/, /newsletter-list/ and /applications/, the dough log's API,
+  // the purchase requests', the email list's and the applications', and the site
+  // password on the main site while the secret SITE_PASSWORD is set (README-DEPLOY.md,
+  // "The site password"). The addresses with a ! skip the Worker: the careers pages, the
+  // old /careers address and the applicant privacy notice, in both languages, and the
+  // files those pages load. They stay open with or without the password, served as they
+  // are, with _headers and _redirects. The two forms on them, the newsletter's and the
+  // application form, post to /api/newsletter and /api/apply, which do run the Worker
+  // and ask for no password ("What people send us").
   "main": "worker/index.js",
   "assets": {
     "directory": "./dist",
@@ -37,8 +38,10 @@
   // user ids, not secrets, and in quotes: they're too long to be numbers. The secrets
   // are never in this file: the kitchen's DOUGH_PASSWORD (README-DEPLOY.md, "The
   // kitchen"), the back office's two, BACKOFFICE_PASSWORD and CHAT_WEBHOOK_URL
-  // ("The back office: purchase requests"), and the email list's NEWSLETTER_PASSWORD
-  // ("What people send us").
+  // ("The back office: purchase requests"), and for what people send us the email
+  // list's NEWSLETTER_PASSWORD, the applications' APPLICATIONS_PASSWORD, and
+  // APPLICATIONS_WEBHOOK_URL, where the line about a new application goes in Google
+  // Chat ("What people send us").
   "vars": {
     "CHAT_APPROVER_KITCHEN": "108036895296289454007",
     "CHAT_APPROVER_BAR_FOH": "109880442911617688985"
@@ -52,21 +55,30 @@
       "database_id": "08e24c9b-74eb-4664-a2c5-f7ef3627ce45"
     }
   ],
-  // Every night at 20:00 UTC, which is 03:00 in Hanoi, the Worker deletes what the
-  // database for what people send us has promised to delete: the email list's rows a
-  // year after their person left, and what the forms' limits kept over a day ago
-  // (scheduled() in worker/index.js; README-DEPLOY.md, "The email list and the
-  // applications"). A Preview is never sent one.
+  // What people send us, the email list and the applications, has a database of its own,
+  // sol-people, bound as PEOPLE_DB, and the CVs a private bucket, sol-cvs, bound as CVS
+  // (no custom domain and no r2.dev address, ever). Neither binding is in this file
+  // until the thing exists: a binding to something missing stops every deploy, and a
+  // bucket binding with no bucket makes one in the wrong place. README-DEPLOY.md, "What
+  // people send us", has the two commands and the lines to add here. Until then
+  // sol.pizza answers both forms with "that didn't go through", never with "saved", and
+  // npm run check says which binding is missing.
+
+  // Every night at 20:00 UTC, which is 03:00 in Hanoi, the Worker deletes what that
+  // database has promised to delete: the applications whose day has come, each with its
+  // CV, the email list's rows a year after their person left, and what the forms'
+  // limits kept over a day ago (scheduled() in worker/index.js; README-DEPLOY.md, "What
+  // people send us"). A Preview is never sent one.
   "triggers": {
     "crons": ["0 20 * * *"]
   },
   "observability": { "enabled": true },
   // Worker Previews: Workers Builds runs `npx wrangler preview` for every branch
   // that isn't main, and that command needs this block. Empty on purpose: a
-  // Preview gets no database, no passwords and no vars, so its /dough/, /backoffice/
-  // and /newsletter-list/ stay locked (they say so) and can't reach the real dough
-  // log, the email list or Google Chat, and the newsletter's form there saves nothing
-  // and says so. Production deploys (`wrangler deploy`, on main) use only the settings
-  // above.
+  // Preview gets no database, no bucket, no passwords and no vars, so its /dough/,
+  // /backoffice/, /newsletter-list/ and /applications/ stay locked (they say so) and
+  // can't reach the real dough log, the email list, the applications or Google Chat,
+  // and the two forms there save nothing and say so. Production deploys (`wrangler
+  // deploy`, on main) use only the settings above.
   "previews": {}
 }

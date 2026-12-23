@@ -13,7 +13,8 @@ When something arrives, send it over (or put it where the table says), and the s
 goes live with the next build. Every key in `backticks` below is a gated section: the
 build stops if `gen.py` gates a section that isn't listed here.
 
-Last updated 23 December 2026: the newsletter's rows, now that it is a form. Ticked off on
+Last updated 23 December 2026: the newsletter's rows, now that it is a form, and the
+applications' row. Ticked off on
 16 December, and live since: the Zalo number and the WhatsApp number (the hotline is on
 both) and the Facebook page, in `ZALO`, `WHATSAPP` and `FACEBOOK` near the top of
 `build/gen.py`.
@@ -30,6 +31,7 @@ both) and the Facebook page, in `ZALO`, `WHATSAPP` and `FACEBOOK` near the top o
 | Google Maps embed address | `MAPS_EMBED` in `build/gen.py`: the map in the Reservations page's Visit section, which loads when a guest presses "Show the map" (nothing comes from Google before that). Blank in the November 2026 review: no map until it arrives | Google Maps → Sol's listing → Share → Embed a map: the `src="…"` address in the code it shows (`https://www.google.com/maps/embed?pb=…`) | Arman |
 | Inbox for the newsletter | `ENQUIRIES` in `build/gen.py`: where the newsletter's form tells a guest to write (to stop the emails, or when it didn't save), and where a guest books an Eclipse edition that has no booking address of its own. The sign-ups themselves are saved by the form since December 2026, to the email list (README.md, "The newsletter") | An address (hello@sol.pizza unless you say otherwise) | Arman |
 | The newsletter itself | Nothing on the site: the form only collects addresses. What sends the emails, who writes them and how often aren't decided, and each email has rules to keep (README.md, "The newsletter"; LAUNCH-CHECKLIST.md, sections 10 and 15) | The tool, a name, and the lawyer's answer | Arman, Linh, the lawyer |
+| Who reads the applications | Nothing on the site: the form on each open role's page saves them, and `sol.pizza/applications/` shows them behind its own password (README.md, "Jobs"). Who holds that password, which Chat space hears of a new one, and who presses "This role is filled" aren't decided (LAUNCH-CHECKLIST.md, section 10) | Names, and a Chat space | Arman |
 | The map pin | `GEO` in `build/gen.py`: the structured data (and the Directions button follows the Google listing). The Google listing "Sol Hanoi" carries Sol Pizza's reviews: say whether its pin is on the new building | Latitude and longitude, or the Google Maps link to the right place | Arman |
 | Holiday and Tết hours | `build/announcements.json`: the bar at the top of every page, leading to the Reservations page's Visit section | Dates, and a line in English and Vietnamese | Arman, Supervisor |
 

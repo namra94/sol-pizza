@@ -35,11 +35,14 @@ section still waiting for content, with `noindex`; see "Build modes" below. Eith
    behind the kitchen password, which `worker/index.js` checks; `noindex`) are written
    once each, bilingual, in their own frozen shell (`kitchen_page()`), and so are the
    back office's (`/backoffice/` and the three under it, behind the staff password;
-   `office_page()`) and the email list's (`/newsletter-list/` and its sign-in page,
-   behind a password of its own; `build_news_list()`). The newsletter's form
-   (`newsletter()`) is in every guest page's footer, and in the page on the home page,
-   with every line it can say in both languages; `design/site.js` shows the one that
-   applies.
+   `office_page()`), the email list's (`/newsletter-list/` and its sign-in page, behind a
+   password of its own; `build_news_list()`) and the applications' (`/applications/` and
+   its sign-in page, behind another; `build_applications()`). The newsletter's form
+   (`newsletter()`) is in every guest page's footer, and in the page on the home page;
+   an open role's page has the application form in a window (`apply_dialog()`, while
+   `APPLY_FORM` is on, with its CV box while `CV_UPLOAD` is). Each form has every line it
+   can say in both languages, in the page: `design/site.js` and `design/apply.js` show
+   the one that applies.
    A guest page carries, inline, only the suns it draws from `assets/suns-sprite.svg`
    (`sun_sprite()`): the eight together are 16 KB, about half a page's HTML once
    compressed, while most pages draw a few and the role pages, where the ads lead, none.
@@ -61,7 +64,8 @@ section still waiting for content, with `noindex`; see "Build modes" below. Eith
    languages, each with the right `<html lang>`, a self-canonical and reciprocal
    `hreflang`, nothing of the other language left in it, and links that stay in its
    language (EN · VI and other links with an `hreflang` go where they say); nothing is
-   written under `/vi/dough`, `/vi/backoffice` or `/vi/newsletter-list`; and every section
+   written under `/vi/dough`, `/vi/backoffice`, `/vi/newsletter-list` or `/vi/applications`;
+   and every section
    `gate()` keeps back is listed in `CONTENT-NEEDED.md`.
 7. **Link check** (public build). Every `href`, `src`, canonical and alternate
    link, `og:url`, `og:image`, JSON-LD address, CSS `url()`, sitemap and
@@ -81,11 +85,13 @@ announcements' dates (`announcements.json`), and the settings (`SITE_STATE`,
 `npm run check` (in `check/`, its own package) runs both builds, then the back office's
 message for Google Chat as the Worker writes and posts it (`backoffice.js`, which needs
 no browser), then the forms that save what people send, as the Worker takes them, against
-a real SQLite database (`forms.js`, no browser either: what is refused, that signing up
-twice gets one answer, that no password opens another section, the nightly deletion, and
-that nothing typed reaches a log), then what a browser
+a real SQLite database (`forms.js`, no browser either: what is refused, that a sign-up or
+an application sent twice is kept once, the CV's size and kind, the closing time, that no
+password opens another section, the nightly deletion, that nothing typed reaches a log or
+Google Chat, and that `wrangler.jsonc` binds what the forms need), then what a browser
 can check: the behaviour (languages, cookie banner, header, phone bar, each role closing at
-its own time, analytics events, the Reservations page, the newsletter's form, Eclipse's dates,
+its own time, analytics events, the Reservations page, the newsletter's form, the window
+for applying, Eclipse's dates,
 the keyboard, structured
 data, and that no two lines sit together on any public page: `behaviour.js`), events (the
 public site built twice more, in a copy, with a test edition coming up and then over:
@@ -170,9 +176,17 @@ the analytics it allows, the events, the announcements, and the newsletter's for
 it posts to the Worker (`/api/newsletter`). A form's lines are never in the script: they
 are in the page, in the page's language, hidden until one applies.
 
+`design/apply.js` is the application form's, loaded only on an open role's page. It
+opens the window (and the Back button closes it, as it would a page), says under each
+box what is missing, sends the form to the Worker (`/api/apply`) and then the CV by
+itself, and says plainly what happened. The window's id is `apply-window`, not `apply`:
+a browser moves the focus to the part an address names once the page has loaded, and
+`/jobs/<slug>/#apply` is the address that opens it.
+
 `design/backoffice.css`, `design/purchase.js` and `design/purchase-list.js` are the back
-office's, on top of the kitchen's shell; `design/newsletter-list.js` is the email list's
-page, in the same shell. Each staff script is public (`/assets/` is), so none holds a
+office's, on top of the kitchen's shell; `design/newsletter-list.js` and
+`design/applications-list.js` are the pages for what people send us (the email list, the
+applications), in the same shell. Each staff script is public (`/assets/` is), so none holds a
 name, an address or a secret: what a page shows comes from the Worker once someone has
 signed in, and goes on the page as text.
 

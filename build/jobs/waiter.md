@@ -161,7 +161,7 @@ Six shifts a week, 48 hours maximum, one rostered day off. We trade in the eveni
 
 Applications close Sunday 20 December 2026. Start: immediately. The exact date is in your offer letter. Please don’t hand in your notice at your current job until you have it.
 
-Send to [jobs@sol.pizza](mailto:jobs@sol.pizza) with the subject line “Waiter — [Your name]”:
+Press **Apply** on this page and fill in the form, or send to [jobs@sol.pizza](mailto:jobs@sol.pizza) with the subject line “Waiter — [Your name]”:
 
 - Your CV.
 - Two or three sentences, in English: the busiest section you have worked — roughly how many tables and guests — and how you make sure an allergy or a change to a dish never gets missed.
@@ -335,7 +335,7 @@ Sáu ca mỗi tuần, tối đa 48 giờ, một ngày nghỉ theo lịch phân c
 
 Hạn chót nhận hồ sơ: Chủ nhật, ngày 20 tháng 12 năm 2026. Bắt đầu: đi làm ngay. Ngày cụ thể ghi trong thư mời nhận việc. Bạn chưa nên xin nghỉ ở nơi làm việc hiện tại cho đến khi nhận được thư mời.
 
-Vui lòng gửi hồ sơ đến [jobs@sol.pizza](mailto:jobs@sol.pizza) với tiêu đề “Waiter — [Tên của bạn]”, bao gồm:
+Bấm **Ứng tuyển** trên trang này và điền biểu mẫu, hoặc gửi hồ sơ đến [jobs@sol.pizza](mailto:jobs@sol.pizza) với tiêu đề “Waiter — [Tên của bạn]”, bao gồm:
 
 - Sơ yếu lý lịch (CV) của bạn.
 - Đoạn ngắn (2–3 câu), viết bằng tiếng Anh: khu vực đông khách nhất bạn từng phụ trách — khoảng bao nhiêu bàn và bao nhiêu khách — và cách bạn đảm bảo không bao giờ bỏ sót một yêu cầu về dị ứng hay thay đổi món.

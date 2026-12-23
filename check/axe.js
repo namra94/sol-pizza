@@ -1,7 +1,8 @@
 // Accessibility: axe-core (WCAG 2.2 A and AA) on every page in dist/, in both
 // languages, at a phone's width and a laptop's, with the cookie banner open (a first
-// visit) and after a choice, plus the nav sheet open on a phone. Best-practice
-// findings are listed but don't fail the check.
+// visit) and after a choice, plus the nav sheet open on a phone, and on an open role's
+// page the window for applying: as it opens, and sent empty, with what is missing said
+// under each box. Best-practice findings are listed but don't fail the check.
 //   node axe.js                 the local build (../dist)
 //   node axe.js <base URL>      a Preview URL or sol.pizza (the same pages)
 const {chromium} = require('playwright');
@@ -58,10 +59,15 @@ function pages() {
       // Sections below the first screen fade in as they come into view (.reveal). Here they
       // show from the start, so every part of a page is checked, at the contrast a guest sees
       await page.addStyleTag({content: '.reveal { opacity: 1 !important; transform: none !important; transition: none !important; }'});
+      // A state of the page: its name, and what to press to get there (Escape leaves it again)
       const states = [['', null]];
-      if (!choice && viewport.width < 1024 && (await page.$('[data-sheet-open]'))) states.push(['nav sheet open', '[data-sheet-open]']);
+      if (!choice && viewport.width < 1024 && (await page.$('[data-sheet-open]'))) states.push(['nav sheet open', ['[data-sheet-open]']]);
+      if (await page.$('a.apply-btn[data-form-open]')) {          // apply.js has taken the Apply buttons over: the window can open
+        states.push(['the application window open', ['[data-apply-top] a.apply-btn']]);
+        states.push(['the application window, sent empty', ['[data-apply-top] a.apply-btn', '.apply-window button[type="submit"]']]);
+      }
       for (const [state, click] of states) {
-        if (click) { await page.click(click); await page.waitForTimeout(100); }
+        for (const press of click || []) { await page.click(press); await page.waitForTimeout(150); }
         const r = await new AxeBuilder({page}).withTags(WCAG.concat(['best-practice'])).exclude(RESDIARY_FRAME_CONTENT).analyze();
         runs++;
         for (const v of r.violations) {
@@ -73,7 +79,9 @@ function pages() {
           console.log('%s %s on %s (%s%s): %s', wcag ? 'VIOLATION' : 'best practice', v.id, p, label,
                       state ? ', ' + state : '', v.nodes.slice(0, 3).map(n => n.target.join(' ')).join(' | '));
         }
-        if (click) await page.keyboard.press('Escape');
+        // (and the pointer goes back to the corner: left where it pressed, it would hover whatever the
+        // next page has there, and a button caught halfway into its hover colours fails on contrast)
+        if (click) { await page.keyboard.press('Escape'); await page.mouse.move(0, 0); await page.waitForTimeout(150); }
       }
     }
     await ctx.close();

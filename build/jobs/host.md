@@ -127,7 +127,7 @@ Six shifts a week, 48 hours maximum, one rostered day off. We trade in the eveni
 
 Applications close Saturday 28 November 2026. We expect you to start in early December 2026. The restaurant is finishing its fit-out, so the exact date will be in your offer letter. Please don’t hand in your notice at your current job until you have it.
 
-Send to [jobs@sol.pizza](mailto:jobs@sol.pizza) with the subject line “Host — [Your name]”:
+Press **Apply** on this page and fill in the form, or send to [jobs@sol.pizza](mailto:jobs@sol.pizza) with the subject line “Host — [Your name]”:
 
 - Your CV.
 - Two or three sentences on the busiest night you have worked the door: roughly how many covers, which booking system you used, and what you did when a party arrived without a booking.
@@ -265,7 +265,7 @@ Sáu ca mỗi tuần, tối đa 48 giờ, một ngày nghỉ theo lịch phân c
 
 Hạn chót nhận hồ sơ: thứ Bảy, ngày 28 tháng 11 năm 2026. Dự kiến bạn sẽ bắt đầu đi làm từ đầu tháng 12/2026. Nhà hàng đang hoàn thiện những hạng mục cuối, nên ngày bắt đầu chính xác sẽ được ghi trong thư mời nhận việc. Bạn chưa nên xin nghỉ ở nơi làm việc hiện tại cho đến khi nhận được thư mời.
 
-Vui lòng gửi hồ sơ đến [jobs@sol.pizza](mailto:jobs@sol.pizza) với tiêu đề “Host — [Tên của bạn]”, bao gồm:
+Bấm **Ứng tuyển** trên trang này và điền biểu mẫu, hoặc gửi hồ sơ đến [jobs@sol.pizza](mailto:jobs@sol.pizza) với tiêu đề “Host — [Tên của bạn]”, bao gồm:
 
 - Sơ yếu lý lịch (CV) của bạn.
 - Đoạn ngắn (2–3 câu) về buổi tối đông khách nhất bạn từng đứng đón khách: khoảng bao nhiêu khách, bạn dùng hệ thống đặt bàn nào, và bạn đã làm gì khi có nhóm khách đến mà không đặt bàn trước.

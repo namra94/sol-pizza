@@ -2,8 +2,9 @@
    pages. Load after tokens.css and printed-menu.css. Only rules the design files
    don't cover: the header (masthead, the bar that stays at the top, the slim bar and
    the phone bar), EN · VI, the cookie banner, the announcement bar, the About page,
-   the long-text pages (privacy and cookie notices, role pages), and the parts the
-   pages are built from (after-dark sections, image bands, galleries, cards, quotes).
+   the long-text pages (privacy and cookie notices, role pages), the two forms that
+   save what people send (the newsletter's, and the window for applying), and the parts
+   the pages are built from (after-dark sections, image bands, galleries, cards, quotes).
    Brand colours only (tokens.css). The kitchen's pages don't load this file: they
    keep their own, build/design/kitchen/kitchen.css.
    One line at a time, as in printed-menu.css (December 2026): where two would meet, with
@@ -237,8 +238,8 @@ html.js:not(.round-closed) body[data-page="role"] .actionbar { display: none; }
 .page-role .role-facts dd { text-wrap: balance; }
 .page-role .role-end { margin-top: 48px; }
 .apply-bar { display: none; }
-/* "No email app?" under a role page's Apply buttons: the address to send to, and a button
-   to copy it, which needs JS */
+/* "Rather email?" under a role page's Apply buttons ("No email app?" without the
+   application form): the address to send to, and a button to copy it, which needs JS */
 .no-email { max-width: 560px; margin: 14px auto 0; font-size: var(--fs-small); line-height: 1.5; color: var(--ink-muted); text-align: center; }
 .no-email-copy {
   display: none;
@@ -269,6 +270,81 @@ html.js .no-email-copy { display: inline-block; }
   }
   .apply-bar.is-shown { transform: none; visibility: visible; transition: transform .2s ease; }
   .apply-bar .btn { width: 100%; }
+}
+
+/* ------------------------------------------------------------------ applying
+   The window an open role's Apply buttons open (apply_dialog() in gen.py; apply.js): a
+   <dialog> with the application form. On a computer it is a box over the page, with one
+   line round it and nothing else drawn: no shadow, no rule under its title, and its
+   buttons are filled, not outlined, so no second line sits beside the first. On a phone
+   it is the whole screen, with no line at all. The page behind is dimmed and out of
+   reach while it is open. Its title stays at the top as the form scrolls, with the
+   button that closes it.
+   The labels are sentences here, not the small capitals of the other boxes: one of them
+   is the role's question, a line or two long. What is wrong with a box is said under
+   it, in words (.field-say); the tick box is outside .field, whose rule for inputs
+   would stretch it. */
+.apply-window {
+  width: min(640px, calc(100% - 48px));
+  max-width: none;
+  max-height: calc(100% - 48px);
+  margin: auto;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding: 96px 0 24px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line-brand);
+  text-align: left;
+}
+.apply-window::backdrop { background: rgba(78, 36, 40, .55); }      /* --wood, seen through */
+.apply-window:focus { outline: none; }
+.apply-in { padding: 0 32px 32px; }
+.apply-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 -32px;
+  padding: 24px 32px 12px;
+  background: var(--surface);
+}
+.apply-head h2 { font-family: var(--display); font-size: var(--fs-h3); line-height: 1.15; color: var(--sol-red); }
+/* the title takes the focus when the window opens, to be read out, not to be acted on */
+.apply-head h2:focus, .apply-done p:focus { outline: none; }
+.apply-close { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -8px -10px 0 0; color: var(--wood); }
+.apply-close:hover { color: var(--sol-red); }
+.apply-form { display: grid; gap: 22px; margin-top: 14px; }
+.apply-form .field label { font-size: var(--fs-body); line-height: 1.4; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.field-hint { font-size: var(--fs-small); line-height: 1.5; color: var(--ink-muted); }
+.field-say, .apply-line { font-size: var(--fs-small); line-height: 1.5; color: var(--sol-red); }
+.apply-line:empty { display: none; }
+/* The CV's box. The browser's own "Choose file" button is drawn as a link inside it: as a
+   button it would be a second box in the first, two lines side by side. */
+.apply-form input[type="file"] { padding: 11px 12px; font-size: var(--fs-small); cursor: pointer; }
+.apply-form input[type="file"]::file-selector-button {
+  margin: 0 12px 0 0; padding: 0; border: 0; background: none; font: inherit; color: var(--sol-red);
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.apply-tick { display: flex; gap: 12px; align-items: flex-start; font-size: var(--fs-small); line-height: 1.5; cursor: pointer; }
+.apply-tick input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--sol-red); cursor: pointer; }
+.apply-send .btn { min-width: 240px; }
+.apply-note { font-size: var(--fs-small); line-height: 1.5; color: var(--ink-muted); }
+.apply-form a, .apply-done a { color: var(--sol-red); border-bottom: 1px solid currentColor; }
+.apply-done { margin-top: 14px; }
+.apply-done .apply-send { margin-top: 26px; }
+@media (max-width: 760.98px) {
+  .apply-window { width: 100%; max-width: 100%; height: 100%; max-height: 100%; margin: 0; border: 0; }
+  .apply-in {
+    padding: 0 max(var(--gutter), env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom))
+             max(var(--gutter), env(safe-area-inset-left));
+  }
+  .apply-head { margin: 0 calc(-1 * var(--gutter)); padding: 16px var(--gutter) 10px; }
+  .apply-send .btn { width: 100%; }
 }
 
 /* ------------------------------------------------------------------ header
@@ -586,10 +662,26 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
   line-height: 1.4;
   color: var(--ink);
 }
-.field input:focus { outline: 2px solid var(--focus); outline-offset: 2px; }
-/* a box that is wrong: a heavier rule and the paper showing through, not colour alone
-   (a form's own script marks it with aria-invalid, and says why in words under it) */
-.field input:user-invalid, .field input[aria-invalid="true"] { box-shadow: inset 0 0 0 1px var(--sol-red); background: var(--surface); }
+.field textarea {
+  display: block;
+  width: 100%;
+  min-height: 96px;
+  padding: 10px 12px;
+  background: var(--surface-raised);
+  border: 1px solid var(--line-brand);
+  border-radius: 2px;
+  font: inherit;
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  color: var(--ink);
+  resize: vertical;
+}
+.field input:focus, .field textarea:focus { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* A box that is wrong: a heavier rule and the paper showing through, not colour alone.
+   On the sign-in page the browser marks it. A form with a script of its own (the
+   newsletter's, the application's) marks a box only when it says why, in words under it. */
+.field input:user-invalid, .field [aria-invalid="true"] { box-shadow: inset 0 0 0 1px var(--sol-red); background: var(--surface); }
+:is(.news-form, .apply-form) .field :user-invalid:not([aria-invalid="true"]) { box-shadow: none; background: var(--surface-raised); }
 .gate { display: flex; flex-direction: column; align-items: center; padding-top: 16px; padding-bottom: 64px; text-align: center; }
 .gate-logo { margin-top: 28px; line-height: 0; }
 .gate .page-title { margin-top: 32px; }
@@ -739,7 +831,7 @@ html:not(.js) main:has(> .visit > .wrap:last-child > .map-panel[data-map]) + .si
    A menu (or any page) on paper: the big logo and the content, none of the screen's
    bars, banners or buttons, nothing faded or dark. */
 @media print {
-  .mbar, .sitebar, .sitebar-mark, .subnav-static, .navsheet, .actionbar, .consent, .ann, .skip,
+  .mbar, .sitebar, .sitebar-mark, .subnav-static, .navsheet, .actionbar, .consent, .ann, .skip, .apply-window,
   .footer-news, .footer-cols nav, .legal-settings, .home-jobs, .home-news, .actions, .btn, .gated, .map-panel { display: none !important; }
   .masthead { display: flex !important; justify-content: center; }
   html, body { background: #fff !important; }

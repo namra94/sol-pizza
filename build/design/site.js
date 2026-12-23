@@ -12,9 +12,11 @@
       allows. Nothing optional loads before a choice: Google Analytics (gtag.js,
       consent mode in its basic form) only after a yes to Analytics, the Meta Pixel
       (and pixel.js, the careers events) only after a yes to Advertising.
-   4. Events: what guests do (book, call, message, directions, menus…), to GA4 and,
-      with the Advertising yes, to Meta. ?debug_analytics=1 logs every one to the
-      console (and turns on GA4 DebugView); ?debug_analytics=0 stops it.
+   4. Events: what guests do (book, call, message, directions, menus, a sign-up or an
+      application once it is saved…), to GA4 and, with the Advertising yes, to Meta.
+      ?debug_analytics=1 logs every one to the console (and turns on GA4 DebugView);
+      ?debug_analytics=0 stops it. window.solTrack sends one for another script of
+      the site (apply.js, the window for applying).
    5. Announcements: closing one keeps it closed (localStorage sol-ann-<id>). And
       today's hours on the home page (5b).
    6. Slow fades for .reveal, never for anyone who asks for less motion.
@@ -309,7 +311,10 @@
     email_click: ['track', 'Contact', {contact_method: 'email'}],
     directions_click: ['track', 'FindLocation'],
     menu_view: ['track', 'ViewContent', {content_type: 'menu'}],
-    newsletter_signup: ['track', 'Lead', {content_category: 'Newsletter'}]
+    newsletter_signup: ['track', 'Lead', {content_category: 'Newsletter'}],
+    // An application saved by the form (apply.js), with the role as content_name: the
+    // same Lead as pixel.js sends for a click on an applications address
+    application_sent: ['track', 'Lead', {content_category: 'Job application'}]
   };
 
   function send(name, params) {

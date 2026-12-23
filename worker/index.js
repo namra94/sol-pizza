@@ -16,20 +16,25 @@
        list in a database of its own (the PEOPLE_DB binding) and shows it at
        /newsletter-list/, behind the secret NEWSLETTER_PASSWORD (worker/newsletter.js;
        README-DEPLOY.md, "What people send us");
+     - takes job applications the same way (POST /api/apply, then the CV by itself,
+       PUT /api/apply/<ref>/cv, into the bucket CVS), keeps them in that database and
+       shows them at /applications/, behind the secret APPLICATIONS_PASSWORD
+       (worker/applications.js);
      - every night, deletes what that database has promised to delete (scheduled(),
        below).
-   These are the sections below (KITCHEN, OFFICE, NEWS, SITE), each with its own
-   password, cookie, pages, API and database, so one password never opens another.
-   Signed in = the section's cookie (sol_dough, sol_office, sol_news, sol_site): an
-   expiry and an HMAC of it keyed with that password, so changing a password signs
-   every phone out of its section. With no password set (a Preview, unless it's given
-   one), the kitchen, the back office and the email list stay locked and say so, and the
-   main site is simply open: that password is its switch. With no database the
-   calculator works but the log says it isn't set up, and the back office and the email
-   list say the same.
+   These are the sections below (KITCHEN, OFFICE, NEWS, HIRING, SITE), each with its
+   own password, cookie, pages, API and database, so one password never opens another.
+   Signed in = the section's cookie (sol_dough, sol_office, sol_news, sol_hiring,
+   sol_site): an expiry and an HMAC of it keyed with that password, so changing a
+   password signs every phone out of its section. With no password set (a Preview,
+   unless it's given one), the kitchen, the back office, the email list and the
+   applications stay locked and say so, and the main site is simply open: that
+   password is its switch. With no database the calculator works but the log says it
+   isn't set up, and the other three say the same.
    Anything else that reaches the Worker goes to the static site, which shows the
    page or the 404 page. */
 
+import * as applications from './applications.js';
 import * as backoffice from './backoffice.js';
 import * as newsletter from './newsletter.js';
 import { brief } from './guard.js';
@@ -74,6 +79,13 @@ const NEWS = {
   next: /^\/newsletter-list\/[\w\-./?=&%]*$/,
   redirects: SECURITY,
 };
+// The applications: a password of its own again, for the people who hire
+const HIRING = {
+  password: 'APPLICATIONS_PASSWORD', cookie: 'sol_hiring', key: 'sol-hiring', failures: 'applications_login_failures',
+  home: '/applications/', login: '/applications/login/', api: '/api/applications/', db: 'PEOPLE_DB',
+  next: /^\/applications\/[\w\-./?=&%]*$/,
+  redirects: SECURITY,
+};
 // The main site, in each language: one password and one cookie, a sign-in page each
 const SITE = {
   password: 'SITE_PASSWORD', cookie: 'sol_site', key: 'sol-site', failures: 'site_login_failures',
@@ -86,20 +98,22 @@ const SITE_VI = { ...SITE, home: '/vi/', login: '/vi/login/', api: '/api/site-vi
 // What people send us, and the pages where the team reads it: an error on one of
 // these addresses is logged by its kind alone (guard.js, brief()), since an error's own
 // sentence can quote what it was given, and nothing a person typed goes in a log.
-const PEOPLE = /^\/(api\/newsletter(-list)?|newsletter-list)(\/|$)/;
+const PEOPLE = /^\/(api\/(newsletter(-list)?|apply|applications)|newsletter-list|applications)(\/|$)/;
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname;
     try {
-      if (path.startsWith('/api/')) return await api(request, env, url);
+      if (path.startsWith('/api/')) return await api(request, env, url, ctx);
       if (path === '/dough' || path.startsWith('/dough/')) return await pages(KITCHEN, request, env, url);
       if (path === '/backoffice' || path.startsWith('/backoffice/')) return await pages(OFFICE, request, env, url);
       if (path === '/newsletter-list' || path.startsWith('/newsletter-list/')) return await pages(NEWS, request, env, url);
+      if (path === '/applications' || path.startsWith('/applications/')) return await pages(HIRING, request, env, url);
       return await mainSite(request, env, url);
     } catch (err) {
-      if (PEOPLE.test(path)) console.error('error at ' + path.split('/').slice(0, 3).join('/') + ': ' + brief(err));
+      // (the start of the address only: /api/apply, /applications. What follows it can be anything)
+      if (PEOPLE.test(path)) console.error('error at ' + path.split('/').slice(0, path.startsWith('/api/') ? 3 : 2).join('/') + ': ' + brief(err));
       else console.error(err);
       return json({ error: 'server' }, 500);
     }
@@ -213,13 +227,24 @@ async function pages(s, request, env, url) {
 }
 
 /* The API -------------------------------------------------------------------- */
-async function api(request, env, url) {
+async function api(request, env, url, ctx) {
   const path = url.pathname;
   const method = request.method;
-  // The form everyone may send, before any section is picked: it asks for no sign-in,
-  // not even the site password's, as the careers pages it is on are open without one
-  if (path === '/api/newsletter') return form(await newsletter.signUp(request, url, await people(env)));
-  const s = [KITCHEN, OFFICE, NEWS, SITE, SITE_VI].find((x) => path.startsWith(x.api));
+  // The forms everyone may send, before any section is picked: they ask for no
+  // sign-in, not even the site password's, as the careers pages they are on are open
+  // without one
+  if (path === '/api/newsletter') return form(await newsletter.signUp(request, url, await people(env)), 'POST');
+  if (path === '/api/apply') {
+    // (the line for Google Chat goes after the answer has: the applicant isn't kept waiting for it)
+    const later = (promise) => (ctx && ctx.waitUntil ? ctx.waitUntil(promise) : promise);
+    return form(await applications.apply(request, env, url, await people(env), later), 'POST');
+  }
+  const file = /^\/api\/apply\/([^/]+)\/cv$/.exec(path);
+  if (file) {
+    if (!applications.REF.test(file[1])) return json({ error: 'not found' }, 404);
+    return form(await applications.cv(request, env, url, await people(env), file[1]), 'PUT');
+  }
+  const s = [KITCHEN, OFFICE, NEWS, HIRING, SITE, SITE_VI].find((x) => path.startsWith(x.api));
   if (!s) return json({ error: 'not found' }, 404);
   if (path === s.api + 'login') return login(s, request, env);
   if (path === s.api + 'logout') return redirect(s.login, { ...s.redirects, 'Set-Cookie': cookie(s, '', 0) });
@@ -232,6 +257,7 @@ async function api(request, env, url) {
   const db = await database(env, s);
   if (s === OFFICE) return office(request, env, url, db);
   if (s === NEWS) return news(request, url, db);
+  if (s === HIRING) return hiring(request, env, url, db);
 
   if (path === '/api/dough/log' && method === 'GET') return list(db, url);
   if (path === '/api/dough/log' && method === 'POST') return add(db, request);
@@ -288,17 +314,20 @@ async function office(request, env, url, db) {
   return json({ error: 'not found' }, 404);
 }
 
-/* The email list ------------------------------------------------------------- */
+/* What people send us: the email list and the applications ------------------- */
 // The answer to a form anyone may send: what the form's own file decided, and for a
-// request that wasn't a POST, what would have been one.
-function form([status, out]) {
-  return status === 405 ? withHeaders(json(out, status), { Allow: 'POST' }) : json(out, status);
+// request made the wrong way, the way it takes.
+function form([status, out], method) {
+  return status === 405 ? withHeaders(json(out, status), { Allow: method }) : json(out, status);
 }
 
-// The database for what people send us, its tables made, or null where there is none
-// (a Preview): the forms then make a dry run, or say they aren't set up (guard.js).
+// The database for what people send us, with both forms' tables made, or null where
+// there is none (a Preview): the forms then make a dry run, or say they aren't set up
+// (guard.js).
 async function people(env) {
-  return env[NEWS.db] ? database(env, NEWS) : null;
+  if (!env[NEWS.db]) return null;
+  await database(env, NEWS);
+  return database(env, HIRING);
 }
 
 // What /newsletter-list/ asks for; the work is in worker/newsletter.js.
@@ -322,18 +351,62 @@ async function news(request, url, db) {
   return json({ error: 'not found' }, 404);
 }
 
+// What /applications/ asks for; the work is in worker/applications.js.
+async function hiring(request, env, url, db) {
+  const path = url.pathname;
+  const method = request.method;
+  if (path === '/api/applications/list' && method === 'GET') return json(await applications.list(db, url));
+  if (path === '/api/applications/filled' && method === 'POST') return json(...swap(await applications.filled(request, db)));
+  const one = /^\/api\/applications\/(\d{1,12})(\/cv|\/replied)?$/.exec(path);
+  if (!one) return json({ error: 'not found' }, 404);
+  const id = Number(one[1]);
+  if (!one[2] && method === 'DELETE') return json(...swap(await applications.remove(env, db, id)));
+  if (one[2] === '/replied' && method === 'POST') return json(...swap(await applications.replied(request, db, id)));
+  if (one[2] === '/cv' && method === 'GET') {
+    // The CV, to keep, never to open in the page: a download, under our own word for
+    // what it is (nosniff is in SECURITY), and never cached
+    const cv = await applications.download(env, db, id);
+    if (!cv) return json({ error: 'not found' }, 404);
+    return new Response(cv.body, {
+      headers: { 'Content-Type': cv.type, 'Content-Disposition': `attachment; filename="${cv.name}"`, ...SECURITY, ...PRIVATE },
+    });
+  }
+  return json({ error: 'not found' }, 404);
+}
+
+// [status, answer], as the forms' files give it, the way json() takes it
+function swap([status, out]) {
+  return [out, status];
+}
+
 /* Every night ---------------------------------------------------------------- */
-// What the database for what people send us has promised to delete: the rows of those
-// who left the email list over a year ago, and what the limits kept over a day ago. The
-// log gets how many went, never who.
+// What the database for what people send us has promised to delete: the applications
+// whose day has come, each with its CV; any CV left with no application; the rows of
+// those who left the email list over a year ago; and what the limits kept over a day
+// ago. Each of the two by itself, so a bucket that can't be reached one night doesn't
+// keep the email list from being tidied. The log gets how many went, never who.
 async function nightly(env) {
+  let db;
   try {
-    const db = await people(env);
-    if (!db) return;
-    const left = await newsletter.tidy(db, Date.now());
-    console.log(`nightly: ${left} email-list rows deleted, a year after leaving`);
+    db = await people(env);
   } catch (err) {
     console.error('nightly: ' + brief(err));
+    return;
+  }
+  if (!db) return;
+  const now = Date.now();
+  try {
+    const gone = await applications.tidy(env, db, now);
+    console.log(`nightly: ${gone.rows} applications deleted, ${gone.files} with a CV; ${gone.orphans} CVs with no application deleted`);
+    if (gone.held) console.error(`nightly: ${gone.held} applications are due but have a CV, and there is no bucket (CVS) to delete it from`);
+  } catch (err) {
+    console.error('nightly: the applications: ' + brief(err));
+  }
+  try {
+    const left = await newsletter.tidy(db, now);
+    console.log(`nightly: ${left} email-list rows deleted, a year after leaving`);
+  } catch (err) {
+    console.error('nightly: the email list: ' + brief(err));
   }
 }
 
@@ -370,6 +443,7 @@ const ready = new Map();                // each section's tables, once they're m
 function tables(s) {
   if (s === OFFICE) return backoffice.SCHEMA;
   if (s === NEWS) return newsletter.SCHEMA;
+  if (s === HIRING) return applications.SCHEMA;
   return s.cookie === SITE.cookie ? SITE_SCHEMA : SCHEMA;
 }
 

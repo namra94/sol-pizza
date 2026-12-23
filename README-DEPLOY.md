@@ -137,9 +137,10 @@ npx wrangler secret delete SITE_PASSWORD
 That also takes effect at once. The sign-in page then goes to the home page. Every page
 but careers keeps running the Worker until `run_worker_first` in `wrangler.jsonc` is put
 back to `["/dough", "/dough/*", "/backoffice", "/backoffice/*", "/newsletter-list",
-"/newsletter-list/*", "/api/*"]`, which is harmless but worth doing once we're done. Every
-place with a password of its own must be on that list: one left off would be served
-without its password.
+"/newsletter-list/*", "/applications", "/applications/*", "/api/*"]`, which is harmless
+but worth doing once we're done. Every place with a password of its own must be on that
+list: one left off would be served without its password (`npm run check` looks:
+`check/forms.js`, "The configuration").
 
 Previews have no such secret, so they stay open. To try it on one, give that Preview its
 own password: `npx wrangler preview secret put SITE_PASSWORD --name <branch>`. On your own
@@ -410,28 +411,50 @@ Once the branch is merged (Workers Builds deploys it):
 
 ## What people send us
 
-The newsletter's form saves the email addresses guests type (`README.md`, "The
-newsletter"), and the team reads them at `/newsletter-list/`. What it needs lives in the
-Cloudflare account, not the repo: a D1 database of its own, `sol-people` (the binding
-`PEOPLE_DB` in `wrangler.jsonc`), and the secret `NEWSLETTER_PASSWORD`. The Worker's side
-is `worker/guard.js` and `worker/newsletter.js`. Until the database is bound, sol.pizza
-answers the form with "that didn't go through" (503), never with "you're on the list".
+Two forms save what people type: the newsletter's, in every footer (`README.md`, "The
+newsletter"), and the application form on each open role's page (`README.md`, "Jobs").
+The team reads them at `/newsletter-list/` and `/applications/`. What they need lives in
+the Cloudflare account, not the repo:
+
+- a D1 database of their own, `sol-people` (the binding `PEOPLE_DB` in `wrangler.jsonc`);
+- a private R2 bucket for the CVs, `sol-cvs` (the binding `CVS`);
+- three secrets: `NEWSLETTER_PASSWORD`, `APPLICATIONS_PASSWORD` and, for the line in
+  Google Chat, `APPLICATIONS_WEBHOOK_URL`.
+
+The Worker's side is `worker/guard.js`, `worker/newsletter.js` and
+`worker/applications.js`. Until the database is bound, sol.pizza answers both forms with
+"that didn't go through" (503), never with "you're on the list" or "we have your
+application". So make the database and the bucket, and add their bindings, before the
+form's pull request is merged: `npm run check` says which binding is missing
+(`check/forms.js`, "The configuration").
 
 ### The database
 
 `sol-people` is not the kitchen's `sol-dough`, on purpose. D1's Time Travel puts a whole
 database back to an earlier minute, and restoring the dough log must never put back
-someone who asked to be taken off the list. From this folder, so the pinned `account_id`
-is used:
+someone who asked to be taken off the list, or an application that was deleted. From
+this folder, so the pinned `account_id` is used (if wrangler isn't signed in, run
+`npx wrangler login` first):
 
 ```
-npx wrangler d1 create sol-people --location apac     # then its id goes into wrangler.jsonc, by hand
+npx wrangler d1 create sol-people --location apac
 ```
 
 If wrangler offers to add the binding to `wrangler.jsonc` itself, say no: it would name
-it `sol_people`, and the Worker looks for `PEOPLE_DB`. Add the binding only once the
-database exists, and with its `database_id`: a binding to something missing stops every
-deploy. The id isn't a secret.
+it `sol_people`, and the Worker looks for `PEOPLE_DB`. The command prints the database's
+id (`npx wrangler d1 info sol-people` shows it again). Then, by hand, in `wrangler.jsonc`,
+a second entry in `d1_databases`:
+
+```
+{
+  "binding": "PEOPLE_DB",
+  "database_name": "sol-people",
+  "database_id": "<the id>"
+}
+```
+
+Add the binding only once the database exists, and with its `database_id`: a binding to
+something missing stops every deploy. The id isn't a secret.
 
 The Worker makes its tables the first time they're used:
 
@@ -439,109 +462,254 @@ The Worker makes its tables the first time they're used:
   page it signed up on (`staff` for one added on `/newsletter-list/`), when it signed up,
   and when it left (empty while it's on the list). One live row for an address: the
   database itself refuses a second.
-- `newsletter_sends`: for the limit per connection (30 sign-ups an hour, 100 a day), the
-  connection's address and the time, and nothing of what was typed. An IPv6 address is
-  kept as its first four groups, as one phone or router hands out many. Rows go once
-  they're a day old.
-- `newsletter_login_failures`: wrong passwords at `/newsletter-list/login/`, for the
-  15-minute wait.
+- `applications`: each application: the role, the language of the page it came from, the
+  name, the phone or Zalo number, the email address if one was given, when they can
+  start, the question as it was asked and their answer, the jobs they've done, whether
+  they ticked "keep my details for 12 months", when it came, when it was replied to, its
+  CV's kind and size once that is in the bucket, and the day it will be deleted. And two
+  ids: the browser's, so a second tap or a retry is never saved twice, and a random one
+  of the Worker's own, which names the CV in the bucket.
+- `newsletter_sends` and `apply_sends`: for the limit per connection (30 sign-ups an
+  hour and 100 a day; 10 applications an hour and 20 a day), the connection's address
+  and the time, and nothing of what was typed. An IPv6 address is kept as its first four
+  groups, as one phone or router hands out many. Rows go once they're a day old.
+- `newsletter_login_failures` and `applications_login_failures`: wrong passwords at the
+  two sign-in pages, for the 15-minute wait.
 
-### The password
+### The bucket
+
+A CV goes into a private R2 bucket, `sol-cvs`, under a random name that only its
+application's row has. From this folder:
 
 ```
-npx wrangler secret put NEWSLETTER_PASSWORD     # type the password when asked
+npx wrangler r2 bucket create sol-cvs --location apac
 ```
 
-A password of its own, not the staff password, which everyone who orders supplies has.
-Give it only to the people who send Sol's emails. It goes straight into Cloudflare: never
-into the repo, a chat or a ticket. Without it, `/newsletter-list/` says signing in isn't
-set up and lets no one in; the form in the footers works all the same. After 10 wrong
-tries from one address, signing in from it waits 15 minutes. Running the command again
-changes the password and signs everyone out of the list (and of nothing else).
+Say no again if wrangler offers to write the config. Then, by hand, in `wrangler.jsonc`:
+
+```
+"r2_buckets": [
+  {
+    "binding": "CVS",
+    "bucket_name": "sol-cvs"
+  }
+],
+```
+
+- **Make the bucket before the binding reaches `main`.** A deploy that finds a bucket
+  binding with no bucket makes one itself, wherever Cloudflare chooses, and the place of
+  a bucket can't be changed afterwards, even by deleting it and making it again.
+- **Private, always: no custom domain and no r2.dev address.** A new bucket has neither.
+  To confirm: `npx wrangler r2 bucket dev-url get sol-cvs` and
+  `npx wrangler r2 bucket domain list sol-cvs`. A CV reaches a browser only through
+  `/applications/`, after signing in, as a download. (The photographs' bucket,
+  `sol-media`, is public on purpose: never put the two together.)
+- **Nothing else goes in it.** Every night the Worker deletes any file there that is
+  named like a CV and that no application has.
+- **If R2 isn't switched on** for the account, the command fails with code 10042. R2 is
+  a subscription with a free allowance (10 GB, far more than CVs need): dash.cloudflare.com
+  → **Polarized Jar** → **Storage & databases** → **R2** → **Overview**, and go through
+  its checkout, which may ask for a payment method. Then run the command again. Or carry
+  on without it: `CV_UPLOAD = False` in `build/gen.py`, and no `r2_buckets` in
+  `wrangler.jsonc`. The form then has no CV box and asks for the jobs they've done
+  instead, and the line under the Apply buttons still gives the address to email a CV to.
+
+With the CV box in the form and no bucket bound, an application is saved all the same,
+and its sender is told: "We have your application, but your CV didn't upload. Please
+email it to jobs@sol.pizza."
+
+A CV is taken once, within 15 minutes of its application, up to 5 MB, and only if its
+first bytes are a PDF's, a JPG's or a PNG's: anything else is never stored. A photo
+straight from an iPhone's Files app can be an HEIC: the form says it needs a PDF, JPG or
+PNG, and the applicant can still email it.
+
+### The secrets
+
+| Secret | What it is |
+| --- | --- |
+| `NEWSLETTER_PASSWORD` | The password of `/newsletter-list/` |
+| `APPLICATIONS_PASSWORD` | The password of `/applications/` |
+| `APPLICATIONS_WEBHOOK_URL` | Where the line about a new application goes in Google Chat (below). The forms work without it |
+
+```
+npx wrangler secret put NEWSLETTER_PASSWORD        # type the password when asked
+npx wrangler secret put APPLICATIONS_PASSWORD      # type the password when asked
+npx wrangler secret put APPLICATIONS_WEBHOOK_URL   # paste the webhook's address
+```
+
+Each one goes straight into Cloudflare: never into the repo, a chat or a ticket.
+
+The two passwords are each their own, and neither is the staff password, which everyone
+who orders supplies has. Give the list's only to the people who send Sol's emails, and
+the applications' only to the people who hire. Without its password a page says signing
+in isn't set up and lets no one in; the forms work all the same. After 10 wrong tries
+from one address, signing in from it waits 15 minutes. Staff stay signed in for 30 days.
+Running the command again changes a password and signs everyone out of that page (and of
+nothing else): do it when someone who had it leaves.
+
+### The line in Google Chat
+
+With `APPLICATIONS_WEBHOOK_URL`, each new application is one line in a Chat space:
+
+> 📥 New application: Pizza Chef · 3 waiting for a reply · sol.pizza/applications/
+
+The role and how many wait for a reply, never a name or a number: the applications stay
+on `/applications/`, behind its password. Without the secret, or when Chat says no, the
+application is saved all the same, the applicant is told so, and the Worker's log has one
+line with what Chat answered ("apply: Google Chat answered 404: NOT_FOUND"), never the
+webhook's address.
+
+To make the webhook, in a browser (it can't be done from the Chat app on a phone):
+
+1. chat.google.com → the space the line should go to → the arrow next to its name →
+   **Apps & integrations** → **Add webhooks**. Use a space with only the people who
+   hire, not Supply: the line says little, but it does say who is being hired for.
+2. Name it "Sol Applications" → **Save**.
+3. On the webhook's line, **⋮** → **Copy link**, and paste it into
+   `npx wrangler secret put APPLICATIONS_WEBHOOK_URL`.
+
+It is a different secret from the back office's `CHAT_WEBHOOK_URL`, so neither can post
+to the other's space. Anyone with the address can post to that space: if it leaks,
+remove the webhook on the same page, add a new one, and put the new address.
 
 ### Every night
 
 `triggers` in `wrangler.jsonc` runs the Worker at 20:00 UTC, which is 03:00 in Hanoi
 (`scheduled()` in `worker/index.js`). It deletes what the database has promised to
-delete: each row of the list a year after its person left (366 days: Decree 91/2020 asks
-for a year at least), and what the limits kept over a day ago. The Worker's log gets one
-line, how many rows went and never whose, and Workers → sol-pizza → **Settings** →
-**Trigger Events** shows each night's run. A night that is missed loses nothing: the next
-one takes everything that is due. Previews are never sent one.
+delete:
 
-### Nothing typed in a log
+- each application whose day has come, its CV first and then its row ("Deleting
+  applications", below);
+- any CV in the bucket with no application, once it is over an hour old;
+- each row of the email list a year after its person left (366 days: Decree 91/2020 asks
+  for a year at least);
+- what the limits kept over a day ago.
 
-The Worker writes no address to a log, and an error on these addresses is logged by its
-kind alone (`brief()` in `worker/guard.js`): an error's own sentence can quote what it was
-given. Cloudflare's own Workers Logs keep each request's address and headers for up to
-seven days, the visitor's connection among them, and never what was sent in it. So what a
-person types travels only in the request's body: never in an address, a header or an
-event. `npm run check` proves the Worker's part (`check/forms.js`).
+The Worker's log gets two lines, how many went and never whose, and Workers → sol-pizza →
+**Settings** → **Trigger Events** shows each night's run. The two halves run each by
+itself: if the bucket can't be reached one night, the applications that have a CV wait
+for the next night (the log says "nightly: the applications: …"), and the email list is
+tidied all the same. A night that is missed loses nothing: the next one takes everything
+that is due. Previews are never sent one.
+
+### Deleting applications
+
+The applicants' privacy notice promises that we delete an application within 30 days of
+its role being filled or withdrawn, and keep it for 12 months only if its sender asked.
+So each application carries the day it will be deleted, shown on `/applications/`:
+
+- at first, 364 days after it came: nothing stays past 12 months, whatever happens;
+- **This role is filled**, on `/applications/` once a role is chosen, brings that to 29
+  days from the press for that role's applications, except where the sender ticked
+  "Keep my details for 12 months". Press it the day a role is filled, and also if a role
+  is withdrawn. It covers the applications that are there: if one comes in afterwards,
+  press it again, and take the role off the site the same day (`README.md`, "Taking a
+  role off for a round").
+- **Delete**, on each application, deletes it now, with its CV.
+
+If we hire someone, their application becomes part of their employment record: copy it
+there before its day comes. The site deletes it with the rest.
+
+A deleted row can still be brought back for a time by restoring the whole database (D1's
+Time Travel: 7 days on the Free plan, 30 on a paid one). Its CV can't: R2 keeps no
+history. LAUNCH-CHECKLIST.md, section 15, asks the lawyer about that.
+
+### Nothing typed in a log, or in Google Chat
+
+The Worker writes no name, number or address to a log, and an error on these addresses
+is logged by its kind alone (`brief()` in `worker/guard.js`): an error's own sentence can
+quote what it was given. Cloudflare's own Workers Logs keep each request's address and
+headers for up to seven days, the visitor's connection among them, and never what was
+sent in it. So what a person types travels only in the request's body: never in an
+address, a header or an event. A CV's place in the bucket is a random name, not the
+applicant's. `npm run check` proves the Worker's part (`check/forms.js`).
 
 The limit per connection reads Cloudflare's `CF-Connecting-IP` header. If the zone ever
 removes it (the Managed Transform "Remove visitor IP headers", under **Rules**), every
-guest counts as one connection, and the 31st sign-up of the hour is refused for everyone.
-Leave that transform off.
+guest counts as one connection, and the 31st sign-up or the 11th application of the hour
+is refused for everyone. Leave that transform off.
 
 ### Previews and full-site
 
-A Preview gets no database and no passwords (`"previews": {}` in `wrangler.jsonc`). Its
-form checks what is typed as sol.pizza would, saves nothing, and says so: "This is a
-preview of the site: your address wasn't saved." Its `/newsletter-list/` says signing in
-isn't set up. Never give Previews the database, in `previews` or in the dashboard's
-settings for Previews: every Preview is a public address.
+A Preview gets no database, no bucket and no secrets (`"previews": {}` in
+`wrangler.jsonc`). Its forms check what is typed as sol.pizza would, save nothing, and
+say so: "This is a preview of the site: your address wasn't saved." and "This is a
+preview of the site: nothing was sent." Its `/newsletter-list/` and `/applications/` say
+signing in isn't set up. Never give Previews the database or the bucket, in `previews` or
+in the dashboard's settings for Previews: every Preview is a public address.
 
 "A Preview" here is a `workers.dev` address with no database. If the Worker's own
 `sol-pizza.polarized-jar.workers.dev` address is on, it is sol.pizza under another name,
-with the real database: a sign-up there is saved.
+with the real database: what is sent there is saved.
 
 ### On your own machine
 
-`.dev.vars` (copied from `.dev.vars.example`) has the test password `local-news-test`.
-Run `npm run build`, then `npx wrangler dev`: the form in any footer saves to a database
-of this machine's own, under `.wrangler/`, and `http://localhost:8787/newsletter-list/`
-shows it. Nothing reaches the real list.
+`.dev.vars` (copied from `.dev.vars.example`) has the test passwords `local-news-test`
+and `local-hiring-test`. Run `npm run build`, then `npx wrangler dev`. Once `PEOPLE_DB`
+and `CVS` are in `wrangler.jsonc`, the forms save to a database and a bucket of this
+machine's own, under `.wrangler/`; `http://localhost:8787/newsletter-list/` and
+`http://localhost:8787/applications/` show them. Nothing reaches the real list, the real
+applications or Google Chat.
 
-- The list as the local database has it:
-  `npx wrangler d1 execute sol-people --local --command "SELECT email, lang, page, joined_at, left_at FROM newsletter ORDER BY id DESC LIMIT 20"`.
-- To clear a local lockout, or the limit after many tries:
+- What the local database has:
+  `npx wrangler d1 execute sol-people --local --command "SELECT email, lang, page, joined_at, left_at FROM newsletter ORDER BY id DESC LIMIT 20"`,
+  or `"SELECT id, role, name, received_at, cv_type, delete_on FROM applications ORDER BY id DESC LIMIT 20"`.
+- To clear a local lockout, or a limit after many tries:
   `npx wrangler d1 execute sol-people --local --command "DELETE FROM newsletter_login_failures"`
-  (or `newsletter_sends`).
+  (or `applications_login_failures`, `newsletter_sends`, `apply_sends`).
 - To run the nightly deletion now:
   `curl "http://localhost:8787/cdn-cgi/local/scheduled?cron=0+20+*+*+*"`.
 - The Worker's side is checked without a browser or `wrangler dev`, against a real SQLite
   database: `node check/forms.js`, which `npm run check` runs too.
 
-### The list's data, and restoring it
+### The data, and restoring it
 
 To look at it outside the site:
 `npx wrangler d1 execute sol-people --remote --command "SELECT COUNT(*) FROM newsletter WHERE left_at IS NULL"`.
-Whatever such a command prints is people's addresses: keep it out of the repo folder (the
+Whatever such a command prints is people's details: keep it out of the repo folder (the
 repo is public), out of chats, and delete it when done.
 
-**After restoring `sol-people`, take off again whoever had left.** Time Travel
+**After restoring `sol-people`, take off again whoever had left, and delete again what
+had been deleted.** Time Travel
 (`npx wrangler d1 time-travel restore sol-people --timestamp=<when>`) puts the whole
-database back to that minute: everyone who left since is on the list again, and emailing
-them would be emailing after a refusal. So, before restoring:
+database back to that minute: everyone who left the list since is on it again, and
+emailing them would be emailing after a refusal; and every application deleted since is
+back as a row. So, before restoring:
 
 1. Save who has left, in a file outside the repo folder:
    `npx wrangler d1 execute sol-people --remote --command "SELECT email FROM newsletter WHERE left_at IS NOT NULL"`.
-2. Restore.
-3. On `/newsletter-list/`, paste those addresses and press **Take off the list**. It says
+2. Note which roles are filled, and when **This role is filled** was pressed for each.
+3. Restore.
+4. On `/newsletter-list/`, paste those addresses and press **Take off the list**. It says
    which it took off and which were already off.
-4. Delete the file.
+5. On `/applications/`: press **This role is filled** again for each of those roles, and
+   **Delete** on each application that had been deleted by hand. One that is back still
+   offers its CV, and the link then answers "not found": the file went when the
+   application was first deleted, and R2 keeps no history.
+6. Delete the file.
 
-Sign-ups since that minute are gone with the restore: say so to whoever sends the emails.
+Sign-ups and applications since that minute are gone with the restore: say so to whoever
+sends the emails and whoever hires. The CVs of those applications are still in the
+bucket, with no application: the next night deletes them.
 
 ### The production test
 
-Once the pull request is merged, the database is bound and the password is set:
+Once the pull request is merged, the database and the bucket are bound and the secrets
+are set:
 
-1. On a phone, open sol.pizza and sign up in the footer with an address of your own: "Thank
-   you. You're on the list."
+1. On a phone, open sol.pizza/jobs/ and sign up in the footer with an address of your own:
+   "Thank you. You're on the list." (Every page has the same footer. While the site
+   password is on, the careers pages are the ones open to everyone.)
 2. Open sol.pizza/newsletter-list/, sign in: the address is there, with the page and the
    time. Download the CSV and open it.
 3. Paste the address into the box and press **Take off the list**: it says it was taken
    off, and the count goes down by one.
 4. To delete the test row rather than keep it for its year:
    `npx wrangler d1 execute sol-people --remote --command "DELETE FROM newsletter WHERE email = '<your address>'"`.
+5. On the phone, open an open role on sol.pizza/jobs/, press **Apply**, fill the form in
+   with **TEST** as the name, attach a small PDF or a photo, and send: "Thank you. We
+   have your application."
+6. In Google Chat: the 📥 line, with the role and "1 waiting for a reply".
+7. Open sol.pizza/applications/, sign in: the application is there. Press **Download the
+   CV**: the file you sent. Press **Replied**, then **Delete**, and confirm: it is gone,
+   and its CV with it.

@@ -116,7 +116,7 @@ Six shifts a week, 48 hours maximum, one rostered day off. Split shifts, evening
 
 We take applications until the role is filled. Start: flexible, before or after Tết. The exact date is in your offer letter. Please don’t hand in your notice at your current job until you have it.
 
-Send to [jobs@sol.pizza](mailto:jobs@sol.pizza) with the subject line “Sous Chef — [Your name]”:
+Press **Apply** on this page and fill in the form, or send to [jobs@sol.pizza](mailto:jobs@sol.pizza) with the subject line “Sous Chef — [Your name]”:
 
 - Your CV.
 - Two or three sentences in English on your current dough spec: flour, hydration, fermentation schedule.
@@ -245,7 +245,7 @@ Sáu ca mỗi tuần, tối đa 48 giờ, một ngày nghỉ theo lịch phân c
 
 Chúng tôi nhận hồ sơ đến khi tuyển được người. Bắt đầu: linh hoạt, trước hoặc sau Tết. Ngày cụ thể ghi trong thư mời nhận việc. Bạn chưa nên xin nghỉ ở nơi làm việc hiện tại cho đến khi nhận được thư mời.
 
-Vui lòng gửi hồ sơ đến [jobs@sol.pizza](mailto:jobs@sol.pizza) với tiêu đề “Sous Chef — [Tên của bạn]”, bao gồm:
+Bấm **Ứng tuyển** trên trang này và điền biểu mẫu, hoặc gửi hồ sơ đến [jobs@sol.pizza](mailto:jobs@sol.pizza) với tiêu đề “Sous Chef — [Tên của bạn]”, bao gồm:
 
 - Sơ yếu lý lịch (CV) của bạn.
 - Đoạn ngắn (2–3 câu), viết bằng tiếng Anh, về công thức bột bạn đang dùng: loại bột, tỷ lệ nước (hydration) và lịch ủ bột.

@@ -28,7 +28,7 @@ come" and `README-DEPLOY.md`).
 | `/press/` | Press: the facts, the logo to download, photographs (waiting) and who to ask | Public |
 | `/gift-cards/` | Gift cards: values, how long a card lasts, how to buy | Waits for its facts (`WAITING`) |
 | `/jobs/` | Work with us: the opening-team cards, plus the role pages under `/jobs/` | Public |
-| `/jobs/<slug>/` | The opening-team roles listed this round: `sous-chef`, `pizza-chef`, `line-cook`, `commis`. The five sitting it out have no page: `steward`, `waiter`, `host` and `bartender`, named on `/jobs/` under "Not open right now", and `restaurant-supervisor`. Their addresses go to `/jobs/` with a 302 ("Jobs", below), and so do the old ones of the Kitchen Porter (now the Steward) and the Server (now the Waiter) until those two are back; the Pizzaiolo's go to `pizza-chef` with a 301 (`src/_redirects`) | Public |
+| `/jobs/<slug>/` | The opening-team roles listed this round: `sous-chef`, `pizza-chef`, `line-cook`, `commis`. While a role is open, the Apply buttons on its page open the application form in a window, and `/jobs/<slug>/#apply` opens it by itself ("Jobs", below). The five sitting it out have no page: `steward`, `waiter`, `host` and `bartender`, named on `/jobs/` under "Not open right now", and `restaurant-supervisor`. Their addresses go to `/jobs/` with a 302 ("Jobs", below), and so do the old ones of the Kitchen Porter (now the Steward) and the Server (now the Waiter) until those two are back; the Pizzaiolo's go to `pizza-chef` with a 301 (`src/_redirects`) | Public |
 | `/jobs/<slug>` | The filled role, under "Recently filled": `restaurant-accountant`. Its description is in English only: the Vietnamese page says so, in Vietnamese, above the English text | Public, `noindex` |
 | `/login/` | The site password's sign-in page, with a link to careers (below) | Only while `SITE_PASSWORD` is set, `noindex` |
 | `/privacy/` | Privacy and cookies, two notices on one page: the applicant privacy notice first (this is the address in the job descriptions and ads; `/privacy/#vi` opens `/vi/privacy/`), then the cookie notice, at `#cookies`: what the site keeps in the browser, and the choice | Public, `noindex`, open while the site password is on |
@@ -38,6 +38,7 @@ come" and `README-DEPLOY.md`).
 | `/dough/`, `/dough/log/` | The kitchen's dough calculator and dough log (below) | Behind the kitchen password (`/dough/login/`): no tab or footer link, `noindex`, not in the sitemap, no analytics, no `/vi/` copy |
 | `/backoffice/`, `/backoffice/purchase/`, `/backoffice/purchases/` | The back office: its tools, the purchase request (to Google Chat's Supply space) and the recent requests (below) | Behind the staff password (`/backoffice/login/`), the same way as the kitchen |
 | `/newsletter-list/` | The email list: how many signed up for News from Sol, the latest, a CSV of them all, and a box to take addresses off or add them ("The newsletter", below) | Behind a password of its own (`/newsletter-list/login/`), the same way as the kitchen |
+| `/applications/` | The applications sent through the form on the role pages: newest first, all of them or one role's, each with its CV to download, Replied and Delete, and "This role is filled" ("Jobs", below) | Behind a password of its own (`/applications/login/`), the same way as the kitchen |
 
 Also public: the 404 pages (English, and Vietnamese for any missing `/vi/…` address),
 `sitemap.xml` (both languages), `robots.txt`, and the assets and share cards those pages
@@ -93,11 +94,12 @@ password on every page but the careers pages. Everyone else lands on `/login/` o
 What stays open is the list with a `!` in `run_worker_first` in `wrangler.jsonc`:
 `/jobs/…`, the old `/careers` address and the privacy and cookie notices (`/privacy/…`),
 in both languages, and the files those pages load. Those addresses never run the Worker,
-so nothing in it can get in their way. `/dough/`, `/backoffice/` and `/newsletter-list/`
-keep their own passwords. A new page that careers links to or loads goes on that list too.
-The newsletter's form is in the careers pages' footers as well: it posts to
-`/api/newsletter`, which runs the Worker but asks for no password, so signing up works
-while the site password is on.
+so nothing in it can get in their way. `/dough/`, `/backoffice/`, `/newsletter-list/` and
+`/applications/` keep their own passwords. A new page that careers links to or loads goes
+on that list too. The two forms on the careers pages, the newsletter's in the footer and
+the application form on a role's page, post to `/api/newsletter` and `/api/apply`, which
+run the Worker but ask for no password, so signing up and applying work while the site
+password is on.
 
 The secret is the switch: no build and no pull request to turn it on or off
 (`README-DEPLOY.md`, "The site password"). Previews and `full-site` don't have the
@@ -549,15 +551,70 @@ and the Line Cook. The Line Cook came back on 22 December as a role of its own: 
 description from git, its data, and its lines out of `src/_redirects`, which would have
 opened the Commis instead. A browser that saved one of those 301s may still go there.
 
-Apply buttons open an email to the role's address, its `email` or else jobs@sol.pizza,
-with the subject (`Line Cook — `) and a body in the page's language. A click on an
-applications address is a Meta `Lead` (`src/pixel.js`, `build/design/site.js`): a new
-address goes in both.
-Under the Apply buttons at the top and end of a role page, a quiet line gives the
-address and the subject as text, with a Copy button, for a computer with no email app.
+**Applying.** On a role's page, while the role is open, every Apply button opens a window
+with the application form: the whole screen on a phone, a box over the page on a computer.
+Until December 2026 the buttons opened an email, which asked for an email app and a CV
+file on a phone. `apply_dialog()` in `build/gen.py` writes the window,
+`build/design/apply.js` runs it, and the Worker keeps what is sent
+(`worker/applications.js`). On `/jobs/`, a card's Apply goes to `/jobs/<slug>/#apply`, and
+that address opens the window by itself: link ads and messages straight to it
+(`/vi/jobs/<slug>/#apply` for Vietnamese speakers). A role that has closed never opens it.
+
+- **What it asks for**: a name, a phone or Zalo number, an email address if they like,
+  when they can start, the role's question (`question` and `question_vi` in the data), the
+  jobs they've done in a few lines or a CV (a PDF or a photo, up to 5 MB), and a tick box,
+  not ticked, to keep their details for 12 months. Nothing else: the applicants' privacy
+  notice says what we don't ask for (`src/privacy/index.html`). To add or rename a box,
+  change the form, the Worker (`read()` in `worker/applications.js`), `/applications/` and
+  the notice together.
+- **What it says**: what is missing, in words under its own box, with the focus on the
+  first one. "Thank you. We have your application." once it is saved, and only then. If
+  the CV didn't go: that the application is in, and where to email the CV. If it wasn't
+  saved: that it didn't go through, and what was typed stays (closing the window keeps it
+  too). On a Preview, which has no database: that nothing was sent.
+- **Saved once**: the form goes first, and the CV after it, by itself, so a bad connection
+  can lose the CV but never the application. A second tap or a retry never saves it twice.
+  One connection can send 10 applications an hour and 20 a day.
+- **Email stays as the other way.** Without JavaScript, or in a browser that can't open
+  the window, the Apply buttons are what they were: an email to the role's address, its
+  `email` or else jobs@sol.pizza, with the subject (`Line Cook — `) and a body in the
+  page's language. Under the buttons at the top and end of a role page, a quiet line,
+  "Rather email?", gives the address and the subject as text, with a Copy button. Each
+  description's How to apply gives both ways.
+- **Two switches** in `build/gen.py`. `APPLY_FORM = False` puts every Apply button back to
+  email alone: no window in any page, "No email app?" under the buttons, the old sentence
+  on `/jobs/`, and `directApply` false in the `JobPosting`. (The descriptions' "Press
+  **Apply** on this page…" is in `build/jobs/*.md`: change it there by hand.)
+  `CV_UPLOAD = False` takes the CV box out, and the form then needs the jobs they've done:
+  for an account without the bucket (`README-DEPLOY.md`, "What people send us").
+- **The applications** are at `/applications/`, behind a password of its own, for the
+  people who hire: newest first, all of them or one role's, with how many wait for a
+  reply. Each shows the name, the role, when it came, the phone with links to call and to
+  open Zalo, the email address, when they can start, their answer under the question as it
+  was asked, the jobs they've done, the CV as a download, and the day it will be deleted.
+  **Replied** marks one as answered (press again to take it back); **Delete** asks first,
+  then deletes it with its CV. A tile on `/backoffice/` leads there and says it has its
+  own password.
+- **Deleting is promised, so the site does it.** The notice says within 30 days of a role
+  being filled or withdrawn, or 12 months if the applicant asked. **This role is filled**,
+  on `/applications/` once a role is chosen, sets that role's applications to be deleted
+  in 29 days, except where the box was ticked. Nothing stays past 12 months, and each
+  application shows its day. They go in the night, by themselves. `README-DEPLOY.md`,
+  "Deleting applications", says what to do when a role is filled or withdrawn, and for
+  someone we hire.
+- **Telling us**: with the secret `APPLICATIONS_WEBHOOK_URL`, each new application is one
+  line in Google Chat, the role and how many wait for a reply, never a name or a number.
+- **Events**: `application_sent`, once, when the application is saved; with a yes to
+  Advertising it is Meta's `Lead`, with the role's English title. Opening the window is
+  not a Lead. A click on an applications address still is (`src/pixel.js`,
+  `build/design/site.js`: a new address goes in both): the address in each description,
+  and the buttons where they are emails.
+
 Each role closes at its own instant: a small script in its page's head, and one after
 the cards on `/jobs/`, show "Applications for this round closed…" on its page and its
-card and hide its Apply buttons and that line. "We're hiring now" on `/jobs/`, "Build it
+card and hide its Apply buttons and the line under them. The window closes with them:
+after the instant apply.js doesn't open it, and an hour later the Worker refuses the role
+(the hour is for someone who opened the form in time). "We're hiring now" on `/jobs/`, "Build it
 with us" on `/about/` and "Want to work with us?" on the home page stay while any listed
 role is open, and go with the last one. A build after the instant leaves them out
 altogether. To check it, set the round's `closes` to yesterday, build with
@@ -647,8 +704,9 @@ requests".
   per supplier) and reacts 🛒 on the request.
 - **Recent requests** (`/backoffice/purchases/`): the last 30, their items, and whether
   each reached Google Chat. Where one is after that is in Google Chat: ask management.
-- A tile leads to the kitchen's `/dough/`, which keeps its own password, and one to the
-  email list (`/newsletter-list/`, "The newsletter" above), which keeps its own too.
+- A tile leads to the kitchen's `/dough/`, which keeps its own password, and one each to
+  the email list (`/newsletter-list/`, "The newsletter" above) and the applications
+  (`/applications/`, "Jobs" above), which keep their own too.
 
 The Worker never trusts the browser: it checks every field again, keeps the request in
 D1, and posts it once (a second tap or a retry gets the first answer). The message's
@@ -741,8 +799,10 @@ says yes, on the guest pages only (never the kitchen's), from `build/design/site
   `messenger_click`, `instagram_click` (the last two from the Reservations page, not from
   the footer), `email_click`, `directions_click`, `menu_view` (with the section) and
   `newsletter_signup`, which is sent once, when the address is saved, not when the button
-  is pressed, and never carries the address; with a yes to Advertising, the matching Meta
-  events (`BookClick`, `Contact`, `FindLocation`, `ViewContent`, `Lead`). A finished booking
+  is pressed, and never carries the address; and `application_sent`, once, when an
+  application is saved, with the role's title and nothing the applicant typed; with a yes
+  to Advertising, the matching Meta events (`BookClick`, `Contact`, `FindLocation`,
+  `ViewContent`, `Lead`). A finished booking
   (`booking_complete`, Meta's `Schedule`) is mapped but not sent: it happens inside
   ResDiary's widget, which the page can't see. Add `?debug_analytics=1`
   to any address to see each one in the browser's console (and in GA4's DebugView);
@@ -793,20 +853,23 @@ build/jobs/             the nine job descriptions, English and Vietnamese (Markd
 build/announcements.json  the line across the top of every page, with its dates
 build/design/           tokens.css, printed-menu.css (the design), site.css (repo
                         additions), site.js (header, EN · VI, cookie banner, analytics,
-                        events, the newsletter's form), dough.js and dough-log.js (the
-                        kitchen's calculator and log), backoffice.css, purchase.js and
-                        purchase-list.js (the back office), newsletter-list.js (the email
-                        list's page)
+                        events, the newsletter's form), apply.js (the window for applying,
+                        on an open role's page), dough.js and dough-log.js (the kitchen's
+                        calculator and log), backoffice.css, purchase.js and
+                        purchase-list.js (the back office), newsletter-list.js and
+                        applications-list.js (the pages for what people send us)
 build/design/kitchen/   kitchen.css and kitchen.js: the kitchen pages' frozen shell
 worker/index.js         the Worker's own code: the passwords of the kitchen, the back office,
-                        the email list and the main site, the dough log's API (D1), and the
-                        nightly deletion
+                        the email list, the applications and the main site, the dough log's
+                        API (D1), and the nightly deletion
 worker/backoffice.js    the purchase requests: the checks, the message for Google Chat, what
                         the form suggests
 worker/guard.js         what the forms that save what people send share: our own pages only,
                         JSON, the trap, the limit per connection, nothing typed in a log
 worker/newsletter.js    the email list: signing up, the list's page, its CSV, taking off and
                         adding (D1, a database of its own)
+worker/applications.js  applying for a job: the form, the CV (R2, a private bucket), the
+                        applications' page, deleting what is due, the line for Google Chat
 build/assets/           logo, illustrations, sun pattern (SVG)
 build/og/               share cards: card.html (the template), cards.json (what each PNG
                         was rendered from); the words are OG_CARDS in gen.py

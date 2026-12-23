@@ -1554,8 +1554,8 @@ def write_pages():
 #   build/design/kitchen/kitchen.css. No consent banner, phone bar, announcement bar
 #   or analytics, and no /vi/ copy: a /vi/dough/ page would sit outside the Worker's
 #   password check (run_worker_first), and the build stops if one is ever written.
-#   The back office's pages (office_page()) use the same shell, and so does the email
-#   list's (build_news_list()).
+#   The back office's pages (office_page()) use the same shell, and so do the email
+#   list's (build_news_list()) and the applications' (build_applications()).
 # --------------------------------------------------------------------------
 # Applies the language before first paint: a ?lang=vi link (remembered), a
 # #vi / #en link (this page only), else the saved choice.
@@ -2891,6 +2891,16 @@ def role_path(r):
 JOBS = json.loads(read(os.path.join(HERE, 'jobs-data.json')))
 ROUND = JOBS['round']
 JOBS_EMAIL = 'jobs@sol.pizza'
+# Applying is a form: on an open role's page every Apply button opens a window with it
+# (apply_dialog(); build/design/apply.js), and the Worker keeps what is sent
+# (worker/applications.js; README.md, "Jobs"). Email stays as the other way. False puts
+# every Apply button back to email alone: no window in any page, the old wording, and
+# the JobPosting's directApply follows it.
+APPLY_FORM = True
+# The form's box for a CV (a PDF or a photo, up to 5 MB), which goes into the R2 bucket
+# sol-cvs (the binding CVS in wrangler.jsonc). False while there is no bucket: no CV box,
+# and the box about past jobs is then needed (README-DEPLOY.md, "What people send us").
+CV_UPLOAD = True
 ROUND_CLOSES = datetime.fromisoformat(ROUND['closes'])       # Hanoi time, with its offset
 SERVICE = ROUND['service_charge']
 # A role open until filled has no closing date: what its description's closing row says
@@ -3181,13 +3191,22 @@ CARDS_SCRIPT = """<script>
 # and on phones, the Apply bar while the Apply button at the top is scrolled past and the
 # one at the end not yet reached. The observers' margins stretch the viewport far
 # down (top) and far up (end), so a jump to a #link or the footer can't skip a change.
+# With the application form (APPLY_FORM): a card's Apply on /jobs/ carries data-form, the
+# address of the form's window on its role's page, and leads there in a browser that can
+# open one; on a role's own page apply.js takes the buttons over once the window can
+# open (data-form-open), and this leaves them alone. Either way their href is then no
+# longer an email, so pressing one is not a Lead (src/pixel.js) nor an email_click.
 APPLY_SCRIPT = """<script>
 (function () {
   var root = document.documentElement, links = document.querySelectorAll('a[data-apply]');
+  var windows = !!(window.HTMLDialogElement && window.HTMLDialogElement.prototype.showModal);
   function build() {
     var lang = root.lang === 'vi' ? 'vi' : 'en', closed = root.classList.contains('round-closed');
     for (var i = 0; i < links.length; i++) {
-      var a = links[i], to = 'mailto:' + a.getAttribute('data-email'),
+      var a = links[i], form = a.getAttribute('data-form');
+      if (a.hasAttribute('data-form-open')) continue;
+      if (form && windows) { a.href = (lang === 'vi' ? '/vi' : '') + form; continue; }
+      var to = 'mailto:' + a.getAttribute('data-email'),
           body = a.getAttribute('data-body-' + lang).replace(/\\r?\\n/g, '\\r\\n');
       a.href = closed && !a.classList.contains('apply-btn') ? to :
                to + '?subject=' + encodeURIComponent(a.getAttribute('data-subject')) +
@@ -3277,28 +3296,152 @@ def named(en, vi, r):
     return t(en + hidden % esc(r['name_en']), vi + hidden % esc(r['name_vi']))
 
 
-def apply_button(r, cls='btn btn-red', label=None):
+def apply_button(r, cls='btn btn-red', label=None, card=False):
     """An Apply button, while the role is open (closing_script() on its page and CARDS_SCRIPT
-    on its card hide it at the closing instant; a build after it leaves it out)."""
+    on its card hide it at the closing instant; a build after it leaves it out). As built
+    it is an email, which is what it stays without JavaScript or in a browser that can't
+    open the form's window. card: the button on the role's card on /jobs/, which leads to
+    the window on the role's page (APPLY_SCRIPT reads data-form)."""
     if role_over(r):
         return ''
-    return '<a class="%s apply-btn" %s>%s</a>' % (cls, apply_attrs(r), label or t('Apply', 'Ứng tuyển'))
+    form = ' data-form="%s#apply"' % open_role_path(r) if card and APPLY_FORM else ''
+    return '<a class="%s apply-btn" %s%s>%s</a>' % (cls, apply_attrs(r), form, label or t('Apply', 'Ứng tuyển'))
 
 
 def no_email_line(r):
-    """Under a role page's Apply buttons, for a computer with no email app, where mailto: links
-    do nothing: the role's address as text, the subject its Apply button uses, and a button
-    to copy the address (it needs JS: site.css, COPY_SCRIPT). It goes with the Apply buttons
-    when the role closes (site.css; a build after that leaves it out)."""
+    """Under a role page's Apply buttons, the other way to apply: the role's address as
+    text, the subject its emails carry, and a button to copy the address (it needs JS:
+    site.css, COPY_SCRIPT). With the form (APPLY_FORM) it asks "Rather email?"; without it,
+    when the buttons themselves are emails, it is for a computer with no email app, where
+    they do nothing. It goes with the Apply buttons when the role closes (site.css; a build
+    after that leaves it out)."""
     if role_over(r):
         return ''
     address, subject = '<span class="no-email-address">%s</span>' % esc(role_email(r)), esc(apply_subject(r))
+    asks = ('Rather email?', 'Muốn gửi qua email?') if APPLY_FORM else ('No email app?', 'Không có ứng dụng email?')
     return ('<p class="no-email">%s <button type="button" class="no-email-copy" data-copy="%s">'
             '<span aria-live="polite"><span data-copy-idle>%s</span><span data-copy-done hidden>%s</span></span>'
             '</button></p>'
-            % (t('No email app? Send your CV to %s with the subject “%s[Your name]”.' % (address, subject),
-                 'Không có ứng dụng email? Gửi CV tới %s với tiêu đề “%s[Tên của bạn]”.' % (address, subject)),
+            % (t('%s Send your CV to %s with the subject “%s[Your name]”.' % (asks[0], address, subject),
+                 '%s Gửi CV tới %s với tiêu đề “%s[Tên của bạn]”.' % (asks[1], address, subject)),
                esc_attr(role_email(r)), t('Copy address', 'Sao chép địa chỉ'), t('Copied', 'Đã sao chép')))
+
+
+def apply_dialog(r):
+    """The window an open role's Apply buttons open (build/design/apply.js): a <dialog>
+    with the application form, full screen on a phone and a box over the page on a
+    computer (site.css). Its address is /jobs/<slug>/#apply, which opens it by itself, so
+    an ad or a card on /jobs/ can lead straight to it. No part of the page has the id
+    "apply" (the window's is apply-window): a browser moves the focus to the part an
+    address names once the page has loaded, and here the focus belongs on the window's
+    title, where apply.js puts it. Nothing for a role that has closed, or without
+    APPLY_FORM: then no page has the window, and the Apply buttons are emails.
+    The boxes: a name, a phone or Zalo number, an email address if they like, when they
+    can start, their answer to the role's question, a few lines on the jobs they've done,
+    a CV (only with CV_UPLOAD), and a tick box to keep their details for 12 months. Nothing
+    else: the applicants' privacy notice (src/privacy/index.html) says what we don't ask
+    for. Their names, and what each may hold, are the Worker's too (read() in
+    worker/applications.js): change them together.
+    Every line the window can say is here in both languages, hidden (data-say, and the
+    lines in .apply-done), for apply.js to show: what is missing goes in words under its
+    own box. After the boxes comes a trap, a box named "topic" that no person sees or can
+    reach: the Worker turns away whoever fills it in. The tick box sits outside .field,
+    whose rule would stretch it. onsubmit stops the form ever sending itself to the page,
+    should apply.js fail to load."""
+    if not APPLY_FORM or role_over(r):
+        return ''
+    address = role_email(r)
+    mail = '<a href="mailto:%s">%s</a>' % (address, address)
+
+    def field(name, text, control, hint=''):
+        fid = 'apply-' + name
+        described = ' '.join(([fid + '-hint'] if hint else []) + [fid + '-say'])
+        return ('<div class="field"><label for="%s">%s</label>%s%s<p class="field-say" id="%s-say" hidden></p></div>'
+                % (fid, text, '<p class="field-hint" id="%s-hint">%s</p>' % (fid, hint) if hint else '',
+                   control % dict(id=fid, name=name, described=described), fid))
+
+    def say(key, text):
+        return '<span data-say="%s">%s</span>' % (key, text)
+
+    def result(key, text):
+        return '<p data-apply-result="%s" tabindex="-1" hidden>%s</p>' % (key, text)
+
+    box = '<input id="%%(id)s" name="%%(name)s" type="%s" %s aria-describedby="%%(described)s">'
+    area = '<textarea id="%%(id)s" name="%%(name)s" rows="%d" maxlength="%d"%s aria-describedby="%%(described)s"></textarea>'
+    fields = [
+        field('name', t('Your name', 'Họ tên'), box % ('text', 'autocomplete="name" maxlength="80" required')),
+        field('phone', t('Phone or Zalo', 'Số điện thoại hoặc Zalo'),
+              box % ('tel', 'autocomplete="tel" maxlength="40" required')),
+        field('email', t('Email (optional)', 'Email (không bắt buộc)'),
+              box % ('email', 'autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254"')),
+        field('start', t('When can you start?', 'Bạn có thể bắt đầu khi nào?'),
+              box % ('text', 'autocomplete="off" maxlength="120" required'),
+              t('Right away, after Tết, or a date', 'Đi làm ngay, sau Tết, hoặc một ngày cụ thể')),
+        field('answer', t(esc(r['question']), esc(r['question_vi'])), area % (5, 2000, ' required')),
+        field('jobs', t('The jobs you’ve done, in a few lines (or attach your CV)',
+                        'Vài dòng về những công việc bạn đã làm (hoặc đính kèm CV)') if CV_UPLOAD else
+              t('The jobs you’ve done, in a few lines', 'Vài dòng về những công việc bạn đã làm'),
+              area % (4, 3000, '' if CV_UPLOAD else ' required')),
+    ]
+    if CV_UPLOAD:
+        fields.append(field('cv', t('Your CV: a PDF or a photo, up to 5 MB', 'CV của bạn: tệp PDF hoặc ảnh chụp, tối đa 5 MB'),
+                            box % ('file', 'accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"')))
+    closes = role_closes(r)              # apply.js doesn't open the window after it; None: open until filled
+    return ('<dialog class="apply-window" id="apply-window" aria-labelledby="apply-h"%s>\n<div class="apply-in">\n'
+            '<header class="apply-head"><h2 id="apply-h" tabindex="-1">%s</h2>'
+            '<button class="apply-close" type="button" %s data-apply-close>%s</button></header>\n'
+            '<form class="apply-form" data-apply-form novalidate onsubmit="return false">\n%s\n'
+            '<label class="apply-tick"><input type="checkbox" name="keep"><span>%s</span></label>\n'
+            '<div class="form-trap" aria-hidden="true"><label for="apply-topic">%s</label>'
+            '<input id="apply-topic" name="topic" type="text" tabindex="-1" autocomplete="off"></div>\n'
+            '<p class="apply-line" id="apply-line" role="alert"></p>\n'
+            '<div class="apply-send"><button class="btn btn-red" type="submit"><span data-apply-go>%s</span>'
+            '<span data-apply-going hidden>%s</span></button></div>\n'
+            '<p class="apply-note">%s</p>\n'
+            '<div data-apply-words hidden>%s</div>\n</form>\n'
+            '<div class="apply-done" hidden>%s\n'
+            '<div class="apply-send"><button class="btn btn-red" type="button" data-apply-close>%s</button></div></div>\n'
+            '</div>\n</dialog>'
+            % (' data-closes="%s"' % closes.isoformat() if closes else '',
+               t('Apply: %s' % esc(r['name_en']), 'Ứng tuyển: %s' % esc(r['name_vi'])),
+               label('Close', 'Đóng'), CLOSE, '\n'.join(fields),
+               t('Keep my details for 12 months, in case another role opens.',
+                 'Lưu thông tin của tôi trong 12 tháng, phòng khi có vị trí khác.'),
+               t('Leave this box empty', 'Vui lòng để trống ô này'),
+               t('Send application', 'Gửi hồ sơ'), t('Sending…', 'Đang gửi…'),
+               t('By sending this, you agree that Sol (%s) may use it to consider you for this role. See the '
+                 '<a href="/privacy/" target="_blank" rel="noopener">applicant privacy notice</a>.' % COMPANY_EN,
+                 'Khi gửi, bạn đồng ý để Sol (%s) dùng thông tin này để xem xét bạn cho vị trí này. Xem '
+                 '<a href="/privacy/" target="_blank" rel="noopener">thông báo bảo mật dành cho ứng viên</a>.' % COMPANY_VI),
+               ''.join([
+                   say('empty', t('Please fill this in.', 'Bạn vui lòng điền mục này.')),
+                   # (not in Arman's brief of 23 December: a number was typed, but too short to be one)
+                   say('phone', t('Please give a phone number, with 8 digits or more.',
+                                  'Bạn vui lòng nhập số điện thoại, từ 8 chữ số trở lên.')),
+                   # (the newsletter's line: one wording for an address that isn't one)
+                   say('email', t('That doesn’t look like an email address. Please check it.',
+                                  'Địa chỉ email này có vẻ chưa đúng. Bạn vui lòng kiểm tra lại.')),
+                   say('jobs', t('Write a few lines, or attach your CV.', 'Bạn vui lòng viết vài dòng, hoặc đính kèm CV.')),
+                   say('file', t('The CV needs to be a PDF, JPG or PNG, up to 5 MB.',
+                                 'CV cần là tệp PDF, JPG hoặc PNG, tối đa 5 MB.')),
+                   say('closed', t('Applications for this role have closed.', 'Vị trí này đã hết hạn nhận hồ sơ.')),
+                   say('failed', t('Sorry, that didn’t go through. What you typed is still here: please try again, or '
+                                   'email %s.' % mail,
+                                   'Rất tiếc, hồ sơ chưa được gửi đi. Những gì bạn đã nhập vẫn còn nguyên: bạn vui lòng '
+                                   'thử lại, hoặc gửi email tới %s.' % mail)),
+               ]),
+               ''.join([
+                   result('saved', t('Thank you. We have your application. We’ll read it within 5 working days and reply, '
+                                     'whatever the answer.',
+                                     'Cảm ơn bạn. Chúng tôi đã nhận được hồ sơ. Chúng tôi sẽ đọc trong vòng 5 ngày làm việc '
+                                     'và trả lời bạn, dù kết quả thế nào.')),
+                   result('cv-failed', t('We have your application, but your CV didn’t upload. Please email it to %s.' % mail,
+                                         'Chúng tôi đã nhận được hồ sơ, nhưng CV của bạn chưa tải lên được. Bạn vui lòng gửi '
+                                         'CV tới %s.' % mail)),
+                   result('preview', t('This is a preview of the site: nothing was sent.',
+                                       'Đây là bản xem trước của trang web: chưa có gì được gửi đi.')),
+               ]),
+               t('Close', 'Đóng')))
 
 
 def closed_text(closes):
@@ -3347,7 +3490,7 @@ def role_card(r):
             % (state, r['slug'], when, meta, t(esc(r['name_en']), esc(r['name_vi'])), esc(short_vi),
                t(esc(r['card']), esc(r['card_vi'])), pay, dates, note, open_role_path(r),
                named('Read the role', 'Xem mô tả công việc', r),
-               apply_button(r, 'btn btn-red btn-sm', named('Apply', 'Ứng tuyển', r))))
+               apply_button(r, 'btn btn-red btn-sm', named('Apply', 'Ứng tuyển', r), card=True)))
 
 
 def build_jobs():
@@ -3415,12 +3558,17 @@ def build_jobs():
         benefits=''.join('<li>%s%s</li>' % (sun(i + 1, upright=True), t(en, vi))
                          for i, (en, vi) in enumerate(BENEFITS)),
         h_apply=t('How to apply', 'Cách ứng tuyển'),
-        apply=t('Email your CV to jobs@sol.pizza with the role in the subject line. We read every '
-                'application within 5 working days and reply to everyone, including the people we can’t '
-                'take forward.',
-                'Gửi CV tới jobs@sol.pizza với tên vị trí ở dòng tiêu đề. Chúng tôi đọc mọi hồ sơ trong '
-                'vòng 5 ngày làm việc và trả lời tất cả ứng viên, kể cả những bạn chúng tôi chưa thể mời '
-                'vào vòng tiếp theo.'),
+        # the form first while there is one (APPLY_FORM), and email as the other way
+        apply=t('%s We read every application within 5 working days and reply to everyone, including the people '
+                'we can’t take forward.'
+                % ('Press Apply on the role you want and fill in the form, or email your CV to jobs@sol.pizza with the '
+                   'role in the subject line.' if APPLY_FORM else
+                   'Email your CV to jobs@sol.pizza with the role in the subject line.'),
+                '%s Chúng tôi đọc mọi hồ sơ trong vòng 5 ngày làm việc và trả lời tất cả ứng viên, kể cả những bạn '
+                'chúng tôi chưa thể mời vào vòng tiếp theo.'
+                % ('Bấm Ứng tuyển ở vị trí bạn muốn và điền biểu mẫu, hoặc gửi CV tới jobs@sol.pizza với tên vị trí ở '
+                   'dòng tiêu đề.' if APPLY_FORM else
+                   'Gửi CV tới jobs@sol.pizza với tên vị trí ở dòng tiêu đề.')),
         # the number the ads give, written the way they write it
         call=t('Call or Zalo: <a href="%s">0866 161 600</a>.' % PHONE_TEL,
                'Gọi hoặc Zalo: <a href="%s">0866 161 600</a>.' % PHONE_TEL),
@@ -3482,16 +3630,18 @@ def build_open_role(r):
                'Read the full job description' if lang == 'en' else 'Xem toàn bộ mô tả công việc',
                jd_html(jd['blocks'][start:stop], mail_link), jd_html(jd['blocks'][stop:], mail_link)))
     en, vi = r['jd']
+    window = apply_dialog(r)             # '' once the role has closed, or without APPLY_FORM
     main = ('<main id="main" class="wrap">\n%s'
             '<header class="page-title"><p class="eyebrow">%s</p><h1>%s</h1>'
             '<div class="actions" data-apply-top>%s</div>%s</header>\n'
             '%s\n%s\n'
             '<div class="actions role-end" data-apply-end>%s<a class="btn btn-outline" href="/jobs/">%s</a></div>%s\n'
-            '<div class="apply-bar">%s</div>\n%s\n</main>\n'
+            '<div class="apply-bar">%s</div>\n%s%s\n</main>\n'
             % ('<aside class="note-box round-note"><p>%s</p></aside>\n' % closed_text(closes) if closes else '',
                t(esc(en['eyebrow']), esc(vi['eyebrow'])), t(esc(r['name_en']), esc(r['name_vi'])),
                apply_button(r), no_email_line(r), '\n'.join(facts), '\n'.join(prose), apply_button(r),
-               SEE_ROLES, no_email_line(r), apply_button(r), APPLY_SCRIPT + '\n' + COPY_SCRIPT))
+               SEE_ROLES, no_email_line(r), apply_button(r), window + '\n' if window else '',
+               APPLY_SCRIPT + '\n' + COPY_SCRIPT))
 
     # Search and sharing. The share card is in Vietnamese: the ads bring Vietnamese speakers.
     posting = {
@@ -3517,7 +3667,8 @@ def build_open_role(r):
             {'@type': 'QuantitativeValue'},
             **({'value': r['base'][0]} if len(figures(r['base'])) == 1 else
                {'minValue': r['base'][0], 'maxValue': r['base'][1]}), unitText='MONTH')},
-        'directApply': False,
+        # the form on this page takes the whole application (APPLY_FORM)
+        'directApply': APPLY_FORM,
     }
     if r['openings']:
         posting['totalJobOpenings'] = r['openings']
@@ -3539,8 +3690,10 @@ def build_open_role(r):
          # The Vietnamese page's share card speaks to the ads' Vietnamese readers
          og_text=((esc_attr('%s — Sol, Tây Hồ' % r['name_en']), esc_attr(desc_en)),
                   (esc_attr(og_title), esc_attr(og_desc))),
-         # the phone bar too: hidden while the role is open (the Apply bar), there after
-         extra=[closing_script(closes), ld], closed=role_over(r),
+         # the phone bar too: hidden while the role is open (the Apply bar), there after.
+         # apply.js runs the window; it comes after site.js, whose solTrack it uses
+         extra=[closing_script(closes), ld] + (['<script src="/assets/apply.js" defer></script>'] if window else []),
+         closed=role_over(r),
          body_attrs=' data-page="role" data-role="%s" data-slug="%s"' % (esc_attr(r['name_en']), r['slug']))
 
 
@@ -4687,7 +4840,8 @@ def office_warn(attr, key, text, cls='dough-warn'):
 
 def build_office_home():
     """/backoffice/: a tile for each tool, and one for each place that keeps its own
-    password: the kitchen's, and the email list (build_news_list())."""
+    password: the kitchen's, the email list (build_news_list()) and the applications
+    (build_applications())."""
     def tile(href, name, text):
         return ('<li><a class="office-tile" href="%s"><span class="office-tile-name">%s</span>'
                 '<span class="office-tile-text">%s</span></a></li>' % (href, name, text))
@@ -4711,6 +4865,9 @@ def build_office_home():
             tile('/newsletter-list/', t('Email list', 'Danh sách nhận tin'),
                  t('Everyone who signed up for News from Sol. It has its own password.',
                    'Những người đã đăng ký nhận Tin từ Sol. Có mật khẩu riêng.')),
+            tile('/applications/', t('Applications', 'Hồ sơ ứng tuyển'),
+                 t('What people send through the Apply form on the careers pages. It has its own password.',
+                   'Hồ sơ gửi qua biểu mẫu Ứng tuyển trên trang tuyển dụng. Có mật khẩu riêng.')),
         ]),
         '<p class="office-foot">%s</p>' % t('You stay signed in on this phone for 30 days.',
                                            'Bạn sẽ được giữ đăng nhập trên điện thoại này trong 30 ngày.'),
@@ -4999,16 +5156,22 @@ def build_purchase_list():
 
 
 # ==========================================================================
-# WHAT PEOPLE SEND US: THE EMAIL LIST (/newsletter-list/)
-# Where the team reads what the newsletter's form saved (newsletter(); the Worker,
+# WHAT PEOPLE SEND US: THE EMAIL LIST (/newsletter-list/), THE APPLICATIONS (/applications/)
+# Where the team reads what the two forms saved.
+# /newsletter-list/: what the newsletter's form saved (newsletter(); the Worker,
 # worker/newsletter.js): how many are on the list, the latest, a CSV for whatever sends
-# the emails, and a box to take addresses off or add them. Behind a password of its
-# own (the secret NEWSLETTER_PASSWORD, the cookie sol_news), not the staff password,
-# which everyone who orders supplies has: a tile on /backoffice/ leads here and says so.
-# The pages are the back office's shell (office_page(): one bilingual page each,
-# noindex, no analytics, no /vi/ copy); the script is build/design/newsletter-list.js.
-# No address is ever in this repo: the list is in D1 (PEOPLE_DB), and what a page
-# shows comes from there at run time, put on the page as text.
+# the emails, and a box to take addresses off or add them.
+# /applications/: what the application form saved (apply_dialog();
+# worker/applications.js): newest first, by role, each with Replied and Delete, its CV
+# to download and the day it will be deleted, and "This role is filled" for each role.
+# Each is behind a password of its own (the secrets NEWSLETTER_PASSWORD and
+# APPLICATIONS_PASSWORD, the cookies sol_news and sol_hiring), not the staff password,
+# which everyone who orders supplies has: a tile on /backoffice/ leads to each and says
+# so. The pages are the back office's shell (office_page(): one bilingual page each,
+# noindex, no analytics, no /vi/ copy); the scripts are build/design/newsletter-list.js
+# and applications-list.js. No address, name or number is ever in this repo: both are
+# kept in D1 (PEOPLE_DB), and what a page shows comes from there at run time, put on
+# the page as text.
 # ==========================================================================
 def people_nav(home, name, api):
     """Back office · this place · Sign out, under the page title of a place that keeps
@@ -5170,6 +5333,148 @@ def build_news_login():
                           'Danh sách nhận tin dành cho những người gửi tin của Sol. Trang có mật khẩu riêng: hãy hỏi '
                           'quản lý.'),
                         t('Email list password', 'Mật khẩu danh sách nhận tin'))
+
+
+def build_applications():
+    """/applications/: applications-list.js fetches the applications (GET
+    /api/applications/list, 50 at a time, all of them or one role's) and fills a copy of
+    #application for each, newest first: the name, the role, when it came, the phone as
+    call and Zalo links, the email address, when they can start, which page they applied
+    on (English or Vietnamese), their answer under the question they were asked, the jobs
+    they've done, the CV as a download, and the day it will be deleted. Replied is a button that stays pressed; Delete asks first, and so
+    does "This role is filled", which shows once a role is chosen. #roles holds every
+    role's title in both languages (the Worker has only the slugs). Every line is here in
+    both languages; everything a person typed goes on the page as text (data-slot), never
+    as HTML, and a link made from it takes only its digits or its address."""
+    def slot(key):
+        return '<span data-slot="%s"></span>' % key
+
+    def fact(name, value, cond=None, cls=None):
+        return '<div%s%s><dt>%s</dt><dd>%s</dd></div>' % (' class="%s"' % cls if cls else '',
+                                                           ' data-if="%s"' % cond if cond else '', name, value)
+
+    def state(key, text, cls='dough-status'):
+        return '<p class="%s" data-state="%s" hidden>%s</p>' % (cls, key, text)
+
+    entry = ('<template id="application"><article class="log-entry office-entry app-entry">'
+             '<header class="log-head"><p class="log-batch">{name}</p><p class="office-status">{status}</p>'
+             '<p class="log-meta">{meta}</p></header><dl class="log-facts">{facts}</dl>'
+             '<div class="app-actions"><button class="btn btn-outline btn-sm app-replied" type="button" data-replied '
+             'aria-pressed="false">{replied}</button>'
+             '<button class="log-delete" type="button" data-delete data-confirm-en="{c_en}" data-confirm-vi="{c_vi}">'
+             '{delete}</button></div></article></template>').format(
+        name=slot('name'),
+        status='<span data-if="waiting">%s</span><span data-if="replied" hidden>%s</span>' % (
+            t('Waiting for a reply', 'Đang chờ trả lời'), t('Replied', 'Đã trả lời')),
+        meta='%s · %s' % (slot('role'), slot('time')),
+        facts=''.join([
+            fact(t('Phone or Zalo', 'Điện thoại hoặc Zalo'),
+                 '%s<span data-if="phone-links"> · <a data-link="call">%s</a> · '
+                 '<a data-link="zalo" target="_blank" rel="noopener">Zalo</a></span>' % (slot('phone'), t('Call', 'Gọi'))),
+            fact('Email', '<a data-link="email"></a>', 'email'),
+            fact(t('Can start', 'Có thể bắt đầu'), slot('start')),
+            # (the page they applied on, which is the language to reply in, not always the one they wrote in)
+            fact(t('Applied on', 'Ứng tuyển trên'), '<span data-if="en">%s</span><span data-if="vi" hidden>%s</span>'
+                 % (t('The English page', 'Trang tiếng Anh'), t('The Vietnamese page', 'Trang tiếng Việt'))),
+            fact(t('Their answer', 'Câu trả lời'),
+                 '<span class="app-question" data-slot="question"></span><span class="log-notes" data-slot="answer"></span>'),
+            fact(t('Jobs they’ve done', 'Công việc đã làm'), '<span class="log-notes" data-slot="jobs"></span>', 'jobs'),
+            fact('CV',
+                 '<a data-link="cv" data-if="cv">%s</a><span data-if="cv-coming" hidden>%s</span>'
+                 '<span data-if="cv-none" hidden>%s</span>'
+                 % (t('Download the CV (%s, %s)' % (slot('cv_kind'), slot('cv_size')),
+                      'Tải CV (%s, %s)' % (slot('cv_kind'), slot('cv_size'))),
+                    t('Not uploaded yet', 'Chưa được tải lên'), t('None', 'Không có'))),
+            fact(t('To be deleted on', 'Sẽ xóa vào ngày'),
+                 '%s<span data-if="keep" hidden> · %s</span>'
+                 % (slot('delete_on'), t('they asked us to keep their details for 12 months',
+                                         'người gửi muốn lưu thông tin trong 12 tháng'))),
+        ]),
+        replied=t('Replied', 'Đã trả lời'),
+        c_en='Delete this application, and its CV? This can’t be undone.',
+        c_vi='Xóa hồ sơ này cùng CV của nó? Không thể hoàn tác.',
+        delete=t('Delete', 'Xóa'))
+    # Every role's title as its description has it, listed this round or not: an
+    # application can be older than the round
+    roles = '<template id="roles">%s</template>' % ''.join(
+        '<span data-role="%s" data-en="%s" data-vi="%s"></span>'
+        % (r['slug'], esc_attr(titles[0]['title']), esc_attr(titles[1]['title']))
+        for r, titles in ((r, read_jd(r['slug'])) for r in JOBS['roles']))
+    main = '\n'.join([
+        '<main id="main" class="wrap">',
+        page_title(OFFICE_EYEBROW, t('Applications', 'Hồ sơ ứng tuyển'),
+                   t('What people sent through the Apply form on the careers pages, newest first.',
+                     'Những hồ sơ gửi qua biểu mẫu Ứng tuyển trên trang tuyển dụng, mới nhất ở trên.')),
+        people_nav('/applications/', t('Applications', 'Hồ sơ ứng tuyển'), '/api/applications/'),
+        '<noscript><aside class="note-box"><p>%s</p></aside></noscript>'
+        % t('The list needs JavaScript. Turn it on in the browser’s settings.',
+            'Danh sách cần JavaScript. Hãy bật JavaScript trong cài đặt trình duyệt.'),
+        '<div class="log-states" role="status">%s</div>' % ''.join([
+            state('loading', t('Loading…', 'Đang tải…')),
+            state('empty', t('No applications here yet.', 'Chưa có hồ sơ nào ở đây.')),
+            state('failed', t('Couldn’t load the applications. Check the connection and reload the page.',
+                              'Không tải được hồ sơ. Hãy kiểm tra kết nối và tải lại trang.'), 'dough-warn'),
+            state('act-failed', t('That didn’t work, and nothing was changed. Check the connection and try again.',
+                                  'Chưa thực hiện được, và chưa có gì thay đổi. Hãy kiểm tra kết nối và thử lại.'),
+                  'dough-warn'),
+            state('signed-out', t('You’ve been signed out. <a href="/applications/login/">Sign in again</a>.',
+                                  'Bạn đã bị đăng xuất. <a href="/applications/login/">Đăng nhập lại</a>.'), 'dough-warn'),
+            state('off', t('The applications aren’t set up on this copy of the site.',
+                           'Mục hồ sơ ứng tuyển chưa được thiết lập trên bản này của trang.'), 'dough-warn'),
+        ]),
+        '<section class="app-tools" id="app-tools" hidden>',
+        '<p class="app-waiting">%s</p>'
+        % t('%s waiting for a reply, of %s.' % ('<span data-out="waiting"></span>', '<span data-out="total"></span>'),
+            '%s hồ sơ đang chờ trả lời, trên tổng số %s.'
+            % ('<span data-out="waiting"></span>', '<span data-out="total"></span>')),
+        '<div class="dough-field"><label class="label" for="app-role">%s</label><div class="dough-box">'
+        '<select id="app-role" data-all-en="All roles" data-all-vi="Tất cả vị trí"></select></div></div>'
+        % t('Role', 'Vị trí'),
+        '<div class="app-filled" id="app-filled" hidden><p class="dough-hint">%s</p>'
+        '<div class="dough-actions"><button class="btn btn-outline btn-sm" type="button" data-filled '
+        'data-confirm-en="%s" data-confirm-vi="%s">%s</button></div>'
+        '<div role="status"><p class="dough-status" data-filled-line="changed" hidden>%s</p>'
+        '<p class="dough-status" data-filled-line="none" hidden>%s</p></div></div>'
+        % (t('Once this role is filled, press the button: its applications are then deleted in 29 days, as the '
+             'applicants’ privacy notice promises. The ones whose sender asked us to keep their details for 12 '
+             'months stay until their own day.',
+             'Khi vị trí này đã tuyển được người, hãy bấm nút: các hồ sơ của vị trí sẽ được xóa sau 29 ngày, đúng như '
+             'thông báo bảo mật dành cho ứng viên đã cam kết. Hồ sơ của những người muốn lưu thông tin trong 12 '
+             'tháng được giữ đến ngày riêng của họ.'),
+           'This role is filled? Its applications will be deleted in 29 days, except the ones kept for 12 months.',
+           'Vị trí này đã tuyển xong? Các hồ sơ của vị trí sẽ bị xóa sau 29 ngày, trừ những hồ sơ được lưu 12 tháng.',
+           t('This role is filled', 'Vị trí này đã tuyển xong'),
+           t('%s of its applications will now be deleted on %s.'
+             % ('<span data-out="filled_n"></span>', '<span data-out="filled_day"></span>'),
+             '%s hồ sơ của vị trí sẽ được xóa vào ngày %s.'
+             % ('<span data-out="filled_n"></span>', '<span data-out="filled_day"></span>')),
+           t('Nothing changed: each of its applications already goes on that day or sooner, or is kept for 12 '
+             'months.',
+             'Không có gì thay đổi: mọi hồ sơ của vị trí đều sẽ được xóa vào ngày đó hoặc sớm hơn, hoặc đang được lưu '
+             '12 tháng.')),
+        '</section>',
+        '<div class="log-list office-list" id="application-list"></div>',
+        '<div class="actions"><button class="btn btn-outline" type="button" data-more hidden>%s</button></div>'
+        % t('Show older applications', 'Xem các hồ sơ cũ hơn'),
+        entry,
+        roles,
+        '</main>', ''])
+    return office_page('/applications/', 'applications', ('Applications — Sol', 'Hồ sơ ứng tuyển — Sol'),
+                       ('What people sent through the Apply form on Sol’s careers pages.',
+                        'Những hồ sơ gửi qua biểu mẫu Ứng tuyển trên trang tuyển dụng của Sol.'),
+                       main, script='applications-list.js')
+
+
+def build_applications_login():
+    """/applications/login/"""
+    return people_login('/applications/login/', 'applications-login', '/api/applications/', '/applications/',
+                        ('Sign in — Sol applications', 'Đăng nhập — Hồ sơ ứng tuyển của Sol'),
+                        ('Sign in to read the applications sent to Sol.', 'Đăng nhập để đọc hồ sơ ứng tuyển gửi tới Sol.'),
+                        t('The applications are for the people who hire at Sol. The page has its own password: ask a '
+                          'manager.',
+                          'Hồ sơ ứng tuyển dành cho những người phụ trách tuyển dụng của Sol. Trang có mật khẩu riêng: '
+                          'hãy hỏi quản lý.'),
+                        t('Applications password', 'Mật khẩu hồ sơ ứng tuyển'))
 
 
 # ==========================================================================
@@ -5368,8 +5673,8 @@ def copy_existing():
         shutil.copy2(os.path.join(HERE, 'og', 'png', f), os.path.join(DIST, f))
     assets = os.path.join(DIST, 'assets')
     os.makedirs(assets, exist_ok=True)
-    for f in ('tokens.css', 'printed-menu.css', 'site.css', 'dough.js', 'dough-log.js', 'backoffice.css', 'purchase.js',
-              'purchase-list.js', 'newsletter-list.js'):
+    for f in ('tokens.css', 'printed-menu.css', 'site.css', 'apply.js', 'dough.js', 'dough-log.js', 'backoffice.css',
+              'purchase.js', 'purchase-list.js', 'newsletter-list.js', 'applications-list.js'):
         shutil.copy2(os.path.join(DESIGN, f), os.path.join(assets, f))
     # the guest pages' script, with the analytics IDs from the top of this file and the
     # consent version the head script checks too
@@ -5571,8 +5876,9 @@ def _site_path(url, base):
 
 
 # Addresses the Worker's own code answers (worker/index.js), not files in dist/: the
-# kitchen's API (the dough log and its CSV, signing in and out), the back office's, and
-# the email list's (its CSV; the newsletter's form posts to /api/newsletter).
+# kitchen's API (the dough log and its CSV, signing in and out), the back office's, the
+# email list's (its CSV; the newsletter's form posts to /api/newsletter) and the
+# applications' (the form posts to /api/apply).
 WORKER_PATHS = ('/api/',)
 
 
@@ -5676,8 +5982,9 @@ def check_links():
 # Every guest page is in dist/ in both languages, each file one language: its <html
 # lang>, a self-canonical and reciprocal hreflang, nothing of the other language left
 # (data-l, data-aria-*), links that stay in its language (except those that say
-# otherwise with hreflang, like EN · VI), and nothing under /vi/dough, /vi/backoffice or
-# /vi/newsletter-list. Every section gate() keeps back is listed in CONTENT-NEEDED.md.
+# otherwise with hreflang, like EN · VI), and nothing under /vi/dough, /vi/backoffice,
+# /vi/newsletter-list or /vi/applications. Every section gate() keeps back is listed in
+# CONTENT-NEEDED.md.
 # ==========================================================================
 def check_languages():
     problems = []
@@ -5722,6 +6029,8 @@ def check_languages():
         problems.append('dist/vi/backoffice/: the back office has no Vietnamese copy (it would skip the password)')
     if os.path.exists(os.path.join(DIST, 'vi', 'newsletter-list')):
         problems.append('dist/vi/newsletter-list/: the email list has no Vietnamese copy (it would skip the password)')
+    if os.path.exists(os.path.join(DIST, 'vi', 'applications')):
+        problems.append('dist/vi/applications/: the applications have no Vietnamese copy (it would skip the password)')
     listed = read(os.path.join(ROOT, 'CONTENT-NEEDED.md'))
     problems += ['gate %r ("%s") is not in CONTENT-NEEDED.md' % (k, w) for k, w in sorted(GATES.items())
                  if '`%s`' % k not in listed and not (k.startswith('event-') and '`event-<slug>`' in listed)]
@@ -5864,12 +6173,12 @@ if __name__ == '__main__':
     for fn in (build_home, build_about, build_food, build_wine, build_bar, build_events, build_booking,
                build_gift_cards, build_press, build_guest_privacy, build_accessibility, build_jobs, build_site_login, build_privacy, build_styleguide, build_dough, build_dough_log,
                build_dough_login, build_office_home, build_office_login, build_purchase, build_purchase_list,
-               build_news_list, build_news_login, build_404):
+               build_news_list, build_news_login, build_applications, build_applications_login, build_404):
         fn()
     written = write_pages()
-    staff = ('dough', 'backoffice', 'newsletter-list')
+    staff = ('dough', 'backoffice', 'newsletter-list', 'applications')
     print('wrote %d pages: %d in English, %d in Vietnamese, %d for the kitchen, %d for the back office, '
-          '%d for the email list' % (
+          '%d for the email list, %d for the applications' % (
               len(written),
               sum(1 for f in written if not os.path.relpath(f, DIST).startswith(('vi' + os.sep,) + staff)),
               sum(1 for f in written if os.path.relpath(f, DIST).startswith('vi' + os.sep)),

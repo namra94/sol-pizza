@@ -114,7 +114,7 @@ Six shifts a week, 48 hours maximum, one rostered day off. We trade in the eveni
 
 Applications close Sunday 20 December 2026. Start: immediately. The exact date is in your offer letter. Please don’t hand in your notice at your current job until you have it.
 
-Send to [jobs@sol.pizza](mailto:jobs@sol.pizza) with the subject line “Steward — [Your name]”:
+Press **Apply** on this page and fill in the form, or send to [jobs@sol.pizza](mailto:jobs@sol.pizza) with the subject line “Steward — [Your name]”:
 
 - Your CV — or, if you do not have one, a few lines about the jobs you have done.
 - One or two sentences, in Vietnamese or English: the busiest night you have worked in a kitchen or on a dish station, and roughly how many guests — or, if you have not worked in a kitchen, the job you are proudest of doing well.
@@ -241,7 +241,7 @@ Sáu ca mỗi tuần, tối đa 48 giờ, một ngày nghỉ theo lịch phân c
 
 Hạn chót nhận hồ sơ: Chủ nhật, ngày 20 tháng 12 năm 2026. Bắt đầu: đi làm ngay. Ngày cụ thể ghi trong thư mời nhận việc. Bạn chưa nên xin nghỉ ở nơi làm việc hiện tại cho đến khi nhận được thư mời.
 
-Vui lòng gửi hồ sơ đến [jobs@sol.pizza](mailto:jobs@sol.pizza) với tiêu đề “Steward — [Tên của bạn]”, bao gồm:
+Bấm **Ứng tuyển** trên trang này và điền biểu mẫu, hoặc gửi hồ sơ đến [jobs@sol.pizza](mailto:jobs@sol.pizza) với tiêu đề “Steward — [Tên của bạn]”, bao gồm:
 
 - Sơ yếu lý lịch (CV) — hoặc, nếu chưa có CV, vài dòng về những công việc bạn đã làm.
 - Một hoặc hai câu, bằng tiếng Việt hoặc tiếng Anh: tối đông khách nhất bạn từng làm trong bếp hoặc ở khu rửa bát, và khoảng bao nhiêu khách — hoặc, nếu bạn chưa từng làm trong bếp, công việc mà bạn tự hào nhất vì đã làm tốt.

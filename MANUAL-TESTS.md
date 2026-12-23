@@ -50,6 +50,15 @@ sol.pizza → Delete).
       doesn't look like an email address", under the box, and what you typed stays. Then
       take your address off again on `sol.pizza/newsletter-list/` (README-DEPLOY.md, "What
       people send us").
+- [ ] Applying, on `/vi/jobs/`: **Ứng tuyển** on an open role's card opens that role's page
+      with the form over the whole screen. The phone box brings up the number pad, the
+      email box the keyboard for addresses. Send it empty: each box that is needed says so
+      under it, in words. Close it with ✕ and open it again: what you typed is still
+      there. Safari's Back closes it too, and stays on the page. **CV**: choose a photo
+      from the library, then a PDF from Files: each shows its name in the box. Send it
+      with **TEST** as the name: "Cảm ơn bạn. Chúng tôi đã nhận được hồ sơ." Then look at
+      it and delete it on `sol.pizza/applications/` (README-DEPLOY.md, "What people send
+      us").
 - [ ] Turn the phone sideways: nothing hides behind the notch.
 - [ ] Larger text: in Safari, the page menu (**aA** in the address bar) → the larger **A**
       three times (to 150%): the pages still read well, nothing overlaps.
@@ -57,7 +66,9 @@ sol.pizza → Delete).
 ## 2. Android, Chrome
 
 - [ ] The same as the iPhone: the banner, VI and EN, the menu, Book, Directions, Contact us
-      on Reservations, the newsletter.
+      on Reservations, the newsletter, applying (with a photo and with a PDF).
+- [ ] With the application form open, the phone's back button closes the form and stays
+      on the role's page; what was typed is still there when it opens again.
 - [ ] The phone's back button after opening the menu: you go back a page (that's
       expected); the menu isn't stuck open when you return.
 - [ ] Once open: the home page says "Open today, 5pm–11pm" (or "Closed today" on a
@@ -77,6 +88,12 @@ app (a Zalo chat, a Facebook message, an Instagram message), and open it there.
       press **Sign up**: "Thank you. You're on the list." (It used to need an email app,
       which these apps often can't open.) Take the address off again afterwards, as in
       section 1.
+- [ ] Applying inside each app: open `https://sol.pizza/vi/jobs/` there, press **Ứng tuyển**
+      on an open role, and send the form with **TEST** as the name, once with a few lines
+      about past jobs and once with a CV. Does the box for the CV open the phone's photos
+      and files in each app? If it doesn't in one of them, note which: the form still goes
+      without a CV, and the line under the Apply buttons gives the address to email one
+      to. Delete the tests on `sol.pizza/applications/` afterwards.
 - [ ] Instagram: the link in the profile's bio opens the right page.
 
 ## 4. Keyboard only (a laptop)
@@ -96,6 +113,11 @@ Put the mouse away; Tab moves forward, Shift+Tab back, Enter or Space presses.
 - [ ] The footer's **Cookie settings** opens the choices again, and the banner's **Cookie
       notice** link goes to "Cookies on sol.pizza" on the privacy page, the title clear of
       the bar at the top.
+- [ ] An open role's page: Enter on **Apply** opens the form in a box over the page. Tab
+      goes through its boxes and stays inside it; the page behind can't be reached. Send
+      it empty with Enter: the focus lands on the first box that is needed, and each says
+      what is missing. Esc closes it, the page as it was; Enter on **Apply** again: what
+      was typed is still there.
 
 ## 5. VoiceOver, a spot check (iPhone)
 
@@ -106,6 +128,10 @@ move, double-tap to press.
       banner reads as one region with its three buttons.
 - [ ] `/vi/`: VoiceOver reads in its Vietnamese voice.
 - [ ] `/menu/` (once priced): each dish reads its name, then its price.
+- [ ] An open role's page: double-tap **Apply**: VoiceOver reads the form's title, "Apply:"
+      and the role. Each box reads its label (the role's question for the answer), and
+      "When can you start?" reads its hint too. Send it empty: it reads what is missing
+      for the first box. Sent: it reads the thank-you.
 - [ ] Photos (once they're in): each reads its description, in the page's language.
 
 ## 6. The menu on paper
