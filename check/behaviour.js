@@ -205,6 +205,187 @@ async function main() {
     await ctx.close();
   }
   {
+    // A no is kept to, and not only where and when it was said. Meta's script keeps more in
+    // the browser than its two cookies: where the visit came from, and for a visit from one
+    // of our ads a copy of the ad's click id (multiFbc) with a mark or two beside it. A no
+    // removes all of it. And what turns up after a no (a page that came back from the
+    // browser's memory can put a cookie back before it is stopped) goes at the next page.
+    const {ctx, page} = await visitor();
+    const host = new URL(base).hostname;
+    const KEPT = ['lastExternalReferrer', 'lastExternalReferrerTime', 'multiFbc', 'aemSource', 'fbcEbpOrigin'];
+    const plant = async () => {
+      await ctx.addCookies(['_fbp', '_fbc'].map(name => ({name, value: 'fb.1.1.made-up', domain: host, path: '/'})));
+      await page.evaluate(keys => keys.forEach(k => localStorage.setItem(k, 'fb.1.1.made-up')), KEPT);
+    };
+    const left = async () => (await page.evaluate(keys => keys.filter(k => localStorage.getItem(k) !== null), KEPT))
+      .concat((await ctx.cookies()).map(c => c.name).filter(n => /^_fb[pc]$/.test(n)));
+    await page.goto(base + '/jobs/', {waitUntil: 'load'});
+    await page.click('[data-consent="all"]');
+    await page.waitForTimeout(300);
+    await plant();
+    await page.click('.site-footer [data-consent-open]');
+    await page.uncheck('#consent [name="ads"]');
+    await Promise.all([page.waitForNavigation(), page.click('[data-consent="save"]')]);
+    let still = await left();
+    ok(still.length === 0, 'a yes to Advertising taken back removes Meta’s two cookies and all that its script kept in the browser, the copy of an ad’s click id too (' +
+       (still.join(', ') || 'none left') + ')');
+    await plant();
+    await page.goto(base + '/privacy/', {waitUntil: 'load'});
+    still = await left();
+    ok(still.length === 0, 'and whatever of Meta’s turns up after that no is gone when the next page opens (' + (still.join(', ') || 'none left') + ')');
+    await ctx.close();
+  }
+  {
+    // Kept to in another tab. A tool the choice no longer allows can't be stopped where it
+    // runs, so a tab left open loads again without it; a choice that stops nothing is
+    // taken up as the page stands, with no loading again (someone may be half way through
+    // the application form there).
+    const {ctx, page, tools} = await visitor();
+    await page.goto(base + '/jobs/', {waitUntil: 'load'});
+    await page.click('[data-consent="all"]');
+    await page.waitForTimeout(1500);
+    await page.evaluate(() => { window.asLeft = true; });
+    const tab = await ctx.newPage();
+    await tab.goto(base + '/privacy/', {waitUntil: 'load'});
+    await tab.waitForTimeout(1500);
+    tools.length = 0;
+    await tab.click('.site-footer [data-consent-open]');
+    await tab.uncheck('#consent [name="ads"]');
+    await Promise.all([tab.waitForNavigation(), tab.click('[data-consent="save"]')]);
+    const again = await page.waitForFunction(() => !window.asLeft, null, {timeout: 5000}).then(() => true, () => false);
+    await page.waitForLoadState('load');
+    await page.waitForTimeout(1500);
+    const first = await page.evaluate(() => ({fbq: typeof window.fbq, gtag: typeof window.gtag}));
+    ok(again && first.fbq === 'undefined' && first.gtag === 'function' && !tools.some(u => /facebook/.test(u)),
+       'a yes to Advertising taken back in another tab: the first tab, left open, loads again without the pixel, and keeps Google Analytics (' +
+       (again ? 'loaded again' : 'NOT loaded again') + ', ' + JSON.stringify(first) + ')');
+    await ctx.close();
+
+    const {ctx: ctx2, page: waiting} = await visitor();
+    await waiting.goto(base + '/jobs/', {waitUntil: 'load'});
+    await waiting.evaluate(() => { window.asLeft = true; });
+    const other = await ctx2.newPage();
+    await other.goto(base + '/privacy/', {waitUntil: 'load'});
+    await other.click('[data-consent="all"]');
+    await waiting.waitForFunction(() => typeof window.fbq === 'function', null, {timeout: 5000}).catch(() => {});
+    const took = await waiting.evaluate(() => ({asLeft: !!window.asLeft, asking: document.documentElement.classList.contains('consent-ask'),
+                                                  fbq: typeof window.fbq, gtag: typeof window.gtag}));
+    ok(took.asLeft && !took.asking && !(await waiting.isVisible('#consent')) && took.fbq === 'function' && took.gtag === 'function',
+       'a choice made in another tab while the banner is still up here: the banner goes and the tools start, and the page is not loaded again (' + JSON.stringify(took) + ')');
+    await ctx2.close();
+  }
+  {
+    // Kept to on a page that Back brings out of the browser's memory, just as it was left,
+    // its tools still running. Meta's script sends a page view of its own for such a page,
+    // so the page's return is kept from the tools' own listeners, and the page loads again.
+    // The browser these checks run in keeps no page in memory (Playwright starts it that
+    // way), so first the page is told what a browser tells such a page; then, where
+    // Playwright's full Chromium is installed, Back itself.
+    const {ctx, page, tools} = await visitor();
+    await page.goto(base + '/jobs/', {waitUntil: 'load'});
+    await page.click('[data-consent="all"]');
+    await page.waitForTimeout(1500);
+    // (a listener of a tool's kind, added after the site's as theirs are)
+    await page.evaluate(() => { window.asLeft = true; window.addEventListener('pageshow', () => sessionStorage.setItem('a-tool-heard', 'yes')); });
+    await page.evaluate(consent.store, consent.choice({}, V));          // a no, as a later page stores it
+    tools.length = 0;
+    const loaded = page.waitForNavigation({timeout: 5000}).then(() => true, () => false);
+    await page.evaluate(() => { window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted: true})); }).catch(() => {});
+    const again = await loaded;
+    await page.waitForTimeout(1200);
+    const now = await page.evaluate(() => ({asLeft: !!window.asLeft, fbq: typeof window.fbq, gtag: typeof window.gtag, heard: sessionStorage.getItem('a-tool-heard')}));
+    ok(again && !now.asLeft && now.fbq === 'undefined' && now.gtag === 'undefined' && now.heard === null && tools.length === 0,
+       'a page told it is back from memory after a no on a later page: it loads again with neither tool, asks for nothing of theirs, and a tool’s own listener never hears of the return (' +
+       (again ? 'loaded again' : 'NOT loaded again') + ', ' + JSON.stringify(now) + ', ' + tools.length + ' requests)');
+    await ctx.close();
+
+    {
+      // A tab that slept hears nothing of a change made in another tab: when it is looked
+      // at again, it reads the choice for itself.
+      const {ctx, page, tools} = await visitor();
+      await page.goto(base + '/jobs/', {waitUntil: 'load'});
+      await page.click('[data-consent="all"]');
+      await page.waitForTimeout(1500);
+      await page.evaluate(() => { window.asLeft = true; });
+      await page.evaluate(consent.store, consent.choice({analytics: true}, V));     // Advertising taken back elsewhere, unheard here
+      tools.length = 0;
+      const loaded = page.waitForNavigation({timeout: 5000}).then(() => true, () => false);
+      await page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); }).catch(() => {});
+      const again = await loaded;
+      await page.waitForTimeout(1200);
+      const now = await page.evaluate(() => ({asLeft: !!window.asLeft, fbq: typeof window.fbq, gtag: typeof window.gtag}));
+      ok(again && !now.asLeft && now.fbq === 'undefined' && now.gtag === 'function' && !tools.some(u => /facebook/.test(u)),
+         'a tab looked at again after Advertising was taken back where it couldn’t hear: it loads again without the pixel, and keeps Google Analytics (' +
+         (again ? 'loaded again' : 'NOT loaded again') + ', ' + JSON.stringify(now) + ')');
+      await ctx.close();
+    }
+    {
+      // A browser that keeps nothing (some private modes): the choice lives on the page
+      // alone. Finding none stored is then no reason for the page to load itself again,
+      // which would ask the visitor all over, and lose a form half filled in.
+      const {ctx, page} = await visitor();
+      await ctx.addInitScript(() => { Storage.prototype.setItem = function () { throw new Error('nothing is kept here'); }; });
+      await page.goto(base + '/jobs/', {waitUntil: 'load'});
+      await page.click('[data-consent="all"]');
+      await page.waitForTimeout(800);
+      await page.evaluate(() => { window.asLeft = true; });
+      await page.evaluate(() => {
+        document.dispatchEvent(new Event('visibilitychange'));
+        window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted: true}));
+      }).catch(() => {});
+      await page.waitForTimeout(1500);
+      const s = await page.evaluate(() => ({asLeft: !!window.asLeft, fbq: typeof window.fbq, asking: document.documentElement.classList.contains('consent-ask')}));
+      ok(s.asLeft && s.fbq === 'function' && !s.asking,
+         'in a browser that keeps nothing, a choice holds for the page it was made on: looked at again, the page is not loaded again and does not ask again (' + JSON.stringify(s) + ')');
+      await ctx.close();
+    }
+
+    let full = null;
+    if (!process.env.CHROME_PATH) {
+      try { full = await chromium.launch({channel: 'chromium', ignoreDefaultArgs: ['--disable-back-forward-cache']}); } catch (e) { /* not installed */ }
+    }
+    if (!full) {
+      console.log('  (not run here: Back with a page really kept in memory. It needs Playwright’s full Chromium: npx playwright install chromium)');
+    } else {
+      const c = await full.newContext({viewport: {width: 1280, height: 900}});
+      const asked = [];
+      await c.route(TOOLS, r => { asked.push(r.request().url()); r.fulfill({status: 204, body: ''}); });
+      await c.route(/typekit\.net/, r => r.fulfill({status: 200, contentType: 'text/css', body: ''}));
+      // (ahead of the site's own listener, so it hears of the return even when the site keeps it from the tools)
+      await c.addInitScript(() => addEventListener('pageshow', e => { if (e.persisted) sessionStorage.setItem('came-from-memory', 'yes'); }, true));
+      const p = await c.newPage();
+      await p.goto(base + '/jobs/', {waitUntil: 'load'});
+      await p.click('[data-consent="all"]');
+      await p.waitForTimeout(1500);
+      await p.evaluate(() => { window.asLeft = true; });
+      const role = await p.evaluate(() => [].map.call(document.querySelectorAll('main a[href]'), a => a.getAttribute('href')).find(h => /^\/jobs\/[a-z0-9-]+\/?$/.test(h)));
+      await p.click('main a[href="' + role + '"]');
+      await p.waitForURL(u => new URL(u).pathname.replace(/\/$/, '') === role.replace(/\/$/, ''));
+      await p.waitForLoadState('load');
+      await p.waitForTimeout(1000);
+      await p.click('.site-footer [data-consent-open]');
+      await p.uncheck('#consent [name="analytics"]');
+      await p.uncheck('#consent [name="ads"]');
+      await Promise.all([p.waitForNavigation(), p.click('[data-consent="save"]')]);
+      await p.waitForTimeout(500);
+      asked.length = 0;
+      await p.evaluate(() => { history.back(); }).catch(() => {});
+      await p.waitForFunction(() => location.pathname === '/jobs/' && document.readyState === 'complete', null, {timeout: 8000}).catch(() => {});
+      await p.waitForTimeout(1500);
+      const back = await p.evaluate(() => ({path: location.pathname, fromMemory: sessionStorage.getItem('came-from-memory') === 'yes', asLeft: !!window.asLeft,
+                                            fbq: typeof window.fbq, gtag: typeof window.gtag}));
+      const cookies = (await c.cookies()).map(k => k.name).filter(n => /^_fb|^_ga/.test(n));
+      if (!back.fromMemory) {
+        console.log('  (not shown this time: the browser did not keep the page in memory, so Back loaded it afresh: ' + JSON.stringify(back) + ')');
+      } else {
+        ok(back.path === '/jobs/' && !back.asLeft && back.fbq === 'undefined' && back.gtag === 'undefined' && asked.length === 0 && cookies.length === 0,
+           'Back, in a browser that kept the first page in memory, after a no on the second: the first page loads again with neither tool, nothing of theirs is asked for, and no cookie of theirs is back (' +
+           JSON.stringify(back) + ', ' + asked.length + ' requests, cookies: ' + (cookies.join(', ') || 'none') + ')');
+      }
+      await full.close();
+    }
+  }
+  {
     const {ctx, page, tools} = await visitor();
     await page.goto(base + '/dough/login/', {waitUntil: 'load'});
     await page.waitForTimeout(1000);

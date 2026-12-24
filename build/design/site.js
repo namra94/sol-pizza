@@ -11,7 +11,9 @@
    3. Cookies: the banner, the choice (localStorage sol-consent), and the tools it
       allows. Nothing optional loads before a choice: Google Analytics (gtag.js,
       consent mode in its basic form) only after a yes to Analytics, the Meta Pixel
-      (and pixel.js, the careers events) only after a yes to Advertising.
+      (and pixel.js, the careers events) only after a yes to Advertising. A choice is
+      kept to on every page and for as long as a page stays open: taken back on a
+      later page or in another tab, it stops the tools here as well.
    4. Events: what guests do (book, call, message, directions, menus, a sign-up or an
       application once it is saved…), to GA4 and, with the Advertising yes, to Meta.
       ?debug_analytics=1 logs every one to the console (and turns on GA4 DebugView);
@@ -147,6 +149,7 @@
     return null;
   }
   var consent = readConsent();
+  var kept = !!consent;                 // is the choice in the browser's storage? Some private modes keep nothing
   var started = {};
   var pending = [];
 
@@ -190,11 +193,12 @@
     // "lookup"). With it off (the pixel the site names now), the question still leaves,
     // and so does Meta's own event at the press, with the names of the form's boxes.
     // The site promises that nothing typed goes to analytics, so this must not rest on a
-    // switch in someone's account. Seen in a browser, with made-up details and every
-    // request stopped before it left: with no automatic set-up the details no longer go
-    // with the events, and the question still does; with the pixel also taken out, by
-    // name, of the matching and of the lookup, nothing is read from a form at all. (The
-    // settings Meta sends afterwards leave alone what a page has opted out of.)
+    // switch in someone's account. Seen in a browser, with made-up details and everything
+    // but the fetching of Meta's two scripts stopped before it left: with no automatic
+    // set-up the details no longer go with the events, and the question still does; with
+    // the pixel also taken out, by name, of the matching and of the lookup, nothing is
+    // read from a form at all. (The settings Meta sends afterwards leave alone what a
+    // page has opted out of.)
     window.fbq('set', 'autoConfig', false, PIXEL);
     window.fbq('optOut', PIXEL, 'AutomaticMatching');
     window.fbq('optOut', PIXEL, 'PrivacyPreservingDataLookup');
@@ -221,7 +225,12 @@
   }
 
   // Saying no: remove what the tool left in the browser (from a yes now taken back, an
-  // older one that ran out, or the days before the banner).
+  // older one that ran out, or the days before the banner). Meta's script keeps more than
+  // its two cookies: where the visit came from and when, and, for a visit that came from
+  // one of our ads, a copy of the ad's click id (multiFbc), a mark that the ad's link
+  // carried a second id (aemSource), and where Meta's own in-app browser had the id from
+  // (fbcEbpOrigin). Left behind, the copy would go to Meta beside the next ad's own, if
+  // that browser came in from another of our ads and said yes again.
   function forget(analytics, ads) {
     var names = document.cookie.split(';').map(function (c) { return c.split('=')[0].trim(); });
     var host = location.hostname.split('.');
@@ -235,7 +244,7 @@
       }
       document.cookie = name + '=; Max-Age=0; path=/';
     });
-    if (ads) { drop('lastExternalReferrer'); drop('lastExternalReferrerTime'); }
+    if (ads) ['lastExternalReferrer', 'lastExternalReferrerTime', 'multiFbc', 'aemSource', 'fbcEbpOrigin'].forEach(drop);
   }
 
   var banner = document.getElementById('consent');
@@ -269,6 +278,7 @@
   function choose(analytics, ads) {
     consent = {v: CONSENT_VERSION, t: new Date().toISOString(), analytics: !!analytics, ads: !!ads};
     put('sol-consent', JSON.stringify(consent));
+    kept = !!readConsent();
     var hadFocus = banner && banner.contains(document.activeElement);
     root.classList.remove('consent-ask', 'consent-open');
     showSettings(false);
@@ -313,7 +323,53 @@
     var first = banner.querySelector('input, button');
     if (first) first.focus();
   });
-  if (consent) startTools();
+  // A choice is kept to on every page, not only at the moment it is made: whatever a tool
+  // has left since a no goes when the next page opens. (A page that came back from the
+  // browser's memory, below, can have put its cookie back before it was stopped.)
+  if (consent) {
+    forget(!consent.analytics, !consent.ads);
+    startTools();
+  }
+
+  // And it is kept to for as long as a page stays open. The choice can change where this
+  // page can't see it: on a later page, from which Back brings this one out of the
+  // browser's memory just as it was left, its tools still running; or in another tab. So
+  // the page reads the choice again when it comes back from memory (pageshow), when
+  // another tab stores one (storage), and when its own tab is looked at again (a tab that
+  // slept heard nothing).
+  //   A tool the choice no longer allows can't be stopped where it runs: the page loads
+  //   again without it, as it does when the no is said on the page itself (choose()).
+  //   Our listener is ahead of the tools' own, which come with their scripts once the
+  //   page has loaded, and keeps the page's return from them: Meta's script sends a page
+  //   view of its own for a page that comes back from memory.
+  //   Anything else (a choice made elsewhere while the banner was still up here, a yes
+  //   added) the page takes up as it stands. It isn't loaded again for that: someone may
+  //   be half way through the application form.
+  var leaving = false;
+  function keepTo(e) {
+    if (!leaving) {
+      var now = readConsent();
+      if (!now && !kept) return;        // nothing is kept in this browser: the choice lives on this page alone
+      if (!!now === !!consent && (!now || (now.analytics === consent.analytics && now.ads === consent.ads))) return;
+      if (now && !(started.ga && !now.analytics) && !(started.px && !now.ads)) {
+        consent = now;
+        kept = true;
+        root.classList.remove('consent-ask', 'consent-open');
+        showSettings(false);
+        startTools();
+        return;
+      }
+      leaving = true;
+      consent = {analytics: false, ads: false};       // nothing more of ours goes to a tool on the way out
+      location.reload();
+    }
+    // (a page that comes back from memory is told twice, that it can be seen again and
+    //  that it is shown: whichever comes first decides, and the tools hear of neither)
+    if (e) e.stopImmediatePropagation();
+  }
+  window.addEventListener('pageshow', function (e) { if (e.persisted) keepTo(e); }, true);
+  window.addEventListener('storage', function (e) { if (e.key === 'sol-consent' || e.key === null) keepTo(); });
+  document.addEventListener('visibilitychange', function (e) { if (document.visibilityState === 'visible') keepTo(e); }, true);
 
   /* 4. Events ----------------------------------------------------------- */
   // GA4 event name: the Meta event it maps to, with the Advertising yes only.
