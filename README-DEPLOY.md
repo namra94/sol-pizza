@@ -199,22 +199,27 @@ that day**, and the real databases. Nothing done there shows in the Worker's log
   and their forms say it didn't go through. A Preview has no database, and works as
   before. `check/forms.js` holds the Worker to that.
 - The deploys made before it stay as they were made, for as long as Cloudflare keeps
-  them: 30 days at the least, and the 100 most recent with no end. The newest of them
-  is `85dda0b0` (24 Dec 2026, 02:39 in Hanoi), which has the people's database and both
-  pages' passwords, and nothing that was mended after it. At their addresses a password
-  changed since **still works as it was**. So until they are closed, changing a
-  password locks nobody out, and what was mended doesn't hold there.
-- To close them, the day the rule is deployed: Cloudflare → **Workers & Pages** →
-  `sol-pizza` → **Settings** → **Domains & Routes**, and switch **Version URLs** off.
-  Cloudflare has renamed it: it was Preview URLs, and a newer screen has it on the
-  Domains tab, under Worker URL, as Preview. It is one switch, the one whose address
-  begins `*-sol-pizza`. It closes every such address at once and takes the branch
-  Previews with it, `full-site` and `full/…` too: `npx wrangler dev` is then the way to
-  look at a change before it is merged. Or keep the Previews and put a login in front
-  of them all (LAUNCH-CHECKLIST.md, section 7).
-- Then try one that used to answer:
+  them: 30 days at the least, and the 100 most recent with no end. On 24 Dec 2026, the
+  day the rule went live, 22 of them still asked for the kitchen's password at their own
+  address, back to 6 Oct, and those from before the site had its password (6 Nov) showed
+  the whole site of their day. The newest of them is `85dda0b0` (24 Dec 2026, 02:39 in
+  Hanoi), the only one with the people's database and both pages' passwords, and with
+  nothing that was mended after it. At their addresses a password changed since **still
+  works as it was**. So until they are closed, changing a password locks nobody out, and
+  what was mended doesn't hold there: a guess at a password can be tried there with no
+  limit. To list them: GitHub's check on each commit of `main` names its version, and
+  `npx wrangler versions list` shows the last ten.
+- To close them: Cloudflare → **Workers & Pages** → `sol-pizza` → **Settings** →
+  **Domains & Routes**, and switch **Version URLs** off. Cloudflare has renamed it: it
+  was Preview URLs, and a newer screen has it on the Domains tab, under Worker URL, as
+  Preview. It is one switch, the one whose address begins `*-sol-pizza`. It closes every
+  such address at once and takes the branch Previews with it, `full-site` and `full/…`
+  too: `npx wrangler dev` is then the way to look at a change before it is merged. Or
+  keep the Previews and put a login in front of them all (LAUNCH-CHECKLIST.md, section 7).
+- Then try the newest and the oldest that used to answer:
   `https://85dda0b0-sol-pizza.polarized-jar.workers.dev/jobs/` must no longer show the
-  careers page.
+  careers page, nor `https://e0e7cd1b-sol-pizza.polarized-jar.workers.dev/dough/login/`
+  the kitchen's sign-in.
 - With the switch off, every branch build says its Preview has no address, and how to
   give it one: `preview_urls: true` in `wrangler.jsonc`. Don't, unless the login is in
   front first: that line opens every older deploy's address again. `npm run check`
@@ -559,10 +564,9 @@ application", and `npm run check` says which binding is missing (`check/forms.js
 configuration").
 
 In place since 24 Dec 2026: the database and the bucket, made and bound, and the two
-passwords and the webhook's address (`npx wrangler secret list` shows their names, never
-what they are). `SESSION_KEY` is put on the day the change that reads it is merged: until
-then that list doesn't have it, and once that change is live the two pages say signing in
-isn't set up until it does.
+passwords, the webhook's address and the session key (`npx wrangler secret list` shows
+their names, never what they are). Don't put the session key again without a reason: each
+put signs everyone out of all five places ("The session key", above).
 
 ### The database (made and bound on 24 Dec 2026)
 

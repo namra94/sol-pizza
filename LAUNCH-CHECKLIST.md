@@ -132,16 +132,24 @@ preview shows the same pages without it.
 
 ### 7. Previews, and the addresses of older deploys: who can reach them
 
-- [ ] **The day the rule is deployed, and before any password is changed.** Every
-      deploy of sol.pizza made before the first one with the rule is still open at an
-      address of its own, with the passwords it had that day and the real databases
-      (README-DEPLOY.md, "The addresses Cloudflare gives every deploy"). The newest is
-      `85dda0b0`, of 24 Dec 2026 at 02:39 in Hanoi. A password changed since still works
-      there as it was, and nothing mended since holds there. Close them: either switch
-      **Version URLs** off for `sol-pizza` (older screens say Preview URLs), which takes
-      the branch Previews too, or put the login below in front of them. From the first
-      deploy with the rule, the Worker answers "not found" there (try its home page:
-      the careers pages don't run the Worker and still show).
+- [ ] **Before any password is changed.** The rule went live with #36 on 24 Dec 2026.
+      Every deploy of sol.pizza made before it is still open at an address of its own,
+      with the passwords it had that day and the real databases (README-DEPLOY.md, "The
+      addresses Cloudflare gives every deploy"). That afternoon 22 of them still asked
+      for the kitchen's password at their own address, back to 6 Oct 2026, and those from
+      before the site had its password (6 Nov) showed the whole site of their day to
+      anyone. The newest is `85dda0b0`, of 24 Dec 2026 at 02:39 in Hanoi, the only one
+      with the email list and the applications. A password changed since still works
+      there as it was, and nothing mended since holds there: a sign-in's cookie is still
+      made from the password alone, so a guess can be tried with no limit. At `85dda0b0`
+      and the one before it the careers pages still name the older pixel, with Meta's
+      script left to read the forms. Close them: either switch **Version URLs** off for
+      `sol-pizza` (older screens say Preview URLs), which takes the branch Previews too,
+      or put the login below in front of them. Then neither
+      `https://85dda0b0-sol-pizza.polarized-jar.workers.dev/jobs/` nor
+      `https://e0e7cd1b-sol-pizza.polarized-jar.workers.dev/dough/login/` (the oldest)
+      may show a page. At the address of a deploy from #36 on, the Worker answers "not
+      found" (try its home page: the careers pages don't run the Worker and still show).
 
 Pull request previews and the full previews are public addresses, kept out of search
 (`noindex`) but not secret: the full ones show drafts and "Content needed" markers. To
@@ -237,10 +245,12 @@ hello@sol.pizza (`ENQUIRIES` in `build/gen.py`) to stop, or if the form didn't s
 
 - [ ] Decide who answers the hotline and the messages, and when. The site promises no
       reply time.
-- [ ] `SESSION_KEY` is set (README-DEPLOY.md, "The session key"): without it nobody can
-      sign in to the email list or the applications. Put it just before merging the
-      change that reads it: nothing changes at the put, and that change's deploy then
-      signs everyone out of all five places, once. Tell the kitchen first.
+- [x] `SESSION_KEY` is set (README-DEPLOY.md, "The session key"): without it nobody can
+      sign in to the email list or the applications. It was put on 24 Dec 2026, before
+      #36, the change that reads it, was merged; that change's deploy signed everyone out
+      of all five places, once. Don't put it again unless one of those two sign-in pages
+      says signing in isn't set up, or someone may have seen the key: every new put signs
+      everyone out of all five places again.
 - [ ] The email list's database and its password (README-DEPLOY.md, "What people send
       us"). `sol-people` is made and bound, and `NEWSLETTER_PASSWORD` is set (24 Dec
       2026). Still to do: its production test, in the same section, to its end: one real
@@ -324,25 +334,29 @@ Email still works: jobs@sol.pizza, and careers@ for the role that uses it.
       switch on for a pixel, in
       `https://connect.facebook.net/signals/config/1786868679256524` (a change takes
       about 20 minutes to show): on 24 Dec 2026 there was no `"AutomaticMatching", true`
-      in it. With the switch on, Meta's own script reads the boxes of a form (an email
-      address, a name, a phone number) at the press of its button and sends them, hashed,
-      with the pixel's events. It was on for the pixel the site named when the forms went
-      live that day (`856214124247013`, from an older account that we no longer use, as
-      far as Arman knows); #36 changed the number. Off is not enough by itself: with this
-      pixel too, Meta's script left alone asked Meta about the email address (its
-      "lookup") and sent an event of its own at the press of a button. So the site tells
-      that script to leave its automatic set-up out, and takes the pixel out of Meta's
-      matching and of its lookup by name (`startPixel()` in `build/design/site.js`). In a
-      browser, with made-up details, nothing was then read from a form, with either
-      pixel. Meta can change its script, so keep the switch off all the same. What was
-      read while it was on is a question for the lawyer (section 15).
+      in it. A browser on the site is sent a slightly longer list than that address shows
+      by itself: that day one more name, `PageMetadata` (the page's title and
+      description, sent with the events), which the site's first line switches off too;
+      the copy a browser got had no matching in it either. With the switch on, Meta's own
+      script reads the boxes of a form (an email address, a name, a phone number) at the
+      press of its button and sends them, hashed, with the pixel's events. It was on for
+      the pixel the site named when the forms went live that day (`856214124247013`, from
+      an older account that we no longer use, as far as Arman knows); #36 changed the
+      number. Off is not enough by itself: with this pixel too, Meta's script left alone
+      asked Meta about the email address (its "lookup") and sent an event of its own at
+      the press of a button. So the site tells that script to leave its automatic set-up
+      out, and takes the pixel out of Meta's matching and of its lookup by name
+      (`startPixel()` in `build/design/site.js`). In a browser, with made-up details,
+      nothing was then read from a form, with either pixel. Meta can change its script,
+      so keep the switch off all the same. What was read while it was on is a question
+      for the lawyer (section 15).
 - [ ] The same for Google. In GA4, **Admin** → **Data collection and modification** →
       **Data collection**: leave **User-provided data collection** off. And in the web
       stream's **Google tag** settings, switch **Allow user-provided data capabilities**
       off: it is on, so the tag already picks out addresses and numbers by itself, and
       the first switch alone decides whether they are sent.
 - [x] Events Manager → **Conversions API**: the pixel's settings name no second address
-      for its events (the same file, on 24 Dec 2026: no `"openbridge"` in it), so a
+      for its events (the same file, on 24 Dec 2026: no `"OpenBridge", true` in it), so a
       browser sends them to Meta alone. The older pixel's did name one: a "gateway" at
       Amazon, with one at Google as its fallback. If a gateway is ever set up for this
       pixel, the notices have to name whoever runs it.
@@ -357,11 +371,16 @@ Email still works: jobs@sol.pizza, and careers@ for the role that uses it.
       counts as one. For saved applications alone, count GA4's `application_sent`. Meta's ads can
       only optimise for a Meta event, and this is the one they have. Since the form,
       pressing Apply no longer sends a Lead by itself, so expect fewer.
-- [ ] The pixel is new to the site since #36, so in Events Manager it starts from
-      nothing. After the merge, see that it receives: open `https://sol.pizza/jobs/` in
-      a browser with no ad blocker, say yes to Advertising, and look for the `PageView`
-      in Events Manager. Then point whatever in Ads Manager still leans on the older
-      pixel (an ad set's event, an audience, a custom conversion) at this one.
+- [ ] The site never named this pixel before #36. See that it gets the site's events:
+      open `https://sol.pizza/jobs/` in a browser with no ad blocker and say yes to
+      Advertising (if the banner doesn't come up, **Cookie settings** in the footer opens
+      it), then look for a `PageView` from sol.pizza in Events Manager. Then point
+      whatever in Ads Manager still leans on the older pixel (an ad set's event, an
+      audience, a custom conversion) at this one.
+- [ ] Don't set events up on sol.pizza with Events Manager's **Event Setup Tool**. The
+      pixel is to send what the site sends, and nothing in the site stops that tool.
+      (One line would: `fbq('set', 'codeless', 'false', <the pixel>)` after `init`, in
+      `startPixel()`. Not in: say if it should be.)
 - [ ] Both count only visitors who said yes: expect lower numbers than before the banner.
 
 ### 13. Workers Builds
@@ -485,16 +504,32 @@ Drafts waiting in the full preview, each marked "Draft": `/privacy/guests/` and
       changed. The cookie notice is as the lawyer cleared it in October 2026; nothing here
       records that they have seen the applicants' notice as it stands since 4 December
       2026 (the hotline and Zalo, and who sees an application), so send it along.
-- [ ] **Ask the lawyer about what Meta's script read from the forms.** From the day the
-      forms went live (24 Dec 2026) until #36 was live, for anyone who had said yes to
-      Advertising: at the press of a form's button, Meta's own script sent the name, the
-      phone number and the email address typed there to Meta, hashed, and asked Meta about
-      the email address (section 12). They went to the pixel the site named then
-      (`856214124247013`) and to the second address that pixel was set up with (a
-      "gateway" at Amazon, with one at Google as its fallback). Arman takes that pixel for
-      an older account of ours, no longer used: find out for sure whose it is, and who
-      runs the gateway, before asking. Then: whether anyone must be told. At midday on
-      24 Dec 2026 the database held one sign-up, our own test, and no application.
+- [ ] **Ask the lawyer about what Meta's script read from the forms.** From 01:43 on
+      24 Dec 2026, when the forms went live, to 13:56 the same day, when #36 did, for
+      anyone who had said yes to Advertising: at the press of a form's button, Meta's own
+      script sent the name, the phone number and the email address typed there to Meta,
+      hashed, and asked Meta about the email address (section 12). It did so at the
+      press, whether or not the form was then saved, so the database can't show how many:
+      for the first hour the forms saved nothing at all. At midday that day it held one
+      sign-up, our own test, and no application. They went to the pixel the site named
+      then (`856214124247013`) and to the second address that pixel was set up with (a
+      "gateway" at Amazon, with one at Google as its fallback), and so did every other
+      event of a visitor who had said yes. Arman takes that pixel for an older account of
+      ours, no longer used: find out for sure whose it is, and who runs the gateway,
+      before asking. Then: whether anyone must be told.
+- [ ] **Ask the lawyer about names the cookie notice doesn't list.** With a yes to
+      Advertising, Meta's script keeps `lastExternalReferrerTime` beside the
+      `lastExternalReferrer` the notice names, and, on a visit that came from one of our
+      ads, `multiFbc` (a copy of the ad's click id, the same one as in `_fbc`) and
+      sometimes `aemSource` (a mark that the ad's link carried a second id). The site
+      removes all of them when a yes is taken back. The notice says it lists what the
+      site keeps in the browser.
+- [ ] **Ask the lawyer about Adobe.** The hand-written font comes from Adobe on every
+      page, before any cookie choice (LAUNCH-CHECKLIST.md, section 4), so Adobe receives
+      each visitor's address and that the page is sol.pizza's. It keeps nothing in the
+      browser that our tests saw (they stop Adobe's file at the door). Neither notice
+      names Adobe, and the applicants' notice says "We use no other tracking". Whether
+      either should say so.
 
 Already signed off by the lawyer (13 October 2026): the cookie banner and the cookie
 notice (on `/privacy/` since December 2026, word for word), the line on alcohol on the

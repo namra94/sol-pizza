@@ -820,7 +820,19 @@ says yes, on the guest pages only (never the kitchen's), from `build/design/site
 - The choice stays in the browser (`localStorage` key `sol-consent`) for 12 months, and
   is asked again sooner if the banner's wording changes (`CONSENT_VERSION` in
   `build/gen.py`). **Cookie settings** in every footer reopens it; taking a yes back
-  removes that tool's cookies.
+  removes that tool's cookies and whatever else its script kept in the browser (Meta's
+  keeps a copy of an ad's click id there, `multiFbc`), and the page loads again without
+  the tool. A stored no does the same removing on every page that opens.
+- A choice is kept to for as long as a page stays open, too. A tool that is running
+  can't be stopped where it runs, only left behind. So a page still open when a yes is
+  taken back somewhere else loads again without the tool: in another tab, and when
+  **Back** brings an earlier page out of the browser's memory just as it was left (Meta's
+  script would otherwise send a page view of its own from it and put its cookie back).
+  A choice that stops nothing (one made in another tab while the banner was still up, a
+  yes added) is taken up as the page stands, with no loading again: someone may be half
+  way through the application form. That is `keepTo()` in `site.js`. `check/behaviour.js`
+  tries each, the last one with Back itself where Playwright's full Chromium is
+  installed. Only Chromium is ever tried here: an iPhone gets its look in MANUAL-TESTS.md.
 - The cookie notice, on `/privacy/` at `#cookies`, under the applicant privacy notice (the
   banner's "Cookie notice" link and the old `/privacy/cookies/` lead there), lists
   everything kept in the browser. If that changes, change the notice, the banner and
@@ -840,15 +852,21 @@ says yes, on the guest pages only (never the kitchen's), from `build/design/site
   ResDiary's widget, which the page can't see. Add `?debug_analytics=1`
   to any address to see each one in the browser's console (and in GA4's DebugView);
   `?debug_analytics=0` stops it.
+- Meta's script also sends a `PageView` of its own when the address changes on a page, so
+  opening the application window (`#apply`) and closing it are two more, and one when a
+  page comes back from the browser's memory on Back. Nothing typed is in them.
+  `fbq.disablePushState` would stop the first kind; it isn't set.
 - The pixel's number is `FB_PIX`, at the top of `build/gen.py`; the build puts it into
-  `site.js`. To move to another pixel, change the number and nothing else. Don't paste in
-  the code Events Manager gives out with a pixel: it starts the pixel before the guest has
-  chosen, adds an image that loads where scripts are off, and leaves Meta's script to read
-  the forms ("The newsletter", above). Since #36 (December 2026) the number is Sol's own
+  `site.js`. To move to another pixel, change that number: no other code changes. Then
+  do LAUNCH-CHECKLIST.md, section 12, again for the new pixel (its ticked boxes are about
+  this one), and change the number where the guides name it. Don't paste in the code
+  Events Manager gives out with a pixel: it starts the pixel before the guest has chosen,
+  adds an image that loads where scripts are off, and leaves Meta's script to read the
+  forms ("The newsletter", above). Since #36 (December 2026) the number is Sol's own
   pixel. Before it the site named `856214124247013`: from an older account that we no
-  longer use, as far as Arman knows (24 Dec 2026). Nothing goes to it now, and whatever
-  was built on it in Meta (an audience, a custom conversion, an ad set's event) stays
-  with that account.
+  longer use, as far as Arman knows (24 Dec 2026). Nothing goes to it from sol.pizza now,
+  and whatever was built on it in Meta (an audience, a custom conversion, an ad set's
+  event) stays with that account.
 
 ---
 
