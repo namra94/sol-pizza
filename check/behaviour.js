@@ -14,7 +14,7 @@ const serve = require('./serve.js');
 const consent = require('./consent.js');
 
 const TOOLS = /googletagmanager\.com|google-analytics\.com|connect\.facebook\.net|facebook\.com\/tr/;
-let failures = 0;
+let failures = 0, notRun = 0;
 function ok(cond, what) {
   console.log((cond ? '  ok   ' : '  FAIL ') + what);
   if (!cond) failures++;
@@ -206,19 +206,21 @@ async function main() {
   }
   {
     // A no is kept to, and not only where and when it was said. Meta's script keeps more in
-    // the browser than its two cookies: where the visit came from, and for a visit from one
-    // of our ads a copy of the ad's click id (multiFbc) with a mark or two beside it. A no
-    // removes all of it. And what turns up after a no (a page that came back from the
-    // browser's memory can put a cookie back before it is stopped) goes at the next page.
+    // the browser than its two cookies: a third where Meta's settings say so (_fbleid, a
+    // Lead's own id), and in the browser's storage where the visit came from and, for a
+    // visit from one of our ads, a copy of the ad's click id (multiFbc), a mark (aemSource)
+    // and, inside Meta's own apps, the id once more (fbcEbpOrigin). A no removes the three
+    // cookies and the five names. And what turns up after a no (Google's script writes its
+    // cookie once more as its page goes) is gone at the next page.
     const {ctx, page} = await visitor();
     const host = new URL(base).hostname;
     const KEPT = ['lastExternalReferrer', 'lastExternalReferrerTime', 'multiFbc', 'aemSource', 'fbcEbpOrigin'];
     const plant = async () => {
-      await ctx.addCookies(['_fbp', '_fbc'].map(name => ({name, value: 'fb.1.1.made-up', domain: host, path: '/'})));
+      await ctx.addCookies(['_fbp', '_fbc', '_fbleid'].map(name => ({name, value: 'fb.1.1.made-up', domain: host, path: '/'})));
       await page.evaluate(keys => keys.forEach(k => localStorage.setItem(k, 'fb.1.1.made-up')), KEPT);
     };
     const left = async () => (await page.evaluate(keys => keys.filter(k => localStorage.getItem(k) !== null), KEPT))
-      .concat((await ctx.cookies()).map(c => c.name).filter(n => /^_fb[pc]$/.test(n)));
+      .concat((await ctx.cookies()).map(c => c.name).filter(n => /^_fb/.test(n)));
     await page.goto(base + '/jobs/', {waitUntil: 'load'});
     await page.click('[data-consent="all"]');
     await page.waitForTimeout(300);
@@ -227,12 +229,17 @@ async function main() {
     await page.uncheck('#consent [name="ads"]');
     await Promise.all([page.waitForNavigation(), page.click('[data-consent="save"]')]);
     let still = await left();
-    ok(still.length === 0, 'a yes to Advertising taken back removes Meta’s two cookies and all that its script kept in the browser, the copy of an ad’s click id too (' +
+    ok(still.length === 0, 'a yes to Advertising taken back removes the three cookies Meta’s script can write and the five names it keeps in the browser’s storage, the copies of an ad’s click id among them (' +
        (still.join(', ') || 'none left') + ')');
     await plant();
     await page.goto(base + '/privacy/', {waitUntil: 'load'});
     still = await left();
     ok(still.length === 0, 'and whatever of Meta’s turns up after that no is gone when the next page opens (' + (still.join(', ') || 'none left') + ')');
+    await ctx.addCookies(['_ga', '_ga_SLBWDVH550'].map(name => ({name, value: 'GA1.1.123.456', domain: host, path: '/'})));
+    await page.evaluate(consent.store, consent.choice({}, V));          // a no to Analytics as well
+    await page.goto(base + '/jobs/', {waitUntil: 'load'});
+    const google = (await ctx.cookies()).map(c => c.name).filter(n => /^_ga/.test(n));
+    ok(google.length === 0, 'and the same for Google’s after a no to Analytics (' + (google.join(', ') || 'none left') + ')');
     await ctx.close();
   }
   {
@@ -272,6 +279,21 @@ async function main() {
                                                   fbq: typeof window.fbq, gtag: typeof window.gtag}));
     ok(took.asLeft && !took.asking && !(await waiting.isVisible('#consent')) && took.fbq === 'function' && took.gtag === 'function',
        'a choice made in another tab while the banner is still up here: the banner goes and the tools start, and the page is not loaded again (' + JSON.stringify(took) + ')');
+    // (and a yes added in that other tab to a no: the same, with no banner in it)
+    await other.click('.site-footer [data-consent-open]');
+    await other.uncheck('#consent [name="ads"]');
+    await Promise.all([other.waitForNavigation(), other.click('[data-consent="save"]')]);
+    await waiting.waitForFunction(() => !window.asLeft, null, {timeout: 5000}).catch(() => {});
+    await waiting.waitForLoadState('load');
+    await waiting.waitForTimeout(1200);
+    await waiting.evaluate(() => { window.asLeft = true; });
+    await other.click('.site-footer [data-consent-open]');
+    await other.check('#consent [name="ads"]');
+    await other.click('[data-consent="save"]');
+    await waiting.waitForFunction(() => typeof window.fbq === 'function', null, {timeout: 5000}).catch(() => {});
+    const added = await waiting.evaluate(() => ({asLeft: !!window.asLeft, fbq: typeof window.fbq, gtag: typeof window.gtag}));
+    ok(added.asLeft && added.fbq === 'function' && added.gtag === 'function',
+       'a yes to Advertising added in another tab: the pixel starts here too, and the page is not loaded again (' + JSON.stringify(added) + ')');
     await ctx2.close();
   }
   {
@@ -281,23 +303,30 @@ async function main() {
     // The browser these checks run in keeps no page in memory (Playwright starts it that
     // way), so first the page is told what a browser tells such a page; then, where
     // Playwright's full Chromium is installed, Back itself.
-    const {ctx, page, tools} = await visitor();
-    await page.goto(base + '/jobs/', {waitUntil: 'load'});
-    await page.click('[data-consent="all"]');
-    await page.waitForTimeout(1500);
-    // (a listener of a tool's kind, added after the site's as theirs are)
-    await page.evaluate(() => { window.asLeft = true; window.addEventListener('pageshow', () => sessionStorage.setItem('a-tool-heard', 'yes')); });
-    await page.evaluate(consent.store, consent.choice({}, V));          // a no, as a later page stores it
-    tools.length = 0;
-    const loaded = page.waitForNavigation({timeout: 5000}).then(() => true, () => false);
-    await page.evaluate(() => { window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted: true})); }).catch(() => {});
-    const again = await loaded;
-    await page.waitForTimeout(1200);
-    const now = await page.evaluate(() => ({asLeft: !!window.asLeft, fbq: typeof window.fbq, gtag: typeof window.gtag, heard: sessionStorage.getItem('a-tool-heard')}));
-    ok(again && !now.asLeft && now.fbq === 'undefined' && now.gtag === 'undefined' && now.heard === null && tools.length === 0,
-       'a page told it is back from memory after a no on a later page: it loads again with neither tool, asks for nothing of theirs, and a tool’s own listener never hears of the return (' +
-       (again ? 'loaded again' : 'NOT loaded again') + ', ' + JSON.stringify(now) + ', ' + tools.length + ' requests)');
-    await ctx.close();
+    for (const twice of [false, true]) {
+      const {ctx, page, tools} = await visitor();
+      await page.goto(base + '/jobs/', {waitUntil: 'load'});
+      await page.click('[data-consent="all"]');
+      await page.waitForTimeout(1500);
+      // (a listener of a tool's kind, added after the site's as theirs are)
+      await page.evaluate(() => { window.asLeft = true; window.addEventListener('pageshow', () => sessionStorage.setItem('a-tool-heard', 'yes')); });
+      await page.evaluate(consent.store, consent.choice({}, V));          // a no, as a later page stores it
+      tools.length = 0;
+      let docs = 0;
+      page.on('request', r => { if (r.isNavigationRequest() && r.frame() === page.mainFrame()) docs++; });
+      await page.evaluate(both => {
+        if (both) document.dispatchEvent(new Event('visibilitychange'));
+        window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted: true}));
+      }, twice).catch(() => {});
+      const again = await page.waitForFunction(() => !window.asLeft, null, {timeout: 5000}).then(() => true, () => false);
+      await page.waitForLoadState('load').catch(() => {});
+      await page.waitForTimeout(1200);
+      const now = await page.evaluate(() => ({asLeft: !!window.asLeft, fbq: typeof window.fbq, gtag: typeof window.gtag, heard: sessionStorage.getItem('a-tool-heard')}));
+      ok(again && docs === 1 && !now.asLeft && now.fbq === 'undefined' && now.gtag === 'undefined' && now.heard === null && tools.length === 0,
+         'a page told ' + (twice ? 'twice (that it can be seen, then that it is shown) ' : '') + 'it is back from memory after a no on a later page: it is asked for once more, loads again with neither tool, asks for nothing of theirs, and a tool’s own listener never hears of the return (' +
+         (again ? 'loaded again' : 'NOT loaded again') + ', asked for ' + docs + ' times, ' + JSON.stringify(now) + ', ' + tools.length + ' requests)');
+      await ctx.close();
+    }
 
     {
       // A tab that slept hears nothing of a change made in another tab: when it is looked
@@ -315,7 +344,26 @@ async function main() {
       await page.waitForTimeout(1200);
       const now = await page.evaluate(() => ({asLeft: !!window.asLeft, fbq: typeof window.fbq, gtag: typeof window.gtag}));
       ok(again && !now.asLeft && now.fbq === 'undefined' && now.gtag === 'function' && !tools.some(u => /facebook/.test(u)),
-         'a tab looked at again after Advertising was taken back where it couldn’t hear: it loads again without the pixel, and keeps Google Analytics (' +
+         'a tab told it is looked at again after Advertising was taken back where it couldn’t hear: it loads again without the pixel, and keeps Google Analytics (' +
+         (again ? 'loaded again' : 'NOT loaded again') + ', ' + JSON.stringify(now) + ')');
+      await ctx.close();
+    }
+    {
+      // The same for the other tool: Analytics taken back elsewhere, the pixel left alone.
+      const {ctx, page, tools} = await visitor();
+      await page.goto(base + '/jobs/', {waitUntil: 'load'});
+      await page.click('[data-consent="all"]');
+      await page.waitForTimeout(1500);
+      await page.evaluate(() => { window.asLeft = true; });
+      await page.evaluate(consent.store, consent.choice({ads: true}, V));           // Analytics taken back elsewhere, unheard here
+      tools.length = 0;
+      const loaded = page.waitForNavigation({timeout: 5000}).then(() => true, () => false);
+      await page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); }).catch(() => {});
+      const again = await loaded;
+      await page.waitForTimeout(1200);
+      const now = await page.evaluate(() => ({asLeft: !!window.asLeft, fbq: typeof window.fbq, gtag: typeof window.gtag}));
+      ok(again && !now.asLeft && now.gtag === 'undefined' && now.fbq === 'function' && !tools.some(u => /google/.test(u)),
+         'a tab told it is looked at again after Analytics was taken back where it couldn’t hear: it loads again without Google Analytics, and keeps the pixel (' +
          (again ? 'loaded again' : 'NOT loaded again') + ', ' + JSON.stringify(now) + ')');
       await ctx.close();
     }
@@ -340,16 +388,168 @@ async function main() {
       await ctx.close();
     }
 
-    let full = null;
+    {
+      // The everyday case: a page that comes back with its choice unchanged stays as it was
+      // left, and the tools hear of its return (Meta's script counts a page view for it).
+      const {ctx, page} = await visitor();
+      await page.goto(base + '/jobs/', {waitUntil: 'load'});
+      await page.click('[data-consent="all"]');
+      await page.waitForTimeout(1500);
+      const heard = await page.evaluate(() => {
+        window.asLeft = true;
+        const heard = [];
+        document.addEventListener('visibilitychange', () => heard.push('seen'));
+        window.addEventListener('pageshow', e => heard.push(e.persisted ? 'shown' : 'loaded'));
+        document.dispatchEvent(new Event('visibilitychange'));
+        window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted: true}));
+        return heard.join(' ');
+      });
+      await page.waitForTimeout(800);
+      const s = await page.evaluate(() => ({asLeft: !!window.asLeft, fbq: typeof window.fbq, gtag: typeof window.gtag}));
+      ok(heard === 'seen shown' && s.asLeft && s.fbq === 'function' && s.gtag === 'function',
+         'a page told it is back from memory with its choice unchanged stays as it was left, and a tool’s own listeners hear of both tellings (heard: ' +
+         (heard || 'nothing') + ', ' + JSON.stringify(s) + ')');
+      await ctx.close();
+    }
+    {
+      // On its way out the page is made quiet: each tool the choice no longer allows is told
+      // by its own switch to hold back, and no other tool is. Meta's script is told the
+      // consent is revoked, with nothing left waiting ahead of that for a script that has
+      // not arrived yet (its page view would go first); Google's is switched off for this
+      // property. (The tools' scripts are answered with nothing in these checks, so fbq is
+      // still the page's own queue: what waits in it is there to read.)
+      const GA = setting().GA_ID;
+      const told = [];
+      for (const [what, choice] of [['both taken back', {}], ['Advertising taken back', {analytics: true}], ['Analytics taken back', {ads: true}]]) {
+        const {ctx, page} = await visitor();
+        await page.goto(base + '/jobs/', {waitUntil: 'load'});
+        await page.click('[data-consent="all"]');
+        await page.waitForTimeout(1500);
+        await page.evaluate(consent.store, consent.choice(choice, V));          // as a later page stores it
+        const loaded = page.waitForNavigation({timeout: 5000}).then(() => true, () => false);
+        await page.evaluate(ga => {
+          document.dispatchEvent(new Event('visibilitychange'));
+          sessionStorage.setItem('on-the-way-out', JSON.stringify({meta: [].map.call(window.fbq.queue, q => [].slice.call(q).join(' ')), google: window['ga-disable-' + ga] === true}));
+        }, GA).catch(() => {});
+        await loaded;
+        const out = JSON.parse(await page.evaluate(() => sessionStorage.getItem('on-the-way-out')) || '{}');
+        const meta = (out.meta || []).join(', ');
+        told.push(what + ': Meta ' + (meta === 'consent revoke' ? 'told, nothing waiting' : /consent revoke/.test(meta) ? 'TOLD WITH MORE WAITING' : 'not told') +
+                  ', Google ' + (out.google ? 'off' : 'not off'));
+        await ctx.close();
+      }
+      {
+        // (and the same when the no is said on the page itself, by the banner)
+        const {ctx, page} = await visitor();
+        await page.goto(base + '/jobs/', {waitUntil: 'load'});
+        await page.click('[data-consent="all"]');
+        await page.waitForTimeout(1500);
+        await page.evaluate(ga => addEventListener('pagehide', () => sessionStorage.setItem('on-the-way-out', JSON.stringify({
+          meta: [].map.call(window.fbq.queue, q => [].slice.call(q).join(' ')), google: window['ga-disable-' + ga] === true}))), GA);
+        await page.click('.site-footer [data-consent-open]');
+        await page.uncheck('#consent [name="ads"]');
+        await Promise.all([page.waitForNavigation(), page.click('[data-consent="save"]')]);
+        const out = JSON.parse(await page.evaluate(() => sessionStorage.getItem('on-the-way-out')) || '{}');
+        const meta = (out.meta || []).join(', ');
+        told.push('Advertising taken back on the page itself: Meta ' + (meta === 'consent revoke' ? 'told, nothing waiting' : /consent revoke/.test(meta) ? 'TOLD WITH MORE WAITING' : 'not told') +
+                  ', Google ' + (out.google ? 'off' : 'not off'));
+        await ctx.close();
+      }
+      ok(told.join('; ') === 'both taken back: Meta told, nothing waiting, Google off; Advertising taken back: Meta told, nothing waiting, Google not off; ' +
+                             'Analytics taken back: Meta not told, Google off; Advertising taken back on the page itself: Meta told, nothing waiting, Google not off',
+         'a page that has to load again first tells each tool the choice no longer allows to hold back, and no other: Meta’s script that the consent is revoked, ' +
+         'with nothing waiting ahead of that, and Google’s that it is off for this property (' + told.join('; ') + ')');
+    }
+    {
+      // A loading again can be cut short: by the Stop button, by a phone or an email link
+      // pressed while it is on its way, by another page opened first. The page then asks
+      // again at the next sign of life, for as long as it is still there.
+      const {ctx, page, tools} = await visitor();
+      await page.goto(base + '/jobs/', {waitUntil: 'load'});
+      await page.click('[data-consent="all"]');
+      await page.waitForTimeout(1500);
+      let asked = 0;
+      await page.route(u => u.pathname === '/jobs/', async r => {
+        if (r.request().resourceType() !== 'document') return r.continue();
+        if (++asked === 1) await new Promise(f => setTimeout(f, 3000));     // the first answer is slow
+        r.continue().catch(() => {});
+      });
+      await page.evaluate(consent.store, consent.choice({}, V));          // a no, as a later page stores it
+      tools.length = 0;
+      // (all set on the page beforehand: nothing can be run in a page while its loading again is on the way)
+      await page.evaluate(() => {
+        window.asLeft = true;
+        setTimeout(() => window.stop(), 500);                                              // the loading again is stopped
+        setTimeout(() => document.dispatchEvent(new Event('visibilitychange')), 2000);     // and the tab is looked at again
+        document.dispatchEvent(new Event('visibilitychange'));
+      }).catch(() => {});
+      const again = await page.waitForFunction(() => !window.asLeft, null, {timeout: 8000}).then(() => true, () => false);
+      await page.waitForLoadState('load').catch(() => {});
+      await page.waitForTimeout(800);
+      const now = await page.evaluate(() => ({asLeft: !!window.asLeft, fbq: typeof window.fbq, gtag: typeof window.gtag}));
+      ok(again && asked >= 2 && now.fbq === 'undefined' && now.gtag === 'undefined' && tools.length === 0,
+         'a loading again that is stopped half way is asked for again when the tab is next told it is looked at: the page ends up loaded again with neither tool (' +
+         (again ? 'loaded again' : 'NOT loaded again') + ', asked for ' + asked + ' times, ' + JSON.stringify(now) + ', ' + tools.length + ' requests)');
+      await ctx.close();
+    }
+    {
+      // A stored choice that has gone (the site's data cleared, the choice a year old, or one
+      // stored by a newer build that asks everyone again). Where no tool runs there is
+      // nothing to stop: the page stays as it is (someone may be half way through the
+      // application form), and the next page asks. Where the tools run, the page loads
+      // again without them, and asks.
+      const {ctx, page} = await visitor();
+      await page.goto(base + '/jobs/', {waitUntil: 'load'});
+      await page.click('[data-consent="none"]');
+      const stays = [];
+      for (const gone of ['cleared', 'stored by a newer build']) {
+        await page.evaluate(([how, v]) => {
+          window.asLeft = true;
+          if (how === 'cleared') localStorage.removeItem('sol-consent');
+          else localStorage.setItem('sol-consent', JSON.stringify({v: v + 1, t: new Date().toISOString(), analytics: false, ads: false}));
+          document.dispatchEvent(new Event('visibilitychange'));
+          window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted: true}));
+        }, [gone, V]).catch(() => {});
+        await page.waitForTimeout(1200);
+        stays.push(gone + ': ' + (await page.evaluate(() => !!window.asLeft) ? 'stayed' : 'LOADED AGAIN'));
+        await page.evaluate(consent.store, consent.choice({}, V));
+        await page.reload({waitUntil: 'load'});
+      }
+      ok(stays.every(s => /stayed/.test(s)), 'the stored choice gone, on a page where neither tool runs: the page is not loaded again (' + stays.join('; ') + ')');
+      await ctx.close();
+
+      const {ctx: ctx2, page: running} = await visitor();
+      await running.goto(base + '/jobs/', {waitUntil: 'load'});
+      await running.click('[data-consent="all"]');
+      await running.waitForTimeout(1200);
+      const loaded = running.waitForNavigation({timeout: 5000}).then(() => true, () => false);
+      await running.evaluate(() => { window.asLeft = true; localStorage.removeItem('sol-consent'); document.dispatchEvent(new Event('visibilitychange')); }).catch(() => {});
+      const again = await loaded;
+      await running.waitForTimeout(800);
+      const s = await running.evaluate(() => ({asLeft: !!window.asLeft, asking: document.documentElement.classList.contains('consent-ask'), fbq: typeof window.fbq, gtag: typeof window.gtag}));
+      ok(again && !s.asLeft && s.asking && s.fbq === 'undefined' && s.gtag === 'undefined',
+         'the stored choice gone, on a page where the tools run: it loads again with neither, and asks (' + JSON.stringify(s) + ')');
+      await ctx2.close();
+    }
+
+    let full = null, why = 'CHROME_PATH is set, and this one needs Playwright’s own full Chromium';
     if (!process.env.CHROME_PATH) {
-      try { full = await chromium.launch({channel: 'chromium', ignoreDefaultArgs: ['--disable-back-forward-cache']}); } catch (e) { /* not installed */ }
+      try { full = await chromium.launch({channel: 'chromium', ignoreDefaultArgs: ['--disable-back-forward-cache']}); }
+      catch (e) { why = 'Playwright’s full Chromium did not start: ' + String(e.message).split('\n')[0].slice(0, 140) + '. From the repo’s root: npx --prefix check playwright install chromium'; }
     }
     if (!full) {
-      console.log('  (not run here: Back with a page really kept in memory. It needs Playwright’s full Chromium: npx playwright install chromium)');
+      console.log('  (not run here: Back with a page really kept in memory. ' + why + ')');
+      notRun++;
     } else {
       const c = await full.newContext({viewport: {width: 1280, height: 900}});
       const asked = [];
-      await c.route(TOOLS, r => { asked.push(r.request().url()); r.fulfill({status: 204, body: ''}); });
+      // (what stands in for Meta's script does the one thing of Meta's that matters here: a page view of its own for a page that comes back from memory)
+      const standIn = "sessionStorage.setItem('stand-in', 'ran'); addEventListener('pageshow', function (e) { if (e.persisted) new Image().src = 'https://www.facebook.com/tr?ev=PageView&made-up=1'; });";
+      await c.route(TOOLS, r => {
+        asked.push(r.request().url());
+        if (/connect\.facebook\.net\/en_US\/fbevents\.js/.test(r.request().url())) r.fulfill({status: 200, contentType: 'text/javascript', body: standIn});
+        else r.fulfill({status: 204, body: ''});
+      });
       await c.route(/typekit\.net/, r => r.fulfill({status: 200, contentType: 'text/css', body: ''}));
       // (ahead of the site's own listener, so it hears of the return even when the site keeps it from the tools)
       await c.addInitScript(() => addEventListener('pageshow', e => { if (e.persisted) sessionStorage.setItem('came-from-memory', 'yes'); }, true));
@@ -373,14 +573,14 @@ async function main() {
       await p.waitForFunction(() => location.pathname === '/jobs/' && document.readyState === 'complete', null, {timeout: 8000}).catch(() => {});
       await p.waitForTimeout(1500);
       const back = await p.evaluate(() => ({path: location.pathname, fromMemory: sessionStorage.getItem('came-from-memory') === 'yes', asLeft: !!window.asLeft,
-                                            fbq: typeof window.fbq, gtag: typeof window.gtag}));
-      const cookies = (await c.cookies()).map(k => k.name).filter(n => /^_fb|^_ga/.test(n));
+                                            fbq: typeof window.fbq, gtag: typeof window.gtag, standIn: sessionStorage.getItem('stand-in')}));
       if (!back.fromMemory) {
         console.log('  (not shown this time: the browser did not keep the page in memory, so Back loaded it afresh: ' + JSON.stringify(back) + ')');
+        notRun++;
       } else {
-        ok(back.path === '/jobs/' && !back.asLeft && back.fbq === 'undefined' && back.gtag === 'undefined' && asked.length === 0 && cookies.length === 0,
-           'Back, in a browser that kept the first page in memory, after a no on the second: the first page loads again with neither tool, nothing of theirs is asked for, and no cookie of theirs is back (' +
-           JSON.stringify(back) + ', ' + asked.length + ' requests, cookies: ' + (cookies.join(', ') || 'none') + ')');
+        ok(back.path === '/jobs/' && !back.asLeft && back.fbq === 'undefined' && back.gtag === 'undefined' && back.standIn === 'ran' && asked.length === 0,
+           'Back, in a browser that kept the first page in memory, after a no on the second: the first page loads again with neither tool, and what stands in for Meta’s script here sends no page view of its own on the way (' +
+           JSON.stringify(back) + ', ' + asked.length + ' requests)');
       }
       await full.close();
     }
@@ -2163,7 +2363,7 @@ async function main() {
 
   await browser.close();
   if (server) server.close();
-  console.log(failures ? failures + ' failed' : 'all passed');
+  console.log((failures ? failures + ' failed' : 'all passed') + (notRun ? ', ' + notRun + ' not run here (see the note above)' : ''));
   process.exit(failures ? 1 : 0);
 }
 main().catch(e => { console.error(e); process.exit(1); });

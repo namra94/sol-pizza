@@ -216,7 +216,7 @@ that day**, and the real databases. Nothing done there shows in the Worker's log
   such address at once and takes the branch Previews with it, `full-site` and `full/…`
   too: `npx wrangler dev` is then the way to look at a change before it is merged. Or
   keep the Previews and put a login in front of them all (LAUNCH-CHECKLIST.md, section 7).
-- Then try the newest and the oldest that used to answer:
+- Then try the newest, and the oldest with the kitchen's sign-in:
   `https://85dda0b0-sol-pizza.polarized-jar.workers.dev/jobs/` must no longer show the
   careers page, nor `https://e0e7cd1b-sol-pizza.polarized-jar.workers.dev/dough/login/`
   the kitchen's sign-in.

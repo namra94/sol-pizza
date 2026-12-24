@@ -226,16 +226,18 @@
 
   // Saying no: remove what the tool left in the browser (from a yes now taken back, an
   // older one that ran out, or the days before the banner). Meta's script keeps more than
-  // its two cookies: where the visit came from and when, and, for a visit that came from
-  // one of our ads, a copy of the ad's click id (multiFbc), a mark that the ad's link
-  // carried a second id (aemSource), and where Meta's own in-app browser had the id from
-  // (fbcEbpOrigin). Left behind, the copy would go to Meta beside the next ad's own, if
-  // that browser came in from another of our ads and said yes again.
+  // its two cookies. A third, _fbleid, holds a Lead's own id where Meta's settings for the
+  // pixel say so (they didn't on 24 Dec 2026). And in the browser's storage: where the
+  // visit came from and when, and, for a visit that came from one of our ads, a copy of
+  // the ad's click id (multiFbc), a mark that the ad's link carried a second id
+  // (aemSource), and, in the browsers inside Meta's own apps, the id once more as the app
+  // hands it over (fbcEbpOrigin). Left behind, a copy would go to Meta beside the next
+  // ad's own, if that browser came in from another of our ads and said yes again.
   function forget(analytics, ads) {
     var names = document.cookie.split(';').map(function (c) { return c.split('=')[0].trim(); });
     var host = location.hostname.split('.');
     names.forEach(function (name) {
-      var mine = (analytics && /^(_ga|_gid|_gat|_gcl_)/.test(name)) || (ads && /^(_fbp|_fbc)$/.test(name));
+      var mine = (analytics && /^(_ga|_gid|_gat|_gcl_)/.test(name)) || (ads && /^(_fbp|_fbc|_fbleid)$/.test(name));
       if (!mine) return;
       for (var i = 0; i < host.length - 1; i++) {
         var domain = host.slice(i).join('.');
@@ -286,7 +288,7 @@
     forget(!consent.analytics, !consent.ads);
     // A tool already running on this page would only set its cookies again: reload without it
     if ((started.ga && !consent.analytics) || (started.px && !consent.ads)) {
-      location.reload();
+      leave(consent);
       return;
     }
     startTools();
@@ -324,8 +326,9 @@
     if (first) first.focus();
   });
   // A choice is kept to on every page, not only at the moment it is made: whatever a tool
-  // has left since a no goes when the next page opens. (A page that came back from the
-  // browser's memory, below, can have put its cookie back before it was stopped.)
+  // has left since a no goes when the next page opens. (Google's script writes its cookie
+  // once more as the page it is refused on goes, and a page that came back from the
+  // browser's memory, below, could put Meta's back before it was stopped.)
   if (consent) {
     forget(!consent.analytics, !consent.ads);
     startTools();
@@ -337,21 +340,48 @@
   // the page reads the choice again when it comes back from memory (pageshow), when
   // another tab stores one (storage), and when its own tab is looked at again (a tab that
   // slept heard nothing).
-  //   A tool the choice no longer allows can't be stopped where it runs: the page loads
-  //   again without it, as it does when the no is said on the page itself (choose()).
-  //   Our listener is ahead of the tools' own, which come with their scripts once the
-  //   page has loaded, and keeps the page's return from them: Meta's script sends a page
-  //   view of its own for a page that comes back from memory.
-  //   Anything else (a choice made elsewhere while the banner was still up here, a yes
-  //   added) the page takes up as it stands. It isn't loaded again for that: someone may
-  //   be half way through the application form.
-  var leaving = false;
+  //   A tool the choice no longer allows can't be taken out of the page it runs on: the
+  //   page loads again without it (leave()), as it does when the no is said on the page
+  //   itself (choose()). Our listener is ahead of the tools' own, which come with their
+  //   scripts once the page has loaded, and keeps the page's return from them: Meta's
+  //   script sends a page view of its own for a page that comes back from memory.
+  //   A choice that stops nothing (one made elsewhere while the banner was still up here,
+  //   a yes added) the page takes up as it stands. It isn't loaded again for that: someone
+  //   may be half way through the application form. Nor is a page on which nothing runs
+  //   when the stored choice has gone (cleared in the browser, run out, or asked afresh
+  //   by a newer build): there is nothing to stop there, and the next page asks.
+  //
+  // On its way out the page is made quiet. The old page lives on until the new one
+  // arrives, and for good if that loading is cut short (Stop, a phone or an email link
+  // pressed meanwhile, another page opened first). So each tool the choice no longer
+  // allows is told by its own switch to hold back: "consent revoke" for Meta's script,
+  // and ga-disable for Google's, which can still send one hit it was already holding.
+  // Where Meta's script hasn't arrived yet, what was waiting for it is dropped, and the
+  // no is the first thing it hears. And every later sign of life asks for the page again.
+  var asked = 0;                        // when this page last asked to be loaded again (0: it hasn't)
+  function leave(now) {
+    consent = {analytics: false, ads: false};       // nothing more of ours goes to a tool on the way out
+    if (started.px && window.fbq && !(now && now.ads)) {
+      if (window.fbq.queue) window.fbq.queue.length = 0;
+      window.fbq('consent', 'revoke');
+    }
+    if (started.ga && !(now && now.analytics)) window['ga-disable-' + GA] = true;
+    // (a page that comes back from memory is told two or three times in the same instant:
+    //  one asking is enough for those. A later sign of life asks again)
+    if (Date.now() - asked > 1000) {
+      asked = Date.now();
+      location.reload();
+    }
+  }
+  // By what runs here, not by this page's own note of the choice: a page whose loading again
+  // was cut short has noted the no, and still runs the tool.
   function keepTo(e) {
-    if (!leaving) {
-      var now = readConsent();
+    var now = readConsent();
+    if (!asked) {
       if (!now && !kept) return;        // nothing is kept in this browser: the choice lives on this page alone
-      if (!!now === !!consent && (!now || (now.analytics === consent.analytics && now.ads === consent.ads))) return;
-      if (now && !(started.ga && !now.analytics) && !(started.px && !now.ads)) {
+      if (!(started.ga && !(now && now.analytics)) && !(started.px && !(now && now.ads))) {
+        if (!now) return;               // the stored choice has gone, and nothing runs here
+        if (consent && now.analytics === consent.analytics && now.ads === consent.ads) return;
         consent = now;
         kept = true;
         root.classList.remove('consent-ask', 'consent-open');
@@ -359,13 +389,11 @@
         startTools();
         return;
       }
-      leaving = true;
-      consent = {analytics: false, ads: false};       // nothing more of ours goes to a tool on the way out
-      location.reload();
     }
-    // (a page that comes back from memory is told twice, that it can be seen again and
-    //  that it is shown: whichever comes first decides, and the tools hear of neither)
+    // (a page that comes back from memory is told that it can be seen again and that it is
+    //  shown: whichever comes first decides, and the tools hear of neither)
     if (e) e.stopImmediatePropagation();
+    leave(now);
   }
   window.addEventListener('pageshow', function (e) { if (e.persisted) keepTo(e); }, true);
   window.addEventListener('storage', function (e) { if (e.key === 'sol-consent' || e.key === null) keepTo(); });
