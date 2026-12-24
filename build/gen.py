@@ -34,7 +34,9 @@ ASSETS = os.path.join(HERE, 'assets')
 
 SITE   = 'https://sol.pizza'
 GA_ID  = 'G-SLBWDVH550'
-FB_PIX = '856214124247013'
+# Sol's Meta pixel. Only its number goes here, never the code Meta gives out with a pixel:
+# site.js starts the pixel, after a yes to Advertising, and keeps Meta's script off the forms
+FB_PIX = '1786868679256524'
 TODAY  = date.today().isoformat()
 
 # --------------------------------------------------------------------------

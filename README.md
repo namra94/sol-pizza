@@ -447,14 +447,17 @@ wasn't, and nothing a person typed goes in a log, in analytics or in Google Chat
 `npm run check` proves the Worker's part against a real SQLite database
 (`check/forms.js`), tries each form in a browser, and hands what the pages send to the
 Worker's own code (`check/behaviour.js`). One thing it can't see is Meta's own script,
-which reads the boxes of a form when its button is pressed if **Automatic advanced
-matching** is on for the pixel, a switch in Meta's Events Manager. It was on when the
-forms went live. So the site tells that script, before it starts, to leave its automatic
-set-up out, and takes the pixel out of Meta's matching and of its "lookup" by name
-(`startPixel()` in `build/design/site.js`). Seen in a browser, that stops what was read
-from the forms; the checks hold the site to those lines and their order, which is all
-they can see. Meta can change its script, so the switch stays off as well
-(LAUNCH-CHECKLIST.md, section 12).
+which, left to itself, reads the boxes of a form when its button is pressed. With
+**Automatic advanced matching** on for the pixel, a switch in Meta's Events Manager, it
+sends them to Meta hashed: it was on, for the pixel the site named then, when the forms
+went live. With the switch off it still asks Meta about the email address alone (its
+"lookup") and sends an event of its own with the names of the form's boxes. So the site
+tells that script, before it starts, to leave its automatic set-up out, and takes the
+pixel out of Meta's matching and of its lookup by name (`startPixel()` in
+`build/design/site.js`). Seen in a browser, with the older pixel and with the one the
+site names now, that stops what was read from the forms; the checks hold the site to
+those lines and their order, which is all they can see. Meta can change its script, so
+the switch stays off as well (LAUNCH-CHECKLIST.md, section 12).
 
 **The site only collects the addresses.** Nothing here sends an email: that is done from
 whatever tool the team picks, with the CSV. Before the first one goes out, each email
@@ -806,7 +809,7 @@ brand fonts don't include the Vietnamese letters.
 
 ## Cookies and analytics
 
-GA4 (`G-SLBWDVH550`) and the Meta Pixel (`856214124247013`) load only after the guest
+GA4 (`G-SLBWDVH550`) and the Meta Pixel (`1786868679256524`) load only after the guest
 says yes, on the guest pages only (never the kitchen's), from `build/design/site.js`:
 
 - The cookie banner (at the foot of the window, on a first visit): **Accept all**,
@@ -837,6 +840,15 @@ says yes, on the guest pages only (never the kitchen's), from `build/design/site
   ResDiary's widget, which the page can't see. Add `?debug_analytics=1`
   to any address to see each one in the browser's console (and in GA4's DebugView);
   `?debug_analytics=0` stops it.
+- The pixel's number is `FB_PIX`, at the top of `build/gen.py`; the build puts it into
+  `site.js`. To move to another pixel, change the number and nothing else. Don't paste in
+  the code Events Manager gives out with a pixel: it starts the pixel before the guest has
+  chosen, adds an image that loads where scripts are off, and leaves Meta's script to read
+  the forms ("The newsletter", above). Since #36 (December 2026) the number is Sol's own
+  pixel. Before it the site named `856214124247013`: from an older account that we no
+  longer use, as far as Arman knows (24 Dec 2026). Nothing goes to it now, and whatever
+  was built on it in Meta (an audience, a custom conversion, an ad set's event) stays
+  with that account.
 
 ---
 

@@ -319,30 +319,34 @@ Email still works: jobs@sol.pizza, and careers@ for the role that uses it.
       `newsletter_signup` and `application_sent` as key events (they appear after the first
       visitor who says yes).
 - [ ] GA4: **Admin** → **Data retention**: 14 months, unless the lawyer says shorter.
-- [ ] Meta Events Manager → the pixel → **Settings** → **Automatic advanced matching**:
-      off. It was on when the forms went live on 24 Dec 2026: with it on, Meta's own
-      script read the boxes of a form (an email address, a name, a phone number) at the
-      press of its button and sent them, hashed, with the pixel's events. The site now
-      tells that script to leave its automatic set-up out, and takes the pixel out of
-      Meta's matching and of its "lookup" by name (`startPixel()` in
-      `build/design/site.js`). In a browser, with made-up details, that stopped both: the
-      hashed boxes sent with the events, and a question Meta's script put to Meta about
-      the email address alone. Meta can change its script, so switch this off all the
-      same, today. Anyone can read what Meta's settings switch on, in
-      `https://connect.facebook.net/signals/config/856214124247013` (a change takes
-      about 20 minutes to show): off, there is no `"AutomaticMatching", true` in it.
-      Ask the lawyer whether anyone who sent a form while it was on must be told
-      (section 15).
+- [x] Meta Events Manager → the pixel (`1786868679256524`) → **Settings** → **Automatic
+      advanced matching**: off, and it stays off. Anyone can read what Meta's settings
+      switch on for a pixel, in
+      `https://connect.facebook.net/signals/config/1786868679256524` (a change takes
+      about 20 minutes to show): on 24 Dec 2026 there was no `"AutomaticMatching", true`
+      in it. With the switch on, Meta's own script reads the boxes of a form (an email
+      address, a name, a phone number) at the press of its button and sends them, hashed,
+      with the pixel's events. It was on for the pixel the site named when the forms went
+      live that day (`856214124247013`, from an older account that we no longer use, as
+      far as Arman knows); #36 changed the number. Off is not enough by itself: with this
+      pixel too, Meta's script left alone asked Meta about the email address (its
+      "lookup") and sent an event of its own at the press of a button. So the site tells
+      that script to leave its automatic set-up out, and takes the pixel out of Meta's
+      matching and of its lookup by name (`startPixel()` in `build/design/site.js`). In a
+      browser, with made-up details, nothing was then read from a form, with either
+      pixel. Meta can change its script, so keep the switch off all the same. What was
+      read while it was on is a question for the lawyer (section 15).
 - [ ] The same for Google. In GA4, **Admin** → **Data collection and modification** →
       **Data collection**: leave **User-provided data collection** off. And in the web
       stream's **Google tag** settings, switch **Allow user-provided data capabilities**
       off: it is on, so the tag already picks out addresses and numbers by itself, and
       the first switch alone decides whether they are sent.
-- [ ] In the same place in Events Manager, under **Conversions API**: the pixel also
-      sends its events to a second address (a "gateway" at Amazon, with one at Google as
-      its fallback). Find out whose it is, Sol's, an agency's or Meta's own. If it is
-      someone else's, the notices have to name them, or it comes off.
-- [ ] Meta Events Manager (pixel `856214124247013`): the site sends `BookClick`
+- [x] Events Manager → **Conversions API**: the pixel's settings name no second address
+      for its events (the same file, on 24 Dec 2026: no `"openbridge"` in it), so a
+      browser sends them to Meta alone. The older pixel's did name one: a "gateway" at
+      Amazon, with one at Google as its fallback. If a gateway is ever set up for this
+      pixel, the notices have to name whoever runs it.
+- [ ] Meta Events Manager (pixel `1786868679256524`): the site sends `BookClick`
       (custom), `Contact`, `FindLocation`, `ViewContent` and `Lead`, only after a yes to
       Advertising; build custom conversions from them. `Lead` is two things, told apart
       by `content_category`. `Newsletter` is a sign-up saved. `Job application`, with the
@@ -353,6 +357,11 @@ Email still works: jobs@sol.pizza, and careers@ for the role that uses it.
       counts as one. For saved applications alone, count GA4's `application_sent`. Meta's ads can
       only optimise for a Meta event, and this is the one they have. Since the form,
       pressing Apply no longer sends a Lead by itself, so expect fewer.
+- [ ] The pixel is new to the site since #36, so in Events Manager it starts from
+      nothing. After the merge, see that it receives: open `https://sol.pizza/jobs/` in
+      a browser with no ad blocker, say yes to Advertising, and look for the `PageView`
+      in Events Manager. Then point whatever in Ads Manager still leans on the older
+      pixel (an ad set's event, an audience, a custom conversion) at this one.
 - [ ] Both count only visitors who said yes: expect lower numbers than before the banner.
 
 ### 13. Workers Builds
@@ -476,6 +485,16 @@ Drafts waiting in the full preview, each marked "Draft": `/privacy/guests/` and
       changed. The cookie notice is as the lawyer cleared it in October 2026; nothing here
       records that they have seen the applicants' notice as it stands since 4 December
       2026 (the hotline and Zalo, and who sees an application), so send it along.
+- [ ] **Ask the lawyer about what Meta's script read from the forms.** From the day the
+      forms went live (24 Dec 2026) until #36 was live, for anyone who had said yes to
+      Advertising: at the press of a form's button, Meta's own script sent the name, the
+      phone number and the email address typed there to Meta, hashed, and asked Meta about
+      the email address (section 12). They went to the pixel the site named then
+      (`856214124247013`) and to the second address that pixel was set up with (a
+      "gateway" at Amazon, with one at Google as its fallback). Arman takes that pixel for
+      an older account of ours, no longer used: find out for sure whose it is, and who
+      runs the gateway, before asking. Then: whether anyone must be told. At midday on
+      24 Dec 2026 the database held one sign-up, our own test, and no application.
 
 Already signed off by the lawyer (13 October 2026): the cookie banner and the cookie
 notice (on `/privacy/` since December 2026, word for word), the line on alcohol on the
