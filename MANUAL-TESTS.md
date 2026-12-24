@@ -9,10 +9,6 @@ Start each with a **fresh visit**: a private tab, or clear the site's data (iPho
 Settings → Apps → Safari (before iOS 18: Settings → Safari) → Advanced → Website Data →
 sol.pizza → Delete).
 
-While the application form has no CV box (`CV_UPLOAD` is `False` in `build/gen.py` since
-24 Dec 2026: README-DEPLOY.md, "The bucket"), skip every step that chooses or sends a CV,
-and fill in the box about past jobs instead.
-
 ## 1. iPhone, Safari
 
 - [ ] `sol.pizza`: the cookie banner sits at the foot. **Reject all**: it goes, and the
@@ -60,8 +56,8 @@ and fill in the box about past jobs instead.
       under it, in words. Close it with ✕ and open it again: what you typed is still
       there. Safari's Back closes it too, and stays on the page (opened by the page's own
       button, as it now is: reached straight from a card or an ad, Back goes to where you
-      came from). **CV** (skip this while the form has no CV box): choose a photo from the
-      library, then a PDF from Files: each shows its name in the box. Send it
+      came from). **CV**: choose a photo from the library, then a PDF from Files: each
+      shows its name in the box. Send it
       with **TEST** as the name: "Cảm ơn bạn. Chúng tôi đã nhận được hồ sơ." Then look at
       it and delete it on `sol.pizza/applications/` (README-DEPLOY.md, "What people send
       us").
@@ -72,13 +68,12 @@ and fill in the box about past jobs instead.
 ## 2. Android, Chrome
 
 - [ ] The same as the iPhone: the banner, VI and EN, the menu, Book, Directions, Contact us
-      on Reservations, the newsletter, applying (with a photo and with a PDF, once the
-      form has its CV box).
+      on Reservations, the newsletter, applying (with a photo and with a PDF).
 - [ ] With the application form open, the phone's back button closes the form and stays
       on the role's page; what was typed is still there when it opens again.
-- [ ] Once the form has its CV box: in it, choose a file that isn't a PDF or a photo (a
-      Word file, from Files): the line under the box says what a CV needs to be, and the
-      box is empty again. With the jobs box filled in, the form still goes.
+- [ ] In the CV box, choose a file that isn't a PDF or a photo (a Word file, from Files):
+      the line under the box says what a CV needs to be, and the box is empty again. With
+      the jobs box filled in, the form still goes.
 - [ ] The phone's back button after opening the menu: you go back a page (that's
       expected); the menu isn't stuck open when you return.
 - [ ] Once open: the home page says "Open today, 5pm–11pm" (or "Closed today" on a
@@ -99,12 +94,11 @@ app (a Zalo chat, a Facebook message, an Instagram message), and open it there.
       which these apps often can't open.) Take the address off again afterwards, as in
       section 1.
 - [ ] Applying inside each app: open `https://sol.pizza/vi/jobs/` there, press **Ứng tuyển**
-      on an open role, and send the form with **TEST** as the name and a few lines about
-      past jobs. Once the form has its CV box, send it once more with a CV: does the box
-      for the CV open the phone's photos and files in each app? If it doesn't in one of
-      them, note which: the form still goes without a CV, and the line under the Apply
-      buttons gives the address to email one to. Delete the tests on
-      `sol.pizza/applications/` afterwards.
+      on an open role, and send the form with **TEST** as the name, once with a few lines
+      about past jobs and once with a CV. Does the box for the CV open the phone's photos
+      and files in each app? If it doesn't in one of them, note which: the form still goes
+      without a CV, and the line under the Apply buttons gives the address to email one
+      to. Delete the tests on `sol.pizza/applications/` afterwards.
 - [ ] Instagram: the link in the profile's bio opens the right page.
 
 ## 4. Keyboard only (a laptop)

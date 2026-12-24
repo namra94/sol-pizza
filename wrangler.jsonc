@@ -41,7 +41,8 @@
   // ("The back office: purchase requests"), and for what people send us the email
   // list's NEWSLETTER_PASSWORD, the applications' APPLICATIONS_PASSWORD, and
   // APPLICATIONS_WEBHOOK_URL, where the line about a new application goes in Google
-  // Chat ("What people send us").
+  // Chat ("What people send us"); and SESSION_KEY, which every sign-in's cookie is signed
+  // with beside its password ("The session key").
   "vars": {
     "CHAT_APPROVER_KITCHEN": "108036895296289454007",
     "CHAT_APPROVER_BAR_FOH": "109880442911617688985"
@@ -64,14 +65,20 @@
       "database_id": "197b4ed7-7852-4ccf-87dc-66893d8fd351"
     }
   ],
-  // The CVs' bucket isn't here yet. It is to be sol-cvs, private (no custom domain and no
-  // r2.dev address, ever), bound as CVS. R2 isn't switched on for the account, so there
-  // is no bucket to bind, and a binding goes in this file only once its thing exists: a
-  // binding to something missing stops every deploy, and a bucket binding with no bucket
-  // makes one in the wrong place. Until then CV_UPLOAD is False in build/gen.py: the
-  // application form has no CV box and asks for the jobs they've done. README-DEPLOY.md,
-  // "The bucket", has the steps and the lines to add here.
-
+  // The CVs' bucket: sol-cvs (made on 24 Dec 2026, in APAC), bound as CVS, the name the
+  // Worker looks for. Private, always: no custom domain and no r2.dev address, ever. A CV
+  // reaches a browser only through /applications/, after signing in, as a download.
+  // Nothing else goes in it: every night the Worker deletes any file there that is named
+  // like a CV and that no application has. A binding goes in this file by hand, and only
+  // once its thing exists: a binding to something missing stops every deploy, and a
+  // bucket binding with no bucket makes one in the wrong place (README-DEPLOY.md, "The
+  // bucket").
+  "r2_buckets": [
+    {
+      "binding": "CVS",
+      "bucket_name": "sol-cvs"
+    }
+  ],
   // Every night at 20:00 UTC, which is 03:00 in Hanoi, the Worker deletes what
   // sol-people has promised to delete: the applications whose day has come, each with its
   // CV, the email list's rows a year after their person left, and everything the limits
@@ -89,5 +96,8 @@
   // can't reach the real dough log, the email list, the applications or Google Chat,
   // and the two forms there save nothing and say so. Production deploys (`wrangler
   // deploy`, on main) use only the settings above.
+  // Never add "preview_urls": true here, whatever wrangler's note about a Preview with no
+  // address says: it opens every older deploy's own address again, each with the
+  // passwords it had (README-DEPLOY.md, "The addresses Cloudflare gives every deploy").
   "previews": {}
 }

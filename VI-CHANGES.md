@@ -41,8 +41,6 @@ The Apply buttons used to open the applicant’s email app, and on a phone that 
 
 Where a role’s applications go to another address (the Restaurant Supervisor’s go to careers@sol.pizza), the two lines above that name jobs@sol.pizza name that address instead.
 
-**Since 24 December the form has no box for a CV**, until the place the CVs are kept is switched on. Until then the box for past jobs reads “Vài dòng về những công việc bạn đã làm”, without “(hoặc đính kèm CV)”; left empty, it gets “Bạn vui lòng điền mục này.” in place of “Bạn vui lòng viết vài dòng, hoặc đính kèm CV.”; and the three lines about the file itself aren’t shown (its box, “CV của bạn chưa tải lên được”, and “CV cần là tệp PDF, JPG hoặc PNG”). All of it is text already in the table: nothing new to check.
-
 ### Email as the other way: /jobs/ and the role pages
 
 | Page | English | Old VI | New VI |
@@ -84,6 +82,7 @@ A page for the people who hire, like the back office’s pages: both languages i
 | /applications/ | on each application, beside the name: Waiting for a reply · Replied | — | Đang chờ trả lời · Đã trả lời |
 | /applications/ | the facts’ labels: Phone or Zalo (with two links, Call · Zalo) · Email · Can start · Applied on (The English page · The Vietnamese page) · Their answer · Jobs they’ve done · CV · To be deleted on | — | Điện thoại hoặc Zalo (Gọi · Zalo) · Email · Có thể bắt đầu · Ứng tuyển trên (Trang tiếng Anh · Trang tiếng Việt) · Câu trả lời · Công việc đã làm · CV · Sẽ xóa vào ngày |
 | /applications/ | the CV: Download the CV (PDF, 340 KB) · Not uploaded yet · None | — | Tải CV (PDF, 340 KB) · Chưa được tải lên · Không có |
+| /applications/ | **added on 24 December, new and waiting for Linh’s check:** the CV, where one was attached and never arrived (until now such a one read “None”, the same as for someone who attached nothing): Attached, but it didn’t arrive. Ask for it. | — | Có đính kèm nhưng chưa tải lên được. Hãy liên hệ để xin lại. |
 | /applications/ | after the day it will be deleted, where the box was ticked: they asked us to keep their details for 12 months | — | người gửi muốn lưu thông tin trong 12 tháng |
 | /applications/ | the two buttons on each, and what Delete asks first: Replied · Delete · Delete this application, and its CV? This can’t be undone. | — | Đã trả lời · Xóa · Xóa hồ sơ này cùng CV đính kèm? Không thể hoàn tác. |
 | /applications/ | under the list, when there are more: Show older applications | — | Xem các hồ sơ cũ hơn |

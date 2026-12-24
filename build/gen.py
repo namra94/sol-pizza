@@ -34,7 +34,9 @@ ASSETS = os.path.join(HERE, 'assets')
 
 SITE   = 'https://sol.pizza'
 GA_ID  = 'G-SLBWDVH550'
-FB_PIX = '856214124247013'
+# Sol's Meta pixel. Only its number goes here, never the code Meta gives out with a pixel:
+# site.js starts the pixel, after a yes to Advertising, and keeps Meta's script off the forms
+FB_PIX = '1786868679256524'
 TODAY  = date.today().isoformat()
 
 # --------------------------------------------------------------------------
@@ -2903,11 +2905,10 @@ JOBS_EMAIL = 'jobs@sol.pizza'
 # (jd_text()).
 APPLY_FORM = True
 # The form's box for a CV (a PDF or a photo, up to 5 MB), which goes into the R2 bucket
-# sol-cvs (the binding CVS in wrangler.jsonc). False while there is no bucket: no CV box,
-# and the box about past jobs is then needed. It is False since 24 Dec 2026: R2 isn't
-# switched on for the account yet. Put it back to True in the same change that binds the
-# bucket (README-DEPLOY.md, "The bucket"): npm run check stops a True with no bucket bound.
-CV_UPLOAD = False
+# sol-cvs (the binding CVS in wrangler.jsonc). False is for a site with no bucket: no CV
+# box, and the box about past jobs is then needed (README-DEPLOY.md, "The bucket"). npm
+# run check stops a True with no bucket bound.
+CV_UPLOAD = True
 ROUND_CLOSES = datetime.fromisoformat(ROUND['closes'])       # Hanoi time, with its offset
 SERVICE = ROUND['service_charge']
 # A role open until filled has no closing date: what its description's closing row says
@@ -5424,10 +5425,14 @@ def build_applications():
                  # (in a tab of its own: a CV comes as a download and the list stays; and if the
                  # sign-in has run out, or the file is gone, that answer doesn't take the list's place)
                  '<a data-link="cv" data-if="cv" target="_blank" rel="noopener">%s</a><span data-if="cv-coming" hidden>%s</span>'
-                 '<span data-if="cv-none" hidden>%s</span>'
+                 # (cv-missed: one was attached and never arrived, which isn't "None": the
+                 # box about past jobs may be empty because of it, and nobody else knows to ask)
+                 '<span data-if="cv-missed" hidden>%s</span><span data-if="cv-none" hidden>%s</span>'
                  % (t('Download the CV (%s, %s)' % (slot('cv_kind'), slot('cv_size')),
                       'Tải CV (%s, %s)' % (slot('cv_kind'), slot('cv_size'))),
-                    t('Not uploaded yet', 'Chưa được tải lên'), t('None', 'Không có'))),
+                    t('Not uploaded yet', 'Chưa được tải lên'),
+                    t('Attached, but it didn’t arrive. Ask for it.', 'Có đính kèm nhưng chưa tải lên được. Hãy liên hệ để xin lại.'),
+                    t('None', 'Không có'))),
             fact(t('To be deleted on', 'Sẽ xóa vào ngày'),
                  '%s<span data-if="keep" hidden> · %s</span>'
                  % (slot('delete_on'), t('they asked us to keep their details for 12 months',

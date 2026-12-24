@@ -347,7 +347,7 @@ async function main() {
       start: 'Sau Tết', question: 'Đêm đông nhất?', answer: MARKUP + ' ' + 'x'.repeat(2000), jobs: 'Bếp pizza, 2 năm.\nPhụ bếp, 1 năm.', keep: true,
       received_at: '2026-12-23T03:00:00.000Z', replied_at: null, delete_on: '2027-12-22', cv: 'pdf', cv_bytes: 348160, cv_coming: false};
     const other = {...person, id: 6, role: 'sous-chef', title: 'Sous Chef', name: 'Trần Văn Bình', phone: '0987 654 321', email: '', answer: 'An answer.', jobs: '',
-      keep: false, cv: '', cv_bytes: 0};
+      keep: false, cv: '', cv_bytes: 0, cv_missed: true};          // (a CV was attached and never arrived)
     const acts = [];
     let fail = false;
     await page.route('**/api/applications/list*', route => route.fulfill(says(200, {waiting: 2, total: 2, more: false, applications: [person, other],
@@ -370,6 +370,9 @@ async function main() {
         cards: document.querySelectorAll('#application-list > *').length, waiting: document.querySelector('.app-waiting').innerText.trim(),
         roles: [...document.querySelectorAll('#app-role option')].map(o => o.textContent),
         call: href('call'), zalo: href('zalo'), email: href('email'), cv: href('cv'), cvText: text('[data-link="cv"]'),
+        // (each card's CV line: the one of its four that shows)
+        cvLines: [...document.querySelectorAll('#application-list > *')].map(c => [...c.querySelectorAll('[data-if^="cv"]')].filter(e => !e.hidden)
+          .map(e => e.getAttribute('data-if') + ': ' + e.innerText.trim()).join()).join(' | '),
         name: text('[data-slot="name"]'), answer: text('[data-slot="answer"]').slice(0, 28), due: text('[data-slot="delete_on"]'),
         kept: !!card && !card.querySelector('[data-if="keep"]').hidden, pressed: card ? card.querySelector('[data-replied]').getAttribute('aria-pressed') : '',
         filled: [...document.querySelectorAll('[data-filled-line]')].filter(e => !e.hidden).map(e => e.innerText.trim()).join(' | '),
@@ -388,7 +391,8 @@ async function main() {
     let s = await state();
     ok(s.cards === 2 && s.waiting === '2 hồ sơ đang chờ trả lời, trên tổng số 2.' && s.roles.length === 3 && s.roles[0] === 'Tất cả vị trí (2)' &&
        s.roles.slice(1).every(r => / \(1\)$/.test(r)) && s.call === 'tel:+84912345678' && s.zalo === 'https://zalo.me/0912345678' &&
-       s.email === "mailto:shane.o'neill@example.ie" && s.cv === '/api/applications/7/cv' && s.cvText === 'Tải CV (PDF, 340 KB)' && s.name === 'N'.repeat(80) &&
+       s.email === "mailto:shane.o'neill@example.ie" && s.cv === '/api/applications/7/cv' && s.cvText === 'Tải CV (PDF, 340 KB)' &&
+       s.cvLines === 'cv: Tải CV (PDF, 340 KB) | cv-missed: Có đính kèm nhưng chưa tải lên được. Hãy liên hệ để xin lại.' && s.name === 'N'.repeat(80) &&
        s.answer === MARKUP && s.kept && s.due === await day('2027-12-22') && s.pressed === 'false' && (await planted()) === 0 && !(await wide()),
        'the applications’ page with applications on it: how many wait, the roles to choose from, and on each one the phone as a link to call and one ' +
        'to Zalo (the number’s digits only), the email, the CV to download and the day it will be deleted; everything typed is text, and a name of 80 ' +
@@ -1346,6 +1350,18 @@ async function main() {
          !/Nguyễn|0912|example\.com|180 bánh|Sau Tết|2 năm/.test(told),
          'saved: the form gives way to the thank-you, which takes the focus; application_sent is sent once, then and not on the press, with the role and ' +
          'nothing typed, and with Advertising yes it is Meta’s Lead (' + JSON.stringify(leads[0] || []) + ')');
+      // Meta's own script, left to itself, reads a form's boxes when its button is pressed:
+      // it sends them hashed with its events ("Automatic advanced matching"), and asks Meta
+      // about the email address (its "lookup"). The checks never load that script, so they
+      // can't see what it does. What they hold the site to is what it tells that script
+      // before it starts, and in which order: no automatic set-up, out of the matching, out
+      // of the lookup, and only then start. (What those three do was seen in a browser.)
+      const told2 = await page.evaluate(() => [].map.call((window.fbq && window.fbq.queue) || [], a => [].slice.call(a)).slice(0, 4));
+      const pixelId = (told2[0] || [])[3] || '';
+      ok(/^\d{6,}$/.test(pixelId) && JSON.stringify(told2) === JSON.stringify([['set', 'autoConfig', false, pixelId], ['optOut', pixelId, 'AutomaticMatching'],
+        ['optOut', pixelId, 'PrivacyPreservingDataLookup'], ['init', pixelId]]),
+         'before the pixel starts, the site tells Meta’s script to set nothing up by itself and takes the pixel out of Meta’s matching and of its lookup, ' +
+         'the two things that read a form’s boxes (' + JSON.stringify(told2) + ')');
       await page.click('.apply-done [data-apply-close]');
       await page.waitForTimeout(250);
       const after = await win();

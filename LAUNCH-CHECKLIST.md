@@ -130,7 +130,18 @@ it's on). Keep it if you'd rather have the protection: `npm run check -- https:/
 then reports those two budgets as missed on every page, naming this section, while a
 preview shows the same pages without it.
 
-### 7. Previews: who can see them (optional)
+### 7. Previews, and the addresses of older deploys: who can reach them
+
+- [ ] **The day the rule is deployed, and before any password is changed.** Every
+      deploy of sol.pizza made before the first one with the rule is still open at an
+      address of its own, with the passwords it had that day and the real databases
+      (README-DEPLOY.md, "The addresses Cloudflare gives every deploy"). The newest is
+      `85dda0b0`, of 24 Dec 2026 at 02:39 in Hanoi. A password changed since still works
+      there as it was, and nothing mended since holds there. Close them: either switch
+      **Version URLs** off for `sol-pizza` (older screens say Preview URLs), which takes
+      the branch Previews too, or put the login below in front of them. From the first
+      deploy with the rule, the Worker answers "not found" there (try its home page:
+      the careers pages don't run the Worker and still show).
 
 Pull request previews and the full previews are public addresses, kept out of search
 (`noindex`) but not secret: the full ones show drafts and "Content needed" markers. To
@@ -226,10 +237,14 @@ hello@sol.pizza (`ENQUIRIES` in `build/gen.py`) to stop, or if the form didn't s
 
 - [ ] Decide who answers the hotline and the messages, and when. The site promises no
       reply time.
+- [ ] `SESSION_KEY` is set (README-DEPLOY.md, "The session key"): without it nobody can
+      sign in to the email list or the applications. Put it just before merging the
+      change that reads it: nothing changes at the put, and that change's deploy then
+      signs everyone out of all five places, once. Tell the kitchen first.
 - [ ] The email list's database and its password (README-DEPLOY.md, "What people send
-      us"). `sol-people` is made and bound (24 Dec 2026). Still to do:
-      `npx wrangler secret put NEWSLETTER_PASSWORD`, then its production test, in the same
-      section: one real sign-up, taken off again.
+      us"). `sol-people` is made and bound, and `NEWSLETTER_PASSWORD` is set (24 Dec
+      2026). Still to do: its production test, in the same section, to its end: one real
+      sign-up, taken off again, and its row deleted.
 - [ ] Decide who holds that password: the people who send Sol's emails, and nobody else.
       It isn't the staff password.
 - [ ] Everyone who asked by email before the form (the button used to open an email with
@@ -253,21 +268,23 @@ page; the team reads the applications at `sol.pizza/applications/` (README.md, "
 Email still works: jobs@sol.pizza, and careers@ for the role that uses it.
 
 - [ ] The applications' password and the webhook for the line in Google Chat
-      (README-DEPLOY.md, "What people send us"):
-      `npx wrangler secret put APPLICATIONS_PASSWORD` and `APPLICATIONS_WEBHOOK_URL` run.
-      Then the production test in the same section: one real application, deleted again.
-- [ ] The bucket for the CVs. R2 isn't switched on for the account (24 Dec 2026), so there
-      is no `sol-cvs` yet and the application form has no CV box: it asks for the jobs
-      they've done, and the line under the Apply buttons gives the address to email a CV
-      to. README-DEPLOY.md, "The bucket", has the steps: switch R2 on (section 14 here
-      needs it too, for the photographs), make the bucket and bind it, and
-      `CV_UPLOAD = True` in `build/gen.py`. Then one real application with a CV, deleted
-      again.
+      (README-DEPLOY.md, "What people send us"). `APPLICATIONS_PASSWORD` and
+      `APPLICATIONS_WEBHOOK_URL` are set (24 Dec 2026). Still to do: the production test
+      in the same section, to its end: one real application with a CV, the 📥 line seen
+      in Chat, the CV downloaded, and the application deleted again.
+- [x] The bucket for the CVs: `sol-cvs` is made (APAC, private, no public address) and
+      bound as `CVS`, and the form has its CV box (24 Dec 2026; README-DEPLOY.md, "The
+      bucket"). R2 is on for the account, which section 14 here needs too.
 - [ ] Decide who holds the applications' password. The applicants' notice names who may see an
       application: "the General Director and, where relevant to the role, the manager of
       the venue you applied to. Nobody else." Give it to them only, or have the lawyer
       change that line first. And which Chat space gets the line about a new application:
       one with only those people.
+- [ ] The five passwords are each four or five unrelated words, or a password
+      manager's own: a password a person made up can be guessed, whatever the site does.
+- [ ] Someone opens `sol.pizza/applications/` every working day. The line in Chat is
+      tried once: if it is missed, nothing else says an application is waiting, and the
+      form promises a reply within 5 working days.
 - [ ] Decide who presses **This role is filled**, the day a role is filled or withdrawn:
       the site then deletes that role's applications 29 days later at the most, as the
       applicants' notice promises. It covers the applications that are there: for any
@@ -302,14 +319,34 @@ Email still works: jobs@sol.pizza, and careers@ for the role that uses it.
       `newsletter_signup` and `application_sent` as key events (they appear after the first
       visitor who says yes).
 - [ ] GA4: **Admin** → **Data retention**: 14 months, unless the lawyer says shorter.
-- [ ] **Before the two forms go live**: Meta Events Manager → the pixel → **Settings** →
-      **Automatic advanced matching**: off. With it on, Meta's own script reads the boxes
-      of a form (an email address, a name, a phone number) and sends them, hashed, with
-      the pixel's events. The site promises that nothing typed goes to analytics, and its
-      own code sends none of it: this switch is the one thing it can't see. The same for
-      Google: in GA4, **Admin** → **Data collection and modification** → **Data
-      collection**, leave **User-provided data collection** off.
-- [ ] Meta Events Manager (pixel `856214124247013`): the site sends `BookClick`
+- [x] Meta Events Manager → the pixel (`1786868679256524`) → **Settings** → **Automatic
+      advanced matching**: off, and it stays off. Anyone can read what Meta's settings
+      switch on for a pixel, in
+      `https://connect.facebook.net/signals/config/1786868679256524` (a change takes
+      about 20 minutes to show): on 24 Dec 2026 there was no `"AutomaticMatching", true`
+      in it. With the switch on, Meta's own script reads the boxes of a form (an email
+      address, a name, a phone number) at the press of its button and sends them, hashed,
+      with the pixel's events. It was on for the pixel the site named when the forms went
+      live that day (`856214124247013`, from an older account that we no longer use, as
+      far as Arman knows); #36 changed the number. Off is not enough by itself: with this
+      pixel too, Meta's script left alone asked Meta about the email address (its
+      "lookup") and sent an event of its own at the press of a button. So the site tells
+      that script to leave its automatic set-up out, and takes the pixel out of Meta's
+      matching and of its lookup by name (`startPixel()` in `build/design/site.js`). In a
+      browser, with made-up details, nothing was then read from a form, with either
+      pixel. Meta can change its script, so keep the switch off all the same. What was
+      read while it was on is a question for the lawyer (section 15).
+- [ ] The same for Google. In GA4, **Admin** → **Data collection and modification** →
+      **Data collection**: leave **User-provided data collection** off. And in the web
+      stream's **Google tag** settings, switch **Allow user-provided data capabilities**
+      off: it is on, so the tag already picks out addresses and numbers by itself, and
+      the first switch alone decides whether they are sent.
+- [x] Events Manager → **Conversions API**: the pixel's settings name no second address
+      for its events (the same file, on 24 Dec 2026: no `"openbridge"` in it), so a
+      browser sends them to Meta alone. The older pixel's did name one: a "gateway" at
+      Amazon, with one at Google as its fallback. If a gateway is ever set up for this
+      pixel, the notices have to name whoever runs it.
+- [ ] Meta Events Manager (pixel `1786868679256524`): the site sends `BookClick`
       (custom), `Contact`, `FindLocation`, `ViewContent` and `Lead`, only after a yes to
       Advertising; build custom conversions from them. `Lead` is two things, told apart
       by `content_category`. `Newsletter` is a sign-up saved. `Job application`, with the
@@ -320,6 +357,11 @@ Email still works: jobs@sol.pizza, and careers@ for the role that uses it.
       counts as one. For saved applications alone, count GA4's `application_sent`. Meta's ads can
       only optimise for a Meta event, and this is the one they have. Since the form,
       pressing Apply no longer sends a Lead by itself, so expect fewer.
+- [ ] The pixel is new to the site since #36, so in Events Manager it starts from
+      nothing. After the merge, see that it receives: open `https://sol.pizza/jobs/` in
+      a browser with no ad blocker, say yes to Advertising, and look for the `PageView`
+      in Events Manager. Then point whatever in Ads Manager still leans on the older
+      pixel (an ad set's event, an audience, a custom conversion) at this one.
 - [ ] Both count only visitors who said yes: expect lower numbers than before the banner.
 
 ### 13. Workers Builds
@@ -443,6 +485,16 @@ Drafts waiting in the full preview, each marked "Draft": `/privacy/guests/` and
       changed. The cookie notice is as the lawyer cleared it in October 2026; nothing here
       records that they have seen the applicants' notice as it stands since 4 December
       2026 (the hotline and Zalo, and who sees an application), so send it along.
+- [ ] **Ask the lawyer about what Meta's script read from the forms.** From the day the
+      forms went live (24 Dec 2026) until #36 was live, for anyone who had said yes to
+      Advertising: at the press of a form's button, Meta's own script sent the name, the
+      phone number and the email address typed there to Meta, hashed, and asked Meta about
+      the email address (section 12). They went to the pixel the site named then
+      (`856214124247013`) and to the second address that pixel was set up with (a
+      "gateway" at Amazon, with one at Google as its fallback). Arman takes that pixel for
+      an older account of ours, no longer used: find out for sure whose it is, and who
+      runs the gateway, before asking. Then: whether anyone must be told. At midday on
+      24 Dec 2026 the database held one sign-up, our own test, and no application.
 
 Already signed off by the lawyer (13 October 2026): the cookie banner and the cookie
 notice (on `/privacy/` since December 2026, word for word), the line on alcohol on the

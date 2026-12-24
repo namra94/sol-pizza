@@ -27,7 +27,9 @@
    never opens another.
    Signed in = the section's cookie (sol_dough, sol_office, sol_news, sol_hiring,
    sol_site): an expiry and an HMAC of it keyed with that password, so changing a
-   password signs every phone out of its section. With no password set (a Preview,
+   password signs every phone out of its section, and with the secret SESSION_KEY,
+   which no person ever types, so no cookie can be made from a guessed password
+   (sessionKey(), below). With no password set (a Preview,
    unless it's given one), the kitchen, the back office, the email list and the
    applications stay locked and say so, and the main site is simply open: that
    password is its switch. With no database the calculator works but the log says it
@@ -39,7 +41,7 @@
 import * as applications from './applications.js';
 import * as backoffice from './backoffice.js';
 import * as newsletter from './newsletter.js';
-import { brief, connection } from './guard.js';
+import { brief, bytes, connection } from './guard.js';
 
 const SESSION_DAYS = 30;
 const PAGE = 50;                        // log entries per page
@@ -75,9 +77,11 @@ const OFFICE = {
   redirects: SECURITY,                   // the security headers go on its redirects too
 };
 // The email list: not the staff password, which everyone who orders supplies has.
-// needs: there is no signing in until its database is bound as well. Its pages show
-// nothing without it, and its wrong tries are counted there: a password set before the
-// database could be guessed at with no limit.
+// needs: there is no signing in until its database is bound as well, and the secret
+// SESSION_KEY set. Its pages show nothing without the database, and its wrong tries are
+// counted there: a password set before the database could be guessed at with no limit.
+// And without the key a cookie could be made from a guessed password, with no sign-in at
+// all (sessionKey(), below): what is behind this password is people's details.
 const NEWS = {
   password: 'NEWSLETTER_PASSWORD', cookie: 'sol_news', key: 'sol-news', failures: 'newsletter_login_failures',
   home: '/newsletter-list/', login: '/newsletter-list/login/', api: '/api/newsletter-list/', db: 'PEOPLE_DB', needs: true,
@@ -105,10 +109,27 @@ const SITE_VI = { ...SITE, home: '/vi/', login: '/vi/login/', api: '/api/site-vi
 // sentence can quote what it was given, and nothing a person typed goes in a log.
 const PEOPLE = /^\/(api\/(newsletter(-list)?|apply|applications)|newsletter-list|applications)(\/|$)/;
 
+// Is this one of the site's own deploys, answering at an address of Cloudflare's?
+// Cloudflare gives the Worker an address ending workers.dev, and every deploy of it one
+// more of its own, for good. A Preview has such an address too, but a Preview is given
+// no database (wrangler.jsonc, "previews"). One that has a database is a deploy of
+// sol.pizza: it runs with the real databases and the secrets it had when it was made, so
+// a password changed since still opens it there, and nothing done there is logged. From
+// the first deploy with this rule on, the Worker answers "not found" to everything it is
+// asked at such an address. (The careers pages, the applicants' notice and the files
+// they load never run the Worker, so they are still served there, as on sol.pizza: they
+// are public, and their two forms, which do run it, save nothing there. The deploys made
+// before this rule stay as they were made, old passwords and all, until they are closed:
+// README-DEPLOY.md, "The addresses Cloudflare gives every deploy".)
+function elsewhere(url, env) {
+  return /\.workers\.dev\.?$/.test(url.hostname) && !!(env.DOUGH_DB || env.PEOPLE_DB || env.CVS);
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname;
+    if (elsewhere(url, env)) return new Response('Not found\n', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8', ...SECURITY, ...PRIVATE } });
     try {
       if (path.startsWith('/api/')) return await api(request, env, url, ctx);
       if (path === '/dough' || path.startsWith('/dough/')) return await pages(KITCHEN, request, env, url);
@@ -125,9 +146,18 @@ export default {
   },
 
   // The nightly tidy (wrangler.jsonc, triggers: 20:00 UTC, which is 03:00 in Hanoi).
-  // Cloudflare waits for it to finish; a Preview is never sent one.
+  // Cloudflare waits for it to finish; a Preview is never sent one. A night that
+  // couldn't do everything ends in an error, which Cloudflare records (Workers →
+  // sol-pizza → Settings → Trigger Events), where nobody looks unasked: so it also says
+  // so in the applications' Chat space, in the night's own words (nightly(), below:
+  // what wasn't done and the failure's kind, never anything a person typed).
   async scheduled(controller, env) {
-    await nightly(env);
+    try {
+      await nightly(env);
+    } catch (err) {
+      await applications.tellNight(env, err instanceof Error ? err.message : 'nightly: Error');
+      throw err;
+    }
   },
 };
 
@@ -171,8 +201,34 @@ async function rightPassword(s, given, env) {
   return same(await hmac(key, given), await hmac(key, env[s.password]));
 }
 
+// What a section's cookie is signed with. Its password is part of it, so changing a
+// password signs every phone out of that section. But a cookie signed with the password
+// alone can be made by anyone who guesses the password: sent with any request, the
+// answer says whether the guess was right, with no sign-in and none of its ten tries;
+// and one cookie in the wrong hands lets its holder try passwords at home. So the secret
+// SESSION_KEY (64 random characters, put once: README-DEPLOY.md, "The session key") is
+// part of the key wherever it is set, and no guess at a password makes a cookie. The
+// email list and the applications can't be signed in to without it (needs, above). The
+// kitchen, the back office and the main site work without it as they always have, as
+// strong as their passwords, and with it once it is there. Changing it signs everyone
+// out of everything.
+function sessionKey(s, env) {
+  const secret = sessionSecret(env);
+  return s.key + '-session\n' + (secret ? secret + '\n' : '') + env[s.password];
+}
+
+// The session key as it is set, or '' where there is none: not set, blank, or too short
+// to be what it is put as (64 random characters, made by a command and never typed). A
+// word typed at wrangler's prompt by a slip would be as easy to guess as a password, and
+// must not pass for the key: the two pages that need one then say they aren't set up,
+// and the slip is seen.
+function sessionSecret(env) {
+  const secret = typeof env.SESSION_KEY === 'string' ? env.SESSION_KEY.trim() : '';
+  return secret.length >= 32 ? secret : '';
+}
+
 async function session(s, env, exp) {
-  return exp + '.' + (await hmac(s.key + '-session\n' + env[s.password], String(exp)));
+  return exp + '.' + (await hmac(sessionKey(s, env), String(exp)));
 }
 
 function cookie(s, value, maxAge) {
@@ -180,15 +236,19 @@ function cookie(s, value, maxAge) {
 }
 
 // Can this section be signed in to on this copy of the site? With its password set,
-// and its database bound where it needs one (needs, above).
+// and, where it needs them (needs, above), its database bound and the session key set.
 function setUp(s, env) {
-  return !!env[s.password] && (!s.needs || !!env[s.db]);
+  return !!env[s.password] && (!s.needs || (!!env[s.db] && !!sessionSecret(env)));
 }
 
+// A cookie is good until the time it carries, and never for longer than a sign-in gives
+// (30 days, and a minute for two clocks that disagree): the time is the cookie's own
+// word, and one made to last for ever is turned away.
 async function signedIn(s, request, env) {
-  if (!env[s.password]) return false;
+  if (!setUp(s, env)) return false;
   const m = new RegExp(`(?:^|;\\s*)${s.cookie}=(\\d+)\\.([0-9a-f]{64})(?:;|$)`).exec(request.headers.get('Cookie') || '');
-  if (!m || Number(m[1]) < Date.now() / 1000) return false;
+  const now = Date.now() / 1000;
+  if (!m || Number(m[1]) < now || Number(m[1]) > now + SESSION_DAYS * 86400 + 60) return false;
   return same(await session(s, env, m[1]), `${m[1]}.${m[2]}`);
 }
 
@@ -257,8 +317,8 @@ async function api(request, env, url, ctx) {
   }
   const s = [KITCHEN, OFFICE, NEWS, HIRING, SITE, SITE_VI].find((x) => path.startsWith(x.api));
   if (!s) return json({ error: 'not found' }, 404);
-  if (path === s.api + 'login') return login(s, request, env);
-  if (path === s.api + 'logout') return redirect(s.login, { ...s.redirects, 'Set-Cookie': cookie(s, '', 0) });
+  if (path === s.api + 'login') return login(s, request, env, url);
+  if (path === s.api + 'logout') return logout(s, request, url);
   if (s.cookie === SITE.cookie) return json({ error: 'not found' }, 404);    // the main site has no API of its own
   if (!(await signedIn(s, request, env))) return json({ error: 'signed out' }, 401);
   // Changes come from the section's own pages only
@@ -281,9 +341,32 @@ async function api(request, env, url, ctx) {
   return json({ error: 'not found' }, 404);
 }
 
-async function login(s, request, env) {
+// Does a request that changes something come from somewhere else? A browser says where a
+// POST comes from (Origin). One that says nothing is let through, as it always was: an
+// old browser's own form, and no other site's page can send the cookie with it
+// (SameSite=Lax).
+function fromElsewhere(request, url) {
+  const origin = request.headers.get('Origin');
+  return !!origin && origin !== url.origin;
+}
+
+// Signing out is the page's own button, a form that posts. A link, or another site's
+// page, signs nobody out.
+function logout(s, request, url) {
+  if (request.method !== 'POST' || fromElsewhere(request, url)) return redirect(s.home, s.redirects);
+  return redirect(s.login, { ...s.redirects, 'Set-Cookie': cookie(s, '', 0) });
+}
+
+async function login(s, request, env, url) {
   if (request.method !== 'POST') return redirect(s.login, s.redirects);
-  const form = await request.formData();
+  // From the sign-in page itself. Another site's page that sent wrong passwords would
+  // have them counted against its visitor's own connection, and after ten that
+  // connection waits 15 minutes, right password or not.
+  if (fromElsewhere(request, url)) return json({ error: 'forbidden' }, 403);
+  // A password and an address to go on to: nothing longer is read
+  const body = await bytes(request, 4096);
+  if (body === null) return json({ error: 'too large' }, 413);
+  const form = new URLSearchParams(new TextDecoder().decode(body));
   const next = safeNext(s, form.get('next'));
   if (!setUp(s, env)) return redirect(loginUrl(s, next, 'off'), s.redirects);
   const db = env[s.db] ? await database(env, s) : null;
@@ -409,7 +492,13 @@ async function nightly(env) {
     console.error('nightly: ' + brief(err));
     throw new Error('nightly: ' + brief(err));
   }
-  if (!db) return;
+  // No database: only sol.pizza itself is ever sent a night's run (a Preview never is),
+  // so this is the binding gone from the real site, and nothing promised is being
+  // deleted. That is a failed night, not a quiet one.
+  if (!db) {
+    console.error('nightly: no database (PEOPLE_DB)');
+    throw new Error('nightly: no database (PEOPLE_DB)');
+  }
   const now = Date.now(), undone = [];
   try {
     const gone = await applications.tidy(env, db, now);
@@ -456,7 +545,14 @@ const SITE_SCHEMA = [
   'CREATE TABLE IF NOT EXISTS site_login_failures (ip TEXT NOT NULL, at INTEGER NOT NULL)',
   'CREATE INDEX IF NOT EXISTS site_login_failures_ip ON site_login_failures (ip, at)',
 ];
-const ready = new Map();                // each section's tables, once they're made
+// The sections whose tables this copy of the Worker has seen made. Only that they are
+// made is kept, and only once the database has said so: never the work of making them.
+// A request's own work is dropped when its visitor goes away, so a batch kept here to
+// wait on could be left unfinished for good, and every later request that needed those
+// tables would wait on it and answer nobody, until Cloudflare replaced this copy of the
+// Worker. Requests that arrive together each ask for the tables themselves, which
+// changes nothing once they are there (check/forms.js cuts a first request off).
+const ready = new Set();
 
 function tables(s) {
   if (s === OFFICE) return backoffice.SCHEMA;
@@ -469,12 +565,9 @@ function tables(s) {
 async function database(env, s) {
   const schema = tables(s), db = env[s.db];
   if (!ready.has(schema)) {
-    ready.set(schema, db.batch(schema.map((sql) => db.prepare(sql))).catch((err) => {
-      ready.delete(schema);
-      throw err;
-    }));
+    await db.batch(schema.map((sql) => db.prepare(sql)));
+    ready.add(schema);
   }
-  await ready.get(schema);
   return db;
 }
 

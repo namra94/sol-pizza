@@ -446,9 +446,18 @@ deleted every night, so never for longer than a day), a form never says "saved" 
 wasn't, and nothing a person typed goes in a log, in analytics or in Google Chat.
 `npm run check` proves the Worker's part against a real SQLite database
 (`check/forms.js`), tries each form in a browser, and hands what the pages send to the
-Worker's own code (`check/behaviour.js`). One thing it can't see: Meta's own script
-reads the boxes of a form if **Automatic advanced matching** is on for the pixel, a
-switch in Meta's Events Manager. It must stay off (LAUNCH-CHECKLIST.md, section 12).
+Worker's own code (`check/behaviour.js`). One thing it can't see is Meta's own script,
+which, left to itself, reads the boxes of a form when its button is pressed. With
+**Automatic advanced matching** on for the pixel, a switch in Meta's Events Manager, it
+sends them to Meta hashed: it was on, for the pixel the site named then, when the forms
+went live. With the switch off it still asks Meta about the email address alone (its
+"lookup") and sends an event of its own with the names of the form's boxes. So the site
+tells that script, before it starts, to leave its automatic set-up out, and takes the
+pixel out of Meta's matching and of its lookup by name (`startPixel()` in
+`build/design/site.js`). Seen in a browser, with the older pixel and with the one the
+site names now, that stops what was read from the forms; the checks hold the site to
+those lines and their order, which is all they can see. Meta can change its script, so
+the switch stays off as well (LAUNCH-CHECKLIST.md, section 12).
 
 **The site only collects the addresses.** Nothing here sends an email: that is done from
 whatever tool the team picks, with the CSV. Before the first one goes out, each email
@@ -522,7 +531,10 @@ it. A role can have the two labels of its own, as the Sous Chef does
 date in the description of each role that closes with it, twice in each language: in the
 facts table (Applications close / Hạn nộp hồ sơ) and in the first line of How to apply.
 
-**Taking a role off for a round.** Give the role `"listed": false` in
+**Taking a role off for a round.** If the reason is that it is filled, or withdrawn,
+press **This role is filled** for it on `/applications/` the same day: the applicants'
+notice promises its applications are deleted within 30 days, and nothing but that button
+starts the count. Then give the role `"listed": false` in
 `build/jobs-data.json`. It keeps its data and its `build/jobs/<slug>.md` for a later
 round, but the build leaves it out in both languages: no card, no page, no `JobPosting`,
 no sitemap entry. The build doesn't check its description either, which still gives the
@@ -572,11 +584,10 @@ that address opens the window by itself: link ads and messages straight to it
 - **What it asks for**: a name, a phone or Zalo number, an email address if they like,
   when they can start, the role's question (`question` and `question_vi` in the data), the
   jobs they've done in a few lines or a CV (a PDF or a photo, up to 5 MB), and a tick box,
-  not ticked, to keep their details for 12 months. (For now it has no CV box, and the box
-  about past jobs must be filled in: `CV_UPLOAD`, under "Two switches" below.) Nothing
-  else: the applicants' privacy notice says what we don't ask for
-  (`src/privacy/index.html`). To add or rename a box, change the form, the Worker
-  (`read()` in `worker/applications.js`), `/applications/` and the notice together.
+  not ticked, to keep their details for 12 months. Nothing else: the applicants' privacy
+  notice says what we don't ask for (`src/privacy/index.html`). To add or rename a box,
+  change the form, the Worker (`read()` in `worker/applications.js`), `/applications/` and
+  the notice together.
 - **What it says**: what is missing, in words under its own box, with the focus on the
   first one. A file that isn't a CV we take (not a PDF, JPG or PNG, or over 5 MB) is said
   so under its box and taken out of the box again, so it never holds the rest of the form
@@ -602,9 +613,7 @@ that address opens the window by itself: link ads and messages straight to it
   **Apply** on this page and fill in the form, or send to…" (`build/jobs/*.md`) is built
   as "Send to…" again, with nothing to edit by hand.
   `CV_UPLOAD = False` takes the CV box out, and the form then needs the jobs they've done:
-  for an account without the bucket. It is `False` since 24 Dec 2026, until R2 is switched
-  on and the bucket is made (`README-DEPLOY.md`, "The bucket"). What this section says of
-  the CV holds once it is `True` again.
+  for a site without the bucket (`README-DEPLOY.md`, "The bucket").
 - **The applications** are at `/applications/`, behind a password of its own, for the
   people who hire: newest first, all of them or one role's, with how many wait for a
   reply. Each shows the name, the role, when it came, the phone with links to call and to
@@ -800,7 +809,7 @@ brand fonts don't include the Vietnamese letters.
 
 ## Cookies and analytics
 
-GA4 (`G-SLBWDVH550`) and the Meta Pixel (`856214124247013`) load only after the guest
+GA4 (`G-SLBWDVH550`) and the Meta Pixel (`1786868679256524`) load only after the guest
 says yes, on the guest pages only (never the kitchen's), from `build/design/site.js`:
 
 - The cookie banner (at the foot of the window, on a first visit): **Accept all**,
@@ -831,6 +840,15 @@ says yes, on the guest pages only (never the kitchen's), from `build/design/site
   ResDiary's widget, which the page can't see. Add `?debug_analytics=1`
   to any address to see each one in the browser's console (and in GA4's DebugView);
   `?debug_analytics=0` stops it.
+- The pixel's number is `FB_PIX`, at the top of `build/gen.py`; the build puts it into
+  `site.js`. To move to another pixel, change the number and nothing else. Don't paste in
+  the code Events Manager gives out with a pixel: it starts the pixel before the guest has
+  chosen, adds an image that loads where scripts are off, and leaves Meta's script to read
+  the forms ("The newsletter", above). Since #36 (December 2026) the number is Sol's own
+  pixel. Before it the site named `856214124247013`: from an older account that we no
+  longer use, as far as Arman knows (24 Dec 2026). Nothing goes to it now, and whatever
+  was built on it in Meta (an audience, a custom conversion, an ad set's event) stays
+  with that account.
 
 ---
 

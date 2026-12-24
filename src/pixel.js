@@ -14,7 +14,8 @@
    application is saved: opening the form's window is not a Lead, and the Apply
    buttons that open it are no longer links to an email.
 
-   Pixel ID lives in the inline snippet in each page's <head>, not here.
+   The pixel's number is not here: it is FB_PIX in build/gen.py, which the build
+   puts into site.js.
    ========================================================================== */
 
 (function () {
