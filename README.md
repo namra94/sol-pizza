@@ -819,11 +819,35 @@ says yes, on the guest pages only (never the kitchen's), from `build/design/site
   careers events). The site works the same whatever the choice.
 - The choice stays in the browser (`localStorage` key `sol-consent`) for 12 months, and
   is asked again sooner if the banner's wording changes (`CONSENT_VERSION` in
-  `build/gen.py`). **Cookie settings** in every footer reopens it; taking a yes back
-  removes that tool's cookies.
+  `build/gen.py`). **Cookie settings** in every footer reopens it. Taking a yes back
+  removes that tool's cookies, and for Meta the names its script keeps in the browser's
+  storage too (a copy of an ad's click id, `multiFbc`, among them: the list is in
+  `forget()`), and the page loads again without the tool. A stored no removes the same
+  things again each time a page opens.
+- A choice is kept to for as long as a page stays open, too (`keepTo()` in `site.js`). A
+  tool that is running can't be taken out of its page, only left behind. So when a yes is
+  taken back somewhere else, a page that is still open loads again without the tool. That
+  holds for another tab, and for an earlier page that **Back** brings out of the browser's
+  memory just as it was left (Meta's script would otherwise send a page view of its own
+  from it and put its cookie back). Until the page has loaded again, each tool the choice
+  no longer allows is told by its own switch to hold back (`leave()`). If that loading is
+  cut short, the page asks again at its next sign of life, and until then its Cookie
+  settings shows the choice that is stored. Google's script can still send what it was
+  already holding: as its page goes or, for a page out of the browser's memory, as it
+  comes back. Its own switch stops new hits, not those.
+- A choice that stops nothing is taken up as the page stands, with no loading again: one
+  made in another tab while the banner was still up, or a yes added. Someone may be half
+  way through the application form. For the same reason a page on which no tool runs is
+  left alone when the stored choice has gone (cleared in the browser, or run out): the
+  next page asks.
+- `check/behaviour.js` tries each of these with the signal a browser sends, and Back
+  itself where Playwright's full Chromium is installed (`npx --prefix check playwright
+  install chromium`: without it the check says so, and counts it at the end of the run).
+  Only Chromium is ever tried here: an iPhone gets its look in MANUAL-TESTS.md.
 - The cookie notice, on `/privacy/` at `#cookies`, under the applicant privacy notice (the
-  banner's "Cookie notice" link and the old `/privacy/cookies/` lead there), lists
-  everything kept in the browser. If that changes, change the notice, the banner and
+  banner's "Cookie notice" link and the old `/privacy/cookies/` lead there), lists what
+  is kept in the browser, but for a few of Meta's names that wait on the lawyer
+  (LAUNCH-CHECKLIST.md, section 15). If that changes, change the notice, the banner and
   `CONSENT_VERSION` together.
 - The map in the Reservations page's Visit section is Google's too, and follows the same rule in
   its own way: nothing comes from Google until a guest presses **Show the map**; then
@@ -840,15 +864,21 @@ says yes, on the guest pages only (never the kitchen's), from `build/design/site
   ResDiary's widget, which the page can't see. Add `?debug_analytics=1`
   to any address to see each one in the browser's console (and in GA4's DebugView);
   `?debug_analytics=0` stops it.
+- Meta's script also sends a `PageView` of its own when the address changes on a page, so
+  opening the application window (`#apply`) and closing it are two more, and one when a
+  page comes back from the browser's memory on Back. Nothing typed is in them.
+  `fbq.disablePushState` would stop the first kind; it isn't set.
 - The pixel's number is `FB_PIX`, at the top of `build/gen.py`; the build puts it into
-  `site.js`. To move to another pixel, change the number and nothing else. Don't paste in
-  the code Events Manager gives out with a pixel: it starts the pixel before the guest has
-  chosen, adds an image that loads where scripts are off, and leaves Meta's script to read
-  the forms ("The newsletter", above). Since #36 (December 2026) the number is Sol's own
+  `site.js`. To move to another pixel, change that number: no other code changes. Then
+  do LAUNCH-CHECKLIST.md, section 12, again for the new pixel (its ticked boxes are about
+  this one), and change the number where the guides name it. Don't paste in the code
+  Events Manager gives out with a pixel: it starts the pixel before the guest has chosen,
+  adds an image that loads where scripts are off, and leaves Meta's script to read the
+  forms ("The newsletter", above). Since #36 (December 2026) the number is Sol's own
   pixel. Before it the site named `856214124247013`: from an older account that we no
-  longer use, as far as Arman knows (24 Dec 2026). Nothing goes to it now, and whatever
-  was built on it in Meta (an audience, a custom conversion, an ad set's event) stays
-  with that account.
+  longer use, as far as Arman knows (24 Dec 2026). Nothing goes to it from sol.pizza now,
+  and whatever was built on it in Meta (an audience, a custom conversion, an ad set's
+  event) stays with that account.
 
 ---
 

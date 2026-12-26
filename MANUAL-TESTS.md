@@ -13,6 +13,15 @@ sol.pizza → Delete).
 
 - [ ] `sol.pizza`: the cookie banner sits at the foot. **Reject all**: it goes, and the
       phone bar appears (Book · Call · Directions). Reload: no banner.
+- [ ] The cookie choice and going back (the checks try this in Chromium only). In a
+      private tab, so that the banner asks: open `sol.pizza/jobs/`, leave the banner
+      alone, and tap **Read the role** on any card (not **Apply**: its window covers the
+      banner). There, **Reject all**; then go back: the careers list comes back without
+      the banner. Now **Cookie settings** in the footer, tick Advertising, **Save
+      choices**, and tap **Read the role** again; there **Cookie settings**, untick
+      Advertising, **Save choices**; then go back and open **Cookie settings** on the
+      list: Advertising is not ticked. (The list stands where it was left: that is no
+      sign either way.)
 - [ ] Scroll the home page: nothing jumps as it loads; the bar at the foot stays.
 - [ ] **VI** (top left): the page in Vietnamese at `sol.pizza/vi/`. In the same tab, type
       `sol.pizza` again: it opens in Vietnamese. **EN**: back to English.
