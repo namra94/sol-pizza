@@ -243,9 +243,9 @@ async function main() {
     await ctx.close();
   }
   {
-    // Kept to in another tab. A tool the choice no longer allows can't be stopped where it
-    // runs, so a tab left open loads again without it; a choice that stops nothing is
-    // taken up as the page stands, with no loading again (someone may be half way through
+    // Kept to in another tab. A tool the choice no longer allows can't be taken out of the
+    // page it runs on, so a tab left open loads again without it; a choice that stops nothing
+    // is taken up as the page stands, with no loading again (someone may be half way through
     // the application form there).
     const {ctx, page, tools} = await visitor();
     await page.goto(base + '/jobs/', {waitUntil: 'load'});
@@ -294,7 +294,42 @@ async function main() {
     const added = await waiting.evaluate(() => ({asLeft: !!window.asLeft, fbq: typeof window.fbq, gtag: typeof window.gtag}));
     ok(added.asLeft && added.fbq === 'function' && added.gtag === 'function',
        'a yes to Advertising added in another tab: the pixel starts here too, and the page is not loaded again (' + JSON.stringify(added) + ')');
+    // (and the other tool's half: Analytics taken back there, then added again)
+    await other.click('.site-footer [data-consent-open]');
+    await other.uncheck('#consent [name="analytics"]');
+    await Promise.all([other.waitForNavigation(), other.click('[data-consent="save"]')]);
+    await waiting.waitForFunction(() => !window.asLeft, null, {timeout: 5000}).catch(() => {});
+    await waiting.waitForLoadState('load');
+    await waiting.waitForTimeout(1200);
+    await waiting.evaluate(() => { window.asLeft = true; });
+    await other.click('.site-footer [data-consent-open]');
+    await other.check('#consent [name="analytics"]');
+    await other.click('[data-consent="save"]');
+    await waiting.waitForFunction(() => typeof window.gtag === 'function', null, {timeout: 5000}).catch(() => {});
+    const added2 = await waiting.evaluate(() => ({asLeft: !!window.asLeft, fbq: typeof window.fbq, gtag: typeof window.gtag}));
+    ok(added2.asLeft && added2.fbq === 'function' && added2.gtag === 'function',
+       'a yes to Analytics added in another tab: Google Analytics starts here too, and the page is not loaded again (' + JSON.stringify(added2) + ')');
     await ctx2.close();
+
+    // A choice taken up from another tab is this page's to keep to from then on. When the
+    // site's storage is emptied over there (all of it at once: the browser then names no
+    // key), the tools here run on no stored yes: the page loads again without them, and asks.
+    const {ctx: ctx3, page: took2} = await visitor();
+    await took2.goto(base + '/jobs/', {waitUntil: 'load'});
+    const third = await ctx3.newPage();
+    await third.goto(base + '/privacy/', {waitUntil: 'load'});
+    await third.click('[data-consent="all"]');
+    await took2.waitForFunction(() => typeof window.fbq === 'function', null, {timeout: 5000}).catch(() => {});
+    await took2.evaluate(() => { window.asLeft = true; });
+    await third.evaluate(() => localStorage.clear());
+    const emptied = await took2.waitForFunction(() => !window.asLeft, null, {timeout: 5000}).then(() => true, () => false);
+    await took2.waitForLoadState('load').catch(() => {});
+    await took2.waitForTimeout(800);
+    const after = await took2.evaluate(() => ({asLeft: !!window.asLeft, asking: document.documentElement.classList.contains('consent-ask'), fbq: typeof window.fbq, gtag: typeof window.gtag}));
+    ok(emptied && after.asking && after.fbq === 'undefined' && after.gtag === 'undefined',
+       'a choice taken up from another tab, and the site’s storage then emptied there: this page loads again with neither tool, and asks (' +
+       (emptied ? 'loaded again' : 'NOT loaded again') + ', ' + JSON.stringify(after) + ')');
+    await ctx3.close();
   }
   {
     // Kept to on a page that Back brings out of the browser's memory, just as it was left,
@@ -384,30 +419,34 @@ async function main() {
       await page.waitForTimeout(1500);
       const s = await page.evaluate(() => ({asLeft: !!window.asLeft, fbq: typeof window.fbq, asking: document.documentElement.classList.contains('consent-ask')}));
       ok(s.asLeft && s.fbq === 'function' && !s.asking,
-         'in a browser that keeps nothing, a choice holds for the page it was made on: looked at again, the page is not loaded again and does not ask again (' + JSON.stringify(s) + ')');
+         'in a browser that keeps nothing, a choice holds for the page it was made on: told it is looked at again, the page is not loaded again and does not ask again (' + JSON.stringify(s) + ')');
       await ctx.close();
     }
 
     {
-      // The everyday case: a page that comes back with its choice unchanged stays as it was
-      // left, and the tools hear of its return (Meta's script counts a page view for it).
+      // The everyday case: a page that is put away and comes back with its choice unchanged
+      // stays as it was left (Cookie settings, if it was open, still open), and the tools
+      // hear of its return (Meta's script counts a page view for it).
       const {ctx, page} = await visitor();
       await page.goto(base + '/jobs/', {waitUntil: 'load'});
       await page.click('[data-consent="all"]');
       await page.waitForTimeout(1500);
+      await page.click('.site-footer [data-consent-open]');          // Cookie settings, left open
       const heard = await page.evaluate(() => {
         window.asLeft = true;
         const heard = [];
         document.addEventListener('visibilitychange', () => heard.push('seen'));
         window.addEventListener('pageshow', e => heard.push(e.persisted ? 'shown' : 'loaded'));
+        window.dispatchEvent(new PageTransitionEvent('pagehide', {persisted: true}));
         document.dispatchEvent(new Event('visibilitychange'));
         window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted: true}));
         return heard.join(' ');
-      });
+      }).catch(() => '');
       await page.waitForTimeout(800);
       const s = await page.evaluate(() => ({asLeft: !!window.asLeft, fbq: typeof window.fbq, gtag: typeof window.gtag}));
-      ok(heard === 'seen shown' && s.asLeft && s.fbq === 'function' && s.gtag === 'function',
-         'a page told it is back from memory with its choice unchanged stays as it was left, and a tool’s own listeners hear of both tellings (heard: ' +
+      s.settingsOpen = await page.isVisible('#consent-settings');
+      ok(heard === 'seen shown' && s.asLeft && s.fbq === 'function' && s.gtag === 'function' && s.settingsOpen,
+         'a page told it is put away and then that it is back from memory, its choice unchanged, stays as it was left, Cookie settings still open, and a tool’s own listeners hear of its return both times it is told (heard: ' +
          (heard || 'nothing') + ', ' + JSON.stringify(s) + ')');
       await ctx.close();
     }
@@ -420,12 +459,13 @@ async function main() {
       // still the page's own queue: what waits in it is there to read.)
       const GA = setting().GA_ID;
       const told = [];
-      for (const [what, choice] of [['both taken back', {}], ['Advertising taken back', {analytics: true}], ['Analytics taken back', {ads: true}]]) {
+      for (const [what, choice] of [['both taken back', {}], ['Advertising taken back', {analytics: true}], ['Analytics taken back', {ads: true}], ['the stored choice gone', null]]) {
         const {ctx, page} = await visitor();
         await page.goto(base + '/jobs/', {waitUntil: 'load'});
         await page.click('[data-consent="all"]');
         await page.waitForTimeout(1500);
-        await page.evaluate(consent.store, consent.choice(choice, V));          // as a later page stores it
+        if (choice) await page.evaluate(consent.store, consent.choice(choice, V));          // as a later page stores it
+        else await page.evaluate(() => localStorage.removeItem('sol-consent'));
         const loaded = page.waitForNavigation({timeout: 5000}).then(() => true, () => false);
         await page.evaluate(ga => {
           document.dispatchEvent(new Event('visibilitychange'));
@@ -456,14 +496,24 @@ async function main() {
         await ctx.close();
       }
       ok(told.join('; ') === 'both taken back: Meta told, nothing waiting, Google off; Advertising taken back: Meta told, nothing waiting, Google not off; ' +
-                             'Analytics taken back: Meta not told, Google off; Advertising taken back on the page itself: Meta told, nothing waiting, Google not off',
+                             'Analytics taken back: Meta not told, Google off; the stored choice gone: Meta told, nothing waiting, Google off; ' +
+                             'Advertising taken back on the page itself: Meta told, nothing waiting, Google not off',
          'a page that has to load again first tells each tool the choice no longer allows to hold back, and no other: Meta’s script that the consent is revoked, ' +
          'with nothing waiting ahead of that, and Google’s that it is off for this property (' + told.join('; ') + ')');
     }
-    {
-      // A loading again can be cut short: by the Stop button, by a phone or an email link
-      // pressed while it is on its way, by another page opened first. The page then asks
-      // again at the next sign of life, for as long as it is still there.
+    // A loading again can be cut short: by the Stop button, by a phone or an email link
+    // pressed while it is on its way, by another page opened first. The page then asks
+    // again at the next sign of life, for as long as it is still there: when its tab is
+    // next looked at; at once when it was put away and comes back, however soon (the
+    // second it waits between two askings is for the tellings of one return); whatever
+    // the clock says by then; and when a yes has been said again meanwhile too, since the
+    // tools it told to hold back start afresh only with a page.
+    for (const [how, sentence] of [
+      ['later', 'a loading again that is stopped half way is asked for again when the tab is next told it is looked at: the page ends up loaded again with neither tool'],
+      ['put away', 'and at once when the page is told it is put away and, within the second, that it is looked at again: it ends up loaded again with neither tool'],
+      ['clock back', 'and when the clock was set back an hour meanwhile: it ends up loaded again with neither tool'],
+      ['yes again', 'and when it was told it is put away and a yes was said again elsewhere meanwhile: it ends up loaded again, with both tools started afresh'],
+    ]) {
       const {ctx, page, tools} = await visitor();
       await page.goto(base + '/jobs/', {waitUntil: 'load'});
       await page.click('[data-consent="all"]');
@@ -477,20 +527,88 @@ async function main() {
       await page.evaluate(consent.store, consent.choice({}, V));          // a no, as a later page stores it
       tools.length = 0;
       // (all set on the page beforehand: nothing can be run in a page while its loading again is on the way)
-      await page.evaluate(() => {
+      await page.evaluate(([how, yes]) => {
         window.asLeft = true;
-        setTimeout(() => window.stop(), 500);                                              // the loading again is stopped
-        setTimeout(() => document.dispatchEvent(new Event('visibilitychange')), 2000);     // and the tab is looked at again
-        document.dispatchEvent(new Event('visibilitychange'));
-      }).catch(() => {});
+        const seen = () => document.dispatchEvent(new Event('visibilitychange'));
+        const putAway = () => window.dispatchEvent(new PageTransitionEvent('pagehide', {persisted: true}));
+        if (how === 'put away') putAway();                                                 // once before it asks, as a page that Back brings out of memory was
+        setTimeout(() => window.stop(), 300);                                              // the loading again is stopped
+        if (how === 'put away') setTimeout(() => { putAway(); seen(); }, 600);             // and once after, and back at once
+        else {
+          if (how === 'clock back') setTimeout(() => { const real = Date.now; Date.now = () => real() - 36e5; }, 600);
+          if (how === 'yes again') setTimeout(() => { putAway(); localStorage.setItem('sol-consent', JSON.stringify(yes)); }, 600);     // on the page opened instead
+          setTimeout(seen, 2000);                                                          // and the tab is looked at again
+        }
+        seen();
+        if (how === 'put away') { const then = Date.now(); Date.now = () => then; }        // (its clock stands still from here: however late a timer goes off, it is back within the second)
+      }, [how, {...consent.choice({analytics: true, ads: true}, V), t: new Date().toISOString()}]).catch(() => {});
       const again = await page.waitForFunction(() => !window.asLeft, null, {timeout: 8000}).then(() => true, () => false);
       await page.waitForLoadState('load').catch(() => {});
       await page.waitForTimeout(800);
       const now = await page.evaluate(() => ({asLeft: !!window.asLeft, fbq: typeof window.fbq, gtag: typeof window.gtag}));
-      ok(again && asked >= 2 && now.fbq === 'undefined' && now.gtag === 'undefined' && tools.length === 0,
-         'a loading again that is stopped half way is asked for again when the tab is next told it is looked at: the page ends up loaded again with neither tool (' +
-         (again ? 'loaded again' : 'NOT loaded again') + ', asked for ' + asked + ' times, ' + JSON.stringify(now) + ', ' + tools.length + ' requests)');
+      const want = how === 'yes again' ? 'function' : 'undefined';
+      ok(again && asked >= 2 && now.fbq === want && now.gtag === want && (how === 'yes again' || tools.length === 0),
+         sentence + ' (' + (again ? 'loaded again' : 'NOT loaded again') + ', asked for ' + asked + ' times, ' + JSON.stringify(now) + ', ' + tools.length + ' requests)');
       await ctx.close();
+    }
+    {
+      // A page that stays after all, its loading again cut short, has the choice that stands
+      // as its own note. Cookie settings there shows what is stored, since Save, with nothing
+      // touched, stores what it shows: not a no to both where one yes still stands, and no
+      // yes at all where the stored choice has gone. And our own events go on to the tool
+      // that is still allowed, and to no other.
+      const oneLeft = 'Cookie settings shows Analytics ticked, a press on the phone number goes to Google';
+      const cases = {
+        'Advertising taken back elsewhere': oneLeft,
+        'Advertising taken back on the page itself': oneLeft,
+        'the stored choice gone': 'Cookie settings shows nothing ticked, a press on the phone number goes to neither tool',
+      };
+      const noted = [];
+      for (const how of Object.keys(cases)) {
+        const {ctx, page} = await visitor();
+        await page.goto(base + '/jobs/', {waitUntil: 'load'});
+        await page.click('[data-consent="all"]');
+        await page.waitForTimeout(1500);
+        let asked = 0;
+        await page.route(u => u.pathname === '/jobs/', async r => {
+          if (r.request().resourceType() !== 'document') return r.continue();
+          if (++asked === 1) await new Promise(f => setTimeout(f, 3000));     // the first answer is slow
+          r.continue().catch(() => {});
+        });
+        const own = how === 'Advertising taken back on the page itself';
+        if (own) {
+          await page.click('.site-footer [data-consent-open]');
+          await page.uncheck('#consent [name="ads"]');
+        } else if (how === 'the stored choice gone') await page.evaluate(() => localStorage.removeItem('sol-consent'));
+        else await page.evaluate(consent.store, consent.choice({analytics: true}, V));     // as a later page stores it
+        await page.evaluate(own => {
+          window.asLeft = true;
+          setTimeout(() => window.stop(), 300);                                // the loading again is stopped
+          setTimeout(() => {                                                   // and the page, still there, is used
+            const tel = document.querySelector('a[href^="tel:"]');
+            tel.addEventListener('click', e => e.preventDefault());            // (no phone is rung)
+            tel.click();
+            document.querySelector('.site-footer [data-consent-open]').click();
+            window.noted = {
+              analytics: document.querySelector('#consent [name="analytics"]').checked,
+              ads: document.querySelector('#consent [name="ads"]').checked,
+              google: [].some.call(window.dataLayer || [], a => a[0] === 'event' && a[1] === 'call_click'),
+              meta: [].map.call(window.fbq.queue, q => [].slice.call(q, 0, 2).join(' ')).join(', '),
+            };
+          }, 800);
+          if (own) document.querySelector('#consent [data-consent="save"]').click();
+          else document.dispatchEvent(new Event('visibilitychange'));
+        }, own).catch(() => {});
+        await page.waitForTimeout(1600);
+        const n = await page.evaluate(() => window.asLeft && window.noted || null).catch(() => null);
+        noted.push(how + ': ' + (!n ? 'THE PAGE DID NOT STAY' :
+                   'Cookie settings shows ' + ([n.analytics && 'Analytics', n.ads && 'Advertising'].filter(Boolean).join(' and ') || 'nothing') + ' ticked, a press on the phone number goes to ' +
+                   ([n.google && 'Google', n.meta !== 'consent revoke' && 'Meta (its script was told: ' + n.meta + ')'].filter(Boolean).join(' and ') || 'neither tool')));
+        await ctx.close();
+      }
+      ok(noted.join('; ') === Object.entries(cases).map(c => c.join(': ')).join('; '),
+         'a page that stays, its loading again cut short, has the choice that stands as its own note: Cookie settings shows what is stored, and our own events go to the tool still allowed, and no other (' +
+         noted.join('; ') + ')');
     }
     {
       // A stored choice that has gone (the site's data cleared, the choice a year old, or one

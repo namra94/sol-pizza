@@ -355,20 +355,25 @@
   // arrives, and for good if that loading is cut short (Stop, a phone or an email link
   // pressed meanwhile, another page opened first). So each tool the choice no longer
   // allows is told by its own switch to hold back: "consent revoke" for Meta's script,
-  // and ga-disable for Google's, which can still send one hit it was already holding.
+  // and ga-disable for Google's, which can still send what it was already holding.
   // Where Meta's script hasn't arrived yet, what was waiting for it is dropped, and the
   // no is the first thing it hears. And every later sign of life asks for the page again.
-  var asked = 0;                        // when this page last asked to be loaded again (0: it hasn't)
+  var asked = 0;                        // when this page last asked to be loaded again (0: it hasn't; 1: it has, and was put away since)
   function leave(now) {
-    consent = {analytics: false, ads: false};       // nothing more of ours goes to a tool on the way out
+    // (the page's own note is now the choice that stands: nothing more of ours goes to a
+    //  tool it no longer allows, and Cookie settings on a page that stays shows what is
+    //  stored, not a no to everything that Save would then store)
+    consent = now || {analytics: false, ads: false};
     if (started.px && window.fbq && !(now && now.ads)) {
       if (window.fbq.queue) window.fbq.queue.length = 0;
       window.fbq('consent', 'revoke');
     }
     if (started.ga && !(now && now.analytics)) window['ga-disable-' + GA] = true;
     // (a page that comes back from memory is told two or three times in the same instant:
-    //  one asking is enough for those. A later sign of life asks again)
-    if (Date.now() - asked > 1000) {
+    //  one asking is enough for those. A later sign of life asks again. Below zero: the
+    //  clock was set back meanwhile)
+    var since = Date.now() - asked;
+    if (since > 1000 || since < 0) {
       asked = Date.now();
       location.reload();
     }
@@ -395,6 +400,9 @@
     if (e) e.stopImmediatePropagation();
     leave(now);
   }
+  // (put away before it has loaded again, the page asks at its next sign of life, however
+  //  soon that comes: the second above is for the tellings of one return)
+  window.addEventListener('pagehide', function () { if (asked) asked = 1; });
   window.addEventListener('pageshow', function (e) { if (e.persisted) keepTo(e); }, true);
   window.addEventListener('storage', function (e) { if (e.key === 'sol-consent' || e.key === null) keepTo(); });
   document.addEventListener('visibilitychange', function (e) { if (document.visibilityState === 'visible') keepTo(e); }, true);

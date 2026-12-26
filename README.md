@@ -830,9 +830,11 @@ says yes, on the guest pages only (never the kitchen's), from `build/design/site
   holds for another tab, and for an earlier page that **Back** brings out of the browser's
   memory just as it was left (Meta's script would otherwise send a page view of its own
   from it and put its cookie back). Until the page has loaded again, each tool the choice
-  no longer allows is told by its own switch to hold back (`leave()`), and a loading again
-  that is cut short is asked for again at the page's next sign of life. Google's script
-  can still send one hit it was already holding, as its page goes.
+  no longer allows is told by its own switch to hold back (`leave()`). If that loading is
+  cut short, the page asks again at its next sign of life, and until then its Cookie
+  settings shows the choice that is stored. Google's script can still send what it was
+  already holding: as its page goes or, for a page out of the browser's memory, as it
+  comes back. Its own switch stops new hits, not those.
 - A choice that stops nothing is taken up as the page stands, with no loading again: one
   made in another tab while the banner was still up, or a yes added. Someone may be half
   way through the application form. For the same reason a page on which no tool runs is
